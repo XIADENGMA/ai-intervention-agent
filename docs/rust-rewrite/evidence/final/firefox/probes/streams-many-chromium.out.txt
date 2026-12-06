@@ -1,70 +1,90 @@
-0.2s task: 200
-2.5s page 3 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.5s page 3 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.6s page 4 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.6s page 4 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.6s page 4 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.6s page 5 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.7s page 5 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.7s page 5 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.7s page 6 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.7s page 6 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.7s page 6 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.8s page 7 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.8s page 7 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.8s page 7 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.8s page 8 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.8s page 8 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.9s page 8 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.9s page 9 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-2.9s page 9 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.0s page 9 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.0s page 10 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.0s page 10 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.0s page 10 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.0s page 10 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.3s page 14 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.3s page 14 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.4s page 15 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.4s page 15 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.4s page 15 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.4s page 16 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.4s page 16 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.5s page 16 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.5s page 17 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.5s page 17 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.6s page 17 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.6s page 18 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.6s page 18 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.7s page 18 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.7s 20 pages open
-3.7s page 19 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.7s page 19 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-3.7s page 19 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
-63.7s streams 20, open 20, ended 0, console lines 41
-123.7s streams 20, open 20, ended 0, console lines 41
-183.7s streams 20, open 20, ended 0, console lines 41
-243.7s streams 20, open 20, ended 0, console lines 41
-303.7s streams 20, open 20, ended 0, console lines 41
-363.7s streams 20, open 20, ended 0, console lines 41
-423.7s streams 20, open 20, ended 0, console lines 41
-483.7s streams 20, open 20, ended 0, console lines 41
-543.8s streams 20, open 20, ended 0, console lines 41
-603.8s streams 20, open 20, ended 0, console lines 41
-663.8s streams 20, open 20, ended 0, console lines 41
-723.8s streams 20, open 20, ended 0, console lines 41
-783.9s streams 20, open 20, ended 0, console lines 41
-843.9s streams 20, open 20, ended 0, console lines 41
-903.9s streams 20, open 20, ended 0, console lines 41
-963.9s streams 20, open 20, ended 0, console lines 41
-1023.9s streams 20, open 20, ended 0, console lines 41
-1084.0s streams 20, open 20, ended 0, console lines 41
-1144.0s streams 20, open 20, ended 0, console lines 41
-1204.0s streams 20, open 20, ended 0, console lines 41
-1264.0s streams 20, open 20, ended 0, console lines 41
-1324.0s streams 20, open 20, ended 0, console lines 41
-1324.0s end of the run
-1324.0s final: streams 20, open 20, ended 0
-1324.0s pages with an interruption line: 0 of 20
-1324.1s ORACLE EXITED code 0 signal null
+start 2026-12-06 18:18:01
+0.5s task: 200
+2.4s chromium started
+2.8s page 3 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+2.9s page 3 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+2.9s page 4 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+2.9s page 4 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+2.9s page 4 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.0s page 5 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.0s page 5 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.0s page 5 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.0s page 6 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.0s page 6 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.0s page 6 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.1s page 7 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.1s page 7 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.1s page 7 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.2s page 8 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.2s page 8 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.2s page 8 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.3s page 9 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.3s page 9 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.3s page 9 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.3s page 10 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.3s page 10 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.4s page 10 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.4s page 10 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.4s page 11 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.4s page 11 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.5s page 11 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.5s page 11 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.5s page 12 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.5s page 12 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.5s page 12 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.6s page 12 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.6s page 13 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.8s page 16 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.9s page 16 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.9s page 17 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.9s page 17 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+3.9s page 17 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+4.0s page 18 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+4.0s page 18 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+4.0s page 18 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+4.0s 20 pages open
+4.1s page 19 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+4.1s page 19 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+4.1s page 19 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+64.0s streams 20, open 20, ended 0, console lines 44
+124.1s streams 20, open 20, ended 0, console lines 44
+184.1s streams 20, open 20, ended 0, console lines 44
+244.1s streams 20, open 20, ended 0, console lines 44
+304.1s streams 20, open 20, ended 0, console lines 44
+364.1s streams 20, open 20, ended 0, console lines 44
+424.2s streams 20, open 20, ended 0, console lines 44
+484.2s streams 20, open 20, ended 0, console lines 44
+544.2s streams 20, open 20, ended 0, console lines 44
+604.2s streams 20, open 20, ended 0, console lines 44
+664.3s streams 20, open 20, ended 0, console lines 44
+724.3s streams 20, open 20, ended 0, console lines 44
+784.3s streams 20, open 20, ended 0, console lines 44
+844.3s streams 20, open 20, ended 0, console lines 44
+904.3s streams 20, open 20, ended 0, console lines 44
+964.3s streams 20, open 20, ended 0, console lines 44
+1024.3s streams 20, open 20, ended 0, console lines 44
+1084.3s streams 20, open 20, ended 0, console lines 44
+1144.4s streams 20, open 20, ended 0, console lines 44
+1204.4s streams 20, open 20, ended 0, console lines 44
+1264.4s streams 20, open 20, ended 0, console lines 44
+1324.4s streams 20, open 20, ended 0, console lines 44
+1384.4s streams 20, open 20, ended 0, console lines 44
+1444.5s streams 20, open 20, ended 0, console lines 44
+1504.5s streams 20, open 20, ended 0, console lines 44
+1564.5s streams 20, open 20, ended 0, console lines 44
+1624.5s streams 20, open 20, ended 0, console lines 44
+1684.5s streams 20, open 20, ended 0, console lines 44
+1744.6s streams 20, open 20, ended 0, console lines 44
+1804.6s streams 20, open 20, ended 0, console lines 44
+1864.6s streams 20, open 20, ended 0, console lines 44
+1924.6s streams 20, open 20, ended 0, console lines 44
+1984.7s streams 20, open 20, ended 0, console lines 44
+2044.7s streams 20, open 20, ended 0, console lines 44
+2104.7s streams 20, open 20, ended 0, console lines 44
+2104.7s end of the run
+2104.7s final: streams 20, open 20, ended 0
+2104.7s pages with an interruption line: 0 of 20
+2104.7s streams that the browser ended: 0 of 20
+2104.8s ORACLE EXITED code 0 signal null
 exit 0
+end 2026-12-06 18:53:06

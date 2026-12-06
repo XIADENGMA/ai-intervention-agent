@@ -1,0 +1,16 @@
+Written 2026-12-06 18:15:47 (CST), before run 2 starts.
+
+Run 1 (20 min of load, 3 min of cool-down, 10 open streams, binary built from 3772a2e8) passed 17 of 18 rules. It failed one:
+"the RSS slope in the second half of the load is under 100.0 KB/min": 167.0 KB/min (whole load: 216.2).
+The RSS of run 1 is not a line. It is a staircase: 31.55 MB at 65 s, flat to 370 s, 31.84 MB flat to 676 s, a step to 33.69 MB
+between 676 s and 737 s (+1.85 MB), flat to 1000 s, 34.19 MB, 34.28 MB at the end of the load, and 26.2 MB after the cool-down
+(5.4 MB under the baseline of 31.6 MB, and 11.4 MB above the idle server of 14.8 MB at the start).
+
+Two readings, and what each predicts for a load of 60 minutes with the same seed:
+ - Staircase of one-time steps (the allocator keeps what the biggest request needed, the stores are bounded): the steps get rarer and smaller.
+   The highest RSS of the last 20 minutes is less than 3 MB above the highest RSS from minute 2 to minute 40. The slope in the second half
+   (minute 30 to 60) is under 100 KB/min. The RSS after the cool-down is at most 1.1 times the RSS at the end of the load.
+ - A leak that grows with the work: the RSS keeps climbing. The slope in the second half stays at or above 100 KB/min, and the highest RSS of
+   the last 20 minutes is 3 MB or more above the highest RSS before it.
+
+The rule "hwm_growth_mb_max" is new (added to soak.py after run 1 and before run 2, see the comment in RULES). The slope rule is unchanged.

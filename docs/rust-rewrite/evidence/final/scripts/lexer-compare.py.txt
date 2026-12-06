@@ -1,0 +1,94 @@
+# original first line: #!/usr/bin/env python3
+"""Compare strip_comments of the guard test with acorn on JavaScript files that you write.
+
+usage: /private/tmp/aiia-tools-venv/bin/python /private/tmp/k02/lexer-compare.py <your worktree> <file.js> [<file.js> ...]
+(the guard test imports pytest, so the Python of the tools venv is the one to use)
+
+For each file it says one of: same, DIFFERENT (with the first line that differs, both versions of that line),
+or "acorn cannot parse it" (acorn 8.17 is the parser; it needs ecmaVersion latest, as a module or as a script).
+It runs node with acorn only. It does not start a browser. Like the guard test, it reads a file with universal
+newlines (a carriage return becomes a line feed), so a file never holds a lone carriage return when it is compared.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+worktree = Path(sys.argv[1])
+files = [Path(arg).resolve() for arg in sys.argv[2:]]
+ACORN = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/node_modules/acorn"
+
+spec = importlib.util.spec_from_file_location("guard", worktree / "tests" / "test_browser_scripts_firefox.py")
+guard = importlib.util.module_from_spec(spec)
+sys.modules["guard"] = guard
+spec.loader.exec_module(guard)
+
+SCRIPT = r"""
+const fs = require('node:fs');
+const acorn = require(process.argv[1]);
+const out = {};
+for (const file of process.argv.slice(2)) {
+  const text = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
+  let comments = [];
+  let parsed = false;
+  let why = '';
+  for (const sourceType of ['module', 'script']) {
+    comments = [];
+    try {
+      acorn.parse(text, { ecmaVersion: 'latest', sourceType, allowHashBang: true, onComment: comments });
+      parsed = true;
+      break;
+    } catch (error) {
+      why = String(error.message);
+    }
+  }
+  if (!parsed) { out[file] = { error: why }; continue; }
+  const inside = new Set();
+  for (const c of comments) for (let k = c.start; k < c.end; k += 1) inside.add(k);
+  if (text.startsWith('#!')) {
+    const m = text.search(/[\n\r\u2028\u2029]/);
+    const end = m === -1 ? text.length : m;
+    for (let k = 0; k < end; k += 1) inside.add(k);
+  }
+  let blanked = '';
+  let index = 0;
+  for (const char of text) {
+    blanked += /[\n\r\u2028\u2029]/.test(char) ? char : (inside.has(index) ? ' ' : char);
+    index += char.length;
+  }
+  out[file] = { blanked };
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+done = subprocess.run(
+    ["node", "-e", SCRIPT, ACORN, *map(str, files)],
+    capture_output=True, text=True, timeout=100, check=False,
+)
+if done.returncode != 0:
+    print("node failed:", done.stderr[-1500:])
+    sys.exit(2)
+answer = json.loads(done.stdout)
+status = 0
+for path in files:
+    item = answer[str(path)]
+    if "error" in item:
+        print(f"{path}: acorn cannot parse it ({item['error']})")
+        continue
+    text = path.read_text(encoding="utf-8")
+    ours = guard.strip_comments(text)
+    theirs = item["blanked"]
+    if ours == theirs:
+        print(f"{path}: same")
+        continue
+    status = 1
+    first = next((i for i, (a, b) in enumerate(zip(ours, theirs)) if a != b), min(len(ours), len(theirs)))
+    line = text.count("\n", 0, first) + 1
+    print(f"{path}: DIFFERENT at line {line}")
+    print("  guard :", ours.split("\n")[line - 1][:200].__repr__())
+    print("  acorn :", theirs.split("\n")[line - 1][:200].__repr__())
+sys.exit(status)

@@ -31,7 +31,9 @@ template literals, regular expressions and comments. Two tests compare it with t
 scripts keeps the table of what Firefox does.
 
 The rules are static. A form that a script builds at run time (a name put together from parts, `eval`) is
-outside them.
+outside them. So are a variable that is called `net` and holds a browser type, and a regular expression right after
+a prefix `++` or `--`, which the stripper reads as a division (`STRIPPER_LIMITS`). An escape (`\\u`, `\\x`, a backslash
+before a line break) writes a name in a form that no rule reads, so every one in a script is listed in `ESCAPES`.
 """
 
 from __future__ import annotations
@@ -82,14 +84,15 @@ def _line_at(text: str, position: int) -> str:
 # ---- the code of a script, without its comments --------------------------------------------------
 
 # A `/` after one of these characters, or after one of these words, starts a regular expression. After anything
-# else (a name, a number, `)`, `]`, a string) it divides.
-_REGEX_AFTER_CHARS = frozenset("(,=:[!&|?{};+-*%<>~^")
+# else (a name, a number, `)`, `]`, a string) it divides. Three forms need more than a set, and `code()` below
+# decides them: the `}` of an expression, which a `/` divides; `of`, a keyword only in the head of a `for`; and `++`
+# or `--`, which are one token only when the two characters touch.
+_REGEX_AFTER_CHARS = frozenset("(,=:[!&|?{};+-*/%<>~^")
 _REGEX_AFTER_WORDS = frozenset(
     [
         "return",
         "typeof",
         "case",
-        "of",
         "in",
         "delete",
         "void",
@@ -100,13 +103,34 @@ _REGEX_AFTER_WORDS = frozenset(
         "yield",
         "await",
         "instanceof",
+        "default",
+    ]
+)
+# After one of these words an expression starts, so a `function` or a `class` there is an expression, and a `{` is an
+# object literal. After `else`, `do` or a name a statement starts.
+_EXPRESSION_WORDS = frozenset(
+    [
+        "return",
+        "typeof",
+        "case",
+        "in",
+        "delete",
+        "void",
+        "throw",
+        "new",
+        "yield",
+        "await",
+        "instanceof",
     ]
 )
 # The `)` that closes the head of one of these statements ends a statement, so a `/` after it starts a regular
 # expression (`if (ready) /a'b/.test(line)`), where after any other `)` it divides.
 _STATEMENT_HEADS = frozenset(["if", "while", "for", "with"])
-# What ends a `//` comment (and the `#!` line) in JavaScript. A string of the file has been read with universal newlines
-# by then, so a lone carriage return does not come up, but U+2028 and U+2029 do.
+# A `{`, `}` or `;` before a token means that a statement starts there.
+_STATEMENT_STARTS = frozenset("{};")
+# What ends a `//` comment (and the `#!` line) in JavaScript: the line feed, the carriage return, U+2028 and U+2029.
+# `read_text` turns `\r\n` and a lone `\r` into `\n` before the guard sees a script, but `strip_comments` takes any
+# string, so it knows all four.
 _LINE_END = re.compile("[\n\r\u2028\u2029]")
 
 
@@ -116,7 +140,10 @@ def strip_comments(text: str) -> str:
     a `//` or a `/*` inside a string, a template literal (also inside its `${ }`), or a regular expression
     starts no comment, code that follows a `/* */` on the same line is code, and a block comment can span
     lines. A `/` is a regular expression after an operator or a keyword and a division after a name, a number
-    or a closing bracket, which is the rule that a parser applies without looking ahead."""
+    or a closing bracket, which is the rule that a parser applies without looking ahead. The few places where that
+    is not enough are decided by what the code has just been: the `}` of an object literal, a function expression
+    or a class expression ends a value and the `}` of a block ends a statement, `of` is a keyword only after what a
+    `for` head iterates over, and `++` ends a value only when its two characters touch."""
     out = list(text)
     size = len(text)
 
@@ -146,10 +173,8 @@ def strip_comments(text: str) -> str:
             elif char == "]":
                 in_class = False
             elif char == "/" and not in_class:
-                index += 1
-                while index < size and (text[index].isalnum() or text[index] in "_$"):
-                    index += 1  # the flags
-                return index
+                # The flags that follow are read as a name, and a `/` divides after a name too.
+                return index + 1
             index += 1
         return index
 
@@ -168,14 +193,72 @@ def strip_comments(text: str) -> str:
         return size
 
     def code(index: int, in_template: bool) -> int:
-        depth = 0
-        last = before = word = (
-            ""  # the last two characters of code, and the name that ends at the last
-        )
-        heads: list[
-            bool
-        ] = []  # for each open `(`: does it open the head of an `if`, `while`, `for` or `with`?
-        head_closed = False  # the last token is the `)` of such a head
+        # The last token: its last character, the character before it, the name that it is (or ""), and where the
+        # two characters stand (`++` is one token, `+ +` is two).
+        last = before = word = ""
+        last_at = before_at = -2
+        # For each open `(`: the word that opens a statement head (`if`, `while`, `for`, `with`) or "", and
+        # whether the `(` opens the parameters of a function expression.
+        parens: list[tuple[str, bool]] = []
+        # For each open `{`: does it hold an expression (an object literal, the body of a function or class
+        # expression) and not a block? The `}` of an expression is followed by a division.
+        braces: list[bool] = []
+        # For the code itself and for each open `{`: how many `?` of a conditional expression wait for their `:`.
+        open_ternaries = [0]
+        # The last token is a `:` that stands before an expression (a conditional's, or the value of a key of an
+        # object literal) and not before a statement (a label, a `case`).
+        colon_expression = False
+        # What the last token is: the `)` that ends a head, the `}` of an expression, the `)` that ends the
+        # parameters of a function expression.
+        head_closed = expr_closed = params_closed = False
+        # After `function`: 1, after its `*`: 2, after its name: 3. And is that function an expression?
+        fn_step = 0
+        fn_expr = False
+        # The last token is the `of` of `for (x of y)`, and not a name that is called `of`.
+        of_keyword = False
+        # After `class`: is it an expression, and how deep in `(` is it?
+        class_head: tuple[bool, int] | None = None
+        # The last word is `async`, and an expression may start where it stands.
+        async_expr = False
+
+        def for_head() -> bool:
+            return bool(parens) and parens[-1][0] == "for"
+
+        def expression_may_start() -> bool:
+            "Does an expression, and not a statement, start after the last token?"
+            if last == "":
+                return in_template  # the start of a `${ }`
+            if last in _STATEMENT_STARTS:
+                return False
+            if last == ":":
+                return colon_expression
+            if word:
+                return before != "." and (word in _EXPRESSION_WORDS or of_keyword)
+            return last in _REGEX_AFTER_CHARS
+
+        def brace_holds_expression() -> bool:
+            "Is the `{` that comes after the last token an object literal, and not a block?"
+            if last == "":
+                return in_template  # the start of a `${ }`
+            if last == ")":
+                return params_closed
+            if last == ">" and before == "=":
+                return False  # the body of an arrow function
+            if word:
+                return before != "." and (
+                    word in _EXPRESSION_WORDS or word == "default" or of_keyword
+                )
+            if last == ":":
+                return colon_expression
+            return last in _REGEX_AFTER_CHARS and last not in _STATEMENT_STARTS
+
+        def token(new_last: str, new_word: str = "") -> None:
+            nonlocal before, last, word, before_at, last_at
+            nonlocal head_closed, of_keyword
+            before, last, word = last, new_last, new_word
+            before_at, last_at = last_at, index - 1
+            head_closed = of_keyword = False
+
         while index < size:
             char = text[index]
             if char.isspace():
@@ -192,55 +275,112 @@ def strip_comments(text: str) -> str:
                 index = end
             elif char in "'\"":
                 index = string(index)
-                before, last, word, head_closed = last, char, "", False
+                token(char)
             elif char == "`":
                 index = template(index)
-                before, last, word, head_closed = last, char, "", False
+                token(char)
             elif char == "/":
-                # The name before a `.` is a property (`x.in / 2`), whatever it is called.
+                # The name before a `.` is a property (`x.in / 2`), whatever it is called. `++` and `--` end a
+                # value only as one token, and `+ +/a/` is a unary plus before a regular expression.
+                joined = before + last in ("++", "--") and last_at == before_at + 1
                 starts_regex = head_closed or (
                     (
                         last == ""
-                        or last in _REGEX_AFTER_CHARS
-                        or (word in _REGEX_AFTER_WORDS and before != ".")
+                        or (
+                            last in _REGEX_AFTER_CHARS
+                            and not (last == "}" and expr_closed)
+                        )
+                        or (
+                            before != "." and (word in _REGEX_AFTER_WORDS or of_keyword)
+                        )
                     )
-                    and before + last not in ("++", "--")
+                    and not joined
                 )
                 if starts_regex:
                     index = regex(index)
-                    before, last, word = (
-                        last,
-                        ")",
-                        "",
-                    )  # a literal is a value: a `/` after it divides
+                    token(")")  # a literal is a value: a `/` after it divides
                 else:
                     index += 1
-                    before, last, word = last, char, ""
-                head_closed = False
+                    token(char)
             elif char.isalnum() or char in "_$":
                 start = index
                 while index < size and (text[index].isalnum() or text[index] in "_$"):
                     index += 1
-                before, last, word, head_closed = (
-                    last,
-                    text[index - 1],
-                    text[start:index],
-                    False,
-                )
+                name = text[start:index]
+                next_step, next_of = 0, False
+                if last == ".":
+                    pass  # a property
+                elif name == "of" and for_head():
+                    # The keyword comes after what is iterated over, a value; after an operator, after `(`, and after
+                    # the keyword itself, `of` is a name.
+                    next_of = not expression_may_start()
+                elif name == "function":
+                    next_step = 1
+                    fn_expr = async_expr if word == "async" else expression_may_start()
+                elif fn_step in (1, 2):
+                    next_step = 3  # the name of the function
+                elif name == "class":
+                    class_head = (
+                        expression_may_start(),
+                        len(parens),
+                    )
+                elif name == "async":
+                    async_expr = expression_may_start()
+                # `for await (` opens a head like `for (` does: the word `await` stands in for `for` there.
+                token(name[-1], "for" if name == "await" and word == "for" else name)
+                fn_step, of_keyword = next_step, next_of
             else:
-                closes_head = False
+                closes_head = closes_expr = closes_params = False
+                step, width = 0, 1
                 if char == "{":
-                    depth += 1
+                    if class_head is not None and class_head[1] == len(parens):
+                        holds_expression, class_head = class_head[0], None
+                    else:
+                        holds_expression = brace_holds_expression()
+                    braces.append(holds_expression)
+                    open_ternaries.append(0)
                 elif char == "}":
-                    if in_template and depth == 0:
+                    if in_template and not braces:
                         return index + 1
-                    depth -= 1
+                    closes_expr = braces.pop() if braces else False
+                    if len(open_ternaries) > 1:
+                        open_ternaries.pop()
+                elif char == "?":
+                    if text.startswith("??", index):
+                        width = 2  # nullish coalescing
+                    elif not (
+                        text.startswith("?.", index)
+                        and not text[index + 2 : index + 3].isdigit()
+                    ):
+                        open_ternaries[-1] += 1  # not a `?.` of optional chaining
+                elif char == ":":
+                    conditional = open_ternaries[-1] > 0
+                    if conditional:
+                        open_ternaries[-1] -= 1
+                    colon_expression = conditional or (bool(braces) and braces[-1])
                 elif char == "(":
-                    heads.append(word in _STATEMENT_HEADS and before != ".")
+                    opens = word if before != "." and word in _STATEMENT_HEADS else ""
+                    parens.append((opens, fn_step > 0 and fn_expr))
                 elif char == ")":
-                    closes_head = heads.pop() if heads else False
-                before, last, word, head_closed = last, char, "", closes_head
-                index += 1
+                    opened, parameters = parens.pop() if parens else ("", False)
+                    closes_head, closes_params = opened != "", parameters
+                elif char == "*" and fn_step == 1:
+                    step = 2
+                if (
+                    class_head is not None
+                    and char in ":}"
+                    and len(parens) == class_head[1]
+                ):
+                    # a `class` that is a key (`{ a, class: 1 }`) or an export name, and not the keyword of a class
+                    class_head = None
+                index += width
+                token(char)
+                head_closed, expr_closed, params_closed = (
+                    closes_head,
+                    closes_expr,
+                    closes_params,
+                )
+                fn_step = step
         return size
 
     start = 0
@@ -300,12 +440,14 @@ CLIPBOARD_EVENT = re.compile(
     r"new\s+(?:(?:window|globalThis|self)\s*\.\s*)?ClipboardEvent\s*\("
 )
 CLIPBOARD_NAME = re.compile(r"\bClipboardEvent\b")
+DISPATCH = re.compile(r"\bdispatchEvent\b")
 
 
 def unshadowed_clipboard_events(text: str) -> list[int]:
     """The line numbers of each use of `ClipboardEvent` that the rule cannot clear. A `new ClipboardEvent(` is
     cleared when `Object.defineProperty(<the variable that holds the event>, "clipboardData", ...)` follows it
-    within four lines of code (a comment does not count, and the variable must be the one that holds the event).
+    within four lines of code and before the first `dispatchEvent` (a comment does not count, and the variable
+    must be the one that holds the event).
     Any other mention of the name is a finding, because it is a way to make the event that the rule cannot
     follow: an alias (`const CE = ClipboardEvent; new CE(`), `Reflect.construct(ClipboardEvent, ...)`,
     `new (window.ClipboardEvent)(`, a destructured name, `window["ClipboardEvent"]`."""
@@ -332,9 +474,12 @@ def unshadowed_clipboard_events(text: str) -> list[int]:
             if holder
             else None
         )
-        if shadow is None or not any(
-            shadow.search(line) for line in lines[number : number + 4]
-        ):
+        # The shadow has to come before the event is dispatched: what follows the first `dispatchEvent` is too late.
+        window = "\n".join(lines[number : number + 4])
+        dispatched = DISPATCH.search(window)
+        if dispatched:
+            window = window[: dispatched.start()]
+        if shadow is None or not shadow.search(window):
             missing.append(number)
     return sorted(missing)
 
@@ -361,6 +506,8 @@ SHAPES = {
 MIN_LITERAL = {"allowNoise": 12, "allowNoiseIn": 8}
 IMPORT_STATEMENT = re.compile(r"import\s*\{[^}]*\}\s*from\s*[\"'][^\"']+[\"']")
 NAMED = re.compile(rf"\b({'|'.join(ALLOW_NAMES)})\b")
+# `import { allowNoise as quiet }` hands out the allowance under a name that no rule reads.
+RENAMED_ALLOWANCE = re.compile(rf"\b({'|'.join(ALLOW_NAMES)})\s+as\s+{NAME}")
 
 
 def _alternatives(source: str) -> list[str]:
@@ -466,11 +613,17 @@ def _resolve(name: str, *texts: str) -> list[str]:
 
 
 def allowance_problems(text: str, lib: str = "") -> list[str]:
-    """What is wrong with the allowances in `text`: a use that is not a plain call, a call that has no pattern
-    and reason of the right shape, a reason of fewer than 20 characters, or a pattern that is too loose."""
+    """What is wrong with the allowances in `text`: a use that is not a plain call, an import under another name,
+    a call that has no pattern and reason of the right shape, a reason of fewer than 20 characters, or a pattern
+    that is too loose."""
     problems = []
     text, lib = strip_comments(text), strip_comments(lib)
     imports = [(m.start(), m.end()) for m in IMPORT_STATEMENT.finditer(text)]
+    for statement in IMPORT_STATEMENT.finditer(text):
+        problems.extend(
+            f"{renamed[1]}: imported under another name: {renamed[0]!r}"
+            for renamed in RENAMED_ALLOWANCE.finditer(statement[0])
+        )
     for found in NAMED.finditer(text):
         name, start = found[1], found.start()
         line = _line_at(text, start)
@@ -550,21 +703,43 @@ def direct_new_pages(text: str) -> int:
     return len(NEW_PAGE.findall(strip_comments(text)))
 
 
+# ---- escapes ----------------------------------------------------------------------------------------
+
+# A `\u` or `\x` escape, and a backslash before a line break, write a character another way. A name that a rule looks for
+# (`console`, `fetch`, `connect`, `ClipboardEvent`, a package) can be written with one, so that no rule matches it
+# and the engine still reads the name. An odd number of backslashes opens an escape. The scripts have the escapes
+# below and none of them is in a name that a rule reads. A new one needs a line here, which is the moment to ask what
+# it spells.
+ESCAPE = re.compile(
+    r"(?<!\\)(?:\\\\)*\\(?:u[0-9A-Fa-f{]|x[0-9A-Fa-f]{2}|[\n\r\u2028\u2029])"
+)
+ESCAPES = {
+    "tools/ui-dev/lib.mjs": 2,  # `\u0000`: the NUL byte that separates a reason from a line, written and read
+    "tools/browser/s4_submit.mjs": 2,  # `[\u4e00-\u9fff]`: the range of the CJK ideographs, in a regular expression
+    "tools/browser/s5_composer.mjs": 1,  # `\u{1F600}`: an emoji in a string
+}
+
+
+def escapes_in(text: str) -> int:
+    "How many escapes (see `ESCAPE`) the code of `text` has."
+    return len(ESCAPE.findall(strip_comments(text)))
+
+
 # ---- how a script gets Playwright and its Firefox preferences ---------------------------------------
 
 PLAYWRIGHT_IMPORT = re.compile(
-    r"""(?:\b(?:require|import)\s*\(\s*|\bfrom\s+|\bimport\s+)["'`]@?playwright(?:[-/][\w.-]+)*["'`]"""
+    r"""(?:\b(?:require|import)\s*\(\s*|\bfrom\s+|\bimport\s+)["'`]@?playwright[\w./~-]*["'`]"""
 )
 CREATE_REQUIRE = re.compile(r"\bcreateRequire\b")
 OWN_FIREFOX_PREFS = re.compile(r"firefoxUserPrefs|network-changed")
-# What starts or reaches a browser without the `launch` that `loadPlaywright()` wraps. A `connect(` of `net` is
-# a socket and passes.
+# What starts or reaches a browser without the `launch` that `loadPlaywright()` wraps. Every `.connect` or
+# `["connect"]` is one, called or not (`engine.connect.bind(engine)`, `const c = engine.connect;`), and so is a
+# destructured `connect` (`const { connect } = engine;`). The `connect` of `net` is a socket and passes.
 OTHER_LAUNCH = re.compile(
     r"\b(?:launchPersistentContext|launchServer|connectOverCDP)\b"
 )
-CONNECT_CALL = re.compile(
-    r"""(?:\.\s*connect|\[\s*["'`]connect["'`]\s*\])\s*(?:\?\.\s*)?\("""
-)
+CONNECT_MEMBER = re.compile(r"""\.\s*connect\b|\[\s*["'`]connect["'`]\s*\]""")
+CONNECT_DESTRUCTURED = re.compile(r"""\{[^{}]*\bconnect\b[^{}]*\}\s*=(?!=)""")
 SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*$")
 
 
@@ -578,8 +753,9 @@ def _code_matches(text: str, pattern: re.Pattern[str]) -> list[str]:
 
 def playwright_without_the_loader(text: str) -> list[str]:
     """Each place that gets the Playwright package without `loadPlaywright()`: a `require`, a dynamic `import()`
-    or an `import ... from` of `playwright`, `playwright-core`, `playwright-firefox`, `@playwright/test` or
-    another name that starts with `playwright` or `@playwright/`, or a `createRequire`."""
+    or an `import ... from` of `playwright`, `playwright-core`, `playwright-firefox`, `@playwright/test` or any
+    other name that starts with `playwright` or `@playwright` (an npm alias can give the package such a name),
+    or a `createRequire`."""
     return _code_matches(text, PLAYWRIGHT_IMPORT) + _code_matches(text, CREATE_REQUIRE)
 
 
@@ -590,15 +766,17 @@ def own_firefox_preferences(text: str) -> list[str]:
 
 def other_browser_starts(text: str) -> list[str]:
     """Each place that starts or reaches a browser in a way that `loadPlaywright()` does not wrap:
-    `launchPersistentContext`, `launchServer`, `connectOverCDP`, and a `connect(` of anything but `net`. Only
-    `firefox.launch()` is wrapped, and it is the one that adds the preference."""
+    `launchPersistentContext`, `launchServer`, `connectOverCDP`, a `.connect` of anything but `net` (a call, a
+    `.bind`, a `.call`, an alias) and a destructured `connect`. Only `firefox.launch()` is wrapped, and it is the
+    one that adds the preference. A variable that is called `net` and holds a browser type is outside the rule."""
     code = strip_comments(text)
     found = [_line_at(text, m.start()) for m in OTHER_LAUNCH.finditer(code)]
     found += [
         _line_at(text, m.start())
-        for m in CONNECT_CALL.finditer(code)
+        for m in CONNECT_MEMBER.finditer(code)
         if not SOCKET_RECEIVER.search(code[: m.start()])
     ]
+    found += [_line_at(text, m.start()) for m in CONNECT_DESTRUCTURED.finditer(code)]
     return found
 
 
@@ -792,6 +970,15 @@ def test_no_script_starts_a_browser_in_a_way_that_the_loader_does_not_wrap() -> 
     assert sorted(sockets) == ["marionette.mjs", "s8_notify.mjs"]
 
 
+def test_every_escape_of_a_script_is_listed() -> None:
+    found = {}
+    for path in [*_scripts(), *sorted(UI_DEV.glob("*.mjs"))]:
+        count = escapes_in(path.read_text(encoding="utf-8"))
+        if count:
+            found[str(path.relative_to(ROOT)).replace("\\", "/")] = count
+    assert found == ESCAPES
+
+
 def test_s10_explains_a_429_line_only_for_the_route_that_the_oracle_limits() -> None:
     text = (BROWSER / "s10_theme.mjs").read_text(encoding="utf-8")
     assert 'const LIMITED_ROUTE = "/api/get-feedback-prompts";' in text
@@ -917,6 +1104,12 @@ def test_the_loader_rule_finds_each_form_and_lets_a_comment_pass() -> None:
         'const { firefox } = require("playwright-firefox");',
         'import { firefox } from "@playwright/browser-firefox";',
         'const lib = require("playwright/lib/server");',
+        # a name that only starts with `playwright`: an npm alias can give the package such a name
+        'import { firefox } from "playwright2";',
+        'const pw = require("playwrightfoo");',
+        'import { test } from "@playwrightx/test";',
+        'const pw = await import("playwright.js");',
+        "const pw = require(`playwright_alias`);",
     ):
         assert playwright_without_the_loader(text), text
         for variant in _after_a_comment(text):
@@ -931,6 +1124,9 @@ def test_the_loader_rule_finds_each_form_and_lets_a_comment_pass() -> None:
         'import { loadPlaywright } from "../ui-dev/lib.mjs";',
         'const name = require("path");',
         'import { x } from "./playwright-helpers.mjs";',
+        'import { x } from "../playwright/helpers.mjs";',
+        'import { x } from "my-playwright";',
+        'const label = "the playwright run";',
     ):
         assert playwright_without_the_loader(text) == [], text
 
@@ -974,6 +1170,21 @@ def test_the_launch_rule_finds_each_form_and_lets_launch_and_a_socket_pass() -> 
         "const { launchServer } = engine;",
         "const socket = tls.connect(443, host);",
         "const socket = network.connect(port);",
+        # a `connect` that is taken as a value and not called: the shapes of `bind`, `call`, `apply` and an alias
+        "const dial = playwright.firefox.connect.bind(playwright.firefox);",
+        "const browser = await engine.connect.call(engine, endpoint);",
+        "const browser = await engine.connect.apply(engine, [endpoint]);",
+        "const dial = engine.connect;",
+        'const dial = engine["connect"];',
+        "const dial = engine\n  .connect;",
+        "const { connect } = playwright.firefox;",
+        "const { connect: dial, other } = engine;",
+        "const { other, connect } = engine;",
+        "const { connect } = await import(`node:net`);",
+        "({ connect } = engine);",
+        # a receiver that is called `net` as a property, or that only ends in `net`, is no socket
+        "const browser = await engine.net.connect(endpoint);",
+        "const socket = await mynet.connect(port);",
     ):
         assert other_browser_starts(text), text
         for variant in _after_a_comment(text):
@@ -989,6 +1200,15 @@ def test_the_launch_rule_finds_each_form_and_lets_launch_and_a_socket_pass() -> 
         'const candidate = net.connect(port, "127.0.0.1");',
         "const marionette = await connectMarionette({ port });",
         "const reconnected = await reconnect(page);",
+        'socket.on("connect", handler);',
+        "const { connected } = socket;",
+        "const connect = () => 1;\nconnect();",
+        "if (state === connect) run();",
+        "const same = { connect } === other;",
+        "const upstream = net.connect;",
+        'const upstream = net["connect"];',
+        "const up = socket.connected;",
+        "const n = server.connections;",
     ):
         assert other_browser_starts(text) == [], text
 
@@ -1073,6 +1293,27 @@ def test_the_paste_rule_finds_a_constructor_without_the_right_shadow() -> None:
     assert unshadowed_clipboard_events(good) == []
     far = bare + "\n" * 6 + shadow
     assert unshadowed_clipboard_events(far) == [1]
+    # the shadow may stand on the fourth line below the constructor, and not on the fifth
+    constructor = bare.splitlines()[0]
+    assert unshadowed_clipboard_events(constructor + "\n" * 4 + shadow) == []
+    assert unshadowed_clipboard_events(constructor + "\n" * 5 + shadow) == [1]
+    # a shadow that comes after the dispatch is too late, on the next line and on the same line
+    late = bare + shadow
+    assert unshadowed_clipboard_events(late) == [1]
+    late_same_line = (
+        bare.splitlines()[0]
+        + "\ntarget.dispatchEvent(event); "
+        + shadow.rstrip("\n")
+        + "\n"
+    )
+    assert unshadowed_clipboard_events(late_same_line) == [1]
+    early_same_line = (
+        bare.splitlines()[0]
+        + "\n"
+        + shadow.rstrip("\n")
+        + " target.dispatchEvent(event);\n"
+    )
+    assert unshadowed_clipboard_events(early_same_line) == []
     # a comment that quotes the shadow
     quoted = (
         bare + '// Object.defineProperty(event, "clipboardData", { value: transfer })\n'
@@ -1205,6 +1446,11 @@ def test_the_allowance_rule_finds_each_bad_form() -> None:
         f"allowNoiseIn(/^some line of text here$/, {GOOD_REASON});",
         'explainNoise("short", explained);',
         f"explainNoise({GOOD_REASON});",
+        # an import under another name hands out the allowance where no rule reads the call
+        'import { allowNoise as quiet } from "../ui-dev/lib.mjs";',
+        f'import {{ allowNoise as quiet }} from "../ui-dev/lib.mjs";\nquiet(/.*/, {GOOD_REASON});',
+        'import {\n  loadPlaywright,\n  allowNoiseIn as noisy,\n} from "../ui-dev/lib.mjs";',
+        'import { openPage, explainNoise  as  e } from "../ui-dev/lib.mjs";',
     )
     for text in bad:
         assert allowance_problems(text, lib), text
@@ -1232,6 +1478,51 @@ def test_the_allowance_rule_finds_each_bad_form() -> None:
         )
         == []
     )
+
+
+def test_the_escape_rule_counts_each_form_and_lets_a_comment_and_a_pair_pass() -> None:
+    for text in (
+        'page.on("conso\\u006ce", handler);',
+        'route["fe\\u0074ch"]();',
+        'playwright.chromium["conn\\u0065ct"](url);',
+        'const name = "\\x63onsole";',
+        'const name = "cons\\u{6f}le";',
+        "const name = `cons\\u006fle`;",
+        "const re = /\\u0063onsole/;",
+        'const name = "con\\\nsole";',
+        'const name = "con\\\r\nsole";',
+        'const name = "con\\\rsole";',
+        'const name = "con\\\u2028sole";',
+        'const name = "con\\\u2029sole";',
+        "o.connec\\u0074(1);",
+        'const name = "\\\\\\u0063onsole";',
+        # the hex digits of both cases
+        'const name = "\\x6f";',
+        'const name = "\\x6F";',
+        'const name = "\\uA000";',
+        'const name = "\\ua000";',
+    ):
+        assert escapes_in(text) == 1, text
+        for variant in _after_a_comment(text):
+            assert escapes_in(variant) == 1, variant
+        for variant in _inside_a_comment(text):
+            assert escapes_in(variant) == 0, variant
+    assert escapes_in('const both = "\\u0061\\x62";') == 2
+    for text in (
+        'const text = "a\\nb\\tc\\\\d\\0";',
+        'const text = "\\\\u0041 and \\\\x41";',
+        "const re = /\\d+\\s\\/x/;",
+        'const text = "unicode and hex";',
+        "const re = /\\x6z/;",
+        "const re = /\\uxyz/;",
+        "// o.connec\\u0074(1)",
+        "/* \\x63onsole */",
+        'const url = "https://example.test/x"; // "\\u0063onsole"',
+    ):
+        assert escapes_in(text) == 0, text
+    # the one that closes a pair of backslashes does not open a new one
+    assert escapes_in(r'x = "\\\\u0041";') == 0
+    assert escapes_in(r'x = "\\\\\u0041";') == 1
 
 
 def test_the_request_rule_wants_the_line_start_one_route_and_the_end() -> None:
@@ -1377,6 +1668,187 @@ STRIPPER_SAMPLES = (
     ("// only", ["// only"]),
     ("/* never closed\nrun();", ["/* never closed\nrun();"]),
     ("a(); // b\nc(); // d\ne(); /* f */", ["// b", "// d", "/* f */"]),
+    # a `/` after the `/` that divides starts a regular expression, and so does a `/` after `default`
+    ("const a = b / /'/.source; // c", ["// c"]),
+    ("const a = b / /\\/\\//.source; run(); // c", ["// c"]),
+    ("export default /'/.test(s); // c", ["// c"]),
+    # `+ +` is two unary operators before a regular expression; `n ++` and `n --` end a value, so a `/` divides
+    ("const a = b + +/'/.source; // c", ["// c"]),
+    ("const a = b - -/'/.source; // c", ["// c"]),
+    ("const a = n ++ / 2; // it's c", ["// it's c"]),
+    ("const a = n -- / 2; // it's c", ["// it's c"]),
+    # `of` is a keyword in a `for` head, after what is iterated over; anywhere else it is a name and a `/` divides
+    ("for (const k of /'/g.exec(s)) ; // c", ["// c"]),
+    ("const q = of / 2; // it's c", ["// it's c"]),
+    ("const q = x.of / 2; // it's c", ["// it's c"]),
+    ("for (const k of of / 2) ; // it's c", ["// it's c"]),
+    ("for (let i = of / 2; i < 3; i++) ; // it's c", ["// it's c"]),
+    ("for (of of /'/) ; // c", ["// c"]),
+    ("async function h() {\n  for await (const k of /'/g.exec(s)) ; // c\n}", ["// c"]),
+    ("async function h() {\n  for await (const k of b) /'/.test(s); // c\n}", ["// c"]),
+    # the `}` of an object literal, a function expression or a class expression ends a value: a `/` divides
+    ("const q = {} / 2; // it's c", ["// it's c"]),
+    ("const q = { a: {} } / 2; // it's c", ["// it's c"]),
+    ("const q = a ? {} : {} / 2; // it's c", ["// it's c"]),
+    ("const q = a ?.5 : {} / 2; // it's c", ["// it's c"]),
+    ("const q = { m() {} } / 2; // it's c", ["// it's c"]),
+    ("const q = { get a() { return 1; } } / 2; // it's c", ["// it's c"]),
+    ("const f = function () {} / 2; // it's c", ["// it's c"]),
+    ("const f = function g() {} / 2; // it's c", ["// it's c"]),
+    ("const f = function* g() {} / 2; // it's c", ["// it's c"]),
+    ("const f = function* () {} / 2; // it's c", ["// it's c"]),
+    ("const f = async function () {} / 2; // it's c", ["// it's c"]),
+    ("const f = function ({ a }) {} / 2; // it's c", ["// it's c"]),
+    ("const f = function (a = {}) {} / 2; // it's c", ["// it's c"]),
+    ("const K = class {} / 2; // it's c", ["// it's c"]),
+    ("const K = class A extends B {} / 2; // it's c", ["// it's c"]),
+    ("const K = class extends (a ? b : c) {} / 2; // it's c", ["// it's c"]),
+    ("const K = class extends a.b {} / 2; // it's c", ["// it's c"]),
+    # a function is an expression after these words too
+    ("const g = () => { return function () {} / 2; }; // it's c", ["// it's c"]),
+    ("const g = typeof function () {} / 2; // it's c", ["// it's c"]),
+    ("const g = void function () {} / 2; // it's c", ["// it's c"]),
+    ("const g = delete function () {} / 2; // it's c", ["// it's c"]),
+    ("const g = 1 in function () {} / 2; // it's c", ["// it's c"]),
+    ("const g = a instanceof function () {} / 2; // it's c", ["// it's c"]),
+    ("const g = new function () {} / 2; // it's c", ["// it's c"]),
+    ("function h() { throw function () {} / 2; } // it's c", ["// it's c"]),
+    ("async function h() { await function () {} / 2; } // it's c", ["// it's c"]),
+    ("function* h() { yield function () {} / 2; } // it's c", ["// it's c"]),
+    ("switch (a) { case function () {} / 2: break; } // it's c", ["// it's c"]),
+    # the same inside a `${ }`, and after the `of` of a `for` head
+    ("const u = `${ {} / 2 }`; // it's c", ["// it's c"]),
+    ("const u = `${ function () {} / 2 }`; // it's c", ["// it's c"]),
+    ("for (const k of {} / 2) ; // it's c", ["// it's c"]),
+    ("for (const k of function () {} / 2) ; // it's c", ["// it's c"]),
+    ("export default {} / 2; // it's c", ["// it's c"]),
+    # the `}` of a block, a function declaration or a class declaration ends a statement: a `/` starts a regular expression
+    ("{}\n/'/.test(s); // c", ["// c"]),
+    ("function f() {}\n/'/.test(s); // c", ["// c"]),
+    ("function f({ a }) {}\n/'/.test(s); // c", ["// c"]),
+    ("function* f() {}\n/'/.test(s); // c", ["// c"]),
+    ("class K {}\n/'/.test(s); // c", ["// c"]),
+    ("class K { m() {} }\n/'/.test(s); // c", ["// c"]),
+    ("async function f() {}\n/'/.test(s); // c", ["// c"]),
+    ("export default function () {}\n/'/.test(s); // c", ["// c"]),
+    ("export default function* () {}\n/'/.test(s); // c", ["// c"]),
+    ("export default class {}\n/'/.test(s); // c", ["// c"]),
+    ("export default async function () {}\n/'/.test(s); // c", ["// c"]),
+    ("const f = () => {}\n/'/.test(s); // c", ["// c"]),
+    ("const f = async (a) => {}\n/'/.test(s); // c", ["// c"]),
+    ("if (a) b(); else {}\n/'/.test(s); // c", ["// c"]),
+    ("try {} finally {}\n/'/.test(s); // c", ["// c"]),
+    ("try {} catch (e) {}\n/'/.test(s); // c", ["// c"]),
+    ("do {} while (a)\n/'/.test(s); // c", ["// c"]),
+    ("lab: {}\n/'/.test(s); // c", ["// c"]),
+    ("switch (a) {\ncase 1: {}\n/'/.test(s);\n} // c", ["// c"]),
+    # a label, a `case`, `??`, `?.`, a property that is called `in`, `default`, `async` or `class` do not make an expression
+    ("const q = { a: 1, class: 2 };\n{}\n/'/.test(s); // c", ["// c"]),
+    ("const q = a ?? b; lab: {}\n/'/.test(s); // c", ["// c"]),
+    ("const q = a?.b; lab: {}\n/'/.test(s); // c", ["// c"]),
+    ("const q = a.in\n{}\n/'/.test(s); // c", ["// c"]),
+    ("const q = a.in\nfunction f() {}\n/'/.test(s); // c", ["// c"]),
+    ("const q = a.default\nfunction f() {}\n/'/.test(s); // c", ["// c"]),
+    ("const q = a.async\nfunction f() {}\n/'/.test(s); // c", ["// c"]),
+    ("const q = a.class\n{}\n/'/.test(s); // c", ["// c"]),
+    ("for (const k of b) {}\n/'/.test(s); // c", ["// c"]),
+    ("for (const { a } of b) {}\n/'/.test(s); // c", ["// c"]),
+    # a `/` at the start of the text or of a `${ }`, and after each word that starts an expression, starts a
+    # regular expression
+    ("/'/.test(s); // c", ["// c"]),
+    ("const u = `${ /'/.test(s) }`; // c", ["// c"]),
+    ("switch (a) { case /'/.test(s): break; } // c", ["// c"]),
+    ("const q = a in /'/.source; // c", ["// c"]),
+    ("delete /'/.x; // c", ["// c"]),
+    ("void /'/.test(s); // c", ["// c"]),
+    ("function h() { throw /'/.source; } // c", ["// c"]),
+    ("const q = new /'/.constructor(); // c", ["// c"]),
+    ("if (a) b(); else /'/.test(s); // c", ["// c"]),
+    ("do /'/.test(s); while (a) // c", ["// c"]),
+    ("function* h() { yield /'/.source; } // c", ["// c"]),
+    ("async function h() { await /'/.source; } // c", ["// c"]),
+    ("const q = a instanceof /'/.constructor; // c", ["// c"]),
+    # a `function` or a `class` after a `)` and a line break is a declaration, and so is a function after a `case`
+    ("foo()\nfunction f() {}\n/'/.test(s); // c", ["// c"]),
+    ("foo()\nclass K {}\n/'/.test(s); // c", ["// c"]),
+    # the value of a key is an expression; a `{` after `return` is an object literal; after `;` or `{` it is a block
+    ("const q = { a: function () {} / 2 }; // it's c", ["// it's c"]),
+    ("switch (a) {\ncase 1: function f() {}\n/'/.test(s);\n} // c", ["// c"]),
+    ("switch (a) { case 1: function f() {}\n/'/.test(s); // c\n}", ["// c"]),
+    ("const g = () => { return {} / 2; }; // it's c", ["// it's c"]),
+    ("const x = 1;\n{}\n/'/.test(s); // c", ["// c"]),
+    ("{\n{}\n/'/.test(s);\n} // c", ["// c"]),
+    # `of` is a name after a `.` and after a value that no `for` head iterates over; after `)` a `/` divides
+    ("for (const k of x.of / 2) ; // it's c", ["// it's c"]),
+    ("a\nof / 2; // it's c", ["// it's c"]),
+    ("for (const k of (b) / 2) ; // it's c", ["// it's c"]),
+    ("for (let i = a.of / 2; i < 1; i++) { break; } // it's c", ["// it's c"]),
+    # a class expression in parentheses, a class and a block at one depth, an object in a conditional, a function
+    # expression before a block, a `class` that is no keyword
+    ("const K = (class {} / 2); // it's c", ["// it's c"]),
+    ("f(class {} / 2); // it's c", ["// it's c"]),
+    ("const K = class {};\n{}\n/'/.test(s); // c", ["// c"]),
+    ("const q = a ? { k: 1 } : {} / 2; // it's c", ["// it's c"]),
+    ("const f = function () {};\nif (a) {}\n/'/.test(s); // c", ["// c"]),
+    ('import { a, class as c } from "m";\n{}\n/\'/.test(s); // c', ["// c"]),
+    ("const x = 1;\nexport { x as class };\n{}\n/'/.test(s); // c", ["// c"]),
+    ("const q = (class { m() {} }) / 2; // it's c", ["// it's c"]),
+    ("const q = { class() {} } / 2; // it's c", ["// it's c"]),
+    # the object after `return` in a method of a class, and the object that is the value of a key called `class`
+    ("class A { m() { return { a: 1 } / 2; } } // it's c", ["// it's c"]),
+    ("const o = { class: { a: 1 } / 2 }; // it's c", ["// it's c"]),
+    # a property called `class` is no class: the `{` after it holds an object, and a `/` after that `}` divides
+    ("x.class; const q = { a: 1 } / 2; // it's c", ["// it's c"]),
+    ("x?.class; const q = { a: 1 } / 2; // it's c", ["// it's c"]),
+    # a `/` after each character that allows a regular expression starts one: ( [ , = : ? ! & | { ; + - * % < > ~ ^
+    ("f(/'/.source); // c", ["// c"]),
+    ("const q = [/'/, 1]; // c", ["// c"]),
+    ("f(a, /'/.source); // c", ["// c"]),
+    ("const q = /'/.source; // c", ["// c"]),
+    ("const q = a ? 1 : /'/.source; // c", ["// c"]),
+    ("const q = a ? /'/.source : 1; // c", ["// c"]),
+    ("const q = !/'/.test(s); // c", ["// c"]),
+    ("const q = a && /'/.test(s); // c", ["// c"]),
+    ("const q = a || /'/.test(s); // c", ["// c"]),
+    ("const q = a & /'/.source; // c", ["// c"]),
+    ("const q = a | /'/.source; // c", ["// c"]),
+    ("const q = a ?? /'/.source; // c", ["// c"]),
+    ("{ /'/.test(s); } // c", ["// c"]),
+    ("a(); /'/.test(s); // c", ["// c"]),
+    ("const q = 1 + /'/.source; // c", ["// c"]),
+    ("const q = 1 - /'/.source; // c", ["// c"]),
+    ("const q = 2 * /'/.source; // c", ["// c"]),
+    ("const q = 2 % /'/.source; // c", ["// c"]),
+    ("const q = 1 < /'/.source; // c", ["// c"]),
+    ("const q = 1 > /'/.source; // c", ["// c"]),
+    ("const q = ~/'/.source; // c", ["// c"]),
+    ("const q = 1 ^ /'/.source; // c", ["// c"]),
+    # a function declaration after `;`, `{`, `}` or another declaration is a statement, and a regular expression
+    # may follow its `}`
+    ("a(); function f() {} /'/.test(s); // c", ["// c"]),
+    ("{ function f() {} /'/.test(s); } // c", ["// c"]),
+    ("{} function f() {} /'/.test(s); // c", ["// c"]),
+    ("function f() {}\nfunction g() {}\n/'/.test(s); // c", ["// c"]),
+    # a name that contains a keyword is a name
+    ("const q = x_if(b) / 2; // it's c", ["// it's c"]),
+    ("const q = a$return / 2; // it's c", ["// it's c"]),
+    # an `of` in parentheses that no `for` head owns is a name, and a `for` head inside a call is a head
+    ("foo(function () { a\nof / 2; }); // it's c", ["// it's c"]),
+    ("foo(function () { for (const k of /'/g.exec(s)) ; }); // c", ["// c"]),
+    # a class that extends a call with an object in it, and a label after a conditional
+    ("const K = class extends f({}) {} / 2; // it's c", ["// it's c"]),
+    ("const q = a ? b : c;\nlab: {}\n/'/.test(s); // c", ["// c"]),
+    # a function after a name on a line of its own, names with _ and $, `>` before an object
+    ("a\nfunction f() {}\n/'/.test(s); // c", ["// c"]),
+    ("const q = _if(b) / 2; // it's c", ["// it's c"]),
+    ("const q = $if(b) / 2; // it's c", ["// it's c"]),
+    ("const q = 1 > {} / 2; // it's c", ["// it's c"]),
+    # a closer with nothing open, and a regular expression that the line does not close: no JavaScript, and the scan
+    # goes on after them
+    ("} // c", ["// c"]),
+    (") // c", ["// c"]),
+    ("} a ? b : c; // c", ["// c"]),
+    ("const r = /abc\nrun(); // c", ["// c"]),
 )
 
 
@@ -1392,13 +1864,38 @@ def _blanked(text: str, comments: list[str]) -> str:
     return "".join(out)
 
 
-# The samples that no parser reads: a string that the line does not close, and a comment that never closes. The stripper
-# must not let one broken line swallow what follows, so these two stay samples, and the test below names them.
-NOT_JAVASCRIPT = ('const s = "abc\nrun(); // c', "/* never closed\nrun();")
-# JavaScript that acorn 8.17 does not parse: after `?.` it reads a keyword such as `typeof` as an operator, so the `/`
-# that follows starts a regular expression to it. V8 divides (`node -e "const x = {typeof: 8}; console.log(x?.typeof / 2)"`
-# prints 4), and so does the stripper.
-ACORN_CANNOT_PARSE = ("const a = x?.typeof / 2; // it's c",)
+# The samples that no parser reads: a string or a regular expression that the line does not close, a comment that
+# never closes, and a closer with nothing open. The stripper must not let one broken line swallow what follows, and
+# must not fail on a closer without its opener, so these stay samples, and the test below names them.
+NOT_JAVASCRIPT = (
+    'const s = "abc\nrun(); // c',
+    "/* never closed\nrun();",
+    "} // c",
+    ") // c",
+    "} a ? b : c; // c",
+    "const r = /abc\nrun(); // c",
+)
+# JavaScript that acorn 8.17 does not parse and V8 does. After `?.` acorn reads a keyword such as `typeof` as an
+# operator. After `of`, `await` and `yield`, and after the `async function` of an expression, it reads the `}` of a
+# function expression as the end of a block. It reads an `of` that follows a value as a keyword, also outside a `for`
+# head (`a` and `of / 2` on two lines). The `/` that follows starts a regular expression to it. V8 divides in each
+# (the test below has V8 compile every one of them), and so does the stripper.
+ACORN_CANNOT_PARSE = (
+    "const a = x?.typeof / 2; // it's c",
+    "const f = async function () {} / 2; // it's c",
+    "async function h() { await function () {} / 2; } // it's c",
+    "function* h() { yield function () {} / 2; } // it's c",
+    "for (const k of function () {} / 2) ; // it's c",
+    "a\nof / 2; // it's c",
+    "foo(function () { a\nof / 2; }); // it's c",
+)
+
+
+# What the stripper gets wrong on purpose, because the fix is more code than the form is worth: a regular expression right
+# after a prefix `++` or `--`. The characters `++` end a value when they follow one (`n++ / 2`) and do not when they
+# come first (`++/a/.lastIndex`), and the stripper reads both as the first. The test below pins the error, so a fix that
+# makes it go away has to remove the limit from this list and from the README.
+STRIPPER_LIMITS = ("++/'/.lastIndex; // c", "-- /'/.lastIndex; // c")
 
 
 def test_the_comment_stripper_blanks_comments_and_keeps_everything_else() -> None:
@@ -1508,8 +2005,8 @@ def test_the_samples_of_the_stripper_say_what_a_real_parser_reads(
 ) -> None:
     """The samples are the tests of the stripper, so a wrong sample would pin a wrong stripper. Each sample that is
     JavaScript must have exactly the comments that its list names, as acorn reads them. The samples that acorn does
-    not read are named (two are not JavaScript, one is a form that acorn gets wrong), so a parser option that
-    drops more of them fails here."""
+    not read are named (six are not JavaScript, the others are forms that acorn gets wrong and V8 takes, see the
+    next test), so a parser option that drops more of them fails here."""
     texts = {str(index): text for index, (text, _) in enumerate(STRIPPER_SAMPLES)}
     theirs = _acorn_blanked(tmp_path, texts)
     unparsed = []
@@ -1520,6 +2017,47 @@ def test_the_samples_of_the_stripper_say_what_a_real_parser_reads(
             continue
         assert read == _blanked(text, comments), (text, read, comments)
     assert sorted(unparsed) == sorted(NOT_JAVASCRIPT + ACORN_CANNOT_PARSE), unparsed
+
+
+def test_the_known_limits_of_the_stripper_are_still_limits(tmp_path: Path) -> None:
+    """Each limit is JavaScript that a parser reads, and the stripper reads it differently. A limit that
+    the stripper has overcome is a line to take out of `STRIPPER_LIMITS` and of the README."""
+    theirs = _acorn_blanked(
+        tmp_path, {str(index): text for index, text in enumerate(STRIPPER_LIMITS)}
+    )
+    for index, text in enumerate(STRIPPER_LIMITS):
+        read = theirs[str(index)]
+        assert read is not None, text
+        assert read == _blanked(text, ["// c"]), text
+        assert strip_comments(text) != read, text
+
+
+def test_the_samples_that_acorn_cannot_parse_are_scripts_to_v8(tmp_path: Path) -> None:
+    """The stripper follows V8 where acorn is wrong, so V8 has to take each of those samples. Each ends in a comment
+    that holds a quote: if the `/` in it started a regular expression, the text would not compile, so a sample that
+    compiles is a sample in which the `/` divides. `vm.Script` compiles and does not run. The last text is a control:
+    it is no script, so a check that takes every text fails on it."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not there")
+    items = tmp_path / "items.json"
+    control = "const a = ; // it's c"
+    items.write_text(json.dumps([*ACORN_CANNOT_PARSE, control]), encoding="utf-8")
+    program = (
+        "const vm = require('node:vm'); const fs = require('node:fs');"
+        "const texts = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));"
+        "process.stdout.write(JSON.stringify(texts.map((text) => {"
+        "try { new vm.Script(text); return true; } catch (error) { return false; } })));"
+    )
+    done = subprocess.run(
+        [node, "-e", program, str(items)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr[-2000:]
+    assert json.loads(done.stdout) == [*[True] * len(ACORN_CANNOT_PARSE), False]
 
 
 # ---- the README ---------------------------------------------------------------------------------

@@ -1,0 +1,42 @@
+Prediction for run 3 of the soak, written before it starts (2026-12-06 20:00:25 CST).
+
+What run 3 is
+  A soak of 30 minutes of load and 2 minutes of cool-down, with the same driver as run 2 (soak.py) and the same binary.
+  Beside it, a sampler (dip-probe.py, version 2) reads the RSS every second, and reads `footprint -p` every 15 s and at
+  every move of the RSS by 4 MB or more. It writes the dirty memory of the categories "Malloc Large" and "Malloc Small"
+  and the sum of all dirty memory into a table.
+
+Why
+  The RSS of runs 1 and 2 jumps up and down by about 8 MB. The 6 minute probe (probe3) showed what that is: the
+  "Malloc Large" category holds one block of 8272 KB in the high state and 176 KB in the dip state, and the sum of the
+  dirty memory moves by the same amount. A page that is sent with "Accept-Encoding: br" is compressed on the fly with
+  the brotli encoder (quality 4, window 4 MiB), and a paced test (br-probe) showed that this is the only request that
+  makes the block appear. So a dip is not a change of use. It also means the RSS is a poor figure for a leak when it is
+  read at single points, and that the dirty memory without the block is the better one.
+
+The two readings that run 3 decides between
+  A. The memory is bounded. The only things that come and go are the 8 MiB block of the encoder, and a few one-time steps
+     of the allocator.
+  B. Something grows with the work. Then the dirty memory without the block climbs with the number of tasks, streams
+     and requests.
+
+Let D(t) be the sum of the dirty memory minus "Malloc Large", from the periodic reads (every 15 s), and let the "high
+of a bin" be the highest D in a bin of 5 minutes. Minutes count from the start of the load.
+
+What A predicts
+  1. "Malloc Large" takes two kinds of value only: under 1 MB (no block) and between 8 MB and 8.5 MB (one block). It is
+     never above 8.5 MB, because one page request comes about every 2 s and an encode takes milliseconds.
+  2. The highest D of minutes 20 to 30 is at most 1024 KB above the highest D of minutes 2 to 20.
+  3. The least-squares slope of D over minutes 10 to 30 is under 100 KB/min.
+  4. The rules of the driver pass as they did in run 2: the RSS slope under 100 KB/min, and the highest RSS of the last
+     third (minutes 20 to 30) at most 3 MB above the highest before it. I make no prediction for the rule on the RSS after
+     the cool-down against the RSS at the end of the load (at most 1.1 times). It compares two single samples, and a
+     dip is 8 MB, which is more than its margin of 10 percent.
+
+What B predicts
+  The highest D of minutes 20 to 30 is 1024 KB or more above the highest D of minutes 2 to 20, and the slope of D over
+  minutes 10 to 30 is 100 KB/min or more.
+
+What I will do with the result
+  If A holds, the soak evidence says "bounded" with a second figure, and the 8 MB steps are explained. If B holds, I
+  stop the record, find what grows (the categories of footprint show where), and fix it before anything else.

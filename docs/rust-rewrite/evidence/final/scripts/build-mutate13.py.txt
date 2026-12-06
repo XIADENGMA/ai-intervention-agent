@@ -1,0 +1,120 @@
+# original first line: #!/usr/bin/env python3
+"""Build mutate13.py from mutate12.py and mutants13-block.txt (round 12: the stripper after its rewrite)."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+old = Path("/private/tmp/k02/mutate12.py").read_text(encoding="utf-8")
+block = Path("/private/tmp/k02/mutants13-block.txt").read_text(encoding="utf-8")
+
+marker = "    # ---- round 11: the comment stripper\n"
+if old.count(marker) != 1:
+    sys.exit("marker not found exactly once")
+head, rest = old.split(marker, 1)
+closing = "\n]\n"
+if rest.count(closing) != 1:
+    sys.exit("the closing of MUTATIONS not found exactly once")
+_, tail = rest.split(closing, 1)
+
+# docstring
+head = head.replace(
+    '''"""Mutation proof of tests/test_browser_scripts_firefox.py, round 11 (the comment stripper, the rules that read the
+code after it, the launch rule, and everything that the rounds before had).
+
+usage: mutate12.py <worktree> <out-file> [--last N]
+''',
+    '''"""Mutation proof of tests/test_browser_scripts_firefox.py, round 12 (the comment stripper after its rewrite, by what
+each line of it decides; the rules that read the code after it; the launch, loader and escape rules; the paste
+window; the V8 control; and everything that the rounds before had).
+
+usage: mutate13.py <worktree> <out-file> [--last N] [--check]
+
+--check applies every change to the copy and says whether the text to change is there; it runs no test.
+''',
+)
+assert "mutate13.py" in head
+head = head.replace('root = Path("/private/tmp/mut-tree-12")', 'root = Path("/private/tmp/mut-tree-13")')
+head = head.replace('f"mut-tree-12-{int(time.time())}"', 'f"mut-tree-13-{int(time.time())}"')
+assert "mut-tree-13" in head and "mut-tree-12" not in head
+
+# names of the tests that the new mutants must fail
+head = head.replace(
+    'SAMPLES = "test_the_samples_of_the_stripper_say_what_a_real_parser_reads"\n',
+    'SAMPLES = "test_the_samples_of_the_stripper_say_what_a_real_parser_reads"\n'
+    'LIMITS = "test_the_known_limits_of_the_stripper_are_still_limits"\n'
+    'V8 = "test_the_samples_that_acorn_cannot_parse_are_scripts_to_v8"\n'
+    'ESC_RULE = "test_the_escape_rule_counts_each_form_and_lets_a_comment_and_a_pair_pass"\n'
+    'ESC_LIST = "test_every_escape_of_a_script_is_listed"\n',
+)
+assert "ESC_LIST" in head
+
+# short names and the helper that takes one word out of a set
+head = head.replace(
+    "TESTFILE = \"tests/test_browser_scripts_firefox.py\"\n",
+    "TESTFILE = \"tests/test_browser_scripts_firefox.py\"\nT = TESTFILE\nST = STRIPPER\n",
+)
+assert "ST = STRIPPER" in head
+helper = '''
+
+def drop_from_set(name: str, word: str):
+    """Take the line of one word out of the frozenset `name` of the test file."""
+
+    def change(t: str) -> str:
+        start = t.index(f"{name} = frozenset(")
+        end = t.index("\\n)\\n", start)
+        line = f'        "{word}",\\n'
+        block = t[start:end]
+        if line not in block:
+            raise SystemExit(f"{word} is not in {name}")
+        return t[:start] + block.replace(line, "", 1) + t[end:]
+
+    return change
+
+'''
+anchor = "\n\nS3 = \"tools/browser/s3_tabs.mjs\"\n"
+assert head.count(anchor) == 1
+head = head.replace(anchor, helper + anchor[1:])
+
+generated = '''
+CHARS = "(,=:[!&|?{};+-*/%<>~^"
+WORDS_AFTER = ["return", "typeof", "case", "in", "delete", "void", "throw", "new", "else", "do", "yield", "await", "instanceof", "default"]
+WORDS_EXPRESSION = ["return", "typeof", "case", "in", "delete", "void", "throw", "new", "yield", "await", "instanceof"]
+CHARS_OLD = '_REGEX_AFTER_CHARS = frozenset("' + CHARS + '")'
+for char in CHARS:
+    chars_new = '_REGEX_AFTER_CHARS = frozenset("' + CHARS.replace(char, "", 1) + '")'
+    MUTATIONS.append(("the stripper reads a slash after " + char + " as a division", T, swap(CHARS_OLD, chars_new), ST))
+for word in WORDS_AFTER:
+    MUTATIONS.append(("the stripper reads a slash after " + word + " as a division", T, drop_from_set("_REGEX_AFTER_WORDS", word), ST))
+for word in WORDS_EXPRESSION:
+    MUTATIONS.append(("a function and a { after " + word + " are an expression", T, drop_from_set("_EXPRESSION_WORDS", word), ST))
+for char in "{};":
+    starts_new = '_STATEMENT_STARTS = frozenset("' + "{};".replace(char, "", 1) + '")'
+    MUTATIONS.append((char + " no longer starts a statement", T, swap('_STATEMENT_STARTS = frozenset("{};")', starts_new), ST))
+'''
+
+check = '''
+if "--check" in sys.argv:  # only whether the text to change is there
+    problems = 0
+    for name, rel, change, expect in MUTATIONS:
+        text = (root / rel).read_text(encoding="utf-8")
+        try:
+            mutated = change(text)
+        except SystemExit as error:
+            print("TEXT NOT THERE:", name, "|", error)
+            problems += 1
+            continue
+        if mutated == text:
+            print("DOES NOT CHANGE:", name)
+            problems += 1
+    print(f"{len(MUTATIONS)} mutations, {problems} problems")
+    sys.exit(1 if problems else 0)
+'''
+
+tail_marker = 'if "--last" in sys.argv:'
+assert tail.count(tail_marker) == 1
+pre, post = tail.split(tail_marker, 1)
+new = head + block + "]\n" + generated + pre + check + "\n" + tail_marker + post
+Path("/private/tmp/k02/mutate13.py").write_text(new, encoding="utf-8")
+print("written", len(new.splitlines()), "lines")

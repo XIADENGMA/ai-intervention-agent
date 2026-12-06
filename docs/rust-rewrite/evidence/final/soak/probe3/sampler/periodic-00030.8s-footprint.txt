@@ -1,0 +1,38 @@
+rss 32512 KB
+======================================================================
+ai-intervention-agent [39128]: 64-bit    Footprint: 18 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+8272 KB        0 B          0 B          1    Malloc Large
+5808 KB        0 B      1712 KB          7    Malloc Small
+1808 KB        0 B          0 B         36    Stack
+ 624 KB        0 B        16 KB          9    Malloc Metadata
+ 592 KB        0 B          0 B        398    __DATA_CONST
+ 363 KB        0 B          0 B        401    __DATA_DIRTY
+ 336 KB        0 B          0 B          1    page table
+ 176 KB        0 B          0 B          1    Malloc Tiny
+ 144 KB        0 B          0 B        369    __DATA
+  48 KB        0 B          0 B         41    Untagged
+  48 KB        0 B          0 B          4    __TPRO_CONST
+  48 KB        0 B          0 B       1271    unused dyld shared cache area
+  36 KB        0 B          0 B          1    __OBJC_RW
+  32 KB        0 B          0 B          1    Malloc Nano
+  16 KB        0 B          0 B          1    Deferred Reclaim
+  16 KB        0 B          0 B          1    OS Alloc Once
+  16 KB        0 B          0 B          1    Activity Tracing
+ 2088 B        0 B          0 B        176    __AUTH
+    0 B    7632 KB          0 B        472    __TEXT
+    0 B      32 KB          0 B          2    __LINKEDIT
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B        400    __AUTH_CONST
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          1    __OBJC_RO
+    0 B        0 B          0 B          1    mapped file
+    ---        ---          ---        ---    ---
+  18 MB    7664 KB      1728 KB       3600    TOTAL
+
+Auxiliary data:
+    phys_footprint: 18 MB
+    phys_footprint_peak: 19 MB

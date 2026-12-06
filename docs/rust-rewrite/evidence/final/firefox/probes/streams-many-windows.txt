@@ -1,0 +1,25 @@
+Windows of the three streams-many runs of round 11, and the host events inside them.
+Made by evidence/final/scripts/mk-streams-windows.py.txt from probes/streams-many-<engine>.out.txt and probes/streams-many-host-events.txt.
+The run script is evidence/final/scripts/run-streams12.sh.txt: it starts the three probes at the same time, 20 Rust pages each, 35 minutes, and `log stream` on configd with the predicate of netchange-host-log.txt.
+Each output starts with `start <date>` and ends with `end <date>`, written by `date`. The seconds in the lines between them count from the start of the probe, which is about 0.5 s after the `start` line.
+
+| engine | start | end | run (s) | streams at the end | pages with an interruption line | streams that the browser ended |
+| --- | --- | --- | --- | --- | --- | --- |
+| firefox | 2026-12-06 18:18:01 | 2026-12-06 18:53:11 | 2,109.3 | streams 20, open 20, ended 0 | 0 of 20 | 0 of 20 |
+| chromium | 2026-12-06 18:18:01 | 2026-12-06 18:53:06 | 2,104.7 | streams 20, open 20, ended 0 | 0 of 20 | 0 of 20 |
+| webkit | 2026-12-06 18:18:01 | 2026-12-06 18:53:09 | 2,107.9 | streams 20, open 20, ended 0 | 0 of 20 | 0 of 20 |
+
+Host events recorded from the first start (18:18:01) to the last end (18:53:11): 4 lines.
+  2026-12-06 18:38:32.630 Df configd[559:666ecc5] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+  2026-12-06 18:38:32.719 Df configd[559:666ecc5] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+  2026-12-06 18:38:32.764 Df configd[559:666ecc6] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+  2026-12-06 18:38:32.933 Df configd[559:666ef0d] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572
+
+firefox: 4 host event lines inside the window, the first at 18:38:32, 1,231 s after the start of the run and 878 s before its end. Samples (every 60 s) after the first event: 15, of which 15 show 20 open and 0 ended.
+  last sample before it: 1,208.9 s, streams 20, open 20, ended 0; first sample after it: 1,269.0 s, streams 20, open 20, ended 0.
+chromium: 4 host event lines inside the window, the first at 18:38:32, 1,231 s after the start of the run and 874 s before its end. Samples (every 60 s) after the first event: 15, of which 15 show 20 open and 0 ended.
+  last sample before it: 1,204.4 s, streams 20, open 20, ended 0; first sample after it: 1,264.4 s, streams 20, open 20, ended 0.
+webkit: 4 host event lines inside the window, the first at 18:38:32, 1,231 s after the start of the run and 877 s before its end. Samples (every 60 s) after the first event: 15, of which 15 show 20 open and 0 ended.
+  last sample before it: 1,207.6 s, streams 20, open 20, ended 0; first sample after it: 1,267.6 s, streams 20, open 20, ended 0.
+
+Result: a network change of the host fell inside the window of each of the three runs. At the end of each run 20 of 20 streams were open, the browser ended none of them and no page wrote an interruption line. Every sample after the event shows 20 open and 0 ended.

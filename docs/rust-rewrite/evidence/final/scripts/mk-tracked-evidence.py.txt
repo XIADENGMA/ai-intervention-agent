@@ -1,0 +1,176 @@
+# original first line: #!/usr/bin/env python3
+"""Write evidence/final/firefox/tracked-check.txt and tracked-test-control.txt in the tree of the commit (everything staged).
+
+usage: mk-tracked-evidence.py <worktree>
+
+The script needs every new record staged (git add -A, and git add -f for a log), because the three tests of
+tests/test_rust_rewrite_evidence_is_tracked.py and tracked-check.py look at git. It runs controls that make each check fail
+on purpose and then pass again, and it moves every file that it made out of the tree (to /private/tmp/k02/ctl-moved).
+It writes the two evidence files, and it stops with exit 1 if a control does not behave as claimed.
+"""
+
+from __future__ import annotations
+
+import datetime
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(sys.argv[1]).resolve()
+PY = "/private/tmp/aiia-tools-venv/bin/python"
+MOVED = Path("/private/tmp/k02/ctl-moved")
+MOVED.mkdir(parents=True, exist_ok=True)
+FIREFOX = ROOT / "docs/rust-rewrite/evidence/final/firefox"
+CHECK = ROOT / "docs/rust-rewrite/evidence/final/scripts/tracked-check.py.txt"
+TEST = "tests/test_rust_rewrite_evidence_is_tracked.py"
+ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+out: list[str] = []
+problems: list[str] = []
+
+
+def run(cmd: list[str], cwd: Path = ROOT) -> tuple[int, str]:
+    done = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=ENV, check=False)
+    return done.returncode, (done.stdout + done.stderr).rstrip("\n")
+
+
+def pytest_run() -> tuple[int, str]:
+    return run([PY, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "--noconftest", "-o", "log_cli=false", TEST])
+
+
+def short(text: str, keep: int = 14) -> str:
+    "The failure part of a pytest output without the long lines."
+    lines = [line for line in text.splitlines() if line.strip()]
+    lines = [line[:230] for line in lines]
+    return "\n".join(lines[-keep:])
+
+
+def normalize(text: str) -> str:
+    """What the hooks trailing-whitespace and end-of-file-fixer of this repository make of a text file."""
+    body = "\n".join(line.rstrip(" \t") for line in text.split("\n"))
+    return body.rstrip("\n") + "\n" if body.strip("\n") else ""
+
+
+def expect(ok: bool, what: str) -> None:
+    if not ok:
+        problems.append(what)
+        out.append(f"!!! CONTROL BROKEN: {what}")
+
+
+def move_away(path: Path) -> None:
+    target = MOVED / f"{path.name}.{time.strftime('%H%M%S')}"
+    shutil.move(str(path), str(target))
+
+
+def staged_state() -> None:
+    _, status = run(["git", "status", "--short"])
+    loose = [line for line in status.splitlines() if line.startswith("??")]
+    if loose:
+        sys.exit("mk-tracked-evidence: untracked files exist, stage them first:\n" + "\n".join(loose))
+
+
+staged_state()
+now = datetime.datetime.now().astimezone()
+stamp = now.strftime("%Y-%m-%d %H:%M:%S (%Z)")
+
+# ---- the controls of the test file -----------------------------------------------------------------------------------------
+out.append("# controls for tests/test_rust_rewrite_evidence_is_tracked.py and for evidence/final/scripts/tracked-check.py.txt")
+out.append(f"# made on {stamp} by evidence/final/scripts/mk-tracked-evidence.py.txt, in the tree of the commit that holds this file (every record is staged)")
+out.append("# each control makes one check fail on purpose, shows its message, moves the file away (to /private/tmp), and shows that the check passes again")
+out.append("")
+
+out.append("## 1. a file that .gitignore hides")
+ignored = ROOT / "docs/rust-rewrite/zz-control.log"
+ignored.write_text("x\n")
+out.append("$ printf 'x\\n' > docs/rust-rewrite/zz-control.log   (the pattern *.log of .gitignore hides it)")
+_, ignore_line = run(["git", "check-ignore", "-v", "docs/rust-rewrite/zz-control.log"])
+out.append(ignore_line)
+code, text = pytest_run()
+out.append(f"$ pytest {TEST}\n{short(text)}\nexit {code}")
+expect(code == 1 and "hidden_by_gitignore" in text and "zz-control.log" in text, "the ignored file did not fail the first test")
+move_away(ignored)
+code, text = pytest_run()
+out.append(f"$ (the file is moved away)  pytest again\n{short(text, 3)}\nexit {code}")
+expect(code == 0, "the tests did not pass after the ignored file was moved away")
+out.append("")
+
+out.append("## 2. a file that is new and not ignored")
+loose = ROOT / "docs/rust-rewrite/zz-control-untracked.md"
+loose.write_text("x\n")
+out.append("$ printf 'x\\n' > docs/rust-rewrite/zz-control-untracked.md   (not ignored; git status shows it as ??)")
+_, status = run(["git", "status", "--short", "--", "docs/rust-rewrite/zz-control-untracked.md"])
+out.append(status)
+code, text = pytest_run()
+out.append(f"$ pytest {TEST}\n{short(text)}\nexit {code}")
+expect(code == 1 and "untracked" in text and "zz-control-untracked.md" in text, "the untracked file did not fail the second test")
+# keep the file for control 5 and move it away after that
+
+out.append("")
+out.append("## 3. a text names a path that exists nowhere")
+work = MOVED / "texts"
+work.mkdir(exist_ok=True)
+missing_text = work / "names-a-missing-path.md"
+missing_text.write_text("A record that exists nowhere: `definitely-missing-12345.log`.\n")
+code, text = run([PY, "-B", str(CHECK), str(ROOT), str(missing_text)])
+out.append(f"$ python tracked-check.py.txt <worktree> names-a-missing-path.md   (the text holds `definitely-missing-12345.log`)\n{text}\nexit {code}")
+expect(code == 1 and "NAMED, NOT IN GIT, NOT A LISTED NON-FILE  definitely-missing-12345.log" in text, "a missing path did not fail the check")
+out.append("")
+
+out.append("## 4. a text names a file that exists and is not tracked")
+named_text = work / "names-an-untracked-file.md"
+named_text.write_text("An untracked record: `docs/rust-rewrite/zz-control-untracked.md`.\n")
+code, text = run([PY, "-B", str(CHECK), str(ROOT), str(named_text)])
+out.append(f"$ python tracked-check.py.txt <worktree> names-an-untracked-file.md   (the file of control 2 is still there)\n{text}\nexit {code}")
+expect(code == 1 and "NOT TRACKED  docs/rust-rewrite/zz-control-untracked.md" in text, "an untracked file named by a text did not fail the check")
+move_away(loose)
+code, text = pytest_run()
+out.append(f"$ (the file of control 2 is moved away)  pytest again\n{short(text, 3)}\nexit {code}")
+expect(code == 0, "the tests did not pass after the untracked file was moved away")
+out.append("")
+
+out.append("## 5. a path in the folder above the Firefox folder (the finding F-tracked-2 of round 12)")
+parent_text = work / "names-a-script.md"
+parent_text.write_text("A script in the scripts folder: `scripts/firefox-round-xdiff2.py.txt`.\n")
+code, text = run([PY, "-B", str(CHECK), str(ROOT), str(parent_text)])
+out.append(f"$ python tracked-check.py.txt <worktree> names-a-script.md   (the text holds `scripts/firefox-round-xdiff2.py.txt`)\n{text}\nexit {code}")
+expect(code == 0 and re.search(r"checked 1 named paths that exist on the disk; 0 are not tracked; 0 names match", text) is not None, "the path of the scripts folder did not resolve")
+out.append("")
+
+out.append("## 6. an entry of NOT_FILES that no text names any more")
+stale_copy = work / "tracked-check-with-a-stale-entry.py"
+body = CHECK.read_text(encoding="utf-8")
+anchor = '    "zz-control.log": "a file that a control run made and removed, to show that git add -A skips a log",\n'
+assert body.count(anchor) == 1, "the NOT_FILES anchor moved in tracked-check.py.txt"
+stale_copy.write_text(body.replace(anchor, anchor + '    "no-text-names-this-12345.md": "a control entry that nothing names",\n'), encoding="utf-8")
+code, text = run([PY, "-B", str(stale_copy), str(ROOT)])
+out.append(f"$ python <tracked-check.py.txt with one more entry in NOT_FILES> <worktree>   (default mode: it reads the audit and the README)\n{text}\nexit {code}")
+expect(code == 1 and "STALE ENTRY OF NOT_FILES  no-text-names-this-12345.md" in text, "a stale entry did not fail the check")
+out.append("")
+(FIREFOX / "tracked-test-control.txt").write_text(normalize("\n".join(out) + "\n"), encoding="utf-8")
+
+# ---- the check on the real texts ---------------------------------------------------------------------------------------------
+run(["git", "add", "-A"])
+code, text = run([PY, "-B", str(CHECK), str(ROOT)])
+header = [
+    f"Made on {stamp} by evidence/final/scripts/tracked-check.py.txt, in the tree of the commit that holds this file (every record is staged).",
+    "The script reads docs/rust-rewrite/audit.md and docs/rust-rewrite/evidence/final/firefox/README.md. A backtick token that looks like a path counts.",
+    "Two things fail it (exit 1): a token that names a file or folder that exists on the disk and has no tracked file (`NOT TRACKED`), and a token that looks like a file and matches no tracked path and is not on the list of names that are no files (`NAMED, NOT IN GIT, NOT A LISTED NON-FILE`).",
+    "In this default mode an entry of that list that no text names fails too (`STALE ENTRY OF NOT_FILES`). The first version of this check printed such names as `informational` and exited 0.",
+    "Folders that a build or an install makes (node_modules, target, .venv, dist, build) are skipped on purpose.",
+    "The controls that make each of these fail on purpose are in tracked-test-control.txt.",
+    "",
+]
+(FIREFOX / "tracked-check.txt").write_text(normalize("\n".join(header) + text + f"\nexit {code}\n"), encoding="utf-8")
+expect(code == 0, "tracked-check.py on the real texts did not exit 0")
+
+run(["git", "add", "-A"])
+code2, text2 = pytest_run()
+expect(code2 == 0, "the three tests of the tracked file do not pass on the final tree")
+print("tracked check: exit", code, "| tests:", short(text2, 2).splitlines()[-1] if text2 else "")
+if problems:
+    print("PROBLEMS:", *problems, sep="\n  ")
+    sys.exit(1)
+print("controls ok; wrote tracked-check.txt and tracked-test-control.txt")

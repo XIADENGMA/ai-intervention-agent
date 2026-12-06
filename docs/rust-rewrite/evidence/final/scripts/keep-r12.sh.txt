@@ -1,0 +1,16 @@
+# original first line: #!/bin/zsh
+# usage: keep-r12.sh <worktree>
+# Keeps the scratch tooling of round 12 as .txt files in docs/rust-rewrite/evidence/final/scripts (keep-scripts.py does the copy).
+# It also keeps two scripts of round 11 that the streams evidence names and that the commit of round 11 left out.
+W=$1
+cd /private/tmp/k02 || exit 2
+args=()
+for n in mutate13.py build-mutate13.py check-samples-r12.py r12-facts.py decide-r12.py readme-r12-edit.py audit-round12-edit.py \
+  mk-tracked-evidence.py readme-r11-f3-edit.py mk-streams-windows.py run-streams12.sh keep-r12.sh \
+  mk-soak-evidence.py mk-fuzz-evidence.py mk-lexer-evidence.py fuzz-lexer.py lexer-compare.py lexer-corpus.py; do
+  [ -f "$n" ] || { echo "missing: $n"; exit 3; }
+  args+=("/private/tmp/k02/$n=$n.txt")
+done
+[ -f mutants13-block.txt ] || { echo "missing: mutants13-block.txt"; exit 3; }
+args+=("/private/tmp/k02/mutants13-block.txt=mutants13-block.txt")
+python3 -B /private/tmp/keep-scripts.py "$W" "${args[@]}"

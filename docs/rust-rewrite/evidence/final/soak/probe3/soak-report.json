@@ -1,0 +1,803 @@
+{
+ "binary": "/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent",
+ "port": 58934,
+ "minutes": 6.0,
+ "cool_minutes": 1.0,
+ "streams": 10,
+ "rules": {
+  "slope_kb_per_min_max": 100.0,
+  "hwm_growth_mb_max": 3.0,
+  "after_cool_vs_end_load_max": 1.1,
+  "growth_since_baseline_mb_max": 20.0,
+  "fds_extra_after_cool_max": 3,
+  "threads_extra_after_cool_max": 2,
+  "stall_seconds": 60.0
+ },
+ "counters": {
+  "stream.reader.connected": 10,
+  "stream.reader.bytes": 1225598,
+  "stream.churn.opened": 1217,
+  "static.200": 1471,
+  "static.bytes": 20883083,
+  "task.created": 292,
+  "task.answered": 292,
+  "task.answered.with_picture": 58,
+  "config.edits": 72
+ },
+ "first_errors": {},
+ "baseline_rss_kb": 32944.0,
+ "peak_rss_kb": 33040,
+ "end_load_rss_kb": 25072,
+ "end_cool_rss_kb": 25072,
+ "slope_second_half_kb_per_min": -708.0648063738957,
+ "slope_whole_load_kb_per_min": 366.83420533279434,
+ "hwm_growth_kb": 96,
+ "rss_max_kb_by_5_min": {
+  "0": 33040,
+  "5": 33040
+ },
+ "start": {
+  "t": 2.3,
+  "phase": "start",
+  "rss_kb": 15136,
+  "vsz_kb": 488839680,
+  "threads": 18,
+  "fds": 13,
+  "subscribers": 0,
+  "history_size": 0,
+  "emit_total": 0,
+  "heartbeat_total": 0,
+  "task_stats": {
+   "active": 0,
+   "completed": 0,
+   "max": 10,
+   "pending": 0,
+   "total": 0
+  },
+  "task_rows": 0
+ },
+ "end_load": {
+  "t": 366.4,
+  "phase": "load-end",
+  "rss_kb": 25072,
+  "vsz_kb": 488850368,
+  "threads": 19,
+  "fds": 23,
+  "subscribers": 10,
+  "history_size": 128,
+  "emit_total": 656,
+  "heartbeat_total": 0,
+  "task_stats": {
+   "active": 0,
+   "completed": 8,
+   "max": 10,
+   "pending": 0,
+   "total": 8
+  },
+  "task_rows": 8
+ },
+ "end_cool": {
+  "t": 426.9,
+  "phase": "cool-end",
+  "rss_kb": 25072,
+  "vsz_kb": 488850368,
+  "threads": 19,
+  "fds": 23,
+  "subscribers": 10,
+  "history_size": 128,
+  "emit_total": 656,
+  "heartbeat_total": 20,
+  "task_stats": {
+   "active": 0,
+   "completed": 0,
+   "max": 10,
+   "pending": 0,
+   "total": 0
+  },
+  "task_rows": 0
+ },
+ "cpu_time": "0:01.12",
+ "final_config": {
+  "config": {
+   "auto_request_permission": true,
+   "bark_action": "none",
+   "bark_call": false,
+   "bark_device_key": "",
+   "bark_enabled": false,
+   "bark_group": "",
+   "bark_icon": "",
+   "bark_image": "",
+   "bark_is_archive": "default",
+   "bark_level": "default",
+   "bark_markdown": false,
+   "bark_retract": false,
+   "bark_sound": "",
+   "bark_subtitle": "",
+   "bark_timeout": 10,
+   "bark_ttl": 0,
+   "bark_url": "",
+   "bark_url_template": "{base_url}/?task_id={task_id}",
+   "bark_volume": 5,
+   "debug": false,
+   "enabled": true,
+   "macos_native_enabled": true,
+   "mobile_optimized": true,
+   "mobile_vibrate": true,
+   "retry_count": 3,
+   "retry_delay": 2,
+   "sound_enabled": true,
+   "sound_file": "default",
+   "sound_mute": false,
+   "sound_volume": 80,
+   "system_enabled": false,
+   "web_enabled": true,
+   "web_icon": "default",
+   "web_timeout": 5000
+  },
+  "status": "success"
+ },
+ "final_task_count": 0,
+ "checks": [
+  {
+   "name": "the server ran to the end of the cool-down",
+   "pass": true,
+   "detail": "alive before SIGTERM: True"
+  },
+  {
+   "name": "the server stops on SIGTERM within 20 s with exit code 0",
+   "pass": true,
+   "detail": "exit 0 after 0.0 s"
+  },
+  {
+   "name": "no task step was refused",
+   "pass": true,
+   "detail": "created 292, answered 292 (58 with a picture), bad create 0, bad submit 0, errors 0, 429 on create 0, on submit 0"
+  },
+  {
+   "name": "every task that was created was answered",
+   "pass": true,
+   "detail": "292 created, 292 answered"
+  },
+  {
+   "name": "the stream churn had no bad answer or error",
+   "pass": true,
+   "detail": "opened 1217, 429 0, bad 0, errors 0"
+  },
+  {
+   "name": "the open streams were never closed by the server and never stalled",
+   "pass": true,
+   "detail": "connected 10 (wanted 10), bytes 1225598, heartbeats sent by the server 20, closed 0, stalls 0"
+  },
+  {
+   "name": "static files answered 200 (or the 404 of an unknown file) without error",
+   "pass": true,
+   "detail": "200: 1471, 404: 0, 429: 0, bad 0, errors 0, bytes 20883083"
+  },
+  {
+   "name": "every config edit was written",
+   "pass": true,
+   "detail": "72 edits"
+  },
+  {
+   "name": "the server serves the value of the last config edit (hot reload)",
+   "pass": true,
+   "detail": "served 80, expected 80 after 72 edits"
+  },
+  {
+   "name": "the server keeps no file or folder of any size in its room but the config file",
+   "pass": true,
+   "detail": "['config.toml'], 28 KB"
+  },
+  {
+   "name": "the RSS slope in the second half of the load is under 100.0 KB/min",
+   "pass": true,
+   "detail": "slope -708.1 KB/min (whole load: 366.8)"
+  },
+  {
+   "name": "the highest RSS of the last third of the load is under 3.0 MB above the highest RSS before it (a plateau, not a climb)",
+   "pass": true,
+   "detail": "highest before 32944 KB, highest in the last third 33040 KB, growth 96 KB"
+  },
+  {
+   "name": "the RSS after the cool-down is at most 1.1 times the RSS at the end of the load",
+   "pass": true,
+   "detail": "25072 KB after the cool-down, 25072 KB at the end of the load"
+  },
+  {
+   "name": "the RSS after the cool-down is within 20.0 MB of the baseline",
+   "pass": true,
+   "detail": "baseline 32944.0 KB, after the cool-down 25072 KB"
+  },
+  {
+   "name": "the subscribers are the open streams and nothing else",
+   "pass": true,
+   "detail": "subscriber_count 10 after the cool-down, open streams 10"
+  },
+  {
+   "name": "the open files after the cool-down are those of the start plus the open streams",
+   "pass": true,
+   "detail": "start 13, after the cool-down 23, open streams 10"
+  },
+  {
+   "name": "the threads after the cool-down are those of the start",
+   "pass": true,
+   "detail": "start 18, after the cool-down 19"
+  },
+  {
+   "name": "the task counts add up and the store is bounded",
+   "pass": true,
+   "detail": "stats {'active': 0, 'completed': 0, 'max': 10, 'pending': 0, 'total': 0}, rows listed 0"
+  },
+  {
+   "name": "no warning, error or panic line in the log of the server",
+   "pass": true,
+   "detail": "0 lines"
+  }
+ ],
+ "samples": [
+  {
+   "t": 2.3,
+   "phase": "start",
+   "rss_kb": 15136,
+   "vsz_kb": 488839680,
+   "threads": 18,
+   "fds": 13,
+   "subscribers": 0,
+   "history_size": 0,
+   "emit_total": 0,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 0,
+    "max": 10,
+    "pending": 0,
+    "total": 0
+   },
+   "task_rows": 0
+  },
+  {
+   "t": 3.4,
+   "phase": "load",
+   "rss_kb": 19248,
+   "vsz_kb": 488847968,
+   "threads": 18,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 2,
+   "emit_total": 2,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 1,
+    "max": 10,
+    "pending": 0,
+    "total": 1
+   },
+   "task_rows": 1
+  },
+  {
+   "t": 13.4,
+   "phase": "load",
+   "rss_kb": 31664,
+   "vsz_kb": 488847968,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 23.5,
+   "phase": "load",
+   "rss_kb": 32496,
+   "vsz_kb": 488847984,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 33.6,
+   "phase": "load",
+   "rss_kb": 32512,
+   "vsz_kb": 488847984,
+   "threads": 18,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 57,
+   "emit_total": 57,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 9,
+    "max": 10,
+    "pending": 0,
+    "total": 9
+   },
+   "task_rows": 9
+  },
+  {
+   "t": 43.7,
+   "phase": "load",
+   "rss_kb": 32576,
+   "vsz_kb": 488847984,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 53.8,
+   "phase": "load",
+   "rss_kb": 32704,
+   "vsz_kb": 488847984,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 63.8,
+   "phase": "load",
+   "rss_kb": 32912,
+   "vsz_kb": 488847984,
+   "threads": 18,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 111,
+   "emit_total": 111,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 8,
+    "max": 10,
+    "pending": 0,
+    "total": 8
+   },
+   "task_rows": 8
+  },
+  {
+   "t": 73.9,
+   "phase": "load",
+   "rss_kb": 32912,
+   "vsz_kb": 488847984,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 84.0,
+   "phase": "load",
+   "rss_kb": 24832,
+   "vsz_kb": 488848000,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 94.1,
+   "phase": "load",
+   "rss_kb": 32928,
+   "vsz_kb": 488848000,
+   "threads": 18,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 166,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 8,
+    "max": 10,
+    "pending": 0,
+    "total": 8
+   },
+   "task_rows": 8
+  },
+  {
+   "t": 104.2,
+   "phase": "load",
+   "rss_kb": 32928,
+   "vsz_kb": 488848000,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 114.3,
+   "phase": "load",
+   "rss_kb": 32928,
+   "vsz_kb": 488848000,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 124.3,
+   "phase": "load",
+   "rss_kb": 32928,
+   "vsz_kb": 488848000,
+   "threads": 18,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 220,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 8,
+    "max": 10,
+    "pending": 0,
+    "total": 8
+   },
+   "task_rows": 8
+  },
+  {
+   "t": 134.4,
+   "phase": "load",
+   "rss_kb": 32928,
+   "vsz_kb": 488848000,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 144.5,
+   "phase": "load",
+   "rss_kb": 32944,
+   "vsz_kb": 488848000,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 154.5,
+   "phase": "load",
+   "rss_kb": 32944,
+   "vsz_kb": 488848000,
+   "threads": 18,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 274,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 8,
+    "max": 10,
+    "pending": 0,
+    "total": 8
+   },
+   "task_rows": 8
+  },
+  {
+   "t": 164.6,
+   "phase": "load",
+   "rss_kb": 24848,
+   "vsz_kb": 488848016,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 174.7,
+   "phase": "load",
+   "rss_kb": 32944,
+   "vsz_kb": 488848016,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 184.8,
+   "phase": "load",
+   "rss_kb": 32944,
+   "vsz_kb": 488848016,
+   "threads": 18,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 327,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 8,
+    "max": 10,
+    "pending": 0,
+    "total": 8
+   },
+   "task_rows": 8
+  },
+  {
+   "t": 194.9,
+   "phase": "load",
+   "rss_kb": 32944,
+   "vsz_kb": 488848016,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 205.0,
+   "phase": "load",
+   "rss_kb": 32944,
+   "vsz_kb": 488848016,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 215.0,
+   "phase": "load",
+   "rss_kb": 32944,
+   "vsz_kb": 488848016,
+   "threads": 18,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 383,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 8,
+    "max": 10,
+    "pending": 0,
+    "total": 8
+   },
+   "task_rows": 8
+  },
+  {
+   "t": 225.1,
+   "phase": "load",
+   "rss_kb": 32944,
+   "vsz_kb": 488848032,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 235.2,
+   "phase": "load",
+   "rss_kb": 32944,
+   "vsz_kb": 488848032,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 245.3,
+   "phase": "load",
+   "rss_kb": 33024,
+   "vsz_kb": 488848048,
+   "threads": 18,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 437,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 8,
+    "max": 10,
+    "pending": 0,
+    "total": 8
+   },
+   "task_rows": 8
+  },
+  {
+   "t": 255.4,
+   "phase": "load",
+   "rss_kb": 33024,
+   "vsz_kb": 488848048,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 265.5,
+   "phase": "load",
+   "rss_kb": 33040,
+   "vsz_kb": 488848064,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 275.5,
+   "phase": "load",
+   "rss_kb": 33040,
+   "vsz_kb": 488848064,
+   "threads": 18,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 491,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 8,
+    "max": 10,
+    "pending": 0,
+    "total": 8
+   },
+   "task_rows": 8
+  },
+  {
+   "t": 285.7,
+   "phase": "load",
+   "rss_kb": 33040,
+   "vsz_kb": 488848064,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 295.8,
+   "phase": "load",
+   "rss_kb": 33040,
+   "vsz_kb": 488848064,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 305.8,
+   "phase": "load",
+   "rss_kb": 33040,
+   "vsz_kb": 488848064,
+   "threads": 18,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 545,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 8,
+    "max": 10,
+    "pending": 0,
+    "total": 8
+   },
+   "task_rows": 8
+  },
+  {
+   "t": 316.0,
+   "phase": "load",
+   "rss_kb": 33040,
+   "vsz_kb": 488848064,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 326.1,
+   "phase": "load",
+   "rss_kb": 33040,
+   "vsz_kb": 488848064,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 336.1,
+   "phase": "load",
+   "rss_kb": 33040,
+   "vsz_kb": 488848064,
+   "threads": 18,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 601,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 8,
+    "max": 10,
+    "pending": 0,
+    "total": 8
+   },
+   "task_rows": 8
+  },
+  {
+   "t": 346.3,
+   "phase": "load",
+   "rss_kb": 33040,
+   "vsz_kb": 488848064,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 356.3,
+   "phase": "load",
+   "rss_kb": 33040,
+   "vsz_kb": 488848064,
+   "threads": 18,
+   "fds": null
+  },
+  {
+   "t": 366.4,
+   "phase": "load-end",
+   "rss_kb": 25072,
+   "vsz_kb": 488850368,
+   "threads": 19,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 656,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 8,
+    "max": 10,
+    "pending": 0,
+    "total": 8
+   },
+   "task_rows": 8
+  },
+  {
+   "t": 366.5,
+   "phase": "cool",
+   "rss_kb": 25072,
+   "vsz_kb": 488850368,
+   "threads": 19,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 656,
+   "heartbeat_total": 0,
+   "task_stats": {
+    "active": 0,
+    "completed": 8,
+    "max": 10,
+    "pending": 0,
+    "total": 8
+   },
+   "task_rows": 8
+  },
+  {
+   "t": 376.6,
+   "phase": "cool",
+   "rss_kb": 25072,
+   "vsz_kb": 488850368,
+   "threads": 19,
+   "fds": null
+  },
+  {
+   "t": 386.7,
+   "phase": "cool",
+   "rss_kb": 25072,
+   "vsz_kb": 488850368,
+   "threads": 19,
+   "fds": null
+  },
+  {
+   "t": 396.7,
+   "phase": "cool",
+   "rss_kb": 25072,
+   "vsz_kb": 488850368,
+   "threads": 19,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 656,
+   "heartbeat_total": 10,
+   "task_stats": {
+    "active": 0,
+    "completed": 0,
+    "max": 10,
+    "pending": 0,
+    "total": 0
+   },
+   "task_rows": 0
+  },
+  {
+   "t": 406.9,
+   "phase": "cool",
+   "rss_kb": 25072,
+   "vsz_kb": 488850368,
+   "threads": 19,
+   "fds": null
+  },
+  {
+   "t": 416.9,
+   "phase": "cool",
+   "rss_kb": 25072,
+   "vsz_kb": 488850368,
+   "threads": 19,
+   "fds": null
+  },
+  {
+   "t": 426.9,
+   "phase": "cool-end",
+   "rss_kb": 25072,
+   "vsz_kb": 488850368,
+   "threads": 19,
+   "fds": 23,
+   "subscribers": 10,
+   "history_size": 128,
+   "emit_total": 656,
+   "heartbeat_total": 20,
+   "task_stats": {
+    "active": 0,
+    "completed": 0,
+    "max": 10,
+    "pending": 0,
+    "total": 0
+   },
+   "task_rows": 0
+  }
+ ]
+}

@@ -1,0 +1,164 @@
+The differential fuzz of strip_comments (tests/test_browser_scripts_firefox.py) against acorn, round 12.
+Made on 2026-12-06 20:52:20 (CST) with acorn 8.17.0 and node v24.22.1, by evidence/final/scripts/fuzz-lexer.py.txt
+(the script that built this file is evidence/final/scripts/mk-fuzz-evidence.py.txt; evidence/final/scripts/lexer-compare.py.txt compares one file).
+
+What the fuzzer does. A small grammar writes JavaScript programs that put slashes where a lexer has to decide between a division and
+a regular expression, strings and templates that hold `//` and `/*`, and comments of both kinds between the tokens. Acorn (ecmaVersion
+latest, as a module) says where the comments are. V8 (`vm.SourceTextModule`, which only parses) says what is JavaScript. A program that
+acorn or V8 cannot parse is thrown away. For each program that both take, the characters that acorn reads as comments must be exactly
+the characters that strip_comments blanks. The reference is a parser and not the guess of the author of the stripper.
+`fuzz-lexer.py <worktree> <count> <seed>` is deterministic: the same seed writes the same programs.
+
+Why V8 is a second reference. The first run of this file used acorn alone. Seed 53 gave one different program of 50,000:
+`from?.typeof` then a line break and `/\//u; () => 0;`. Acorn reads the keyword `typeof` after `?.` and starts a regular expression, so it
+keeps the text after it as code. V8 reads a property name, divides, and rejects the program (`\/` is not an expression), so it is not
+JavaScript. The stripper follows V8, as it does for `x?.typeof / 2` (the sample in ACORN_CANNOT_PARSE), and the difference was in the
+reference. The script now asks V8 too, and counts the programs that only one parser takes: acorn rejects forms that V8 accepts
+(`x?.typeof / 2`, a name `of` after a line break), and those are not compared here. `test_the_samples_that_acorn_cannot_parse_are_scripts_to_v8`
+runs the samples of that kind through V8 instead.
+
+1. The final guard test: 10 seeds of 50,000 programs
+   seed 51: programs 50,000, taken by acorn and V8 7,820, only acorn 0, only V8 175, different 0
+   seed 52: programs 50,000, taken by acorn and V8 7,877, only acorn 0, only V8 159, different 0
+   seed 53: programs 50,000, taken by acorn and V8 8,030, only acorn 2, only V8 174, different 0
+   seed 54: programs 50,000, taken by acorn and V8 7,834, only acorn 0, only V8 169, different 0
+   seed 55: programs 50,000, taken by acorn and V8 8,085, only acorn 0, only V8 160, different 0
+   seed 56: programs 50,000, taken by acorn and V8 7,995, only acorn 0, only V8 144, different 0
+   seed 57: programs 50,000, taken by acorn and V8 7,768, only acorn 1, only V8 153, different 0
+   seed 58: programs 50,000, taken by acorn and V8 8,042, only acorn 0, only V8 165, different 0
+   seed 59: programs 50,000, taken by acorn and V8 7,797, only acorn 0, only V8 148, different 0
+   seed 60: programs 50,000, taken by acorn and V8 7,953, only acorn 0, only V8 181, different 0
+   total: programs 500,000, taken by acorn and V8 79,201, only acorn 3, only V8 1,628, different 0
+
+2. The version that the reviewers read (41c8b05c): seed 11, 20,000 programs
+   programs: 20000, valid for acorn and V8: 3140, only acorn takes: 0, only V8 takes: 68, different: 111 (seed 11)
+   111 of the differing programs are listed in the order of their length (the shortest first):
+   '+ +/\\/*/;\n// end\n'
+   'export default /**/ /\\/*/\n '
+   'export default // */\n/\\/\\//\n\n'
+   'export default // \' "\n/\\/\\//\n\n'
+   'for (const k of of / 2) //\n{ } '
+   'export default /\\/\\//; /* e */\n'
+   'export default /**/ /\\/*/; /* e */\n'
+   '! + .5;\nwhile (~ - - /\\//u) 10n; /* e */\n'
+   '#!/usr/bin/env node\nexport default /\\//u;\n'
+   'for\n(const k of of / 2) // \' "\n{ }\n// end\n'
+   "for (let i = of / 2; i < 3; i++) ''; /* e */\n"
+   'do for(const k of of / 2) {} // \' "\nwhile\n(1e3);\n'
+   "let b = ( /* // */ `//`% 2.5 > 1\n) / /\\/*/ /**/ *\n'*/'\n\n"
+   '"a\\\n//b"\n /* e */\n{ $z=> (of /* \' */ / "/" | `a\\n\\n`); // /*\n}\n'
+   '/(?:)/; set?.class; for (let i = of / 2; i < 3; i++) {} /* e */\n'
+   'async function ah() {\nfor await (const k of of / 2) /* ` */ x;}\n '
+   '_q( (a, b)=>get++/ get( + + "//" /* / */ ) /+ 1) / /* / */ /\\//u;\n'
+   'export default _q( ( !\n+ $z|| ~ "/" //\n> 2.5 ) ) /\n/\\//u; /* e */\n'
+   'export default /\\/\\//;\nwhile (! + // */\n{a: ! // /*\n2.5& 1 }) { }\n'
+   'for (let i = of / 2; i < 3; i++) { ( { m() {} // c\n}) / /\\/\\//; } '
+   'void // */\n- - /\\/\\// /* / */ ? a.x /* c */ : // `x`\nvoid ( !2.5 )\n\n'
+   "{ x( class K extends b { x = 1; } ) / /x*/ /* ' */ |`/*`\n } /* e */\n"
+   'for(let i = of / 2; i < 3; i++) // \' "\nif ( /* c */ "//" // \' "\n) {} '
+   'for (const k of of / 2){ let set = (a) /* ` */ =>delete 1\n } /* e */\n'
+   "''\n\nasync function ah() { for await (k of of / 2) { // /*\n}}\n\n// end\n"
+   'async function ah() { for await (const k of /a\\/b/g.exec(s))/\\/\\//;}\n '
+   "async function ah() { /* ' */ for await (k of of / 2) // `x`\n{}}\n /* e */\n"
+   '(\n$z ) / function() // /*\n{ for // \' "\n(const k of of / 2) { 1;}}; /* e */\n'
+   'async function ah() { for await (k of of / 2) /* c */ { /* c */ }}\n\n// end\n'
+   'async function ah() { for await (k of of / 2) { /* ` */ }}\n\n// end\nb\n /* e */\n'
+   'void [ b( 1 /* ` */ && 1 /* // */ ) / /\\/\\// /* c */ < [ 2.5 > 2.5 /* c */ ] ]; '
+   'for(const k of /a\\/b/g.exec(s)) {{ 1; } for(const k of of / 2) { // /*\nasync;} }\n'
+   'async function ah() { for await (k of of / 2) /**/ { async.class\n- "x"\n }}\n /* e */\n'
+   'export default ( b( /a/gi //\n) / //\n/\\//u\n? 1 : function f(a)\n{ // `x`\n!- 2.5;\n}\n)\n\n'
+   'try // `x`\n{ } // c\ncatch (e){ // /*\n} for (const k of of / 2) /* // */ { /* " */ } '
+   'set([ \'*/\' ] ||from( // `x`\n( get ) / /\\/*/ ) / y< // \' "\n"a//b" ^\'*/\' // c\n) /"\\"";\n'
+   'export default //\n/\\//u ??\n/(?:)/; /* e */\n{ // c\n{ // c\nasync /**/ ? 1 : 2.5; } } 1e3\n\n'
+   'function* gen() { yield n1( from( ~\n( // `x`\n1 //\n-\n"a//b" ) ) /true ) / /\\/*/;}\n\n// end\n'
+   '#!/usr/bin/env node\nof / from( // `x`\n\'*/\') / \'\\\'\' > function *g(a) {"a\\\n//b"; } + 2.5;\n// end\n'
+   '{ if( { /* / */ "s": 1 /* ` */ }\n/ // c\n2.5 << "http://x.y") 2.5 > /* ` */ café<< set; /* " */ }\n0\n\n'
+   'export default /**/ /\\/\\// //\n| + - of( "x")\n/ //\n"x" - (\'/*\' ) % ( \'/*\' << // */\nasync++ /\n"//" ); '
+   'export default y?.async\n class K { m() {}} /* e */\nfor (let i = of / 2; i < 3; i++) // \' "\n{\n} /* e */\n'
+   'for(const k of of / 2)for /* ` */ (let i = 0; i < 2; i++) { 1? a++ / // /*\n2.5 :! - 2.5\n // /*\n}\n// end\n'
+   'function *g(a) // \' "\n{};\nasync function ah() {for await (k of of / 2) { /* ` */ lab : { } ( from // c\n); }}\n '
+   'export default `\\n${ //\nasync /**/ }${ -\nfunction f() { } / async /* ` */ }`;\n// end\nclass K { m() {}} /* e */\n'
+   'for (const k of b)typeof ! /* / */ of( n1 << $z ) / 1\n& "\\"";\nexport default ( ( void "x" ) / n1) / /\\/\\//;\n// end\n'
+   'class /* // */ K { }for (const k of of / 2) { for (const k of b) // c\n{ }\n{ } }\n// end\nfor ([a, b] of b / 2) /[/]/; '
+   'async function // \' "\nh () {await + // */\nset(\n(set( of++/ get) / // */\n1e3 )) / (+\nx( "//" ) /\n1) / /\\/\\//;}\n\n// end\n'
+   'async function ah() { for await (const k of of / 2) {0x1f /* c */ ^ 1 ? /**/ 1 : // */\n"/"\n^ ( ( x ) / 1 ); }}\n /* e */\n'
+   'label: { a; } /re/.test(s);\n\n{ //\n} /* e */\n! ( // \' "\n"a\\\n//b" / 1 // `x`\n&& \'*/\' - n1\n+ // /*\n- ~ 1 ) / /\\/*/; /* e */\n'
+   'let /* / */ from= /* // */ class{static y = /a\\/b/; }/ /* // */ + /* ` */ - 10n&& a( (c ) ) / // */\nn1( 0x1f ) /- 2.5; /* e */\n'
+   'switch (( ` \' ${ ( "a//b" // /*\n< 2.5 ) / café(\n\'\' ) / /* c */ 1 }` /* / */ ) / /\\/*/) { case - +null == - -/a/gi: 1;default: } '
+   'async function ah() { for await (k of of / 2) { /* c */ if ( café.class ) { }else /**/ 1 ^$z++ / (b /* ` */ ); }}\n\nget; /* e */\n'
+   'async function h () /**/ {\nawait typeof 2.5? 1 // /*\n: "a//b" // c\n>> _q( a) / // /*\n2.5 /* // */ >+ from<\n0 + - - /**/ /\\/*/;}\n '
+   'const as = function(a) { 2.5; /* c */ } === [true // \' "\n]\n/ /\\/*/ -\nclass extends c.d {\nstatic y = /a\\/b/; /* // */ } %\n1 ^ 1\n /* e */\n'
+   'lab /* " */ : [ /* c */ 2.5 // */\n] // /*\n?"a\\\n//b" : 1\n& 1 == ! //\n- 1 /* c */ < // `x`\n/[/\\]]/ ??( // c\n( (1 ) / "//" ) / /\\//u\n); /* e */\n'
+   'class K\n{\nm() {}} for // c\n(const k of of / 2) { /* \' */ + + +2.5;\nconst n1\n= /* c */ 2.5 /* \' */ === 1; /* \' */ }\nlet // \' "\n$z =``; /* e */\n'
+   'const from = class {  } / // `x`\n"a\\\n//b"\n /* e */\nexport default class {}\n/a\\/b/g.test(s); /* e */\nfor(const k of /a\\/b/g.exec(s)){ } /* e */\n'
+   "( //\n+ /* ` */ - +a++ / 2.5 &{ ...b // c\n}) / x-- /* // */ / /* // */ from( /* ' */ of( y * /**/ 2.5 //\n) / /\\/*/ /**/ ) /* / */ / (! // */\n1 )\n\n"
+   'for (var of of of) for /* " */ (let i = of / 2; i < 3; i++) {2.5 /* / */ <= /* c */ 2.5; // \' "\n/[/]/; } /* // */ function f (a) { }\n\'/*\'\n\n// end\n'
+   "try { for(of of x) { // */\ntrue; } } catch // */\n(e) { //\n}\nvar café = + + ( // */\n1<< 1 ) / void 2.5 ? [\nb(\n(a) => '/*' ) / /\\/*/ ] :\n'\\'';\n// end\n"
+   "export default async function () {}\n/a/gi.test(s)\n /* e */\nasync function ah() { /* ' */ for await (k of of / 2) try /* // */ {\n}catch (e)\n{ }}\n /* e */\n"
+   '$z?.of;\n// end\nfunction /**/ f // */\n(a) // `x`\n{ /**/ try{ /\\/*/; } // `x`\ncatch (e) { } for (let i = of / 2; i < 3; i++) // */\nvar async = // `x`\n+ -b;\n} '
+   'const y = /* " */ (a, b) =>/x*/; /* e */\nif (a ) { 2.5=== 2.5 ?1 ===1 : //\n! // */\nc ??/\\/\\//; for /* ` */ (const k of of / 2) /* / */ { delete 1;\n}\n}\n// end\n'
+   'export default async function () {}\n/a/gi.test(s);\n// end\nasync function ah() { for await (k of of / 2) /* c */ { lab : for (x of of) { of; "x"; }\n}}\n /* e */\n'
+   'export default typeof (_q(+\n-get( 1 )\n/ // /*\n\'*/\' // c\n) /* // */ / /\\/\\//>> 1 - 1 // `x`\n) / ! +2.5 -1<<\n! + "a//b"\n? "a\\\n//b" ^ 1 :{ ...b /* // */ };\n// end\n'
+   'class K {} /* e */\nfor (const k of of / 2){if ( y( ~ //\n2.5) ) { /* \' */ "a\\\n//b" / "/"; } else for (let i = of / 2; i < 3; i++) /* / */ \'\\\'\'&&\n"a//b";}\n// end\n'
+   'const { a = /x/.source } = b;\n { } /* \' */ while (- // `x`\n+ 2.5 && y / \'/*\' /* " */ ?b :\'/*\'\n??- // \' "\n+ 2.5) {for(let i = of / 2; i < 3; i++) /* \' */ café; }\n'
+   'class K { m() {}} //\nfor(let i = of / 2; i < 3; i++) { } function f () /* " */ { class /* \' */ K { // */\nm() {}} function // \' "\nf (a){\n}\n- \'/*\'; /* " */ } /* e */\n'
+   "export default function* () {}\n/\\/\\//.test(s); async function ah() { for await (const k of of / 2) /* c */ for (const k of [/a/g]){ }}\n\ny( /* ' */ `\\${`\n)\n /* e */\n"
+   '+ +\nx( ( 2.5 ) /2.5 ) / /\\/*/ - 0x1f // */\n? - 2.5 : /* \' */ ( // /*\n1 ) / 1 ? async from => (1 | // /*\n"/")% // `x`\n- !+ \'\\\'\' :`${ "\\"" || as >\n\'/*\' }\\${`; /* e */\n'
+   'class /* // */ K { m() {}}do get /* \' */ << café--/\nfunction *g(a) { /* c */ } / as( // */\n_q) / café & café /2.5; while (+ ( 2.5 ? // \' "\n1\n:2.5 ) / // /*\n{ // c\na }); /* e */\n'
+   'for (let i = of / 2; i < 3; i++) /* c */ { ( async( /* \' */ y ) // \' "\n/ /* \' */ 1 ) /\n2.5 ? "http://x.y" :2.5 ? + "a\\\n//b" /* c */ + "/" : café-- // c\n/ 1 ||1 << // \' "\n2.5;\n}\n'
+   "if( 2.5 /* // */ ){ // `x`\ntry{ 0; }\ncatch(e) { }\n} /* e */\nwhile\n(async _q => (void typeof /* ' */ 2.5==!\n+a)) { while (( 2.5 ? 'it\\'s // c' : b) / /\\//u) { x // c\n| 1; }\n}\n// end\n"
+   '( ! /* c */ -( 1\n) / /* \' */ [b ] )\n/ +\n+ /* // */ /\\/\\// <=n1(\n"\\"" // */\n) / /* " */ 1&& b; /* e */\n"a//b";\n// end\nexport default class {} /\\//u.test(s); /* e */\nfor(k of {}) /* c */ { } '
+   'do { /* \' */ for /* \' */ (const k of of / 2) if /* \' */ (as in /* " */ 1 /* / */ ){ //\n2.5; } // \' "\nelse from instanceof set; //\nfunction f /* \' */ (a) { `/*\\n`; } // /*\n} while (( \'*/\')); '
+   'async function ah() {for await (k of of / 2){ switch (! + n1) { case 1== // c\n\'it\\\'s // c\'<= $z: /* " */ ( typeof // \' "\n"http://x.y" /* \' */ ) /\n+ /* c */ - /* ` */ 1; default: }}}\n\n// end\n'
+   '1e3\n\n// end\nfor (const k of of / 2) while (!+ // /*\nclass extends c.d{ x = 1; } ? + a /* \' */ in /* / */ from( 1 ) // \' "\n/ 1 :\n2.5 /* " */ +\nb >> // \' "\n[ /* // */ 1])1;\ny( class {\n}) / 1\n\n// end\n'
+   'export default /\\/*/ % get( 2.5) / b <=\n1 > 2.5 // \' "\n?- /**/ \'\'===function f() { /* " */ }\n: ( set( 2.5\n) / a)/ 2.5 > 1\n<=( /* " */ function () //\n{ } )\n\nasync function /* c */ h () { await "x";}\n\n'
+   '#!/usr/bin/env node\nexport default of;\nif ( /* " */ class{ /* / */ static y = /a\\/b/;\n})\n{ } // */\nelse for /* / */ (const k of of / 2) {lab /* // */ : c( 1 /* // */ ) // /*\n/ "x"; + \'*/\' ^ café; }\n// end\n'
+   'const // c\nx // /*\n=\n"a\\\n//b"\n /* e */\nasync function ah() {for await (const k of b) {\nof( /**/ get(\n1 ) // `x`\n/ of ) /\n/x*/ << ~ 1 /* \' */ - a; function // `x`\nf ()\n{ of; 1 > /* " */ 1;} // c\n}}\n /* e */\n'
+   'do /(?:)/ // `x`\n<- + n1 // /*\n=== from\n|| /x*/; while // c\n(2.5)\n\nfor (let i = of / 2; i < 3; i++) { { x== "/"; 2.5 || \'\'; // \' "\n} lab : café > c; !+ /* ` */ ~ /* ` */ as( "http://x.y" ) / \'\\\'\'; } /* e */\n'
+   'var x /* // */ =- 10n;\nasync café /* ` */ => typeof /**/ ( /* ` */ ~\'it\\\'s // c\' ^ /* \' */ \'\'\n) /typeof /* / */ { "s": 1 // */\n}; /* e */\n+ /* " */ + /x*/ // /*\n==- - a(function *g(){ \'/*\'; async; } )/ /\\/*/; '
+   "async /* ' */ function // `x`\nh() { await - c;}\n\n( // c\nasync ) / /\\//u;\n// end\ntry /* ' */ {\n}\ncatch\n(e) { // `x`\nlet /* ` */ of =y( 1 //\n? //\n1 : 2.5)/ // */\n1 << 1;\n} /* e */\nconst { a, b: c } = x / 2;\n\n// end\n"
+   'export default function* () {}\n/(?:)/.test(s)\n /* e */\n-\n+ /* \' */ \'\'\n>> _q( { // c\na: 1 } )\n/ \'*/\' % function(a) /* " */ { "\\""; } / as ^ 1 - // `x`\n\'it\\\'s // c\' ,\n2.5 /* // */ <= of({\na: "/" } ) |\n( () =>\n2.5 ); '
+   '$z?.in;\nfor(x of of) // /*\n{ }\nwhile(café( x( 1) / 2.5 ?\n"http://x.y" ^ /**/ "\\"" // */\n: $z // \' "\n) /\n/\\//u in\ntypeof 1<( 1 )/ /* ` */ 1 < ( 2.5 )\n/ 2.5?\n(a, b) =>\n2.5 :_q /* " */ %\n2.5) { } void /* ` */ set\n\n// end\n'
+   'function f(a) { for (let i = of / 2; i < 3; i++) /* c */ {\n} /* " */ } /* e */\nif ( // */\n/[/\\]]/ in\nc( // c\n"\\""\n) /\n$z( c( \'it\\\'s // c\' ) / set) // \' "\n/ /* ` */ "x" ===\nas ) // \' "\n{ /* / */ const c =\'\\\'\'; /* c */ }\n'
+   'var get ={ m() {} // \' "\n}\n\n// end\nwhile (+ // */\na( //\n( /* / */ of( 2.5 /* " */ ) // `x`\n/ /* / */ 2.5 ) /1 // */\n- // */\n1 /**/ ) /\n/\\//u) { /* ` */ try{ // c\n(\ncafé ); ( /* c */ 1 ); // c\n} /* / */ catch (e) /* " */ { } } '
+   '[ ( \'/*\') / // c\ny /* \' */ ^ 1 // `x`\n|\n\'/*\' /* / */ < // /*\n`` << `\\n` ]\n /* e */\nasync function h () { await new of(\n_q( class extends c.d{ // c\nstatic y = /a\\/b/; } // */\n) /**/ / /\\//u ?? 1 | /**/ 2.5 * // `x`\n{ "s": 1 });}\n\n// end\n'
+   'async function ah() { for await (k of of / 2)\n2.5\n}\n if ( 10n ){ for (let i = of / 2; i < 3; i++) /* ` */ { /* " */ } // /*\n}\n// end\nfunction f /* ` */ (a) //\n{ return a== café( 2.5 ) / /* " */ \'/*\'; `${ typeof //\nb }{` &10n //\n+ 1 < a; }\n// end\n'
+   'async function ah() { for await (k of of / 2) { let // `x`\n_q =\n( "http://x.y" // \' "\n|| 2.5 ) /\n1 ? /* c */ y :1;\n}}\n\n// end\ndo // c\n{for (const k of b) /**/ while ("a\\\n//b") // c\n{ 2.5; 2.5; } "x"=== $z?.x\n* /x*/; } while // /*\n(/a/gi)\n /* e */\n'
+   'export default ( .5 ? 1 / set :\n( /* // */ \'\') /* " */ /\n1 // c\n+ café++/$z ) / /* c */ _q(function (a, b) { \'it\\\'s // c\'; } ) / /\\/*/ /* // */ + function *g(a) { /**/ };\n// end\n{ while (2.5 /* ` */ , 2.5 // */\n>> c) + 1 /**/ , -\n-"a\\\n//b"; }\n// end\n'
+   'export default function () {}\n/[/\\]]/.test(s)\n\n// end\ndo { for /* ` */ (let i = of / 2; i < 3; i++) // \' "\n{ } } // */\nwhile (function f(a) {\ntry {\nset; \'\'; } catch\n(e) {\n}})\n\n// end\nwhile /* ` */ (/a\\/b/g) { /* ` */ for\n(let i = 0; i < 2; i++){ } }\n// end\n'
+   'if ("x" ?2.5 /* \' */ +"x"\n: /* ` */ true < from\n|| 1 ^ "x" ^\n/\\//u\nin class extends (b){ m() {} /**/ }\n< + // */\nof /**/ ) for (let i = of / 2; i < 3; i++) {set /* c */ => /* \' */ ("a//b"> 2.5)\n } else for (const { a } of b)\n{ "//"\nin \'\'; "x" // /*\n, /* c */ x; /* // */ }\n'
+   "( - !\n- // c\nx === 1 /* / */ &2.5 /* // */ )\n/of( /[/\\]]/ // c\n*\n'\\'' ) /\n/\\//u\n< ! + ! '*/'instanceof /* c */ async;\n// end\nif /* c */ ( undefined ) { /* // */ const b /* ` */ =\nclass extends (b) { /* c */ m() {} } &\nfunction (){ 2.5;\n2.5; }\n } /* e */\nexport default /(?:)/\n\n// end\nclass // `x`\nK {}\n"
+   'delete "\\""; /* e */\nasync( typeof /* " */ 1 ? 1 || // c\n2.5^ "x": // \' "\nset( /* // */ "a\\\n//b" ??\n2.5 // \' "\n)/ x << // c\n1 ) / /\\/\\// /\n2.5 // /*\n+\na === "http://x.y" // /*\n|\n2.5 // \' "\n?!+ /* " */ class extends c.d // `x`\n{x = 1;\n}\n: new as( ! /* \' */ set ) >> /* \' */ (undefined ) /\ncafé( 1 ) /\nof\n\n'
+   'function f (a) { } while (get) { // /*\nb( (\nof( 1 ) // \' "\n/ /* ` */ 2.5 //\n) / // `x`\n- "x" ) / - - (\n\'*/\' ) / 1\nvoid 2.5 | /* / */ from + /* // */ ( 1 ); // `x`\n}\n// end\n(\n$z( // c\n1 %1 | from)/ !- y-- / /\\//u\n& // \' "\n`` ) / typeof // /*\n/[/\\]]/;\n// end\nexport default function () {} /a\\/b/g.test(s); '
+   '#!/usr/bin/env node\nwhile /**/ (c( -\nb(2.5 ) /* " */ / "//")\n/ /* ` */ function () { } | b( // \' "\n! + // `x`\n/a/gi) / 2.5)(\n2.5) // */\n/ // c\n2.5 // c\n? // c\nn1( /* c */ 1) // \' "\n/ \'\\\'\' :\n~2.5\n% /**/ x( delete //\n\'/*\' )\n/ get ? 2.5 //\n: from ? _q : set( // /*\nclass /* / */ { x = 1; }\n) / /\\//u; /* e */\n'
+   'lab : // /*\nasync.return;\ntypeof { /* / */ a } <= /* // */ (1 <<\'it\\\'s // c\' ) /* ` */ / /\\/\\// // c\n=== [ /**/ ( 2.5 + $z /* / */ & \'\' ? \'\\\'\' : 1 // c\n) // /*\n];\nasync function h\n(){ await "http://x.y";}\n\n// end\n+ + /* // */ `${ /* " */ get( [ //\n\'\' ] // `x`\n) / ( "\\"" ) } \' `\ninstanceof ! + /a\\/b/g\n\n// end\n'
+   'async function ah() { /**/ for await (const k of of / 2) // /*\n{ try // */\n{ // c\n2.5\n,\n2.5; // \' "\nasync -1; // /*\n}\ncatch\n(e) // /*\n{(2.5 ) / of;} switch (/(?:)/){\ncase //\n! /**/ [ /* c */ 1 ]: function f(a) { }\ndefault: /* // */ } /* ` */ }}\n\nclass K { // `x`\n} /* e */\nfor(let i = 0; i < 2; i++){\n}\n// end\n'
+   'lab /* c */ : `${ function f(a, b) {\n"http://x.y"; // /*\n2.5; // c\n} //\n/ n1 >> /**/ void 2.5 /* c */ }\\n \' `; /* e */\nexport default function () {}\n/\\//u.test(s);\n// end\nasync function ah() { for await (const k of of / 2) { /* // */ [ ( 1 // c\n? 1 :\n"a//b" ) ]; { // `x`\ntrue; // `x`\n+ - // c\n1; /* \' */ } }}\n\n'
+   'function f (){set; class K { m() {}} // c\nif( // */\n(a) => // `x`\n{ of;} )\'\\\'\' ,set;else y( 2.5 ) / "/"; /* c */ } // c\nfor /* / */ (let i = of / 2; i < 3; i++){ get => 2.5&& // `x`\n1;function // c\nf (a)\n{ /* " */ "http://x.y"; /* c */ } of ?? 1;\n}\nasync function ah() { //\nfor await (const k of b) { // c\n}}\n\n// end\n'
+   'export default as( { a: _q( café\n) // \' "\n/ b }\nin a( $z( set )\n/ 2.5) / "a//b" //\n=== 2.5 // /*\n+b ) / ! `{` // \' "\n/ \'*/\' < 2.5 // */\ninstanceof from\n /* e */\nasync function ah() { for await (const k of of / 2) { for (const k of of) { class K extends b { m() {} }; /* ` */ } for ([a, b] of b / 2) while (typeof // `x`\n2.5) b - \'*/\';}}\n '
+   'async /* // */ function h () {\nawait /* // */ `${ "/" }`;}\n /* e */\nexport default (\nb // c\n/ true- // \' "\ntypeof // \' "\n2.5 /* / */ | /* c */ \'*/\' <= //\ncafé &\n{...b} ) /* c */ / \'it\\\'s // c\'\n /* e */\nwhile\n(function f(a) { }) //\n- /* " */ -/[/\\]]/\n?? async(1) /\ncafé\n/ b( ( a ? 2.5 :"http://x.y"\n)/ /\\/*/ ) // c\n/+ - 2.5 ?"/" : of; /* e */\n'
+   '- // \' "\nc( (undefined /* // */ ) /**/ / // */\n1 , 1 ) /* / */ / //\nvoid 2.5>> /* " */ !- /* " */ $z > of(\nc(\n-\n+ // `x`\n\'*/\' +"//"\n) /* c */ / ( \'it\\\'s // c\' ) / /* " */ "http://x.y" % "a//b" /* // */ ) /{ a: $z(2.5 ) / 2.5 || new of(2.5 ) // /*\n};\nfor (let i = of / 2; i < 3; i++) { /* / */ }\nwhile(+ true)\n{ } /* e */\nexport default function* () {}\n/\\/*/.test(s)\n /* e */\n'
+   'export default café( { ...b} //\n) / (\ndelete delete y(\n1 ) // `x`\n/\nb\n) // /*\n/ /* " */ (\n"//" /* // */ ) % (\na ) / /* \' */ set++ / + /* " */ ( // */\n2.5 ) / 1\n /* e */\n! +class K extends b {  } // */\n/ .5 in /* / */ function f()\n{ // c\nfunction f () // `x`\n{ 1; //\nget; // c\n} // c\n}; /* e */\nwhile\n(2.5) { for /**/ (k of {}) for(var of of of) /* / */ \'\'=== 1; /* ` */ } /* e */\n0x1f; /* e */\n'
+   'do for (var of of of) { }\nwhile (void typeof /**/ from // c\n* from - y( a )\n/ /**/ 1); try { function /* " */ f () {n1(2.5 ) // */\n/ as; /* " */ typeof // \' "\n\'it\\\'s // c\';}! -1>> /* // */ as == _q &&\nset< n1 & a\n } catch /* c */ (e) { }\nfor(let i = of / 2; i < 3; i++) //\n{ // */\ndo //\nswitch ((\'\' /* ` */ )){ /* " */ case - 2.5:this; /* c */ default: }\nwhile ((a, b) =>\nas > 0);class K { /* " */ }\n}\n'
+   'async function ah() { for await (k of of / 2) /* ` */ { switch (/x*/){ case {"s": 1 } , ! - 2.5: /* / */ let // `x`\nasync= /* " */ `\\``\ndefault: /**/ } /* / */ }}\n\n{ } if (\n(a, b) => 1 ? "\\"" /* // */ : \'/*\' in ( // c\nvoid 2.5) / /**/ \'\'% // \' "\n1 ) lab : async( a ^ /* // */ 2.5 ); /* \' */ else do // `x`\nswitch(2.5 <=2.5) {\ncase /* " */ y( of ) // \' "\n/ n1: ( 2.5 ) / // \' "\n"a//b"; default:} while // */\n(n1( 2.5) / /* c */ "/"\n|| 1e3);\n'
+   'switch(- + ( x( /* " */ !\n- set // `x`\n) /-+ 2.5))\n{case async y => (- /* / */ +``\n*n1( 2.5< of ) / 2.5 instanceof\'it\\\'s // c\'): while(( function *g(){\n} /* / */ , /* // */ 1 %\'it\\\'s // c\' // */\n)) x(\n{ get a() { return 1 } }\n) / { // `x`\n"s": 1 } >> /* ` */ 1 + c; default: } /* e */\nfor //\n(const k of of / 2)café( x( //\n2.5 &1 instanceof // `x`\n\'/*\' // `x`\n< 1 )\n/ ( // c\n"a//b" ) / /* / */ \'\\\'\' /**/ > $z > 2.5 )\n/ ~!+ _q?.of\n\n// end\n"x"; /* e */\n'
+   'export default /* / */ n1( ( \'it\\\'s // c\' // `x`\n|1\n) /\n1 ==\n1 /* ` */ * ( 1 in a)/ //\nfrom( 1 ) / 2.5 << void /* \' */ ( - + n1 ) / 2.5 + 1 /* c */ )/ /\\//u;\n// end\nswitch (\'\'in -\ntypeof "//") { /* ` */ case function f(a) { }:for (of of x) // */\n{ ! /* / */ - y== \'\\\'\' == 1;from > "http://x.y" // /*\n?\n2.5 - 1: - - \'*/\'; //\n} default:\n}\n// end\n{class K /**/ { m() {} }; // */\n[ x <<2.5 /* c */ ]|| //\nset(\n{\nm() {} } ) // */\n/"http://x.y"\n? /* c */ 1\n: async;\n}\n'
+   'lab : "\\"" //\n? { m() {} } // \' "\n>> // c\nset(1 )/ 1 : /* c */ class extends (b){  //\n} <= { // \' "\n"s": 1 }\n /* e */\nif (\na( of - function (a) { /* / */ }\n) / ( /* c */ "/" //\n< "//" ?\n\'\' : /* // */ 0) / ( 1\n< /* ` */ "x" )\n/ 2.5== "http://x.y" )\n{ } // c\nelse do //\n{ for (let i = of / 2; i < 3; i++) /* " */ { } // `x`\nwhile // c\n(2.5\n<= \'it\\\'s // c\') /* " */ { \'\\\'\'; }\n} /* " */ while // `x`\n(void ( /* // */ 2.5 // */\n&& 2.5 )/\nvoid /* // */ 1)\n\nexport default - + + `\\n{\\n`\n\n'
+   Command: `fuzz-lexer.py <worktree at 41c8b05c> 20000 11 --show 400`. The classes in the list: a regular expression after two unary
+   operators (`+ +/…/`, `~ - - /…/`), after `export default`, after the `/` that divides, and after the head of `for await (…)`; a name `of`
+   that divides; a `}` of an object literal, a function expression or a class expression that is followed by a division.
+
+3. The 228 samples of the final test that the version of 41c8b05c reads wrongly: 56
+   (`old-vs-new-samples` in the same script; the final stripper reads all 228 right.)
+   a `/` divides after the `}` of an object literal, a function expression or a class expression: 45
+   `of` that is a name and divides (`of / 2`, `for (… of of / 2)`): 5
+   a regular expression after the `/` that divides: 2
+   a regular expression after two unary operators (`+ +/a/`, `- -/a/`): 2
+   a regular expression after `export default`: 1
+   a regular expression after the head of `for await (…)`: 1
+   other: 0
+
+   The reviewers named four of these classes: GLM S1 (a division after the `}` of an object literal or a function expression), GLM S2 (two
+   unary operators before a regular expression), Muse F-strip-1 (`export default`) and Muse F-strip-2 (a `}` that is followed by a division,
+   and a name `of` that divides). Two classes neither reviewer named: a regular expression after the `/` that divides, and a regular
+   expression after the head of `for await (…)`. The fuzzer finds both in the version of 41c8b05c (section 2).

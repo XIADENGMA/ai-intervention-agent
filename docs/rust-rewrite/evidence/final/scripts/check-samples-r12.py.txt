@@ -1,0 +1,49 @@
+# original first line: #!/usr/bin/env python3
+"""Check candidate stripper samples against acorn and the stripper.
+
+usage: check-samples-r12.py <worktree with the guard test> <samples.json>
+Prints the samples that acorn cannot parse and the samples where the stripper and acorn read different comments.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+worktree, samples_path = Path(sys.argv[1]), Path(sys.argv[2])
+ACORN = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/node_modules/acorn"
+spec = importlib.util.spec_from_file_location("guard", worktree / "tests" / "test_browser_scripts_firefox.py")
+guard = importlib.util.module_from_spec(spec)
+sys.modules["guard"] = guard
+spec.loader.exec_module(guard)
+
+samples = json.loads(samples_path.read_text(encoding="utf-8"))
+items = {str(i): text for i, (text, _) in enumerate(samples)}
+holder = Path("/private/tmp/k02/check-samples-items.json")  # overwritten by each run
+holder.write_text(json.dumps(items), encoding="utf-8")
+done = subprocess.run(
+    ["node", "-e", guard._ACORN_BLANKER, ACORN, str(holder)], capture_output=True, text=True, timeout=120, check=False
+)
+if done.returncode != 0:
+    sys.exit(done.stderr)
+theirs = json.loads(done.stdout)
+bad = 0
+for i, (text, comments) in enumerate(samples):
+    read = theirs[str(i)]
+    ours = guard.strip_comments(text)
+    expected = guard._blanked(text, comments)
+    if read is None:
+        print("ACORN CANNOT PARSE:", repr(text))
+        bad += 1
+        continue
+    if read != expected:
+        print("SAMPLE COMMENTS WRONG (acorn reads other comments):", repr(text))
+        bad += 1
+    if ours != expected:
+        print("STRIPPER DIFFERS:", repr(text), "\n   ours:", repr(ours), "\n   want:", repr(expected))
+        bad += 1
+print(f"{len(samples)} samples, {bad} problems")

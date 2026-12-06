@@ -1,0 +1,116 @@
+# original first line: #!/usr/bin/env python3
+"""Make probes/streams-many-windows.txt: the clock window of each streams-many run and the host events inside it.
+
+usage: mk-streams-windows.py <outputs dir> <host events file> <result file>
+
+The outputs dir holds streams-many-<engine>.out.txt of the three engines. Each starts with a line `start <date time>` and ends
+with a line `end <date time>` that the run script wrote with `date`; the lines between them give the seconds since the start
+of the probe. The host events file is the output of `log stream` (configd, the predicate of netchange-host-log.txt), with the
+clock time of each event. The window of a run is [start, end]. The offset of an event is its time minus the start of the run,
+to the second (the probe starts about half a second after the `start` line, so an offset is exact to about one second).
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+OUT = Path(sys.argv[1])
+EVENTS = Path(sys.argv[2])
+RESULT = Path(sys.argv[3])
+ENGINES = ["firefox", "chromium", "webkit"]
+FMT = "%Y-%m-%d %H:%M:%S"
+
+
+def stamp(text: str) -> datetime:
+    return datetime.strptime(text.strip(), FMT)
+
+
+events = []
+for line in EVENTS.read_text(encoding="utf-8").splitlines():
+    match = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\.(\d{3}) (.*)", line)
+    if match:
+        events.append((datetime.strptime(match.group(1), FMT), match.group(2), match.group(3)))
+
+lines = [
+    "Windows of the three streams-many runs of round 11, and the host events inside them.",
+    "Made by evidence/final/scripts/mk-streams-windows.py.txt from probes/streams-many-<engine>.out.txt and probes/streams-many-host-events.txt.",
+    "The run script is evidence/final/scripts/run-streams12.sh.txt: it starts the three probes at the same time, 20 Rust pages each, 35 minutes, and `log stream` on configd with the predicate of netchange-host-log.txt.",
+    "Each output starts with `start <date>` and ends with `end <date>`, written by `date`. The seconds in the lines between them count from the start of the probe, which is about 0.5 s after the `start` line.",
+    "",
+]
+rows = []
+cells = {}
+windows = {}
+for engine in ENGINES:
+    text = (OUT / f"streams-many-{engine}.out.txt").read_text(encoding="utf-8").splitlines()
+    start = stamp(next(line for line in text if line.startswith("start ")).split(" ", 1)[1])
+    end = stamp(next(line for line in text if line.startswith("end ")).split(" ", 1)[1])
+    final = next(line for line in text if "final: streams" in line)
+    interrupted = next(line for line in text if line.endswith("pages with an interruption line: 0 of 20") or "pages with an interruption line" in line)
+    ended = next((line for line in text if "streams that the browser ended" in line), "")
+    run_seconds = float(re.match(r"([\d.]+)s end of the run", next(line for line in text if "end of the run" in line)).group(1))
+    samples = [(float(m.group(1)), m.group(2), m.group(3), m.group(4)) for m in (re.match(r"([\d.]+)s streams (\d+), open (\d+), ended (\d+)", line) for line in text) if m]
+    windows[engine] = (start, end, run_seconds, samples)
+    rows.append((engine, start, end, run_seconds, final.split("s ", 1)[1], interrupted.split("s ", 1)[1], ended.split("s ", 1)[1] if ended else "(not printed)"))
+    cells[engine] = (final.split("final: ", 1)[1], interrupted.rsplit(": ", 1)[1], ended.rsplit(": ", 1)[1] if ended else "(not printed)")
+
+lines.append("| engine | start | end | run (s) | streams at the end | pages with an interruption line | streams that the browser ended |")
+lines.append("| --- | --- | --- | --- | --- | --- | --- |")
+for engine, start, end, secs, *_ in rows:
+    final, interrupted, ended = cells[engine]
+    lines.append(f"| {engine} | {start:%F %T} | {end:%F %T} | {secs:,.1f} | {final} | {interrupted} | {ended} |")
+lines.append("")
+lines.append(f"Host events recorded from the first start ({min(w[0] for w in windows.values()):%T}) to the last end ({max(w[1] for w in windows.values()):%T}): {len(events)} lines.")
+for moment, millis, rest in events:
+    lines.append(f"  {moment:%F %T}.{millis} {rest[:150]}")
+lines.append("")
+
+first_event = min(moment for moment, _, _ in events) if events else None
+inside = {}
+for engine in ENGINES:
+    start, end, secs, samples = windows[engine]
+    in_window = [moment for moment, _, _ in events if start <= moment <= end]
+    inside[engine] = in_window
+    if not in_window:
+        lines.append(f"{engine}: no host event inside the window {start:%T} to {end:%T}.")
+        continue
+    # the host events of one network change come within a second; the offset is that of the first line
+    offset = (in_window[0] - start).total_seconds()
+    before = [s for s in samples if s[0] <= offset]
+    after = [s for s in samples if s[0] > offset]
+    kept_open = [s for s in after if s[2] == "20" and s[3] == "0"]
+    lines.append(
+        f"{engine}: {len(in_window)} host event lines inside the window, the first at {in_window[0]:%T}, {offset:,.0f} s after the start of the run and {secs - offset:,.0f} s before its end. "
+        f"Samples (every 60 s) after the first event: {len(after)}, of which {len(kept_open)} show 20 open and 0 ended."
+    )
+    if before and after:
+        b, a = before[-1], after[0]
+        lines.append(f"  last sample before it: {b[0]:,.1f} s, streams {b[1]}, open {b[2]}, ended {b[3]}; first sample after it: {a[0]:,.1f} s, streams {a[1]}, open {a[2]}, ended {a[3]}.")
+lines.append("")
+everything = all(inside[e] for e in ENGINES)
+all_open = all("open 20, ended 0" in row[4] for row in rows)
+no_interruptions = all(row[5].endswith("0 of 20") for row in rows)
+no_ended = all(row[6].endswith("0 of 20") for row in rows)
+stayed = True
+for engine in ENGINES:
+    start, end, secs, samples = windows[engine]
+    if inside[engine]:
+        offset = (inside[engine][0] - start).total_seconds()
+        after = [s for s in samples if s[0] > offset]
+        stayed = stayed and bool(after) and all(s[2] == "20" and s[3] == "0" for s in after)
+result = "Result: "
+if everything:
+    result += "a network change of the host fell inside the window of each of the three runs."
+else:
+    result += "a network change of the host did NOT fall inside every window."
+result += " At the end of each run " + ("20 of 20 streams were open" if all_open else "NOT all streams were open")
+result += (", the browser ended none of them" if no_ended else ", the browser ended some of them")
+result += (" and no page wrote an interruption line." if no_interruptions else " and a page wrote an interruption line.")
+result += " Every sample after the event shows 20 open and 0 ended." if stayed else " NOT every sample after the event shows 20 open and 0 ended."
+lines.append(result)
+RESULT.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+print("\n".join(lines))
+sys.exit(0 if (everything and all_open and no_interruptions and no_ended and stayed) else 1)

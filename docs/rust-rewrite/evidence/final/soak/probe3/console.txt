@@ -1,0 +1,43 @@
+[    0.0s] server pid 39128 on port 58934; binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+[    2.3s] start: {'t': 2.3, 'phase': 'start', 'rss_kb': 15136, 'vsz_kb': 488839680, 'threads': 18, 'fds': 13, 'subscribers': 0, 'history_size': 0, 'emit_total': 0, 'heartbeat_total': 0, 'task_stats': {'active': 0, 'completed': 0, 'max': 10, 'pending': 0, 'total': 0}, 'task_rows': 0}
+[    3.4s] load: rss 19248 KB, threads 18, fds 23, subscribers 10, tasks {'active': 0, 'completed': 1, 'max': 10, 'pending': 0, 'total': 1}
+[   33.7s] load: rss 32512 KB, threads 18, fds 23, subscribers 10, tasks {'active': 0, 'completed': 9, 'max': 10, 'pending': 0, 'total': 9}
+[   63.9s] load: rss 32912 KB, threads 18, fds 23, subscribers 10, tasks {'active': 0, 'completed': 8, 'max': 10, 'pending': 0, 'total': 8}
+[   94.1s] load: rss 32928 KB, threads 18, fds 23, subscribers 10, tasks {'active': 0, 'completed': 8, 'max': 10, 'pending': 0, 'total': 8}
+[  124.4s] load: rss 32928 KB, threads 18, fds 23, subscribers 10, tasks {'active': 0, 'completed': 8, 'max': 10, 'pending': 0, 'total': 8}
+[  154.5s] load: rss 32944 KB, threads 18, fds 23, subscribers 10, tasks {'active': 0, 'completed': 8, 'max': 10, 'pending': 0, 'total': 8}
+[  184.8s] load: rss 32944 KB, threads 18, fds 23, subscribers 10, tasks {'active': 0, 'completed': 8, 'max': 10, 'pending': 0, 'total': 8}
+[  215.1s] load: rss 32944 KB, threads 18, fds 23, subscribers 10, tasks {'active': 0, 'completed': 8, 'max': 10, 'pending': 0, 'total': 8}
+[  245.3s] load: rss 33024 KB, threads 18, fds 23, subscribers 10, tasks {'active': 0, 'completed': 8, 'max': 10, 'pending': 0, 'total': 8}
+[  275.6s] load: rss 33040 KB, threads 18, fds 23, subscribers 10, tasks {'active': 0, 'completed': 8, 'max': 10, 'pending': 0, 'total': 8}
+[  305.9s] load: rss 33040 KB, threads 18, fds 23, subscribers 10, tasks {'active': 0, 'completed': 8, 'max': 10, 'pending': 0, 'total': 8}
+[  336.2s] load: rss 33040 KB, threads 18, fds 23, subscribers 10, tasks {'active': 0, 'completed': 8, 'max': 10, 'pending': 0, 'total': 8}
+[  366.5s] end of the load: {'t': 366.4, 'phase': 'load-end', 'rss_kb': 25072, 'vsz_kb': 488850368, 'threads': 19, 'fds': 23, 'subscribers': 10, 'history_size': 128, 'emit_total': 656, 'heartbeat_total': 0, 'task_stats': {'active': 0, 'completed': 8, 'max': 10, 'pending': 0, 'total': 8}, 'task_rows': 8}
+[  366.5s] cool: rss 25072 KB, threads 19, fds 23, subscribers 10, tasks {'active': 0, 'completed': 8, 'max': 10, 'pending': 0, 'total': 8}
+[  396.8s] cool: rss 25072 KB, threads 19, fds 23, subscribers 10, tasks {'active': 0, 'completed': 0, 'max': 10, 'pending': 0, 'total': 0}
+[  427.0s] end of the cool-down: {'t': 426.9, 'phase': 'cool-end', 'rss_kb': 25072, 'vsz_kb': 488850368, 'threads': 19, 'fds': 23, 'subscribers': 10, 'history_size': 128, 'emit_total': 656, 'heartbeat_total': 20, 'task_stats': {'active': 0, 'completed': 0, 'max': 10, 'pending': 0, 'total': 0}, 'task_rows': 0}
+
+soak: 6.0 min of churn, 1.0 min of cool-down, 10 open streams, server CPU time 0:01.12
+RSS: baseline 32944.0 KB, peak 33040 KB, end of the load 25072 KB, end of the cool-down 25072 KB
+highest RSS of each 5 minutes of the load (KB): 0-5 min 33040, 5-10 min 33040
+PASS  the server ran to the end of the cool-down: alive before SIGTERM: True
+PASS  the server stops on SIGTERM within 20 s with exit code 0: exit 0 after 0.0 s
+PASS  no task step was refused: created 292, answered 292 (58 with a picture), bad create 0, bad submit 0, errors 0, 429 on create 0, on submit 0
+PASS  every task that was created was answered: 292 created, 292 answered
+PASS  the stream churn had no bad answer or error: opened 1217, 429 0, bad 0, errors 0
+PASS  the open streams were never closed by the server and never stalled: connected 10 (wanted 10), bytes 1225598, heartbeats sent by the server 20, closed 0, stalls 0
+PASS  static files answered 200 (or the 404 of an unknown file) without error: 200: 1471, 404: 0, 429: 0, bad 0, errors 0, bytes 20883083
+PASS  every config edit was written: 72 edits
+PASS  the server serves the value of the last config edit (hot reload): served 80, expected 80 after 72 edits
+PASS  the server keeps no file or folder of any size in its room but the config file: ['config.toml'], 28 KB
+PASS  the RSS slope in the second half of the load is under 100.0 KB/min: slope -708.1 KB/min (whole load: 366.8)
+PASS  the highest RSS of the last third of the load is under 3.0 MB above the highest RSS before it (a plateau, not a climb): highest before 32944 KB, highest in the last third 33040 KB, growth 96 KB
+PASS  the RSS after the cool-down is at most 1.1 times the RSS at the end of the load: 25072 KB after the cool-down, 25072 KB at the end of the load
+PASS  the RSS after the cool-down is within 20.0 MB of the baseline: baseline 32944.0 KB, after the cool-down 25072 KB
+PASS  the subscribers are the open streams and nothing else: subscriber_count 10 after the cool-down, open streams 10
+PASS  the open files after the cool-down are those of the start plus the open streams: start 13, after the cool-down 23, open streams 10
+PASS  the threads after the cool-down are those of the start: start 18, after the cool-down 19
+PASS  the task counts add up and the store is bounded: stats {'active': 0, 'completed': 0, 'max': 10, 'pending': 0, 'total': 0}, rows listed 0
+PASS  no warning, error or panic line in the log of the server: 0 lines
+19 of 19 checks pass
+soak exit 0

@@ -1,0 +1,307 @@
+# original first line: #!/usr/bin/env python3
+"""Differential fuzz of strip_comments (tests/test_browser_scripts_firefox.py) against acorn.
+
+usage: fuzz-lexer.py <worktree with the guard test> <count> <seed> [--show N] [--out FILE]
+
+A small grammar writes JavaScript programs that put slashes in the contexts where a lexer has to decide between a
+division and a regular expression, strings and templates that hold `//` and `/*`, and comments of both kinds between the
+tokens. Acorn (8.17, ecmaVersion latest, as a module) is the reference for where the comments are, and V8 (`vm.SourceTextModule`,
+which only parses) is the reference for what is JavaScript: a program that acorn or V8 cannot parse is thrown away, because the two
+parsers disagree on a few forms (`x?.typeof / 2`: V8 divides, acorn starts a regular expression), and the stripper follows V8. For each
+program that both parse, the characters that acorn reads as comments must be the characters that strip_comments blanks. The reference is a
+parser and not the guess of the author of the stripper.
+Prints how many programs both parsers took, how many only one took, how many differ, and the shortest differing programs.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import random
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+worktree = Path(sys.argv[1])
+count = int(sys.argv[2])
+seed = int(sys.argv[3])
+show = int(sys.argv[sys.argv.index("--show") + 1]) if "--show" in sys.argv else 8
+out_file = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None
+ACORN = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/node_modules/acorn"
+
+spec = importlib.util.spec_from_file_location("guard", worktree / "tests" / "test_browser_scripts_firefox.py")
+guard = importlib.util.module_from_spec(spec)
+sys.modules["guard"] = guard
+spec.loader.exec_module(guard)
+
+R = random.Random(seed)
+NAMES = ["a", "b", "c", "x", "y", "of", "async", "get", "set", "static", "from", "as", "let", "n1", "$z", "_q", "café"]
+STRINGS = ['"//"', "'/*'", '"a//b"', "'*/'", '"http://x.y"', '"\\""', "'\\''", '"/"', "''", '"x"', '"a\\\n//b"', "'it\\'s // c'"]
+REGEXES = ["/\\/\\//", "/[/]/", "/a\\/b/g", "/x*/", "/\\//u", "/[/\\]]/", "/a/gi", "/(?:)/", "/\\/*/"]
+COMMENTS_INLINE = ["/* c */", "/**/", "/* // */", "/* ' */", "/* \" */", "/* ` */", "/* / */"]
+COMMENTS_LINE = ["// c", "// ' \"", "// /*", "// */", "//", "// `x`"]
+BINOPS = ["+", "-", "*", "/", "%", "&&", "||", "??", "==", "===", "<", ">", "<=", "&", "|", "^", "<<", ">>", "in", "instanceof", ","]
+UNOPS = ["!", "~", "+", "-", "typeof", "void", "delete"]
+KEYWORD_PREFIX = ["return", "typeof", "void", "delete", "throw", "yield", "await", "case", "new"]
+
+
+FOR_HEADS = [
+    "let i = 0; i < 2; i++", "const k of b", "const k in b", ";;", "const k of /a\\/b/g.exec(s)", "const k of of / 2",
+    "const k of [/a/g]", "of of x", "let i = of / 2; i < 3; i++", "const { a } of b", "[a, b] of b / 2", "k of {}",
+    "const k of function () {} / 2", "k of class {} / 2 || b", "const k of of", "of of /x/", "var of of of", "x of of",
+]
+
+
+FORM_MARKERS = [
+    "for await", "of of", "of / 2", "export default function", "export default class", "export default async function",
+    "yield", "const { a", "label: { a; }", "? {} : {}", "extends b {}", "async function ah", "k of class {}", "k of {}",
+    "function () {} /", "class {} /", "} /", ") / ", "++ /", "-- /", "+ +", "- -", "?.of", "?.in", ".return",
+    "`${", "#!/usr/bin/env node", "a\\\n//b",
+]
+
+
+def pick(seq):
+    return R.choice(seq)
+
+
+def ws() -> str:
+    roll = R.random()
+    if roll < 0.55:
+        return " "
+    if roll < 0.7:
+        return ""
+    if roll < 0.8:
+        return "\n"
+    if roll < 0.9:
+        return " " + pick(COMMENTS_INLINE) + " "
+    return " " + pick(COMMENTS_LINE) + "\n"
+
+
+def sp() -> str:
+    """Whitespace that must separate two words."""
+    roll = R.random()
+    if roll < 0.7:
+        return " "
+    if roll < 0.85:
+        return " " + pick(COMMENTS_INLINE) + " "
+    return " " + pick(COMMENTS_LINE) + "\n"
+
+
+def ident() -> str:
+    return pick(NAMES)
+
+
+def template(depth: int) -> str:
+    parts = ["`"]
+    for _ in range(R.randint(0, 3)):
+        roll = R.random()
+        if roll < 0.4:
+            parts.append(pick(["a", "//", "/*", " ' ", "\\`", "\\${", "$", "{"]))
+        elif roll < 0.8:
+            parts.append("${" + ws() + expr(depth + 1) + ws() + "}")
+        else:
+            parts.append("\\n")
+    parts.append("`")
+    return "".join(parts)
+
+
+def primary(depth: int) -> str:
+    roll = R.random()
+    if depth > 4:
+        return pick([ident(), "1", "2.5", pick(STRINGS)])
+    if roll < 0.14:
+        return ident()
+    if roll < 0.22:
+        return pick(["0", "1", "2.5", ".5", "0x1f", "1e3", "10n"])
+    if roll < 0.32:
+        return pick(STRINGS)
+    if roll < 0.42:
+        return pick(REGEXES)
+    if roll < 0.5:
+        return template(depth)
+    if roll < 0.58:
+        return "(" + ws() + expr(depth + 1) + ws() + ")"
+    if roll < 0.64:
+        return "{" + ws() + pick(["", "a: 1", "a", "[x]: 2", "a: " + expr(depth + 1), "...b", "get a() { return 1 }", "m() {}", '"s": 1']) + ws() + "}"
+    if roll < 0.68:
+        return "[" + ws() + expr(depth + 1) + ws() + "]"
+    if roll < 0.74:
+        return "function" + pick([" ", "", " f", " *g"]) + "(" + pick(["", "a", "a, b"]) + ")" + ws() + block(depth + 1)
+    if roll < 0.78:
+        return "class" + pick(["", " K", " K extends b", " extends (b)", " extends c.d"]) + ws() + "{" + ws() + pick(["", "m() {}", "x = 1;", "static { }", "static y = /a\\/b/;"]) + ws() + "}"
+    if roll < 0.84:
+        return "(" + pick(["", "a", "a, b"]) + ")" + ws() + "=>" + ws() + pick([expr(depth + 1), block(depth + 1)])
+    if roll < 0.88:
+        return pick(["async ", ""]) + ident() + ws() + "=>" + ws() + pick([expr(depth + 1), "(" + expr(depth + 1) + ")"])
+    if roll < 0.92:
+        return pick(["new ", ""]) + ident() + "(" + ws() + expr(depth + 1) + ws() + ")"
+    if roll < 0.96:
+        return ident() + pick([".", "?."]) + pick(["of", "in", "return", "typeof", "default", "class", "x", "async"])
+    return pick(["this", "null", "true", "undefined", "NaN"])
+
+
+def expr(depth: int = 0) -> str:
+    roll = R.random()
+    if depth > 4 or roll < 0.3:
+        return primary(depth)
+    if roll < 0.6:
+        return expr(depth + 1) + ws() + pick(BINOPS) + sp_for_op() + expr(depth + 1)
+    if roll < 0.68:
+        op = pick(UNOPS)
+        return op + (sp() if op[0].isalpha() else ws()) + expr(depth + 1)
+    if roll < 0.74:
+        return expr(depth + 1) + pick(["++", "--"]) + ws() + pick(["/", "/"]) + ws() + expr(depth + 1)
+    if roll < 0.8:
+        return "(" + ws() + expr(depth + 1) + ws() + ")" + ws() + "/" + ws() + expr(depth + 1)
+    if roll < 0.86:
+        return expr(depth + 1) + ws() + "?" + ws() + expr(depth + 1) + ws() + ":" + ws() + expr(depth + 1)
+    if roll < 0.92:
+        return pick(["+", "-", "!"]) + ws() + pick(["+", "-"]) + ws() + expr(depth + 1)
+    return ident() + "(" + ws() + expr(depth + 1) + ws() + ")" + ws() + "/" + ws() + expr(depth + 1)
+
+
+def sp_for_op() -> str:
+    return ws()
+
+
+def block(depth: int) -> str:
+    return "{" + ws() + "".join(stmt(depth + 1) + ws() for _ in range(R.randint(0, 2))) + "}"
+
+
+def stmt(depth: int = 0) -> str:
+    roll = R.random()
+    if depth > 3:
+        return expr(depth) + ";"
+    if roll < 0.3:
+        return expr(depth) + pick([";", ";", "\n"])
+    if roll < 0.38:
+        return pick(["const", "let", "var"]) + sp() + ident() + ws() + "=" + ws() + expr(depth + 1) + pick([";", "\n"])
+    if roll < 0.46:
+        return "if" + ws() + "(" + ws() + expr(depth + 1) + ws() + ")" + ws() + pick([stmt(depth + 1), block(depth + 1)]) + pick(["", ws() + "else" + sp() + stmt(depth + 1)])
+    if roll < 0.52:
+        return "while" + ws() + "(" + expr(depth + 1) + ")" + ws() + pick([stmt(depth + 1), block(depth + 1)])
+    if roll < 0.58:
+        return "for" + ws() + "(" + pick(FOR_HEADS) + ")" + ws() + pick([stmt(depth + 1), block(depth + 1)])
+    if roll < 0.62:
+        return "do" + sp() + pick([stmt(depth + 1), block(depth + 1)]) + ws() + "while" + ws() + "(" + expr(depth + 1) + ")" + pick([";", "\n"])
+    if roll < 0.68:
+        return "function" + sp() + "f" + ws() + "(" + pick(["", "a"]) + ")" + ws() + block(depth + 1) + pick(["", ws() + stmt(depth + 1)])
+    if roll < 0.72:
+        return "class" + sp() + "K" + ws() + "{" + ws() + pick(["", "m() {}"]) + "}" + pick(["", ws() + stmt(depth + 1)])
+    if roll < 0.78:
+        return block(depth + 1) + pick(["", ws() + stmt(depth + 1)])
+    if roll < 0.82:
+        return "switch" + ws() + "(" + expr(depth + 1) + ")" + ws() + "{" + ws() + "case" + sp() + expr(depth + 1) + ":" + ws() + stmt(depth + 1) + ws() + "default:" + ws() + "}"
+    if roll < 0.86:
+        return "try" + ws() + block(depth + 1) + ws() + "catch" + ws() + "(e)" + ws() + block(depth + 1)
+    if roll < 0.9:
+        return "lab" + ws() + ":" + ws() + stmt(depth + 1)
+    if roll < 0.95:
+        return pick(KEYWORD_PREFIX[:1]) + sp() + expr(depth + 1) + ";"
+    return expr(depth) + ";"
+
+
+def program() -> str:
+    parts = []
+    if R.random() < 0.05:
+        parts.append("#!/usr/bin/env node\n")
+    for _ in range(R.randint(1, 4)):
+        roll = R.random()
+        if roll < 0.05:
+            parts.append(pick(["export default function () {}", "export default class {}", "export default async function () {}", "export default function* () {}", "export default class K extends b {}"]) + pick(["\n", " "]) + pick(REGEXES) + ".test(s)" + pick([";", "\n"]))
+        elif roll < 0.07:
+            parts.append("async function ah() {" + ws() + "for await (" + pick(FOR_HEADS[:2] + FOR_HEADS[4:7] + ["k of of / 2", "const k of await /a/g"]) + ")" + ws() + pick([stmt(), block(1)]) + "}\n")
+        elif roll < 0.09:
+            parts.append("function* gen() {" + ws() + "yield" + sp() + expr() + pick([";", "\n"]) + pick(["", "yield" + sp() + expr() + ";"]) + "}\n")
+        elif roll < 0.11:
+            parts.append(pick(["const { a, b: c } = x / 2;", "function f({ a }) {}", "({ a } = b / 2);", "const [{ a }] = b;", "const { a = /x/.source } = b;", "const f = ({ a }) => /a/.test(a);", "label: { a; } /re/.test(s);", "x = a ? {} : {} / 2;"]) + "\n")
+        elif roll < 0.2:
+            parts.append("export default" + sp() + expr() + pick([";", "\n"]))
+        elif roll < 0.2:
+            parts.append("function" + sp() + "w" + ws() + "(" + ")" + ws() + "{" + ws() + pick(["return", "throw"]) + sp() + expr() + pick([";", "\n"]) + "}" + "\n")
+        elif roll < 0.25:
+            parts.append("async" + sp() + "function" + sp() + "h" + ws() + "()" + ws() + "{" + ws() + "await" + sp() + expr() + ";" + "}" + "\n")
+        else:
+            parts.append(stmt())
+        parts.append(pick(["\n", " ", "\n// end\n", " /* e */\n"]))
+    return "".join(parts)
+
+
+NODE = r"""
+const fs = require('node:fs');
+const vm = require('node:vm');
+const acorn = require(process.argv[1]);
+const programs = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const out = programs.map((text) => {
+  const comments = [];
+  let acornOk = true;
+  try {
+    acorn.parse(text, { ecmaVersion: 'latest', sourceType: 'module', allowHashBang: true, onComment: comments });
+  } catch (error) {
+    acornOk = false;
+  }
+  let v8Ok = true;
+  try {
+    new vm.SourceTextModule(text);
+  } catch (error) {
+    v8Ok = false;
+  }
+  if (!acornOk || !v8Ok) return { acornOk, v8Ok };
+  const inside = new Set();
+  for (const c of comments) for (let k = c.start; k < c.end; k += 1) inside.add(k);
+  if (text.startsWith('#!')) {
+    const m = text.search(/[\n\r\u2028\u2029]/);
+    const end = m === -1 ? text.length : m;
+    for (let k = 0; k < end; k += 1) inside.add(k);
+  }
+  let blanked = '';
+  let index = 0;
+  for (const char of text) {
+    blanked += /[\n\r\u2028\u2029]/.test(char) ? char : (inside.has(index) ? ' ' : char);
+    index += char.length;
+  }
+  return { blanked };
+});
+process.stdout.write(JSON.stringify(out));
+"""
+
+programs = [program() for _ in range(count)]
+path = f"/private/tmp/k02/fuzz-programs-{seed}.json"  # one file per seed, overwritten by the next run
+Path(path).write_text(json.dumps(programs), encoding="utf-8")
+done = subprocess.run(
+    ["node", "--experimental-vm-modules", "--no-warnings", "-e", NODE, ACORN, path], capture_output=True, text=True, timeout=600, check=False
+)
+if done.returncode != 0:
+    print("node failed:", done.stderr[-1500:])
+    sys.exit(2)
+results = json.loads(done.stdout)
+expected = [item.get("blanked") for item in results]  # None when acorn or V8 took the program not
+only_acorn = sum(1 for item in results if item.get("acornOk") and not item.get("v8Ok"))
+only_v8 = sum(1 for item in results if item.get("v8Ok") and not item.get("acornOk"))
+valid = 0
+different = []
+for text, theirs in zip(programs, expected):
+    if theirs is None:
+        continue
+    valid += 1
+    ours = guard.strip_comments(text)
+    if ours != theirs:
+        different.append(text)
+different.sort(key=len)
+print(f"programs: {count}, valid for acorn and V8: {valid}, only acorn takes: {only_acorn}, only V8 takes: {only_v8}, different: {len(different)} (seed {seed})")
+if "--forms" in sys.argv:
+    # how many of the valid programs hold each form that this run is meant to cover
+    for marker in FORM_MARKERS:
+        held = sum(1 for text, theirs in zip(programs, expected) if theirs is not None and marker in text)
+        print(f"  valid programs with {marker!r}: {held}")
+for text in different[:show]:
+    ours = guard.strip_comments(text)
+    theirs = expected[programs.index(text)]
+    print("-" * 60)
+    print(repr(text))
+    print("guard:", repr(ours))
+    print("acorn:", repr(theirs))
+if out_file:
+    Path(out_file).write_text(json.dumps(different, indent=1))
+sys.exit(1 if different else 0)

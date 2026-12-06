@@ -1,0 +1,93 @@
+# original first line: #!/usr/bin/env python3
+"""Watch the RSS of the soak server once a second. When it moves by 4 MB or more between two samples, run `footprint -p`
+and `vmmap -summary` at once and keep both outputs. This is a probe for the 8 MB steps that run 1 and run 2 of the soak
+showed in the RSS: it asks whether the process really holds 8 MB less at a dip, or whether the pages are only counted
+in another column.
+
+usage: dip-probe.py <out-dir> <binary-path-fragment> [max-seconds]
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+out = Path(sys.argv[1])
+fragment = sys.argv[2]
+limit = float(sys.argv[3]) if len(sys.argv) > 3 else 900.0
+out.mkdir(parents=True, exist_ok=True)
+
+
+def find_pid() -> int | None:
+    done = subprocess.run(["pgrep", "-f", fragment], capture_output=True, text=True)
+    pids = [int(p) for p in done.stdout.split() if p.strip()]
+    return pids[0] if pids else None
+
+
+def rss_kb(pid: int) -> int | None:
+    done = subprocess.run(["ps", "-o", "rss=", "-p", str(pid)], capture_output=True, text=True)
+    text = done.stdout.strip()
+    return int(text) if text.isdigit() else None
+
+
+def run(command: list[str]) -> str:
+    done = subprocess.run(command, capture_output=True, text=True)
+    return done.stdout + done.stderr
+
+
+def footprint_kb(text: str) -> int | None:
+    found = re.search(r"Footprint:\s+([0-9.]+)\s+(KB|MB|GB)", text)
+    if not found:
+        return None
+    scale = {"KB": 1, "MB": 1024, "GB": 1024 * 1024}[found.group(2)]
+    return round(float(found.group(1)) * scale)
+
+
+started = time.monotonic()
+pid = None
+while pid is None and time.monotonic() - started < 60:
+    pid = find_pid()
+    time.sleep(0.2)
+if pid is None:
+    sys.exit("the server did not start")
+
+table = (out / "rss-footprint.tsv").open("w", encoding="utf-8")
+table.write("t_s\trss_kb\tfootprint_kb\tnote\n")
+events = 0
+previous = None
+snapshot_every = 15.0
+last_snapshot = -1e9
+t0 = time.monotonic()
+while time.monotonic() - t0 < limit:
+    now = time.monotonic() - t0
+    rss = rss_kb(pid)
+    if rss is None:
+        table.write(f"{now:.1f}\t\t\tprocess gone\n")
+        break
+    note = ""
+    foot = None
+    big_move = previous is not None and abs(rss - previous) >= 4096
+    if big_move or now - last_snapshot >= snapshot_every:
+        text = run(["footprint", "-p", str(pid)])
+        foot = footprint_kb(text)
+        if big_move:
+            events += 1
+            direction = "down" if rss < previous else "up"
+            vm = run(["vmmap", "-summary", str(pid)])
+            name = f"event-{events:03d}-{now:07.1f}s-{direction}"
+            (out / f"{name}-footprint.txt").write_text(f"rss before {previous} KB, rss now {rss} KB\n{text}", encoding="utf-8")
+            (out / f"{name}-vmmap.txt").write_text(vm, encoding="utf-8")
+            note = f"event {events} {direction}"
+        else:
+            last_snapshot = now
+            (out / f"periodic-{now:07.1f}s-footprint.txt").write_text(f"rss {rss} KB\n{text}", encoding="utf-8")
+            note = "periodic"
+    table.write(f"{now:.1f}\t{rss}\t{'' if foot is None else foot}\t{note}\n")
+    table.flush()
+    previous = rss
+    time.sleep(1.0)
+table.close()
+print(f"pid {pid}, events {events}")

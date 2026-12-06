@@ -1,0 +1,608 @@
+# original first line: #!/usr/bin/env python3
+"""Soak test of the Rust server: churn of tasks, event streams, static files and config edits.
+
+usage: soak.py --binary BIN --out DIR [--minutes 20] [--cool 3] [--streams 10] [--seed 1]
+
+The driver starts the server in its own room (HOME, TMPDIR and the config file are under DIR/room), runs the churn
+for --minutes, stops all churn for --cool minutes, stops the server with SIGTERM and prints a report.
+Every 10 s it samples the resident memory, the threads and (every 30 s) the open files of the server process.
+The pass rules are fixed in RULES below, before any run. Python 3 standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import collections
+import json
+import os
+import random
+import re
+import signal
+import socket
+import statistics
+import struct
+import subprocess
+import sys
+import threading
+import time
+import zlib
+from http.client import HTTPConnection
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--binary", required=True)
+parser.add_argument("--out", required=True)
+parser.add_argument("--minutes", type=float, default=20.0)
+parser.add_argument("--cool", type=float, default=3.0)
+parser.add_argument("--streams", type=int, default=10, help="event streams that stay open for the whole run")
+parser.add_argument("--seed", type=int, default=1)
+args = parser.parse_args()
+
+OUT = Path(args.out)
+ROOM = OUT / "room"
+HOST = "127.0.0.1"
+RNG = random.Random(args.seed)
+LOCK = threading.Lock()
+COUNT: collections.Counter = collections.Counter()
+FIRST_ERRORS: dict[str, list[str]] = collections.defaultdict(list)
+START = time.monotonic()
+
+# Rules, fixed before the first run. Each one is a pass or a fail line in the report.
+RULES = {
+    "slope_kb_per_min_max": 100.0,        # least-squares slope of the RSS in the second half of the load phase
+    # Added after run 1, before run 2. Run 1 (20 min) failed the slope rule with 167 KB/min, and its RSS was a staircase:
+    # flat for minutes, then one step of 1.85 MB at minute 11, which a least-squares line reads as a slope. A leak climbs
+    # with the work, a staircase of one-time steps does not. The rule below asks for the plateau directly, and run 2 (60 min)
+    # decides between the two readings. The slope rule stays as it was.
+    "hwm_growth_mb_max": 3.0,             # highest RSS of the last third of the load, against the highest RSS from minute 2 to the last third
+    "after_cool_vs_end_load_max": 1.10,   # RSS after the cool-down, against the RSS at the end of the load phase
+    "growth_since_baseline_mb_max": 20.0, # RSS at the end of the cool-down against the baseline (minutes 2 to 4 of the load)
+    "fds_extra_after_cool_max": 3,        # open files after the cool-down, beyond those of the start plus the open streams
+    "threads_extra_after_cool_max": 2,
+    "stall_seconds": 60.0,                # a stream that gets no byte for this long counts as a stall (heartbeat is 25 s)
+}
+
+
+def note(kind: str, text: str) -> None:
+    with LOCK:
+        COUNT[kind] += 1
+        if len(FIRST_ERRORS[kind]) < 5:
+            FIRST_ERRORS[kind].append(text[:300])
+
+
+def bump(kind: str, by: int = 1) -> None:
+    with LOCK:
+        COUNT[kind] += by
+
+
+def log(text: str) -> None:
+    print(f"[{time.monotonic() - START:7.1f}s] {text}", flush=True)
+
+
+def free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind((HOST, 0))
+        return sock.getsockname()[1]
+
+
+PORT = free_port()
+
+
+# ---- data the churn sends --------------------------------------------------------------------------------------------
+def png(width: int, height: int, seed: int) -> bytes:
+    """A noise picture: it does not compress, so the upload is a real size."""
+    rnd = random.Random(seed)
+    raw = b"".join(b"\x00" + rnd.randbytes(width * 3) for _ in range(height))
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        body = kind + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(raw, 1))
+        + chunk(b"IEND", b"")
+    )
+
+
+PICTURES = [png(128, 128, seed) for seed in range(4)]
+WORDS = "alpha beta gamma delta 你好 世界 reply review code `inline` **bold** list item path/to/file.rs line 42 ok done".split()
+
+
+def prompt_text(n: int) -> str:
+    length = RNG.randint(150, 2500)
+    parts = [f"# Soak task {n}", ""]
+    while sum(len(p) for p in parts) < length:
+        parts.append(" ".join(RNG.choice(WORDS) for _ in range(RNG.randint(5, 25))))
+        if RNG.random() < 0.2:
+            parts += ["", "```rust", "fn main() { println!(\"soak\"); }", "```", ""]
+    return "\n".join(parts)
+
+
+def multipart(fields: dict[str, str], files: list[tuple[str, str, str, bytes]]) -> tuple[bytes, str]:
+    boundary = "----soak" + "".join(RNG.choice("abcdef0123456789") for _ in range(24))
+    out = b""
+    for name, value in fields.items():
+        out += f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
+    for name, filename, content_type, data in files:
+        out += (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"; filename="{filename}"\r\n'
+            f"Content-Type: {content_type}\r\n\r\n"
+        ).encode() + data + b"\r\n"
+    out += f"--{boundary}--\r\n".encode()
+    return out, f"multipart/form-data; boundary={boundary}"
+
+
+# ---- http helpers ------------------------------------------------------------------------------------------------------
+def request(method: str, path: str, body: bytes | None = None, headers: dict[str, str] | None = None, timeout: float = 15.0):
+    """One request on its own connection. (status, headers, body); raises on a network error."""
+    conn = HTTPConnection(HOST, PORT, timeout=timeout)
+    try:
+        conn.request(method, path, body=body, headers=headers or {})
+        reply = conn.getresponse()
+        data = reply.read()
+        return reply.status, {k.lower(): v for k, v in reply.getheaders()}, data
+    finally:
+        conn.close()
+
+
+def back_off(headers: dict[str, str]) -> float:
+    """The wait that a limited route asks for."""
+    try:
+        reset = float(headers.get("x-ratelimit-reset", "0"))
+        return max(0.5, min(65.0, reset - time.time() + 0.2))
+    except ValueError:
+        return 1.0
+
+
+# ---- the churn ---------------------------------------------------------------------------------------------------------
+def task_churn(stop: threading.Event) -> None:
+    n = 0
+    next_at = time.monotonic()
+    while not stop.is_set():
+        n += 1
+        task_id = f"soak-{n}"
+        try:
+            body = json.dumps({"task_id": task_id, "prompt": prompt_text(n), "auto_resubmit_timeout": 0}).encode()
+            status, headers, data = request("POST", "/api/tasks", body, {"Content-Type": "application/json"})
+            if status == 429:
+                bump("task.create.429")
+                stop.wait(back_off(headers))
+                continue
+            if status != 200 or b'"success":true' not in data.replace(b" ", b""):
+                note("task.create.bad", f"{status} {data[:150]!r}")
+                stop.wait(1.0)
+                continue
+            bump("task.created")
+            with_image = n % 5 == 0
+            if with_image:
+                fields = {"feedback_text": f"answer {n} with a picture", "selected_options": "[]"}
+                files = [("image_0", f"soak-{n % 4}.png", "image/png", PICTURES[n % 4])]
+                payload, content_type = multipart(fields, files)
+            else:
+                payload = f"feedback_text=answer+{n}+%E5%A5%BD&selected_options=%5B%5D".encode()
+                content_type = "application/x-www-form-urlencoded"
+            for attempt in range(3):
+                status, headers, data = request("POST", f"/api/tasks/{task_id}/submit", payload, {"Content-Type": content_type})
+                if status == 429:
+                    bump("task.submit.429")
+                    stop.wait(back_off(headers))
+                    continue
+                break
+            if status != 200 or b'"success":true' not in data.replace(b" ", b""):
+                note("task.submit.bad", f"{task_id} {status} {data[:150]!r}")
+            else:
+                bump("task.answered")
+                if with_image:
+                    bump("task.answered.with_picture")
+        except Exception as error:  # noqa: BLE001 - the driver must go on
+            note("task.error", f"{type(error).__name__}: {error}")
+            stop.wait(1.0)
+        next_at += 1.25
+        stop.wait(max(0.0, next_at - time.monotonic()))
+        if next_at < time.monotonic() - 5:
+            next_at = time.monotonic()
+
+
+def read_head(sock: socket.socket) -> tuple[int, bytes]:
+    """The status and the bytes after the head of an answer."""
+    buffer = b""
+    while b"\r\n\r\n" not in buffer:
+        piece = sock.recv(4096)
+        if not piece:
+            raise ConnectionError("closed before the head")
+        buffer += piece
+    head, _, rest = buffer.partition(b"\r\n\r\n")
+    return int(head.split(b" ", 2)[1]), rest
+
+
+EVENTS_REQUEST = f"GET /api/events HTTP/1.1\r\nHost: {HOST}:{PORT}\r\nAccept: text/event-stream\r\nCache-Control: no-cache\r\n\r\n".encode()
+
+
+def stream_churn(stop: threading.Event) -> None:
+    n = 0
+    while not stop.is_set():
+        n += 1
+        sock = None
+        try:
+            sock = socket.create_connection((HOST, PORT), timeout=5)
+            sock.sendall(EVENTS_REQUEST)
+            status, rest = read_head(sock)
+            if status == 429:
+                bump("stream.churn.429")
+                sock.close()
+                stop.wait(1.0)
+                continue
+            if status != 200:
+                note("stream.churn.bad", f"status {status}")
+            seen = rest
+            deadline = time.monotonic() + 0.4
+            while b"connected" not in seen and time.monotonic() < deadline:
+                sock.settimeout(0.2)
+                try:
+                    seen += sock.recv(4096)
+                except socket.timeout:
+                    pass
+            bump("stream.churn.opened")
+            mode = n % 3
+            if mode == 0:  # reset: the peer vanishes
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+            elif mode == 1:  # graceful close
+                sock.shutdown(socket.SHUT_RDWR)
+            sock.close()
+        except Exception as error:  # noqa: BLE001
+            note("stream.churn.error", f"{type(error).__name__}: {error}")
+            if sock is not None:
+                try:
+                    sock.close()
+                except OSError:
+                    pass
+        stop.wait(0.25)
+
+
+def stream_reader(index: int, stop: threading.Event) -> None:
+    """An event stream that stays open and is read to the end of the run."""
+    while not stop.is_set():
+        sock = None
+        try:
+            sock = socket.create_connection((HOST, PORT), timeout=5)
+            sock.sendall(EVENTS_REQUEST)
+            status, _ = read_head(sock)
+            if status != 200:
+                note("stream.reader.bad", f"reader {index} status {status}")
+                sock.close()
+                stop.wait(2.0)
+                continue
+            bump("stream.reader.connected")
+            last = time.monotonic()
+            stalled = False
+            while not stop.is_set():
+                sock.settimeout(2.0)
+                try:
+                    piece = sock.recv(65536)
+                except socket.timeout:
+                    if not stalled and time.monotonic() - last > RULES["stall_seconds"]:
+                        stalled = True
+                        note("stream.reader.stall", f"reader {index} had no byte for {RULES['stall_seconds']} s")
+                    continue
+                if not piece:
+                    note("stream.reader.closed_by_server", f"reader {index}")
+                    break
+                last = time.monotonic()
+                stalled = False
+                bump("stream.reader.bytes", len(piece))
+            sock.close()
+        except Exception as error:  # noqa: BLE001
+            note("stream.reader.error", f"{type(error).__name__}: {error}")
+            stop.wait(2.0)
+
+
+STATIC = ["/", "/static/js/wasm/app.js", "/static/locales/en.json", "/manifest.webmanifest", "/favicon.ico", "/offline.html", "/static/css/main.css"]
+
+
+def static_churn(stop: threading.Event) -> None:
+    n = 0
+    while not stop.is_set():
+        path = STATIC[n % len(STATIC)]
+        n += 1
+        try:
+            status, headers, data = request("GET", path, headers={"Accept-Encoding": "br, gzip"})
+            if status == 429:
+                bump("static.429")
+                stop.wait(back_off(headers))
+            elif status not in (200, 404):
+                note("static.bad", f"{path} {status}")
+            else:
+                bump(f"static.{status}")
+                bump("static.bytes", len(data))
+        except Exception as error:  # noqa: BLE001
+            note("static.error", f"{type(error).__name__}: {error}")
+        stop.wait(0.2)
+
+
+def config_churn(stop: threading.Event, path: Path) -> None:
+    flip = 0
+    while not stop.wait(5.0):
+        try:
+            text = path.read_text(encoding="utf-8")
+            old, new = ("sound_volume = 80", "sound_volume = 81") if flip % 2 == 0 else ("sound_volume = 81", "sound_volume = 80")
+            if old not in text:
+                note("config.missing", f"{old!r} not in the config")
+                continue
+            path.write_text(text.replace(old, new, 1), encoding="utf-8")
+            ahead = time.time() + flip + 1  # the modification time goes ahead of the clock, as the end-to-end tests do
+            os.utime(path, (ahead, ahead))
+            flip += 1
+            bump("config.edits")
+        except Exception as error:  # noqa: BLE001
+            note("config.error", f"{type(error).__name__}: {error}")
+
+
+# ---- sampling ----------------------------------------------------------------------------------------------------------
+def ps_numbers(pid: int) -> tuple[int, int] | None:
+    reply = subprocess.run(["ps", "-o", "rss=,vsz=", "-p", str(pid)], capture_output=True, text=True)
+    parts = reply.stdout.split()
+    if reply.returncode != 0 or len(parts) < 2:
+        return None
+    return int(parts[0]), int(parts[1])
+
+
+def thread_count(pid: int) -> int | None:
+    reply = subprocess.run(["ps", "-M", "-p", str(pid)], capture_output=True, text=True)
+    lines = [line for line in reply.stdout.splitlines() if line.strip()]
+    return len(lines) - 1 if reply.returncode == 0 and lines else None
+
+
+def fd_count(pid: int) -> int | None:
+    reply = subprocess.run(["lsof", "-n", "-P", "-p", str(pid)], capture_output=True, text=True)
+    lines = [line for line in reply.stdout.splitlines() if line.strip()]
+    return len(lines) - 1 if lines else None
+
+
+def json_get(path: str):
+    try:
+        status, _, data = request("GET", path)
+        return json.loads(data) if status == 200 else {"status": status}
+    except Exception as error:  # noqa: BLE001
+        return {"error": str(error)}
+
+
+SAMPLES: list[dict] = []
+
+
+def sample(pid: int, phase: str, with_fds: bool) -> dict:
+    numbers = ps_numbers(pid)
+    row = {
+        "t": round(time.monotonic() - START, 1),
+        "phase": phase,
+        "rss_kb": numbers[0] if numbers else None,
+        "vsz_kb": numbers[1] if numbers else None,
+        "threads": thread_count(pid),
+        "fds": fd_count(pid) if with_fds else None,
+    }
+    if with_fds:
+        stats = json_get("/api/system/sse-stats")
+        tasks = json_get("/api/tasks")
+        row["subscribers"] = stats.get("subscriber_count")
+        row["history_size"] = stats.get("history_size")
+        row["emit_total"] = stats.get("emit_total")
+        row["heartbeat_total"] = stats.get("heartbeat_total")
+        row["task_stats"] = tasks.get("stats") if isinstance(tasks, dict) else None
+        row["task_rows"] = len(tasks.get("tasks", [])) if isinstance(tasks, dict) else None
+    SAMPLES.append(row)
+    return row
+
+
+def slope_kb_per_min(rows: list[dict]) -> float | None:
+    points = [(r["t"] / 60.0, r["rss_kb"]) for r in rows if r["rss_kb"] is not None]
+    if len(points) < 3:
+        return None
+    mean_x = statistics.fmean(x for x, _ in points)
+    mean_y = statistics.fmean(y for _, y in points)
+    den = sum((x - mean_x) ** 2 for x, _ in points)
+    return sum((x - mean_x) * (y - mean_y) for x, y in points) / den if den else None
+
+
+# ---- the run -----------------------------------------------------------------------------------------------------------
+def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    for sub in ("home", "tmp"):
+        (ROOM / sub).mkdir(parents=True, exist_ok=True)
+    config = ROOM / "config.toml"
+    server_log = OUT / "server.log"
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "HOME": str(ROOM / "home"),
+        "TMPDIR": str(ROOM / "tmp"),
+        "LANG": "en_US.UTF-8",
+        "NO_COLOR": "1",
+        "AI_INTERVENTION_AGENT_CONFIG_FILE": str(config),
+        "RUST_LOG": "info",
+    }
+    with server_log.open("wb") as log_file:
+        server = subprocess.Popen(
+            [args.binary, "web", "--host", HOST, "--port", str(PORT), "--prompt", "", "--predefined-options", ""],
+            env=env, cwd=ROOM, stdin=subprocess.DEVNULL, stdout=log_file, stderr=log_file,
+        )
+    log(f"server pid {server.pid} on port {PORT}; binary {args.binary}")
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        try:
+            if request("GET", "/api/health", timeout=2)[0] == 200:
+                break
+        except Exception:  # noqa: BLE001
+            pass
+        if server.poll() is not None:
+            log(f"the server ended at start with {server.returncode}")
+            return 2
+        time.sleep(0.2)
+    else:
+        log("the server did not serve in 30 s")
+        server.kill()
+        return 2
+    time.sleep(2.0)
+    start = sample(server.pid, "start", True)
+    log(f"start: {start}")
+
+    stop_churn = threading.Event()
+    stop_readers = threading.Event()
+    threads: list[threading.Thread] = []
+    for index in range(args.streams):
+        threads.append(threading.Thread(target=stream_reader, args=(index, stop_readers), daemon=True))
+    for target, extra in ((task_churn, ()), (stream_churn, ()), (static_churn, ()), (config_churn, (config,))):
+        threads.append(threading.Thread(target=target, args=(stop_churn, *extra), daemon=True))
+    for thread in threads:
+        thread.start()
+    time.sleep(1.0)
+
+    load_end = time.monotonic() + args.minutes * 60
+    next_fd = 0.0
+    while time.monotonic() < load_end:
+        row = sample(server.pid, "load", time.monotonic() >= next_fd)
+        if row["fds"] is not None:
+            next_fd = time.monotonic() + 30
+            log(f"load: rss {row['rss_kb']} KB, threads {row['threads']}, fds {row['fds']}, subscribers {row['subscribers']}, tasks {row['task_stats']}")
+        if server.poll() is not None:
+            log(f"THE SERVER ENDED DURING THE LOAD with {server.returncode}")
+            break
+        time.sleep(10.0)
+    stop_churn.set()
+    end_load = sample(server.pid, "load-end", True)
+    log(f"end of the load: {end_load}")
+
+    cool_end = time.monotonic() + args.cool * 60
+    next_fd = 0.0
+    while time.monotonic() < cool_end and server.poll() is None:
+        row = sample(server.pid, "cool", time.monotonic() >= next_fd)
+        if row["fds"] is not None:
+            next_fd = time.monotonic() + 30
+            log(f"cool: rss {row['rss_kb']} KB, threads {row['threads']}, fds {row['fds']}, subscribers {row['subscribers']}, tasks {row['task_stats']}")
+        time.sleep(10.0)
+    end_cool = sample(server.pid, "cool-end", True)
+    log(f"end of the cool-down: {end_cool}")
+
+    # What the page would read after the churn: the hot-reloaded value and the tasks.
+    final_config = json_get("/api/get-notification-config")
+    final_tasks = json_get("/api/tasks")
+    cpu = subprocess.run(["ps", "-o", "time=", "-p", str(server.pid)], capture_output=True, text=True).stdout.strip()
+    room_files = sorted(str(p.relative_to(ROOM)) for p in ROOM.rglob("*") if p.is_file())
+    room_kb = int(subprocess.run(["du", "-sk", str(ROOM)], capture_output=True, text=True).stdout.split()[0])
+
+    stop_readers.set()
+    for thread in threads:
+        thread.join(timeout=5)
+    alive_before_stop = server.poll() is None
+    stop_started = time.monotonic()
+    exit_code = None
+    if alive_before_stop:
+        server.send_signal(signal.SIGTERM)
+        try:
+            exit_code = server.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            server.kill()
+            exit_code = "killed after 20 s"
+    stop_seconds = time.monotonic() - stop_started
+
+    # ---- the report --------------------------------------------------------------------------------------------------
+    load = [r for r in SAMPLES if r["phase"] in ("load", "load-end")]
+    minutes_load = args.minutes
+    baseline_rows = [r for r in load if 120 <= r["t"] - load[0]["t"] <= 240 and r["rss_kb"]]
+    baseline = statistics.median(r["rss_kb"] for r in baseline_rows) if baseline_rows else None
+    half_rows = [r for r in load if r["t"] - load[0]["t"] >= minutes_load * 30]
+    slope = slope_kb_per_min(half_rows)
+    slope_all = slope_kb_per_min(load)
+    early_rss = [r["rss_kb"] for r in load if 120 <= r["t"] - load[0]["t"] < minutes_load * 40 and r["rss_kb"]]
+    late_rss = [r["rss_kb"] for r in load if r["t"] - load[0]["t"] >= minutes_load * 40 and r["rss_kb"]]
+    hwm_growth = (max(late_rss) - max(early_rss)) if early_rss and late_rss else None
+    by_bin: dict[int, int] = {}
+    for r in load:
+        if r["rss_kb"]:
+            slot = int((r["t"] - load[0]["t"]) // 300)
+            by_bin[slot] = max(by_bin.get(slot, 0), r["rss_kb"])
+    rss_end_load = end_load["rss_kb"]
+    rss_end_cool = end_cool["rss_kb"]
+    peak = max((r["rss_kb"] for r in SAMPLES if r["rss_kb"]), default=None)
+    log_text = server_log.read_text(errors="replace")
+    bad_lines = [line for line in log_text.splitlines() if re.search(r"\bWARN\b|\bERROR\b|panicked|panic:", line)]
+
+    results: list[tuple[str, bool, str]] = []
+
+    def check(name: str, ok: bool, detail: str) -> None:
+        results.append((name, bool(ok), detail))
+
+    check("the server ran to the end of the cool-down", alive_before_stop, f"alive before SIGTERM: {alive_before_stop}")
+    check("the server stops on SIGTERM within 20 s with exit code 0", exit_code == 0, f"exit {exit_code} after {stop_seconds:.1f} s")
+    check("no task step was refused", COUNT["task.create.bad"] == 0 and COUNT["task.submit.bad"] == 0 and COUNT["task.error"] == 0,
+          f"created {COUNT['task.created']}, answered {COUNT['task.answered']} ({COUNT['task.answered.with_picture']} with a picture), "
+          f"bad create {COUNT['task.create.bad']}, bad submit {COUNT['task.submit.bad']}, errors {COUNT['task.error']}, 429 on create {COUNT['task.create.429']}, on submit {COUNT['task.submit.429']}")
+    check("every task that was created was answered", COUNT["task.created"] == COUNT["task.answered"], f"{COUNT['task.created']} created, {COUNT['task.answered']} answered")
+    check("the stream churn had no bad answer or error", COUNT["stream.churn.bad"] == 0 and COUNT["stream.churn.error"] == 0,
+          f"opened {COUNT['stream.churn.opened']}, 429 {COUNT['stream.churn.429']}, bad {COUNT['stream.churn.bad']}, errors {COUNT['stream.churn.error']}")
+    check("the open streams were never closed by the server and never stalled",
+          COUNT["stream.reader.closed_by_server"] == 0 and COUNT["stream.reader.stall"] == 0 and COUNT["stream.reader.error"] == 0 and COUNT["stream.reader.bad"] == 0,
+          f"connected {COUNT['stream.reader.connected']} (wanted {args.streams}), bytes {COUNT['stream.reader.bytes']}, heartbeats sent by the server {end_cool.get('heartbeat_total')}, closed {COUNT['stream.reader.closed_by_server']}, stalls {COUNT['stream.reader.stall']}")
+    check("static files answered 200 (or the 404 of an unknown file) without error", COUNT["static.bad"] == 0 and COUNT["static.error"] == 0,
+          f"200: {COUNT['static.200']}, 404: {COUNT['static.404']}, 429: {COUNT['static.429']}, bad {COUNT['static.bad']}, errors {COUNT['static.error']}, bytes {COUNT['static.bytes']}")
+    check("every config edit was written", COUNT["config.error"] == 0 and COUNT["config.missing"] == 0, f"{COUNT['config.edits']} edits")
+    served = (final_config.get("config") or {}).get("sound_volume") if isinstance(final_config, dict) else None
+    expected = 81 if COUNT["config.edits"] % 2 == 1 else 80
+    check("the server serves the value of the last config edit (hot reload)", served == expected, f"served {served}, expected {expected} after {COUNT['config.edits']} edits")
+    check("the server keeps no file or folder of any size in its room but the config file", len(room_files) <= 3 and room_kb <= 5120, f"{room_files}, {room_kb} KB")
+    check(f"the RSS slope in the second half of the load is under {RULES['slope_kb_per_min_max']} KB/min",
+          slope is not None and slope < RULES["slope_kb_per_min_max"], f"slope {slope if slope is None else round(slope, 1)} KB/min (whole load: {slope_all if slope_all is None else round(slope_all, 1)})")
+    check(f"the highest RSS of the last third of the load is under {RULES['hwm_growth_mb_max']} MB above the highest RSS before it (a plateau, not a climb)",
+          hwm_growth is not None and hwm_growth < RULES["hwm_growth_mb_max"] * 1024,
+          f"highest before {max(early_rss) if early_rss else None} KB, highest in the last third {max(late_rss) if late_rss else None} KB, growth {hwm_growth} KB")
+    check(f"the RSS after the cool-down is at most {RULES['after_cool_vs_end_load_max']} times the RSS at the end of the load",
+          rss_end_cool is not None and rss_end_load is not None and rss_end_cool <= rss_end_load * RULES["after_cool_vs_end_load_max"], f"{rss_end_cool} KB after the cool-down, {rss_end_load} KB at the end of the load")
+    check(f"the RSS after the cool-down is within {RULES['growth_since_baseline_mb_max']} MB of the baseline",
+          baseline is not None and rss_end_cool is not None and rss_end_cool - baseline <= RULES["growth_since_baseline_mb_max"] * 1024, f"baseline {baseline} KB, after the cool-down {rss_end_cool} KB")
+    check("the subscribers are the open streams and nothing else",
+          end_cool.get("subscribers") == args.streams, f"subscriber_count {end_cool.get('subscribers')} after the cool-down, open streams {args.streams}")
+    fds_ok = start["fds"] is not None and end_cool["fds"] is not None and end_cool["fds"] <= start["fds"] + args.streams + RULES["fds_extra_after_cool_max"]
+    check("the open files after the cool-down are those of the start plus the open streams", fds_ok, f"start {start['fds']}, after the cool-down {end_cool['fds']}, open streams {args.streams}")
+    threads_ok = start["threads"] is not None and end_cool["threads"] is not None and end_cool["threads"] <= start["threads"] + RULES["threads_extra_after_cool_max"]
+    check("the threads after the cool-down are those of the start", threads_ok, f"start {start['threads']}, after the cool-down {end_cool['threads']}")
+    stats = end_cool.get("task_stats") or {}
+    consistent = bool(stats) and stats.get("total") == stats.get("completed", 0) + stats.get("active", 0) + stats.get("pending", 0)
+    check("the task counts add up and the store is bounded", consistent and (end_cool.get("task_rows") or 0) <= max(50, stats.get("max", 10) * 5),
+          f"stats {stats}, rows listed {end_cool.get('task_rows')}")
+    check("no warning, error or panic line in the log of the server", not bad_lines, f"{len(bad_lines)} lines" + (": " + " | ".join(bad_lines[:3]) if bad_lines else ""))
+
+    report = {
+        "binary": args.binary, "port": PORT, "minutes": args.minutes, "cool_minutes": args.cool, "streams": args.streams,
+        "rules": RULES, "counters": dict(COUNT), "first_errors": FIRST_ERRORS,
+        "baseline_rss_kb": baseline, "peak_rss_kb": peak, "end_load_rss_kb": rss_end_load, "end_cool_rss_kb": rss_end_cool,
+        "slope_second_half_kb_per_min": slope, "slope_whole_load_kb_per_min": slope_all,
+        "hwm_growth_kb": hwm_growth, "rss_max_kb_by_5_min": {str(k * 5): v for k, v in sorted(by_bin.items())},
+        "start": start, "end_load": end_load, "end_cool": end_cool, "cpu_time": cpu,
+        "final_config": final_config if isinstance(final_config, dict) else None,
+        "final_task_count": len(final_tasks.get("tasks", [])) if isinstance(final_tasks, dict) else None,
+        "checks": [{"name": n, "pass": ok, "detail": d} for n, ok, d in results],
+        "samples": SAMPLES,
+    }
+    (OUT / "soak-report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    (OUT / "soak-samples.tsv").write_text(
+        "t_s\tphase\trss_kb\tvsz_kb\tthreads\tfds\tsubscribers\thistory_size\theartbeat_total\ttask_total\n"
+        + "\n".join(
+            "\t".join(str(x) if x is not None else "" for x in (
+                r["t"], r["phase"], r["rss_kb"], r["vsz_kb"], r["threads"], r.get("fds"), r.get("subscribers"), r.get("history_size"), r.get("heartbeat_total"),
+                (r.get("task_stats") or {}).get("total")))
+            for r in SAMPLES) + "\n", encoding="utf-8")
+    print()
+    print(f"soak: {args.minutes} min of churn, {args.cool} min of cool-down, {args.streams} open streams, server CPU time {cpu}")
+    print(f"RSS: baseline {baseline} KB, peak {peak} KB, end of the load {rss_end_load} KB, end of the cool-down {rss_end_cool} KB")
+    print("highest RSS of each 5 minutes of the load (KB): " + ", ".join(f"{k * 5}-{k * 5 + 5} min {v}" for k, v in sorted(by_bin.items())))
+    for name, ok, detail in results:
+        print(f"{'PASS' if ok else 'FAIL'}  {name}: {detail}")
+    for kind, lines in FIRST_ERRORS.items():
+        for text in lines[:2]:
+            print(f"first {kind}: {text}")
+    failed = [n for n, ok, _ in results if not ok]
+    print(f"{len(results) - len(failed)} of {len(results)} checks pass")
+    return 1 if failed else 0
+
+
+sys.exit(main())

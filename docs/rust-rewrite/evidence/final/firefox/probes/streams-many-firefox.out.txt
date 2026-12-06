@@ -1,29 +1,46 @@
-0.4s task: 200
-8.2s 20 pages open
-68.2s streams 20, open 20, ended 0, console lines 0
-128.2s streams 20, open 20, ended 0, console lines 0
-188.2s streams 20, open 20, ended 0, console lines 0
-248.2s streams 20, open 20, ended 0, console lines 0
-308.3s streams 20, open 20, ended 0, console lines 0
-368.3s streams 20, open 20, ended 0, console lines 0
-428.3s streams 20, open 20, ended 0, console lines 0
-488.3s streams 20, open 20, ended 0, console lines 0
-548.3s streams 20, open 20, ended 0, console lines 0
-608.3s streams 20, open 20, ended 0, console lines 0
-668.3s streams 20, open 20, ended 0, console lines 0
-728.4s streams 20, open 20, ended 0, console lines 0
-788.4s streams 20, open 20, ended 0, console lines 0
-848.4s streams 20, open 20, ended 0, console lines 0
-908.4s streams 20, open 20, ended 0, console lines 0
-968.4s streams 20, open 20, ended 0, console lines 0
-1028.5s streams 20, open 20, ended 0, console lines 0
-1088.5s streams 20, open 20, ended 0, console lines 0
-1148.5s streams 20, open 20, ended 0, console lines 0
-1208.5s streams 20, open 20, ended 0, console lines 0
-1268.5s streams 20, open 20, ended 0, console lines 0
-1328.5s streams 20, open 20, ended 0, console lines 0
-1328.5s end of the run
-1328.5s final: streams 20, open 20, ended 0
-1328.5s pages with an interruption line: 0 of 20
-1329.4s ORACLE EXITED code 0 signal null
+start 2026-12-06 18:18:01
+0.5s task: 200
+2.8s firefox started
+8.6s 20 pages open
+68.6s streams 20, open 20, ended 0, console lines 0
+128.6s streams 20, open 20, ended 0, console lines 0
+188.6s streams 20, open 20, ended 0, console lines 0
+248.7s streams 20, open 20, ended 0, console lines 0
+308.7s streams 20, open 20, ended 0, console lines 0
+368.7s streams 20, open 20, ended 0, console lines 0
+428.7s streams 20, open 20, ended 0, console lines 0
+488.8s streams 20, open 20, ended 0, console lines 0
+548.8s streams 20, open 20, ended 0, console lines 0
+608.8s streams 20, open 20, ended 0, console lines 0
+668.8s streams 20, open 20, ended 0, console lines 0
+728.8s streams 20, open 20, ended 0, console lines 0
+788.8s streams 20, open 20, ended 0, console lines 0
+848.9s streams 20, open 20, ended 0, console lines 0
+908.9s streams 20, open 20, ended 0, console lines 0
+968.9s streams 20, open 20, ended 0, console lines 0
+1028.9s streams 20, open 20, ended 0, console lines 0
+1088.9s streams 20, open 20, ended 0, console lines 0
+1148.9s streams 20, open 20, ended 0, console lines 0
+1208.9s streams 20, open 20, ended 0, console lines 0
+1269.0s streams 20, open 20, ended 0, console lines 0
+1329.0s streams 20, open 20, ended 0, console lines 0
+1389.0s streams 20, open 20, ended 0, console lines 0
+1449.0s streams 20, open 20, ended 0, console lines 0
+1509.0s streams 20, open 20, ended 0, console lines 0
+1569.1s streams 20, open 20, ended 0, console lines 0
+1629.1s streams 20, open 20, ended 0, console lines 0
+1689.1s streams 20, open 20, ended 0, console lines 0
+1749.1s streams 20, open 20, ended 0, console lines 0
+1809.2s streams 20, open 20, ended 0, console lines 0
+1869.2s streams 20, open 20, ended 0, console lines 0
+1929.2s streams 20, open 20, ended 0, console lines 0
+1989.3s streams 20, open 20, ended 0, console lines 0
+2049.3s streams 20, open 20, ended 0, console lines 0
+2109.3s streams 20, open 20, ended 0, console lines 0
+2109.3s end of the run
+2109.3s final: streams 20, open 20, ended 0
+2109.3s pages with an interruption line: 0 of 20
+2109.3s streams that the browser ended: 0 of 20
+2110.3s ORACLE EXITED code 0 signal null
 exit 0
+end 2026-12-06 18:53:11
