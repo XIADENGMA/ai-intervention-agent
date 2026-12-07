@@ -1,0 +1,65 @@
+# original first line: #!/usr/bin/env python3
+"""Round 19: copy the evidence of the round into the worktree.
+
+usage: copy-evidence-r19.py <worktree>
+
+It makes two folders under docs/rust-rewrite/evidence/final/ and refuses to run when one of them exists:
+
+  round19/            the 26 stage logs and the summary of the full verification on commit 64ce1d53 (copied by copy-mac-logs.py.txt, so the
+                      lines "test <name> ... ok" of Q06-test.txt are cut, as in the rounds before)
+  product-review19/   the records of the mutation proof and of the third banner run (the README of the folder is made by
+                      build-readme-r19.py afterwards)
+
+What it copies, and from where (all folders are in /private/tmp, outside the repository):
+
+  /private/tmp/review-out/r19-final/                                   the stage logs
+  /private/tmp/k02/mutant-r19.log                                       the mutation proof (second run)
+  /private/tmp/k02/mutant-r19-first-run-without-no-fail-fast.log        the first run, which failed its own check (superseded/)
+  /private/tmp/r19-notify1/                                             the banner with the binary of round 19
+
+Nothing in the copy holds a key, a token or the text of a banner (the daemons log the text as a hash).
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL = ROOT / "docs" / "rust-rewrite" / "evidence" / "final"
+ROUND = FINAL / "round19"
+REVIEW = FINAL / "product-review19"
+K02 = Path("/private/tmp/k02")
+PY = "/usr/bin/python3"
+
+assert not ROUND.exists() and not REVIEW.exists(), "the folders of round 19 exist already"
+
+# The kept helper of the earlier Mac rounds drops the lines "test <name> ... ok" of Q06-test.txt, trims trailing spaces and ends each file with one newline.
+subprocess.run(
+    [PY, "-B", str(FINAL / "scripts" / "copy-mac-logs.py.txt"), "/private/tmp/review-out/r19-final", str(ROUND)],
+    check=True,
+    capture_output=True,
+    text=True,
+)
+
+(REVIEW / "superseded").mkdir(parents=True)
+(REVIEW / "after-fix-run3").mkdir(parents=True)
+
+
+def clean(src: Path, dst: Path) -> None:
+    """Copy a text file, trim trailing spaces and end it with one newline (what the pre-commit hooks would do)."""
+    text = src.read_text(encoding="utf-8")
+    lines = [line.rstrip() for line in text.splitlines()]
+    dst.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
+
+
+clean(K02 / "mutant-r19.log", REVIEW / "mutation-proof-system.txt")
+clean(K02 / "mutant-r19-first-run-without-no-fail-fast.log", REVIEW / "superseded" / "mutation-proof-system-first-run.txt")
+clean(Path("/private/tmp/r19-notify1/rust.txt"), REVIEW / "after-fix-run3" / "probe-output-rust.txt")
+clean(Path("/private/tmp/r19-notify1/rust-usernoted.txt"), REVIEW / "after-fix-run3" / "daemon-blocks-at-run-time.txt")
+clean(Path("/private/tmp/r19-notify1/daemon-excerpt.txt"), REVIEW / "after-fix-run3" / "daemon-excerpt.txt")
+
+count = sum(1 for path in (ROUND, REVIEW) for item in path.rglob("*") if item.is_file())
+print(f"copied {count} files under {FINAL}")

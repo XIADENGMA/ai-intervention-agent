@@ -1,0 +1,172 @@
+# original first line: #!/usr/bin/env python3
+"""Round 19, the proof of the tests of the desktop channel: does a broken `show_through` turn a test red?
+
+usage: mutant-r19.py <log file>
+
+The file system.rs of the live tree is the only file that changes, and only for the length of a mutated run. It is
+written back from a copy of its bytes after each run, and the script checks the sha256 after each restore. A run is
+`cargo test --no-fail-fast -p ai-intervention-agent --test gap_notify_system_show_through --test
+gap_notify_system_macos_show --test gap_notify_system_macos_sender` (six tests; --no-fail-fast, so that a failing file does not
+stop the files after it), or the test file of round 18 alone for the gap run.
+
+Plan:
+  1. the tree as it is: six tests pass.
+  2. the gap: mutation A (the call that names the sender is gone from `show_through`) against the two tests of round 18
+     alone. They pass, so before this round a change like that stayed green.
+  3. mutation A against the six tests: only a_send_names_the_sender_before_the_banner_leaves fails.
+  4. mutation B (the sender is named after the call that sends): only that test fails.
+  5. mutation C (the title and the body are swapped): only the_values_reach_the_notification fails.
+  6. mutation D (a timeout that does not fit in 32 bits becomes 0 and not the cap): only the capped test fails.
+  7. mutation E (the error of the call that sends is thrown away): only the error test fails.
+  8. the tree as it is: six tests pass.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+LOG = Path(sys.argv[1])
+ROOT = Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+FILE = ROOT / "crates/ai-intervention-agent/src/notify/providers/system.rs"
+TOOLCHAIN = Path.home() / ".rustup/toolchains/1.100.1-aarch64-apple-darwin"
+ENV = {
+    **{k: v for k, v in os.environ.items() if k not in ("DYLD_FALLBACK_LIBRARY_PATH", "DYLD_LIBRARY_PATH")},
+    "PATH": f"{TOOLCHAIN}/bin:{os.environ['PATH']}",
+    "CARGO_TARGET_DIR": "/private/tmp/aiia-target-lead-1100",
+    "CARGO_TERM_COLOR": "never",
+    "NO_COLOR": "1",
+}
+BASE = ["cargo", "test", "--no-fail-fast", "-p", "ai-intervention-agent"]
+SIX = BASE + [
+    "--test", "gap_notify_system_show_through",
+    "--test", "gap_notify_system_macos_show",
+    "--test", "gap_notify_system_macos_sender",
+]
+OLD_ONLY = BASE + ["--test", "gap_notify_system_macos_sender"]
+
+ORDER = "a_send_names_the_sender_before_the_banner_leaves"
+VALUES = "the_values_reach_the_notification"
+CAPPED = "a_timeout_that_does_not_fit_in_32_bits_is_capped"
+ERROR = "the_error_of_the_call_that_sends_is_the_error_of_show"
+NAME = "terminal_is_the_sender"
+TAKEN = "the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next"
+ALL_SIX = {ORDER, VALUES, CAPPED, ERROR, NAME, TAKEN}
+OLD_TWO = {NAME, TAKEN}
+
+NAMING = b'        #[cfg(target_os = "macos")]\n        name_the_macos_sender()?;\n'
+SEND = b"        send(notification)\n    }\n"
+
+original = FILE.read_bytes()
+digest = hashlib.sha256(original).hexdigest()
+lines: list[str] = [f"file {FILE.relative_to(ROOT)} sha256 {digest}"]
+
+
+def once(data: bytes, old: bytes, new: bytes) -> bytes:
+    assert data.count(old) == 1, f"the text is not there exactly once: {old[:80]!r}"
+    return data.replace(old, new, 1)
+
+
+def mutation_a(data: bytes) -> bytes:
+    return once(data, NAMING, b"")
+
+
+def mutation_b(data: bytes) -> bytes:
+    data = once(data, NAMING, b"")
+    return once(data, SEND, b'        let sent = send(notification);\n' + NAMING + b"        sent\n    }\n")
+
+
+def mutation_c(data: bytes) -> bytes:
+    return once(data, b"            .summary(title)\n            .body(message)\n", b"            .summary(message)\n            .body(title)\n")
+
+
+def mutation_d(data: bytes) -> bytes:
+    return once(data, b".unwrap_or(u32::MAX);", b".unwrap_or(0);")
+
+
+def mutation_e(data: bytes) -> bytes:
+    return once(data, SEND, b"        let _ = send(notification);\n        Ok(())\n    }\n")
+
+
+MUTATIONS = {
+    "A": ("the call that names the sender is gone from `show_through`", mutation_a),
+    "B": ("the sender is named after the call that sends", mutation_b),
+    "C": ("the title and the body are swapped", mutation_c),
+    "D": ("a timeout that does not fit in 32 bits becomes 0", mutation_d),
+    "E": ("the error of the call that sends is thrown away", mutation_e),
+}
+
+
+def run(label: str, command: list[str]) -> tuple[int, dict[str, str]]:
+    done = subprocess.run(command, cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=1200)
+    text = done.stdout + done.stderr
+    lines.append(f"\n== {label}: exit {done.returncode}")
+    keep = [ln for ln in text.splitlines() if ln.startswith(("test ", "test result", "error", "warning", "failures:", "    ", "thread "))]
+    lines.extend(ln[:300] for ln in keep[:80])
+    status = dict(re.findall(r"^test (\w+) \.\.\. (\w+)$", text, re.M))
+    return done.returncode, status
+
+
+restored: list[bool] = []
+checks: list[bool] = []
+
+
+def mutated_run(label: str, key: str, command: list[str]) -> tuple[int, dict[str, str]]:
+    text, change = MUTATIONS[key]
+    try:
+        FILE.write_bytes(change(original))
+        lines.append(f"\n-- system.rs mutated, {key}: {text}")
+        result = run(label, command)
+    finally:
+        FILE.write_bytes(original)
+        back = hashlib.sha256(FILE.read_bytes()).hexdigest()
+        lines.append(f"-- system.rs restored, sha256 {back} ({'same as before' if back == digest else 'DIFFERENT'})")
+        restored.append(back == digest)
+    return result
+
+
+def split(status: dict[str, str]) -> tuple[set[str], set[str]]:
+    return {n for n, s in status.items() if s == "FAILED"}, {n for n, s in status.items() if s == "ok"}
+
+
+def expect_only(label: str, key: str, command: list[str], failing: str) -> None:
+    code, status = mutated_run(label, key, command)
+    failed, passed = split(status)
+    ok = code != 0 and failed == {failing} and passed == ALL_SIX - {failing}
+    checks.append(ok)
+    lines.append(f"run {label[0]}: failed {sorted(failed)}; passed {len(passed)}; only {failing} fails: {ok}")
+
+
+try:
+    code1, status1 = run("1 the tree as it is", SIX)
+    checks.append(code1 == 0 and set(status1) == ALL_SIX and set(status1.values()) == {"ok"})
+    lines.append(f"run 1: {len(status1)} tests, all ok: {checks[-1]}")
+
+    code2, status2 = mutated_run("2 the gap: mutation A against the two tests of round 18", "A", OLD_ONLY)
+    checks.append(code2 == 0 and set(status2) == OLD_TWO and set(status2.values()) == {"ok"})
+    lines.append(f"run 2: {len(status2)} tests, all ok (the old tests do not see mutation A): {checks[-1]}")
+
+    expect_only("3 mutation A against the six tests", "A", SIX, ORDER)
+    expect_only("4 mutation B against the six tests", "B", SIX, ORDER)
+    expect_only("5 mutation C against the six tests", "C", SIX, VALUES)
+    expect_only("6 mutation D against the six tests", "D", SIX, CAPPED)
+    expect_only("7 mutation E against the six tests", "E", SIX, ERROR)
+
+    code8, status8 = run("8 the tree as it is again", SIX)
+    checks.append(code8 == 0 and set(status8) == ALL_SIX and set(status8.values()) == {"ok"})
+    lines.append(f"run 8: {len(status8)} tests, all ok: {checks[-1]}")
+finally:
+    FILE.write_bytes(original)
+    final = hashlib.sha256(FILE.read_bytes()).hexdigest()
+    restored.append(final == digest)
+    lines.append(f"\n-- system.rs at the end, sha256 {final} ({'same as before' if final == digest else 'DIFFERENT'})")
+
+verdict = "OK" if (all(checks) and all(restored)) else "WRONG"
+lines.append(f"\nverdict: {verdict} ({len(checks)} checks, {len(restored)} restores, all as expected: {all(checks)}, every restore exact: {all(restored)})")
+LOG.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print("\n".join(lines[-14:]))
+sys.exit(0 if verdict == "OK" else 1)

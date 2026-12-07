@@ -1,0 +1,158 @@
+file crates/ai-intervention-agent/src/notify/providers/system.rs sha256 265c43e6f07620db84666fa4de500b0d36a61a6f8233c8a167205a9a6bf4a45b
+
+== 1 the tree as it is: exit 0
+test terminal_is_the_sender ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test the_values_reach_the_notification ... ok
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.72s
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+run 1: 6 tests, all ok: True
+
+-- system.rs mutated, A: the call that names the sender is gone from `show_through`
+
+== 2 the gap: mutation A against the two tests of round 18: exit 0
+test terminal_is_the_sender ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.33s
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+-- system.rs restored, sha256 265c43e6f07620db84666fa4de500b0d36a61a6f8233c8a167205a9a6bf4a45b (same as before)
+run 2: 2 tests, all ok (the old tests do not see mutation A): True
+
+-- system.rs mutated, A: the call that names the sender is gone from `show_through`
+
+== 3 mutation A against the six tests: exit 101
+test terminal_is_the_sender ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... FAILED
+failures:
+thread 'a_send_names_the_sender_before_the_banner_leaves' (112346441) panicked at crates/ai-intervention-agent/tests/gap_notify_system_macos_show.rs:29:5:
+failures:
+    a_send_names_the_sender_before_the_banner_leaves
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.31s
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_system_macos_show`
+-- system.rs restored, sha256 265c43e6f07620db84666fa4de500b0d36a61a6f8233c8a167205a9a6bf4a45b (same as before)
+run 3: failed ['a_send_names_the_sender_before_the_banner_leaves']; passed 2; only a_send_names_the_sender_before_the_banner_leaves fails: False
+
+-- system.rs mutated, B: the sender is named after the call that sends
+
+== 4 mutation B against the six tests: exit 101
+test terminal_is_the_sender ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... FAILED
+failures:
+thread 'a_send_names_the_sender_before_the_banner_leaves' (112347533) panicked at crates/ai-intervention-agent/tests/gap_notify_system_macos_show.rs:29:5:
+failures:
+    a_send_names_the_sender_before_the_banner_leaves
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.77s
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_system_macos_show`
+-- system.rs restored, sha256 265c43e6f07620db84666fa4de500b0d36a61a6f8233c8a167205a9a6bf4a45b (same as before)
+run 4: failed ['a_send_names_the_sender_before_the_banner_leaves']; passed 2; only a_send_names_the_sender_before_the_banner_leaves fails: False
+
+-- system.rs mutated, C: the title and the body are swapped
+
+== 5 mutation C against the six tests: exit 101
+test terminal_is_the_sender ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test the_values_reach_the_notification ... FAILED
+failures:
+thread 'the_values_reach_the_notification' (112348592) panicked at crates/ai-intervention-agent/tests/gap_notify_system_show_through.rs:32:5:
+failures:
+    the_values_reach_the_notification
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.15s
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_system_show_through`
+-- system.rs restored, sha256 265c43e6f07620db84666fa4de500b0d36a61a6f8233c8a167205a9a6bf4a45b (same as before)
+run 5: failed ['the_values_reach_the_notification']; passed 5; only the_values_reach_the_notification fails: True
+
+-- system.rs mutated, D: a timeout that does not fit in 32 bits becomes 0
+
+== 6 mutation D against the six tests: exit 101
+test terminal_is_the_sender ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test the_values_reach_the_notification ... ok
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... FAILED
+failures:
+thread 'a_timeout_that_does_not_fit_in_32_bits_is_capped' (112349377) panicked at crates/ai-intervention-agent/tests/gap_notify_system_show_through.rs:42:5:
+failures:
+    a_timeout_that_does_not_fit_in_32_bits_is_capped
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.15s
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_system_show_through`
+-- system.rs restored, sha256 265c43e6f07620db84666fa4de500b0d36a61a6f8233c8a167205a9a6bf4a45b (same as before)
+run 6: failed ['a_timeout_that_does_not_fit_in_32_bits_is_capped']; passed 5; only a_timeout_that_does_not_fit_in_32_bits_is_capped fails: True
+
+-- system.rs mutated, E: the error of the call that sends is thrown away
+
+== 7 mutation E against the six tests: exit 101
+test terminal_is_the_sender ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+test the_values_reach_the_notification ... ok
+test the_error_of_the_call_that_sends_is_the_error_of_show ... FAILED
+failures:
+thread 'the_error_of_the_call_that_sends_is_the_error_of_show' (112350024) panicked at crates/ai-intervention-agent/tests/gap_notify_system_show_through.rs:50:5:
+failures:
+    the_error_of_the_call_that_sends_is_the_error_of_show
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.42s
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_system_show_through`
+-- system.rs restored, sha256 265c43e6f07620db84666fa4de500b0d36a61a6f8233c8a167205a9a6bf4a45b (same as before)
+run 7: failed ['the_error_of_the_call_that_sends_is_the_error_of_show']; passed 5; only the_error_of_the_call_that_sends_is_the_error_of_show fails: True
+
+== 8 the tree as it is again: exit 0
+test terminal_is_the_sender ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test the_values_reach_the_notification ... ok
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.52s
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+run 8: 6 tests, all ok: True
+
+-- system.rs at the end, sha256 265c43e6f07620db84666fa4de500b0d36a61a6f8233c8a167205a9a6bf4a45b (same as before)
+
+verdict: WRONG (8 checks, 7 restores, all as expected: False, every restore exact: True)

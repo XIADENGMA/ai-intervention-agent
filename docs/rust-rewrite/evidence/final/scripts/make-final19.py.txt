@@ -1,0 +1,52 @@
+# original first line: #!/usr/bin/env python3
+"""Make final-rerun19.sh from final-rerun18.sh: a new header, the expected files of the diff stages, and the names of
+the outputs. Everything else stays as it was in round 18, so that the two rounds run the same 26 stages."""
+
+from pathlib import Path
+
+src = Path("/private/tmp/k02/final-rerun18.sh").read_text(encoding="utf-8")
+head_end = src.index("set -u\n")
+body = src[head_end:]
+
+header = '''#!/bin/bash
+# usage: final-rerun19.sh <outdir>
+# The nineteenth round of the final verification, on the Mac, a full one. Round 18 (7373a174) made the desktop channel
+# name Terminal as the sender of the banner on macOS. Its tests never call OsNotifier::show, so a change that dropped
+# the call from show kept every test green (round 19 proved that with a mutation, see the records). This round runs
+# every stage again because a product file changed again: crates/ai-intervention-agent/src/notify/providers/system.rs.
+# OsNotifier::show_through takes the call that sends, and show passes the real one. The behavior on a system does not
+# change. Three tests are new, in two files: gap_notify_system_show_through.rs (every platform; what show_through does
+# with its four values, the cap of the timeout, the error of the call that sends) and gap_notify_system_macos_show.rs
+# (macOS only; the sender is named before the call that sends starts). The comment of gap_notify_system_macos_sender.rs
+# points to the new file. The docs, the page files and the lock files do not change, and stage Q05d records the hashes
+# of the page files so that the browser smoke of round 15 stays tied to this build.
+# Raw output of each stage goes to <outdir>/<stage>.txt, one line per stage to <outdir>/summary.txt. The tree must be
+# clean, so that the evidence names a commit.
+# Not run again, and why: cargo audit (Cargo.lock is the same as in round 9; the yanked check of the same lock ran in
+# Linux run 9), the Linux container and the Windows cross-check (OrbStack is off and stays off, and this Mac has no
+# mingw compiler for the C code of the TLS crate). The new code uses only the public fields of Notification that the
+# crate does not gate by platform (appname, summary, body, timeout), and the one macOS-only item
+# (macos_sender_was_tried) and its caller have the same cfg gate as the function that they use.
+'''
+
+body = body.replace("WHEELS=/private/tmp/aiia-wheels-r18-", "WHEELS=/private/tmp/aiia-wheels-r19-")
+body = body.replace("bark-key2-final18", "bark-key2-final19")
+
+old_b = '(expected 4: bark.rs, gap_notify_bark_failure_log.rs, system.rs and gap_notify_system_macos_sender.rs)'
+new_b = '(expected 6: bark.rs, gap_notify_bark_failure_log.rs, system.rs and the three test files gap_notify_system_macos_sender.rs, gap_notify_system_macos_show.rs and gap_notify_system_show_through.rs)'
+assert body.count(old_b) == 1
+body = body.replace(old_b, new_b)
+
+start = body.index("stage Q00c-product-since-round-17 ")
+end = body.index("\n", start)
+new_c = (
+    "stage Q00c-product-since-round-18 'git diff --stat 7373a174 HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging tools | cat; "
+    'echo "--- product source, lock files, xtask, packaging, contract and tools since 7373a174 (round 18), the names (expected: system.rs and three test files):"; '
+    "git diff --name-only 7373a174 HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging tools | cat; "
+    'echo "files: $(git diff --name-only 7373a174 HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging tools | wc -l | tr -d " ")  (expected 4)"; '
+    'echo "--- all files changed since 7373a174:"; git diff --name-only 7373a174 HEAD | cat\''
+)
+body = body[:start] + new_c + body[end:]
+
+Path("/private/tmp/k02/final-rerun19.sh").write_text(header + body, encoding="utf-8")
+print("written", len(header + body), "bytes")
