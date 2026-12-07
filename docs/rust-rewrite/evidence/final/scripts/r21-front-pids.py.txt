@@ -1,0 +1,140 @@
+# original first line: #!/usr/bin/env python3
+"""Round 21: which processes were in the front at the time of the clicks, named from the log of that time and checked two more ways.
+
+usage: r21-front-pids.py <repo root> <out file>
+
+The review of round 21 (GLM, NEW-4) pointed out that `front-processes.txt` of round 20 checks the three pids that the launch
+service put in the front (SETFRONT) with `ps`, two hours after the clicks. A pid can be given to another program in that time.
+This script asks the unified log of the Mac for the lines that each of the three processes wrote in the window of the clicks
+(13:40:15 to 13:40:30 on 2026-12-07), and then checks the log's own answer in two ways, because the first version of this
+script trusted the label of the log and the label is wrong for one of the three pids:
+
+  1. The label of a log line is its processImagePath. The line also has the UUID of the program image (processImageUUID).
+     The script finds the program on this Mac whose main binary has that UUID (dwarfdump --uuid) and says whether the label
+     and that program agree.
+  2. A pid goes to one process for the life of that process. If the process with that pid is running now and started before
+     the window, it is the process that wrote the lines. The script asks ps for the start time and the program.
+
+It also counts, over every line of the window, the lines whose image UUID is a UUID of the Terminal binary, and the lines whose
+label has Terminal in it.
+
+It only reads. The pids come from the saved query of round 20 (`query1-terminal-or-launchservices.txt`): the pid of every
+SETFRONT line and the old front pid of every SETFRONT line.
+"""
+
+from __future__ import annotations
+
+import collections
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+OUT = Path(sys.argv[2])
+QUERY = ROOT / "docs/rust-rewrite/evidence/final/product-review20/click-window/query1-terminal-or-launchservices.txt"
+START, END = "2026-12-07 13:40:15", "2026-12-07 13:40:30"
+TERMINAL_BINARY = "/System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal"
+
+text = QUERY.read_text(encoding="utf-8")
+pids = sorted({int(p) for p in re.findall(r"SETFRONT: pid=(\d+)", text)} | {int(p) for p in re.findall(r"oldFrontPid=(\d+)", text)})
+
+
+def run(command: list[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(command, capture_output=True, text=True, timeout=240)
+
+
+def uuids_of(paths: list[str]) -> dict[str, list[str]]:
+    """Map each UUID that dwarfdump prints to the binaries that have it (every architecture slice counts)."""
+    found: dict[str, list[str]] = collections.defaultdict(list)
+    for path in paths:
+        # One call for each file: dwarfdump stops at a file that is not a Mach-O file, and the files after it are lost.
+        done = run(["/usr/bin/dwarfdump", "--uuid", path])
+        for line in done.stdout.splitlines():
+            match = re.match(r"^UUID: ([0-9A-F-]{36}) \(([^)]*)\) (.*)$", line)
+            if match:
+                found[match.group(1)].append(match.group(3))
+    return found
+
+
+home = os.path.expanduser("~")
+candidates = sorted(
+    set(
+        glob.glob("/Applications/*.app/Contents/MacOS/*")
+        + glob.glob(f"{home}/Applications/*.app/Contents/MacOS/*")
+        + glob.glob("/System/Applications/*.app/Contents/MacOS/*")
+        + glob.glob("/System/Applications/Utilities/*.app/Contents/MacOS/*")
+        + glob.glob("/System/Library/CoreServices/*.app/Contents/MacOS/*")
+    )
+)
+by_uuid = uuids_of(candidates)
+terminal_uuids = {u for u, paths in uuids_of([TERMINAL_BINARY]).items()}
+
+done = run(["/usr/bin/log", "show", "--start", START, "--end", END, "--style", "json"])
+entries = json.loads(done.stdout)
+
+lines = [
+    f"The pids that the launch service put in the front in {QUERY.name} (SETFRONT and oldFrontPid): {pids}",
+    f"The window: {START} to {END}, local time of the Mac. It holds {len(entries):,} lines of the unified log, from every process.",
+    "A line has a label (the path of the program that wrote it) and the UUID of that program's image. The script checks the label against the UUID,",
+    "and against ps (the start time of the process that has the pid now).",
+    "",
+]
+window_start = time.mktime(time.strptime(START, "%Y-%m-%d %H:%M:%S"))
+verdicts: dict[int, str] = {}
+for pid in pids:
+    own = [e for e in entries if e.get("processID") == pid]
+    if not own:
+        lines.append(f"pid {pid}: no line of its own in the window")
+        verdicts[pid] = "no line"
+        continue
+    labels = collections.Counter(e.get("processImagePath") for e in own)
+    image_uuids = sorted({e.get("processImageUUID") for e in own})
+    lines.append(f"pid {pid}: {len(own)} lines of its own in the window")
+    for label, count in labels.most_common():
+        lines.append(f"  the log labels it: {label} ({count} lines)")
+    resolved = sorted({path for u in image_uuids for path in by_uuid.get(u, [])})
+    lines.append(f"  the image UUID of its lines: {', '.join(image_uuids)}")
+    if resolved:
+        lines.append(f"  the program on this Mac with that UUID: {', '.join(resolved)}")
+    else:
+        lines.append("  the program on this Mac with that UUID: none (the app may have been updated since the window)")
+    agree = bool(resolved) and all(label in resolved for label in labels)
+    if resolved:
+        lines.append(f"  the label and the UUID agree: {'yes' if agree else 'NO, the label is wrong for this pid and the UUID is the proof'}")
+    if resolved and not agree:
+        for label in sorted(labels):
+            if label not in resolved and Path(label).exists():
+                lines.append(f"  the UUIDs of the program that the label names ({label}): {', '.join(sorted(uuids_of([label])))}")
+    ps = run(["/bin/ps", "-p", str(pid), "-o", "lstart=", "-o", "comm="])
+    row = ps.stdout.strip()
+    if ps.returncode == 0 and row:
+        started = time.mktime(time.strptime(row[:24], "%a %b %d %H:%M:%S %Y"))
+        before = started < window_start
+        program = row[24:].strip()
+        lines.append(
+            f"  ps now: running since {row[:24]} ({'before' if before else 'AFTER'} the window), program {program}"
+        )
+        lines.append(
+            "  so the process with this pid now is the process of the window: "
+            + ("yes (a pid stays with its process while it runs)" if before else "NO, it started after the window")
+        )
+        verdicts[pid] = program
+    else:
+        lines.append("  ps now: not running (it ended after the window), so ps cannot name it")
+        verdicts[pid] = "; ".join(resolved) if resolved else "unresolved"
+    lines.append("")
+
+by_terminal_uuid = [e for e in entries if e.get("processImageUUID") in terminal_uuids]
+by_terminal_label = [e for e in entries if "Terminal" in (e.get("processImagePath") or "")]
+lines.append(f"the UUIDs of the Terminal binary on this Mac: {', '.join(sorted(terminal_uuids))}")
+lines.append(f"lines of the window whose image UUID is one of them: {len(by_terminal_uuid)}")
+lines.append(f"lines of the window whose label has Terminal in it: {len(by_terminal_label)}")
+front_is_terminal = [pid for pid in pids if "Terminal" in verdicts.get(pid, "")]
+lines.append(f"pids of the front that are Terminal: {front_is_terminal if front_is_terminal else 'none'}")
+OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print(f"wrote {OUT}")

@@ -1,0 +1,101 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 21 (the re-read of the answer to round 19, the answer, the mutation, the front pids, the sleep, the verification).
+
+usage: decide-r21.py <worktree>
+
+The script appends six rows through tools/decide.sh and refuses to run twice (it looks for the first row).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+
+N = {
+    "STAGES": "29",
+    "TESTS": "4,420",
+    "CONTRACT": "284",
+    "MCP": "122",
+    "E2E": "13",
+    "PYTEST": "6,441 passed and 3 skipped",
+    "RERUN": "exit code 0 after 599 s, 4,420 passed, 0 failed, 0 ignored, in the same 411 test programs as Q06.",
+    "DEEPSEEK": "DeepSeek was asked in three jobs (45, 40 and 40 minutes) and wrote no report: tries 1 and 3 ran to the limit with the Mac awake, and try 2 was lost to the sleep of the Mac. I did not hand its part to another model. ",
+}
+
+FIRST = "Round 15 part 5: GLM 5.3 and Muse Wonder 1.0 read the answer to the review of round 19 and the records of round 20 (f6009d8b)"
+assert FIRST not in LOG.read_text(encoding="utf-8"), "the rows of round 21 are in the log already"
+
+ROWS = [
+    (
+        "review",
+        FIRST,
+        "The answer of round 20 (d08ab105) is the fourth change of product source since round 8, and Claude wrote it, so another vendor had to read it, with the records that call it done. "
+        "I asked seven questions: the two conditions of Muse, the 16 problems of round 20, the change of the code, the claims of the docs, the records against the raw files, my three verdicts that were not \"true\", and anything else. "
+        "Read only, isolated, no subagents, no Max Mode. The jobs ran nothing. DeepSeek was asked too.",
+        "evidence/reviews/round21-glm.md, round21-muse.md; evidence/final/product-review21/review-jobs.txt; evidence/final/scripts/make-brief-r20.py.txt, make-brief-r20-retry.py.txt, copy-reports-r21.py.txt, review-jobs-r21.py.txt",
+        "GLM (1,323 s) and Muse (533 s) finished with exit code 0 and would sign off: 4 and 5 findings, all P3. Muse wrote that both conditions of its review of round 19 are met. "
+        "The 9 findings are 8 problems (Muse R21-02 and GLM NEW-3 are one), and all 8 are true. Commit 4dbc9a21 and the records of round 21 answer them. "
+        "{DEEPSEEK} Nobody has read 4dbc9a21 or the records of round 21. Reviewed by GLM 5.3 (Z.ai) and Muse Wonder 1.0 (Meta).",
+    ),
+    (
+        "fix",
+        "Answer the re-read of round 21: four doc comments of system.rs and the System row of both troubleshooting files (commit 4dbc9a21)",
+        "Options: (a) change nothing and accept the P3 findings (they are over-statements that the next reader finds again); (b) fix the words and add a test for the composition site (a test needs the Objective-C runtime and a new dev dependency for macOS); "
+        "(c) fix the words and name the composition site as a limit. I took (c).",
+        "crates/ai-intervention-agent/src/notify/providers/system.rs; docs/troubleshooting.md; docs/troubleshooting.zh-CN.md; evidence/final/round21/Q00d-since-the-reviewed-commit.txt; evidence/final/round21/Q00e-comment-only.txt; evidence/final/scripts/comment-only-r21.py.txt; evidence/final/scripts/records-fix-r21.py.txt",
+        "All 8 problems are closed or recorded. The code did not change: Q00e removes the comment lines of system.rs at f6009d8b and at 4dbc9a21 and finds the same 171 lines. "
+        "The four doc comments now say: the first banner asks only a user who has not decided yet; a Mac that has Terminal does not give a refusal in normal use, and the Errors line names the second cause; "
+        "what DISPLAY_DURATION does on Windows (a short toast below 25 seconds, a long one from 25 seconds); and no test sees the line that hands the call to the seam. "
+        "Both troubleshooting files make the question conditional and say where the switch is. Records corrected: three sentences of the README of round 18, the list of cut counts of the index, four places of the README of round 20, and GLM NEW-2 (rustdoc-at-d08ab105-tree.txt). No test file changed.",
+    ),
+    (
+        "verify",
+        "Mutation L: the composition site of name_the_macos_sender survives all 13 tests (GLM NEW-1)",
+        "GLM said that a closure that names Finder to the library, in place of the call of the library, keeps every test green. A reading is not proof, so I ran it with the harness of round 20: a byte copy of system.rs, the 13 tests, and a sha256 check after each restore.",
+        "evidence/final/product-review21/mutation-proof-r21.txt; evidence/final/scripts/mutant-r21.py.txt",
+        "Run 1 (the tree as it is): 13 pass. Run 2 (mutation L): 13 pass, so L survives and GLM is right. Run 3 (the tree again): 13 pass. 3 checks, 2 restores, every restore exact, and system.rs had the sha256 b89004a65a2a (first 12 characters) at the end. "
+        "A test could close it by reading the identifier of the main bundle after the naming, because the library replaces that method. That needs the Objective-C runtime and a dev dependency for macOS tests, and it ties the test to an inner detail of the library. "
+        "I did not add it. The line is one line. The doc comment, the README of round 20 and the audit name it as a limit.",
+    ),
+    (
+        "verify",
+        "The three front processes at the time of the clicks, from the unified log, checked against the program image and ps (GLM NEW-4)",
+        "Round 20 checked the three pids that the launch service put in the front with ps, two hours after the clicks. A pid can go to another program in that time. I asked the unified log for the lines that each pid wrote in the window of the clicks.",
+        "evidence/final/product-review21/front-pids-at-click-time.txt; evidence/final/scripts/r21-front-pids.py.txt",
+        "The first version of the script took the name of the first line of each pid. It named pid 44671 as Notion. I asked ps before I wrote that into a record: the process with that pid started at 08:15:02 and is Antigravity. "
+        "The log labels every line of that pid as Notion, including the lines of 08:15, and the UUID of the program image of those lines is the UUID of the Antigravity binary and not of the Notion binary. I do not know why the label is wrong. "
+        "The second version checks each label against the image UUID and against ps. Result: pid 44671 is Antigravity (running since 08:15:02), pid 53876 is ego lite (running since 09:17:19), pid 56323 is Cursor (it ended after the window; its name rests on the UUID). "
+        "No line of the whole window of 13,376 lines has a UUID of the Terminal binary, and none has Terminal in its label. So none of the three is Terminal. This changes nothing about what the clicks show: one run, clicks that I did not make, the log alone.",
+    ),
+    (
+        "finding",
+        "The Mac slept for 37 minutes in the middle of the verification of round 21",
+        "The test stage Q06 took 2,724 s where rounds 19 and 20 took 581 s and 550 s, and the second DeepSeek review run was cancelled at 40 minutes with no report. I did not know why until I read the power log.",
+        "evidence/final/product-review21/sleep-and-wake.txt; evidence/final/scripts/r21-sleep-log.sh.txt; evidence/final/round21/Q06b-test-rerun.txt; evidence/final/scripts/test-rerun-r21.sh.txt",
+        "The Mac went to sleep at 16:41:36 on battery (a software request) and woke fully at 17:18:43 on AC power, with three short dark wakes (45, 2 and 41 seconds) between. "
+        "Q06 ended with exit code 0 and 4,420 passed, but a sleep could let a test that checks a lower bound of elapsed time pass for the wrong reason. So I held the Mac awake with caffeinate and ran cargo test --workspace again on the same clean tree (Q06b): {RERUN} "
+        "The second DeepSeek try ran about three of its 40 minutes awake, so its failure is the sleep and not the worker. I started a third try, which goes beyond the rule of one retry, and I say so in the audit.",
+    ),
+    (
+        "final verification",
+        "Mac verification of round 21 on 4dbc9a21",
+        "The commit changes four doc comments of product source and two docs, and the rule is one full verification after every change of product source.",
+        "docs/rust-rewrite/evidence/final/round21/ ({STAGES} stage logs, summary.txt, and the rerun of stage Q06); evidence/final/scripts/final-rerun21.sh.txt",
+        "{STAGES} of {STAGES} stages ended with exit code 0. cargo test --workspace: {TESTS} passed, 0 failed, 0 ignored. Contract {CONTRACT} scenarios pass, MCP {MCP} pass, end to end {E2E} pass, the Bark key matrix shows no secret that the Rust program writes and the oracle does not, "
+        "the macOS wheel smoke test passes, the whole Python suite has {PYTEST}, pre-commit passes, the audit links have 0 problems, and the scan for warnings and errors has no match. "
+        "Stage Q04b runs rustdoc with warnings denied and private items included: clean. The page hashes are the hashes of round 20. The product diff since round 19 is still system.rs, the 12 doc comment files and three test files. "
+        "Not run: Linux and Windows (the container is off, and this Mac has no compiler for the Windows target).",
+    ),
+]
+
+ROWS = [tuple(field.format(**N) if "{" in field else field for field in row) for row in ROWS]
+for row in ROWS:
+    for field in row:
+        assert "@@" not in field, "a number is still missing"
+    subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True, cwd=ROOT)
+lines = LOG.read_text(encoding="utf-8").splitlines()
+print(f"appended {len(ROWS)} rows; the log has {len(lines)} lines; the rows are lines {len(lines) - len(ROWS) + 1} to {len(lines)}")

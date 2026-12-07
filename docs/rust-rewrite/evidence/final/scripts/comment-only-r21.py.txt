@@ -1,0 +1,44 @@
+# original first line: #!/usr/bin/env python3
+"""Round 21: the edit of product source since d08ab105 is a change of comments only.
+
+usage: comment-only-r21.py <repo root> <old commit> <path of a file> ...
+
+For each file the script reads the version of the old commit and the version of HEAD, throws away every line whose first
+characters (after the blanks) are `//`, and compares what is left. The files are the same when only comment lines differ,
+and when the number of the other lines is the same. A trailing comment after code stays on its line, so an edit of such a
+comment would show as a difference.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+OLD = sys.argv[2]
+PATHS = sys.argv[3:]
+
+
+def without_comment_lines(text: str) -> list[str]:
+    return [line for line in text.splitlines() if not line.lstrip().startswith("//")]
+
+
+ok = True
+for relative in PATHS:
+    old = subprocess.run(
+        ["git", "-C", str(ROOT), "--no-optional-locks", "show", f"{OLD}:{relative}"], capture_output=True, text=True, check=True
+    ).stdout
+    new = subprocess.run(
+        ["git", "-C", str(ROOT), "--no-optional-locks", "show", f"HEAD:{relative}"], capture_output=True, text=True, check=True
+    ).stdout
+    kept_old, kept_new = without_comment_lines(old), without_comment_lines(new)
+    same = kept_old == kept_new
+    ok = ok and same
+    print(
+        f"{relative}: {len(old.splitlines())} lines at {OLD}, {len(new.splitlines())} at HEAD; "
+        f"{len(kept_old)} and {len(kept_new)} lines that are not comment lines; "
+        f"the lines that are not comment lines are {'the same' if same else 'DIFFERENT'}"
+    )
+print(f"verdict: {'OK, only comment lines differ' if ok else 'WRONG'}")
+sys.exit(0 if ok else 1)

@@ -1,0 +1,93 @@
+# original first line: #!/usr/bin/env python3
+"""Round 21: corrections of earlier records, after the review of round 21 (Muse R21-04 and R21-05, GLM NEW-1, NEW-2, NEW-4).
+
+usage: records-fix-r21.py <repo root>
+
+Every edit is an exact text, found once. If a text is not there exactly once, the script stops before it writes anything.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL = ROOT / "docs/rust-rewrite/evidence/final"
+
+EDITS: list[tuple[Path, str, str, str]] = [
+    (
+        FINAL / "product-review18/README.md",
+        "In both, `usernoted` took the program as a client of Terminal and macOS put the banner on the screen:",
+        "In both, `usernoted` took the program as a client of Terminal and logged that it presented the banner:",
+        "R21-04, the sentence before the table of the two runs",
+    ),
+    (
+        FINAL / "product-review18/README.md",
+        "The clicks show that the banner was on the screen.",
+        "For run 1 the clicks are a second sign that a banner was on the screen: something answered it.",
+        "R21-04, the sentence on the clicks",
+    ),
+    (
+        FINAL / "product-review18/README.md",
+        'The claim "the banner was shown" rests on the daemon log and on the two clicks.',
+        "The claim that macOS presented the banner rests on the daemon log, and for run 1 also on the two clicks.",
+        "R21-04, the closing sentence",
+    ),
+    (
+        FINAL / "README.md",
+        "4,409, 4,412, 4,412, 4,414 and 4,418 in Mac rounds 15, 16, 17, 18 and 19)",
+        "4,409, 4,412, 4,412, 4,414, 4,418, 4,420 and 4,420 in Mac rounds 15, 16, 17, 18, 19, 20 and 21)",
+        "R21-05, the list of cut counts in the index",
+    ),
+    (
+        FINAL / "product-review20/README.md",
+        "- **A failure of the naming inside `show_through`.** The refusal path has a test, but only through the seam. "
+        "The mutation that swallows that failure inside `show_through` has no test, because on a Mac that has Terminal "
+        "the naming does not fail.\n",
+        "- **A failure of the naming inside `show_through`.** The refusal path has a test, but only through the seam. "
+        "The mutation that swallows that failure inside `show_through` has no test, because on a Mac that has Terminal "
+        "the naming does not fail.\n"
+        "- **The call that `name_the_macos_sender` hands to the seam.** No test sees which call that is. A closure that "
+        "names Finder to the library, in place of the call of the library, keeps all 13 tests green (mutation L of round 21, "
+        "`evidence/final/product-review21/mutation-proof-r21.txt`). GLM found it in round 21, and the doc comment of "
+        "`name_the_macos_sender` says so now.\n",
+        "GLM NEW-1, the list of what the round does not show",
+    ),
+    (
+        FINAL / "product-review20/README.md",
+        "It logs the front application changing between other applications; none of them is Terminal "
+        "(`click-window/front-processes.txt`).",
+        "It logs the front application changing between other applications; none of them is Terminal "
+        "(`click-window/front-processes.txt`). That file checks the three pids with `ps` two hours after the clicks, "
+        "so round 21 asked the log of those seconds instead, and checked each name against the UUID of the program image "
+        "and against `ps`: Antigravity, ego lite and Cursor (the log itself labels the first one Notion, which is wrong), "
+        "and no line from Terminal (`evidence/final/product-review21/front-pids-at-click-time.txt`).",
+        "GLM NEW-4, the click paragraph",
+    ),
+    (
+        FINAL / "product-review20/README.md",
+        "- **A reading of this round.** Another vendor has not read commit `d08ab105` or these records.",
+        "- **A reading of this round.** When this README was written, another vendor had not read commit `d08ab105` or these "
+        "records. GLM and Muse read them in round 21 (`evidence/final/product-review21/README.md`), and both would sign off.",
+        "the line on the reading of round 20",
+    ),
+    (
+        FINAL / "product-review20/README.md",
+        "(`rustdoc-at-7667138e-tree.txt` there names the commit and the state of the tree of those two runs).",
+        "(`rustdoc-at-7667138e-tree.txt` there names the commit and the state of the tree of those two runs). "
+        "`rustdoc-at-d08ab105-tree.txt` here names them for the two runs at `d08ab105`; round 21 added it.",
+        "GLM NEW-2, the list of files",
+    ),
+]
+
+texts: dict[Path, str] = {}
+for path, old, _new, what in EDITS:
+    text = texts.setdefault(path, path.read_text(encoding="utf-8"))
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to replace occurs {count} times in {path.name}, not once")
+for path, old, new, what in EDITS:
+    texts[path] = texts[path].replace(old, new, 1)
+    print(f"edited {path.relative_to(ROOT)}: {what}")
+for path, text in texts.items():
+    path.write_text(text, encoding="utf-8")

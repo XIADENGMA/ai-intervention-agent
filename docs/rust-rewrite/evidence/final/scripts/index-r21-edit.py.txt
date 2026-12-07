@@ -1,0 +1,81 @@
+# original first line: #!/usr/bin/env python3
+"""Add the index rows and the paragraph of the reports for round 21.
+
+usage: index-r21-edit.py <worktree>
+
+Two files change, and each edit replaces one exact text and checks that it occurs once:
+  docs/rust-rewrite/evidence/final/README.md     two rows (round21/ and product-review21/), after the row of product-review20/
+  docs/rust-rewrite/evidence/reviews/README.md   one paragraph on the reports of round 21, after the paragraph on the reports of round 19
+The script refuses to run twice.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL_README = ROOT / "docs/rust-rewrite/evidence/final/README.md"
+REVIEWS_README = ROOT / "docs/rust-rewrite/evidence/reviews/README.md"
+
+N = {
+    "STAGES": "29",
+    "TESTS": "4,420",
+    "DEEPSEEK_SENTENCE": "DeepSeek was asked in three jobs and wrote no report: each was cancelled at its time limit (exit code 4), and `review-jobs.txt` has their lines.",
+}
+
+ROW_ROUND = (
+    "| `round21/` | `4dbc9a21` | The Mac verification after the answer to the re-read of round 21 (four doc comments of one source file and "
+    "two docs): @@STAGES@@ stages, all with exit code 0, @@TESTS@@ tests passed. `Q06-test.txt` has the lines `test <name> ... ok` cut, as in the rounds before. "
+    "`Q06b-test-rerun.txt` is the same test run again with the Mac awake, because the Mac slept during the first. |"
+)
+ROW_REVIEW = (
+    "| `product-review21/` | `4dbc9a21` | Round 21: the re-read of the answer to round 19 by GLM 5.3 and Muse Wonder 1.0, what was true and what changed, "
+    "the mutation proof of the composition site (the survivor), the names of the processes at the time of the clicks, the job files of the reviews, "
+    "and the sleep of the Mac. `README.md` first. |"
+)
+PARAGRAPH = (
+    "The reports of round 21 are a fifth set in the series: `round21-glm.md` and `round21-muse.md`@@DEEPSEEK_FILE@@. "
+    "They read commit `f6009d8b`: the answer of round 20 (`d08ab105`) and its records. "
+    "The README of that review is `docs/rust-rewrite/evidence/final/product-review21/README.md`. "
+    "Both jobs finished with exit code 0 (GLM 1,323 s, Muse 533 s). They ran read only and isolated, without subagents, in a worktree at that commit, and ran nothing. "
+    "The first line of the log of each job names the model: `GLM 5.3 Max` and `Muse Wonder Max`. Both would sign off. GLM has 4 findings and Muse has 5, all P3. "
+    "The 9 findings are 8 problems, all true. The answers are in commit `4dbc9a21` and in the records of round 21. "
+    "@@DEEPSEEK_SENTENCE@@ "
+    "Both reports are as the workers returned them: the copy changed no pipe in a table row, and no other byte "
+    "(`review-jobs.txt` in the folder of the README compares each copy with the file of its job)."
+)
+
+
+def replace_once(text: str, old: str, new: str, what: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to replace occurs {count} times, not once")
+    return text.replace(old, new)
+
+
+def fill(text: str) -> str:
+    for key, value in N.items():
+        text = text.replace(f"@@{key}@@", value)
+    text = text.replace("@@DEEPSEEK_FILE@@", DEEPSEEK_FILE)
+    assert "@@" not in text, "a placeholder is still there"
+    return text
+
+
+DEEPSEEK_FILE = ""
+
+final = FINAL_README.read_text(encoding="utf-8")
+if "`round21/`" in final:
+    raise SystemExit("the rows of round 21 are in the index already")
+lines = final.split("\n")
+index = next(i for i, line in enumerate(lines) if line.startswith("| `product-review20/` |"))
+lines[index + 1 : index + 1] = [fill(ROW_ROUND), fill(ROW_REVIEW)]
+FINAL_README.write_text("\n".join(lines), encoding="utf-8")
+
+reviews = REVIEWS_README.read_text(encoding="utf-8")
+if "The reports of round 21 are a fifth set" in reviews:
+    raise SystemExit("the paragraph of round 21 is in the README of the reports already")
+marker = "A report of the first round (Muse Wonder, area D), the partial report of DeepSeek on area C and\n"
+reviews = replace_once(reviews, marker, fill(PARAGRAPH) + "\n\n" + marker, "paragraph of the reports")
+REVIEWS_README.write_text(reviews, encoding="utf-8")
+print("edited", FINAL_README.name, "and", REVIEWS_README.name)

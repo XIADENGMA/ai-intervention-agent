@@ -1,0 +1,44 @@
+# original first line: #!/usr/bin/env python3
+"""Round 21: keep what the job files of the reviews say about themselves.
+
+usage: review-jobs-r21.py <out file> <label>=<job folder> ...
+
+GLM (question 4) and Muse (question 7) noted in round 21 that the model names, the run times and the claim "the copy changed no
+byte" of the review jobs rest on my word, because the job folders are in /tmp and not in the tree. For each job this script writes down: the first line of the log (it names the
+model), the last `done:` line (the run time and the tokens), the exit code, the size and the sha256 of out.md (the report as the
+worker wrote it). It also says whether a stored copy of the report in the tree is the same file, byte for byte, when a copy is
+named as `<label>=<job folder>=<copy>`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import sys
+from pathlib import Path
+
+OUT = Path(sys.argv[1])
+ROOT = Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+lines = ["The jobs of the reviews, as their own files say (first line and done line of log.txt, exit.txt, out.md).", ""]
+for spec in sys.argv[2:]:
+    parts = spec.split("=")
+    label, folder = parts[0], Path(parts[1])
+    copy = ROOT / parts[2] if len(parts) > 2 else None
+    log = (folder / "log.txt").read_text(encoding="utf-8").splitlines()
+    started = next((ln for ln in log if ln.startswith("[model-relay] started:")), "(no started line)")
+    done = next((ln for ln in reversed(log) if ln.startswith("[model-relay] done:")), "(no done line)")
+    speed = next((ln for ln in reversed(log) if ln.startswith("[model-relay] speed:")), "(no speed line)")
+    exit_code = (folder / "exit.txt").read_text(encoding="utf-8").strip() if (folder / "exit.txt").exists() else "(no exit.txt)"
+    data = (folder / "out.md").read_bytes()
+    lines.append(f"{label}")
+    lines.append(f"  {started.split(', request ')[0]}")
+    lines.append(f"  {done}")
+    lines.append(f"  {speed}")
+    lines.append(f"  tool calls in the log: {sum(1 for ln in log if ln.startswith('[model-relay] tool:'))}")
+    lines.append(f"  exit code {exit_code}; out.md {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}")
+    if copy is not None:
+        same = copy.read_bytes() == data
+        lines.append(f"  the copy in the tree, {copy.relative_to(ROOT)}: {len(copy.read_bytes())} bytes, {'the same file, byte for byte' if same else 'NOT THE SAME'}")
+    lines.append("")
+OUT.parent.mkdir(parents=True, exist_ok=True)
+OUT.write_text("\n".join(lines), encoding="utf-8")
+print("\n".join(lines))

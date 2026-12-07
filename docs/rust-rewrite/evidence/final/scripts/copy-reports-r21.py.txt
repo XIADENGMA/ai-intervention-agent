@@ -1,0 +1,53 @@
+# original first line: #!/usr/bin/env python3
+"""Copy the reviewer reports of round 21 (part 5) into the records folder, byte for byte except for pipes in table cells.
+
+usage: copy-reports-r21.py <destination folder> <name>=<job folder> ...
+
+Each argument gives the name of the copy and the folder of the job that wrote the report, for example
+`round21-glm.md=/tmp/mr-job.F8deCI`. A job that did not write a report (an empty out.md) is refused: the caller must not name it.
+
+A pipe inside a code span of a table row ends the cell in GitHub Markdown. A test of this repository
+(tests/test_markdown_renders_as_written_r908.py) refuses such a table. The copy writes the pipe as `\\|`
+inside the code spans of table rows, and says how many it changed. Nothing else changes. The script says too whether the copy
+is the same file as out.md, byte for byte (it is, when no pipe changed).
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+DEST = Path(sys.argv[1])
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+SPAN = re.compile(r"(`+)(.+?)\1")
+DEST.mkdir(parents=True, exist_ok=True)
+for spec in sys.argv[2:]:
+    name, folder = spec.split("=", 1)
+    source = Path(folder) / "out.md"
+    text = source.read_text(encoding="utf-8")
+    assert text.strip(), f"{source} is empty: that job wrote no report"
+    out_lines = []
+    changed = 0
+    in_fence = False
+    for line in text.split("\n"):
+        if FENCE.match(line):
+            in_fence = not in_fence
+        if not in_fence and line.lstrip().startswith("|"):
+
+            def fix(match: re.Match[str]) -> str:
+                global changed
+                body = match.group(2)
+                new = re.sub(r"(?<!\\)\|", r"\\|", body)
+                if new != body:
+                    changed += body.count("|") - body.count("\\|")
+                return f"{match.group(1)}{new}{match.group(1)}"
+
+            line = SPAN.sub(fix, line)
+        out_lines.append(line)
+    result = "\n".join(out_lines)
+    if not result.endswith("\n"):
+        result += "\n"
+    (DEST / name).write_text(result, encoding="utf-8")
+    same = (DEST / name).read_bytes() == source.read_bytes()
+    print(f"{name}: {len(result)} bytes, {changed} pipes written as \\| in code spans of table rows; same file as out.md: {same}")

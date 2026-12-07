@@ -1,0 +1,10 @@
+ .../src/notify/providers/system.rs                 | 23 ++++++++++++++--------
+ docs/troubleshooting.md                            |  2 +-
+ docs/troubleshooting.zh-CN.md                      |  2 +-
+ 3 files changed, 17 insertions(+), 10 deletions(-)
+--- all files changed since f6009d8b (the commit that the three reviewers read), the names (expected: system.rs and the two troubleshooting files):
+crates/ai-intervention-agent/src/notify/providers/system.rs
+docs/troubleshooting.md
+docs/troubleshooting.zh-CN.md
+files: 3  (expected 3)
+files under tools: 0  (expected 0)

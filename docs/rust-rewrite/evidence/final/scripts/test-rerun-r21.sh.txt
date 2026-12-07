@@ -1,0 +1,35 @@
+# original first line: #!/bin/bash
+# usage: test-rerun-r21.sh <outdir>
+# Round 21, stage Q06b. The Mac went to sleep at 16:41:36 and woke at 17:18:43, during stage Q06 of the full verification
+# (cargo test --workspace, 2,724 s where the rounds before took 550 s and 581 s). The stage ended with exit code 0, and the
+# 411 test programs report 487 s of their own time. A sleep can only make a test fail by a timeout, but a test that checks
+# a lower bound of elapsed time could pass for the wrong reason. This script runs the same command again with the Mac awake
+# (caffeinate holds it), on the same clean tree, and writes the log and the exit code. It changes nothing in the tree.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+cd "$repo" || exit 1
+OUT=${1:?usage: test-rerun-r21.sh <outdir>}
+mkdir -p "$OUT"
+if [ -n "$(git status --porcelain)" ]; then echo "the tree is not clean" >&2; git status --porcelain >&2; exit 1; fi
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$TOOLCHAIN/lib:$HOME/lib:/usr/local/lib:/usr/lib"
+hash -r
+export CARGO_TARGET_DIR=${AIIA_TARGET:-/private/tmp/aiia-target-lead-1100}
+export CARGO_BUILD_JOBS=8
+export CARGO_TERM_COLOR=never NO_COLOR=1
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_CANDIDATE_BIN AIIA_RUST_BINARY
+{
+  echo "== Q06b-test-rerun $(date +%T)"
+  git rev-parse HEAD
+  uptime
+} > "$OUT/summary-rerun.txt"
+start=$SECONDS
+bash -c 'cargo test --workspace --no-fail-fast' > "$OUT/Q06b-test-rerun.txt" 2>&1
+rc=$?
+{
+  echo "   exit $rc after $((SECONDS - start)) s"
+  git status --porcelain
+  echo "== ended $(date +%T)"
+  uptime
+} >> "$OUT/summary-rerun.txt"

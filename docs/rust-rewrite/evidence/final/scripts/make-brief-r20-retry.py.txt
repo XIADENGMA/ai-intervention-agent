@@ -1,0 +1,56 @@
+# original first line: #!/usr/bin/env python3
+"""Round 21: the second try of the DeepSeek review (the first try ran out of time).
+
+usage: make-brief-r20-retry.py <brief of the first try> <model id>
+
+The first try (DeepSeek V4.1 Flash 1017, 45 minutes, 91 tool calls, 54 model calls, 5.6 million tokens in and 90,803 tokens
+out) was cancelled by the launcher at its time limit and wrote no report: exit code 4, out.md empty. The protocol allows one
+retry. The retry has the same brief with three changes, each an exact text that is found once:
+  1. a paragraph on the time: about 25 minutes, and a report after about 60 tool calls,
+  2. the questions 1, 2, 3, 6 and 4 first, in that order, and 5 and 7 only if time is left,
+  3. five claims for the question 4 and not ten.
+The job reads the same commit as the first try and as the two other reviewers (f6009d8b), in the same worktree.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+BRIEF = Path(sys.argv[1]).read_text(encoding="utf-8")
+MODEL = sys.argv[2]
+WORKTREE = "/Users/xiadengma/Downloads/arch/aiia-workers/review20"
+
+EDITS = [
+    (
+        "## What this is\n",
+        "## Time\n\nYou have about 25 minutes. A first try of this review ran out of time at 45 minutes and wrote no report, because it\n"
+        "kept reading. Read the diff below first. After about 60 tool calls, stop reading and write the report with what you\n"
+        "have. A short report that you finish is worth more than a long reading that you do not. If you did not reach a\n"
+        "question, say so under `Not reviewed`.\n\n## What this is\n",
+    ),
+    (
+        "Answer all seven. If time runs short, work in this order: 1, 2, 3, 6, 4, 5, 7.",
+        "Answer the questions 1, 2, 3, 6 and 4, in this order. Answer 5 and 7 only if time is left.",
+    ),
+    (
+        "Pick at least ten claims that you can check",
+        "Pick at least five claims that you can check",
+    ),
+]
+for old, new in EDITS:
+    assert BRIEF.count(old) == 1, f"the text is not there exactly once: {old[:70]!r}"
+    BRIEF = BRIEF.replace(old, new, 1)
+
+job = Path(subprocess.check_output(["mktemp", "-d", "/tmp/mr-job.XXXXXX"], text=True).strip())
+(job / "brief.md").write_text(BRIEF, encoding="utf-8")
+run = job / "run.sh"
+run.write_text(
+    "#!/bin/bash\n"
+    f"~/.cursor/tools/model-relay/model-relay --model {MODEL} --cwd {WORKTREE} --isolated --readonly --no-subagents --timeout-min 40 --prompt-file {job}/brief.md > {job}/out.md 2> {job}/log.txt\n"
+    f"echo $? > {job}/exit.txt\n",
+    encoding="utf-8",
+)
+run.chmod(0o755)
+print(job)
