@@ -165,7 +165,7 @@ call-site patterns, or its call sites go unchecked.
    - `CodeQL`: every PR, unless it changes only Markdown, `docs/`, locale files, `.github/` or `LICENSE`
    - `VSCode Extension (Lint/Test)`: when you change `packages/vscode/`, the two VS Code scripts in `scripts/`, `package.json` or `package-lock.json`
    - `Workflow Lint`: when you change `.github/workflows/`
-   - `RustSec Audit`: when you change `Cargo.lock` or `.cargo/audit.toml`
+   - `RustSec Audit`: when you change `Cargo.lock`, `.cargo/audit.toml` or `.github/workflows/rustsec-audit.yml`
 6. Maintainer review; squash or `--no-ff` merge when approved
 
 ## Security issues

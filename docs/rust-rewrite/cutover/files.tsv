@@ -82,6 +82,7 @@ Makefile	build-config	rewrite	targets call `uv run` and `ci_gate.py`	cargo targe
 package.json	build-config	keep	workspace root of the extension; `vscode:*` scripts	none
 package-lock.json	build-config	keep	lock of the Node dependencies	none
 config.toml.default	build-config	keep	embedded with `include_str!` by `config/paths.rs`; must stay at the root	none
+packaging/pypi/**	build-config	keep	the PyPI wheel packaging of the Rust binary: the maturin settings, a copy of the licence, the manylinux build script and the wheel smoke test; the Python package does not read them	none
 CHANGELOG.md	docs	keep	release history; add the cutover entry, leave the old entries	none
 CITATION.cff	docs	keep	citation file; `bump_version.py` writes the version	none
 {README,README.zh-CN}.md	docs	rewrite	install, requirements and architecture text names uvx, pip and Flask; see docs.md	docs.md

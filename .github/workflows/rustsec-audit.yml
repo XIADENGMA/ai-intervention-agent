@@ -4,9 +4,10 @@ name: RustSec Audit
 # （2026-12-06 公布了两条 serde_json 1.0.154 的漏洞，见 docs/security/dependency-audit.md）。
 # release.yml 的 build 任务在发布前会跑同一条命令，所以带漏洞的锁文件发布不出去；这个工作流让问题在发布之前就露出来：
 #   - 每天跑一次（schedule）；
-#   - 改了 Cargo.lock 或 .cargo/audit.toml 的 PR 与 main 上的提交也跑一次（只有这两个文件影响结果）；
+#   - 改了 Cargo.lock 或 .cargo/audit.toml 的 PR 与 main 上的提交也跑一次（只有这两个文件影响结果）；改了这个工作流本身的也跑一次，改动当场就被验证；
 #   - 也可以手动触发。
-# GitHub 只在默认分支上启动定时运行，公开仓库 60 天内没有任何活动时还会停用它；其余的触发方式不受这两条影响。
+# GitHub 只在默认分支上启动定时运行；公开仓库 60 天内没有任何活动时，GitHub 会自动停用其中的定时工作流，停用后要手动重新启用。
+# GitHub 的文档没有说停用期间 push 和 pull_request 还会不会启动它，这里没有试过。
 # 只有漏洞会让它失败；已读过并记录的「不再维护」提示写在 .cargo/audit.toml 里，每条带理由。
 
 on:

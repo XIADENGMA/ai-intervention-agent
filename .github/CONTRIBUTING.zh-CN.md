@@ -156,7 +156,7 @@ words.t("status.sizeLabelKB", &[("name", name), ("size", &number)]);
    - `CodeQL`：每个 PR 都跑，除非 PR 只改了 Markdown、`docs/`、locale 文件、`.github/` 或 `LICENSE`
    - `VSCode Extension (Lint/Test)`：你改了 `packages/vscode/`、`scripts/` 里的两个 VS Code 脚本、`package.json` 或 `package-lock.json` 时才跑
    - `Workflow Lint`：你改了 `.github/workflows/` 时才跑
-   - `RustSec Audit`：你改了 `Cargo.lock` 或 `.cargo/audit.toml` 时才跑
+   - `RustSec Audit`：你改了 `Cargo.lock`、`.cargo/audit.toml` 或 `.github/workflows/rustsec-audit.yml` 时才跑
 6. 维护者 review 通过后 squash 或 `--no-ff` merge
 
 ## 安全问题
