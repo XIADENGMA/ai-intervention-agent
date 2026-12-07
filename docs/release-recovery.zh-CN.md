@@ -16,7 +16,7 @@
 
 规则：PyPI 或 Open VSX 一旦接收某个版本号，该号即作废，不能重复上传。改为 bump 下一个 patch。
 
-wheel 旁边没有源码包。没有 wheel 的平台（例如使用 musl libc 的 Linux）装不了这个发布：`pip` 和 `uvx` 会不加提示地跳过它，改装更早的 Python 发布 1.9.2，因为那个发布只有一个对所有平台都适用的 wheel。这要求 Python 3.11 或更新，发布 1.9.2 本身就是这个要求：更旧的 Python 会得到「requires a different Python」的错误，什么也不装。指名要这个确切版本时会报错。两个命令都不会从源码构建。这样的平台上的用户用 `cargo install` 自己构建二进制（见 README）。
+wheel 旁边没有源码包。没有 wheel 的平台（例如使用 musl libc 的 Linux）装不了这个发布：`pip` 和 `uvx` 会不加提示地跳过它，改装更早的 Python 发布 1.9.2，因为那个发布只有一个对所有平台都适用的 wheel。这要求 Python 3.11 或更新，发布 1.9.2 本身就是这个要求：更旧的 Python 会得到错误（pip 写「requires a different Python」，uv 写「No solution found when resolving dependencies」），什么也不装。指名要这个确切版本时会报错。两个命令都不会从源码构建。这样的平台上的用户用 `cargo install` 自己构建二进制（见 README）。
 
 ## 第一次打 tag 之前
 
