@@ -25,8 +25,10 @@ use crate::notify::models::{NotificationEvent, NotificationType};
 /// sender that `MACOS_SENDER` names. Windows ignores it too: its toast carries the application
 /// id of PowerShell (notify-rust 4.19.0).
 const APP_NAME: &str = "AI Intervention Agent";
-/// How long the notification stays on the screen, on the systems that let a program say so
-/// (Linux and Windows). macOS ignores it, and the user's settings decide there.
+/// How long the notification stays on the screen, on the systems that let a program say so. A
+/// Linux server may keep it that long. On Windows the toast is short below 25 seconds and long
+/// from 25 seconds, so 10 seconds picks the short one (notify-rust 4.19.0). macOS ignores it, and
+/// the user's settings decide there.
 const DISPLAY_DURATION: Duration = Duration::from_secs(10);
 
 /// The application that macOS names as the sender of a banner.
@@ -36,10 +38,12 @@ const DISPLAY_DURATION: Duration = Duration::from_secs(10);
 /// and `get_bundle_identifier_or_default` in mac-notification-sys 0.6.15). `usernoted` turns
 /// that down: "Legacy client com.apple.finder connecting to modern client. You can't mix modern
 /// clients with legacy clients." (macOS 27.2.1, 2026-12-07). Nothing shows, and `show` still
-/// returns `Ok`. Terminal is accepted as a legacy sender. The first banner that anything sends as
-/// Terminal on a Mac makes macOS ask once, for the user and not for the process, whether Terminal
-/// may send notifications, and the user answers in System Settings. On macOS 27.2.1 that first
-/// banner did not appear on the screen: macOS filed it in the history of the notification center.
+/// returns `Ok`. Terminal is accepted as a legacy sender. When the user has not yet decided
+/// whether Terminal may send notifications, the first banner that anything sends as Terminal
+/// makes macOS ask once, for the user and not for the process, and the user answers in System
+/// Settings. A user who decided before is not asked. On macOS 27.2.1 the first banner, sent while
+/// the question was open, did not appear on the screen: macOS filed it in the history of the
+/// notification center.
 #[cfg(target_os = "macos")]
 pub const MACOS_SENDER: &str = "com.apple.Terminal";
 
@@ -49,10 +53,13 @@ static NAMED: OnceLock<Result<(), String>> = OnceLock::new();
 
 /// Name [`MACOS_SENDER`] as the sender, once for the process. The crate takes one name, and it
 /// must come before the first banner. The result of the first call is the result of every call.
+/// No test sees which call this hands to [`name_the_macos_sender_through`], so a change to that
+/// line needs a real banner to check.
 ///
 /// # Errors
 ///
-/// The reason in words, when macOS has no application with that name.
+/// The reason in words: macOS has no application with that name, or the library cannot take a
+/// name.
 #[cfg(target_os = "macos")]
 pub fn name_the_macos_sender() -> Result<(), String> {
     NAMED
@@ -63,7 +70,7 @@ pub fn name_the_macos_sender() -> Result<(), String> {
 /// Give [`MACOS_SENDER`] to `set_application` and turn a refusal into words.
 /// [`name_the_macos_sender`] passes the call of the library. A test passes a call of its own, to
 /// see the name that the library would get and the words of a refusal, which a Mac that has
-/// Terminal never gives.
+/// Terminal does not give in normal use.
 ///
 /// # Errors
 ///
