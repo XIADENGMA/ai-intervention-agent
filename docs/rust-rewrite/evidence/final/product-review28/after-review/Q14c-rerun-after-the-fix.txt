@@ -1,0 +1,6 @@
+commit: 2f475b29; changed paths in the work tree: 3
+sha256 of cutover/files.tsv: 3e6da3e7499aa96a
+check_evidence.py --all: exit 0; last line: 530 covered rows checked, 0 dangling names, 0 rows with no evidence
+run.py files-check: exit 0; last line:   defer: 4
+run.py stats: exit 0; last line: rewrite	141	3300
+first line of the first command: 530 covered rows checked, 0 dangling names, 0 rows with no evidence

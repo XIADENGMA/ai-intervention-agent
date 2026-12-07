@@ -1,0 +1,89 @@
+# original first line: #!/usr/bin/env python3
+"""Round 28, after the review: copy the files that the review asked for, and the scripts that made them, into the repository.
+
+usage: collect-r28b.py <repo root>
+
+collect-r28.py copied the logs of the run itself. This script copies what came after the review of 0b1d5ed9 (GLM 5.3 and Muse
+Wonder 1.0):
+
+  evidence/final/product-review28/after-review/   the raw files behind the corrections (the verdict line of every stage, Q14 one command at a
+                                                  time before and after the fix, the listing of the flask folder, the strings of the three
+                                                  binaries, the second reading of the code, the mutations of the daily audit before and after, actionlint, the
+                                                  page of GitHub about disabled workflows, the whole suite on a clean checkout of 2f475b29)
+  evidence/final/scripts/                         the scripts of the review and of the corrections, as .txt (a shebang line becomes a comment);
+                                                  decide-r28.py.txt is the one file that is written again, because the script now holds the
+                                                  rows 291 to 301 as well
+
+The hooks of the repository take blank space off the end of every line and off the end of every file, so each copy has that done to it
+first (the words and numbers are the raw ones). The script stops if a source is missing or a target exists (except decide-r28.py.txt).
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL = ROOT / "docs/rust-rewrite/evidence/final"
+AFTER = FINAL / "product-review28/after-review"
+TMP = Path("/private/tmp")
+EXTRA = TMP / "final-rerun28-extra"
+SCRIPTS = TMP / "final-rerun28"
+
+AFTER_FILES = {
+    "inner-verdicts.txt": "inner-verdicts.txt",
+    "Q14b-rerun-exit-codes.txt": "Q14b-rerun-before-the-fix.txt",
+    "Q14c-rerun-after-the-fix.txt": "Q14c-rerun-after-the-fix.txt",
+    "Q10c-venv-listing.txt": "Q10c-venv-listing.txt",
+    "strings-A-B-B2.txt": "strings-A-B-B2.txt",
+    "text-diff-A-vs-B2-r28b.txt": "text-diff-A-vs-B2-r28b.txt",
+    "mutations-audit-r28-before.txt": "mutations-before-the-correction.txt",
+    "mutations-audit-r28-after.txt": "mutations-after-the-correction.txt",
+    "actionlint.txt": "actionlint.txt",
+    "github-docs-disable-enable.txt": "github-docs-disable-enable.txt",
+    "gate-commit-2f475b29-clean-checkout-pytest.txt": "gate-commit-2f475b29-clean-checkout-pytest.txt",
+}
+
+SCRIPT_NAMES = (
+    "make-brief-r28.py",
+    "review-collect-r28.py",
+    "inner-verdicts-r28.sh",
+    "q14-rerun-r28.sh",
+    "text-diff-r28b.py",
+    "strings-compare-r28.sh",
+    "mutate-audit-r28.py",
+    "collect-r28b.py",
+    "records-fix-r28.py",
+    "decide-r28.py",
+)
+REWRITTEN = {"decide-r28.py"}
+
+
+def clean(text: str) -> str:
+    """The normal form that the hooks make: no blank space at the end of a line, one newline at the end of the file."""
+    lines = [line.rstrip(" \t") for line in text.split("\n")]
+    body = "\n".join(lines).rstrip("\n")
+    return body + "\n" if body else ""
+
+
+COPIES: list[tuple[Path, Path, str]] = []
+for source_name, target_name in AFTER_FILES.items():
+    COPIES.append((EXTRA / source_name, AFTER / target_name, "plain"))
+for name in SCRIPT_NAMES:
+    COPIES.append((SCRIPTS / name, FINAL / "scripts" / f"{name}.txt", "script"))
+
+for source, target, _ in COPIES:
+    if not source.is_file():
+        raise SystemExit(f"missing source: {source}")
+    if target.exists() and target.name[: -len(".txt")] not in REWRITTEN:
+        raise SystemExit(f"{target} exists already; stop")
+for source, target, kind in COPIES:
+    text = source.read_text(encoding="utf-8", errors="replace")
+    if kind == "script":
+        lines = text.split("\n")
+        if lines and lines[0].startswith("#!"):
+            lines[0] = f"# original first line: {lines[0]}"
+        text = "\n".join(lines)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(clean(text), encoding="utf-8")
+print(f"copied {len(COPIES)} files")

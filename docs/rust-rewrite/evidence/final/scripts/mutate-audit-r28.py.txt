@@ -1,0 +1,214 @@
+# original first line: #!/usr/bin/env python3
+"""Round 28: mutations of the daily RustSec audit workflow, of the texts that name its triggers, and of the inventory of the rewrite.
+
+usage: mutate-audit-r28.py <repo root> [N1 N2 ...]
+
+The review of round 28 found holes that the tests of round 27 left open. Muse Wonder 1.0 (R28-03): the test of the schedule threw the minute
+and the hour away, and no test looked at the paths of the triggers beyond two of them, at `permissions` or at `timeout-minutes`. Muse
+Wonder 1.0 (R28-04): the two contributor guides and the security page named two of the three paths that start the workflow. GLM 5.3
+(R28-01): the page and the comment of the workflow said that the other triggers do not depend on the 60 days without activity, which the
+documentation of GitHub does not say. GLM 5.3 (R28-07): nothing pinned the clock time that the comment and `cutover/ci.md` name. My own
+check of the review (R28-02 of Muse Wonder): `files-check` exited 1 in every round since round 8 and no test ran it. The tests were
+tightened, three tests were added, and the texts were corrected. N1 to N17 are the mutations that close these holes.
+
+For each mutation the script reads one file, replaces one exact text (found once), runs the three test files
+(tests/test_dependency_audit_r454.py, tests/test_runtime_texts_say_what_the_code_does.py and
+tests/test_cutover_inventory_decides_every_tracked_path.py), and puts the original bytes back (also when the run fails). A mutation that
+no test notices is printed as SURVIVES, and the exit code is 1 then. At the end the script checks that `git status --porcelain` is the
+same as at the start. With names after the root, only these mutations run. Run on the tree of commit 0b1d5ed9 (before the correction)
+with N1 to N9, it shows which holes were open: the mutations that SURVIVE there are the ones that the old tests did not notice. The
+mutations M1 to M15 of round 27 are in mutate-audit-r27.py.txt; this script is not a rerun of those.
+
+Run it only when nothing else writes to the tree: it edits tracked files for the length of a pytest run.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+ONLY = tuple(sys.argv[2:])
+WORKFLOW = ".github/workflows/rustsec-audit.yml"
+PAGE = "docs/security/dependency-audit.md"
+NOTES = "docs/rust-rewrite/cutover/ci.md"
+INVENTORY = "docs/rust-rewrite/cutover/files.tsv"
+
+PR_PATHS = "  pull_request:\n    branches:\n      - main\n    paths:\n      - Cargo.lock\n      - .cargo/audit.toml\n      - .github/workflows/rustsec-audit.yml\n"
+PUSH_PATHS = "  push:\n    branches:\n      - main\n    paths:\n      - Cargo.lock\n      - .cargo/audit.toml\n      - .github/workflows/rustsec-audit.yml\n"
+
+# The row of the inventory that decides the files of the wheel packaging (the one that round 28 added after its review).
+PACKAGING_ROW = next(
+    (line for line in (ROOT / INVENTORY).read_text(encoding="utf-8").splitlines(keepends=True) if line.startswith("packaging/pypi/**\t")),
+    "",
+)
+
+# (name, file, old text, new text)
+MUTATIONS = [
+    (
+        "N1 the audit starts every hour, not every day (the hour is a star)",
+        WORKFLOW,
+        'cron: "17 3 * * *"',
+        'cron: "17 * * * *"',
+    ),
+    (
+        "N2 the audit starts every minute (the minute and the hour are stars)",
+        WORKFLOW,
+        'cron: "17 3 * * *"',
+        'cron: "* * * * *"',
+    ),
+    (
+        "N3 a pull request that changes the workflow file does not start the audit",
+        WORKFLOW,
+        PR_PATHS,
+        PR_PATHS.replace("      - .github/workflows/rustsec-audit.yml\n", ""),
+    ),
+    (
+        "N4 a push to main that changes the workflow file does not start the audit",
+        WORKFLOW,
+        PUSH_PATHS,
+        PUSH_PATHS.replace("      - .github/workflows/rustsec-audit.yml\n", ""),
+    ),
+    (
+        "N5 a push to main starts the audit for a change of Cargo.toml too (a fourth path)",
+        WORKFLOW,
+        PUSH_PATHS,
+        PUSH_PATHS + "      - Cargo.toml\n",
+    ),
+    (
+        "N6 the workflow may write to the repository (permissions: contents: write)",
+        WORKFLOW,
+        "permissions:\n  contents: read\n",
+        "permissions:\n  contents: write\n",
+    ),
+    (
+        "N7 the job replaces the permissions of the workflow with a wider block",
+        WORKFLOW,
+        "    runs-on: ubuntu-latest\n    timeout-minutes: 10\n",
+        "    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n    timeout-minutes: 10\n",
+    ),
+    (
+        "N8 the job has no time limit",
+        WORKFLOW,
+        "    timeout-minutes: 10\n",
+        "",
+    ),
+    (
+        "N9 the time limit is six hours",
+        WORKFLOW,
+        "    timeout-minutes: 10\n",
+        "    timeout-minutes: 360\n",
+    ),
+    (
+        "N10 the English contributor guide names two of the three paths again",
+        ".github/CONTRIBUTING.md",
+        "when you change `Cargo.lock`, `.cargo/audit.toml` or `.github/workflows/rustsec-audit.yml`\n",
+        "when you change `Cargo.lock` or `.cargo/audit.toml`\n",
+    ),
+    (
+        "N11 the Chinese contributor guide names two of the three paths again",
+        ".github/CONTRIBUTING.zh-CN.md",
+        "你改了 `Cargo.lock`、`.cargo/audit.toml` 或 `.github/workflows/rustsec-audit.yml` 时才跑\n",
+        "你改了 `Cargo.lock` 或 `.cargo/audit.toml` 时才跑\n",
+    ),
+    (
+        "N12 the security page names two of the three things that start the workflow again",
+        PAGE,
+        "changes `Cargo.lock`, `.cargo/audit.toml` or the workflow file itself, and on demand",
+        "changes `Cargo.lock` or `.cargo/audit.toml`, and on demand",
+    ),
+    (
+        "N13 the audit starts at another hour than the texts say",
+        WORKFLOW,
+        'cron: "17 3 * * *"',
+        'cron: "17 4 * * *"',
+    ),
+    (
+        "N14 the notes on the CI jobs name another time than the cron",
+        NOTES,
+        "every day at 03:17 UTC",
+        "every day at 04:17 UTC",
+    ),
+    (
+        "N15 the comment of the workflow names another local time than the cron",
+        WORKFLOW,
+        "每天 03:17 UTC ≈ 11:17 Asia/Shanghai",
+        "每天 03:17 UTC ≈ 12:17 Asia/Shanghai",
+    ),
+    (
+        "N16 the inventory of the rewrite has no row for the files of the wheel packaging",
+        INVENTORY,
+        PACKAGING_ROW,
+        "",
+    ),
+    (
+        "N17 the security page says again that the other triggers do not depend on the 60 days",
+        PAGE,
+        "GitHub's documentation does not say whether a push or a pull request still starts a workflow in that state, and nobody has tried it here.",
+        "The other ways to start it do not depend on that.",
+    ),
+]
+
+ENV = {key: value for key, value in os.environ.items() if key not in ("DYLD_FALLBACK_LIBRARY_PATH", "DYLD_LIBRARY_PATH")}
+ENV["PYTHONDONTWRITEBYTECODE"] = "1"
+TESTS = [
+    "tests/test_dependency_audit_r454.py",
+    "tests/test_runtime_texts_say_what_the_code_does.py",
+    "tests/test_cutover_inventory_decides_every_tracked_path.py",
+]
+# The tree of 0b1d5ed9 has no third file; the tests that exist are the ones that run.
+COMMAND = [
+    "/private/tmp/aiia-tools-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    *[name for name in TESTS if (ROOT / name).is_file()],
+]
+
+
+def run() -> subprocess.CompletedProcess[str]:
+    return subprocess.run(COMMAND, cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=240, check=False)
+
+
+def status() -> str:
+    return subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+
+
+before = status()
+baseline = run()
+print(f"baseline (no mutation): exit {baseline.returncode}; {baseline.stdout.strip().splitlines()[-1]}")
+if baseline.returncode != 0:
+    sys.exit(2)
+survivors = 0
+ran = 0
+for name, relative, old, new in MUTATIONS:
+    if ONLY and not name.split(" ")[0] in ONLY:
+        continue
+    ran += 1
+    path = ROOT / relative
+    original = path.read_bytes()
+    text = original.decode("utf-8")
+    if text.count(old) != 1:
+        print(f"{name}: the text to replace occurs {text.count(old)} times, not once; stop")
+        sys.exit(2)
+    try:
+        path.write_bytes(text.replace(old, new).encode("utf-8"))
+        done = run()
+    finally:
+        path.write_bytes(original)
+    assert path.read_bytes() == original, f"{relative} was not restored"
+    failed = sorted({line.split("::", 2)[-1].split(" ")[0] for line in done.stdout.splitlines() if line.startswith("FAILED")})
+    last = done.stdout.strip().splitlines()[-1]
+    if done.returncode == 0:
+        survivors += 1
+        print(f"{name}: SURVIVES ({last})")
+    else:
+        print(f"{name}: killed by {len(failed)} test(s): {', '.join(failed)}  ({last})")
+after = status()
+print(f"mutations: {ran}; survivors: {survivors}")
+print(f"tree after the run is the tree before it: {after == before}")
+sys.exit(1 if survivors or after != before else 0)

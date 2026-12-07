@@ -1,0 +1,13 @@
+Source: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows
+Fetched at 2026-12-08 04:11:25 local time with: smart-search fetch <url> --format content --timeout 90 --output <file>   (3,605 bytes)
+These are three passages of the page (lines 1, 14 and 39 of the fetched text). The corrected sentence in docs/security/dependency-audit.md and in the comment of rustsec-audit.yml rests on them.
+The page does not mention push, pull_request or any other event: a search of the whole fetched text for push, pull_request, event, trigger and inactiv finds only line 1 (the word triggered) and line 14 (the word prevent, which holds the letters event).
+
+--- line 1
+Disabling a workflow allows you to stop a workflow from being triggered without having to delete the file from the repo. You can easily re-enable the workflow again on GitHub.
+
+--- line 14 (a warning box)
+To prevent unnecessary workflow runs, scheduled workflows may be disabled automatically. When a public repository is forked, scheduled workflows are disabled by default. In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days.
+
+--- line 39 (the section Enabling a workflow)
+You can re-enable a workflow that was previously disabled.

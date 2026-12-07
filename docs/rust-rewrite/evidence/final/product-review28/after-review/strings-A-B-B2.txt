@@ -1,0 +1,29 @@
+binaries: A ced9d3e8, B 477ba33e, B2 bf7de810
+A.strings: 3965205 bytes, 105838 lines
+  equals the dump that the run of round 28 made by hand
+B.strings: 3965173 bytes, 105838 lines
+  equals the dump that the run of round 28 made by hand
+B2.strings: 3965205 bytes, 105838 lines
+  equals the dump that the run of round 28 made by hand
+size of A.strings minus size of B.strings: 32 bytes
+size of A.strings minus size of B2.strings: 0 bytes
+
+== diff A.strings B.strings (changed lines: 2)
+22752c22752
+< remaining_time/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agentjsonrpcmethodroots/listok{
+---
+> remaining_time/private/tmp/aiia-cold-r28/crates/ai-intervention-agentjsonrpcmethodroots/listok{
+
+== diff A.strings B2.strings (changed lines: 2)
+22752c22752
+< remaining_time/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agentjsonrpcmethodroots/listok{
+---
+> remaining_time/private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/ai-intervention-agentjsonrpcmethodroots/listok{
+
+== the path of the product crate in the differing line of each dump (the characters before it and after it)
+A: before the path: remaining_time | path (87 characters): /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent | after the path: jsonrpcmethodroots/listok{
+   lines of the dump that contain the path: 1
+B: before the path: remaining_time | path (55 characters): /private/tmp/aiia-cold-r28/crates/ai-intervention-agent | after the path: jsonrpcmethodroots/listok{
+   lines of the dump that contain the path: 1
+B2: before the path: remaining_time | path (87 characters): /private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/ai-intervention-agent | after the path: jsonrpcmethodroots/listok{
+   lines of the dump that contain the path: 1

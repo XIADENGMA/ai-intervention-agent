@@ -1,0 +1,18 @@
+Taken by hand at 2026-12-08 03:44:44 local time, after the run of Q10c (01:50:06) and its rerun. I only read this environment (the listings below and one failed import).
+--- ls -ldT of the environment, its site-packages and the flask package
+drwxr-xr-x    6 xiadengma  wheel   192 Dec  8 00:01:42 2026 /private/tmp/aiia-venv-cutover-ci
+drwxr-xr-x  213 xiadengma  wheel  6816 Dec  8 00:01:42 2026 /private/tmp/aiia-venv-cutover-ci/lib/python3.13/site-packages
+drwxr-xr-x    7 xiadengma  wheel   224 Dec  8 00:01:42 2026 /private/tmp/aiia-venv-cutover-ci/lib/python3.13/site-packages/flask
+--- ls -laT of the flask package
+total 24
+drwxr-xr-x    7 xiadengma  wheel   224 Dec  8 00:01:42 2026 .
+drwxr-xr-x  213 xiadengma  wheel  6816 Dec  8 00:01:42 2026 ..
+-rw-r--r--    1 xiadengma  wheel    30 Nov 18 12:21:12 2026 __main__.py
+drwxr-xr-x    3 xiadengma  wheel    96 Dec  8 00:01:42 2026 __pycache__
+-rw-r--r--    1 xiadengma  wheel  6080 Nov 18 12:21:13 2026 debughelpers.py
+drwxr-xr-x    3 xiadengma  wheel    96 Dec  8 00:01:42 2026 json
+drwxr-xr-x    4 xiadengma  wheel   128 Dec  8 00:01:42 2026 sansio
+--- the interpreter of the default oracle environment
+ModuleNotFoundError: No module named 'flask'
+--- the interpreter of the worktree (it was used for the rerun)
+flask /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/lib/python3.13/site-packages/flask/__init__.py

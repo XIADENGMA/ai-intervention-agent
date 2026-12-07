@@ -1,0 +1,52 @@
+# original first line: #!/bin/bash
+# Round 28, after the review: the exit code of a stage in summary.txt is the exit code of the last command of the stage's command
+# string (the `stage` function of final-rerun28.sh runs `bash -c "$*"` and records `$?`). For stages that end in an `echo`, in a
+# `cat`, in a pipe or in a second command, that is not the exit code of the check. This script prints, for each of the 31 stages, the
+# recorded exit code and the line of the stage's own log that says how the check itself ended (or says that the stage is a plain
+# print-out). The stage that has no such line in its log, Q14, is run again by q14-rerun-r28.sh (output: Q14b-rerun-exit-codes.txt).
+# usage: inner-verdicts-r28.sh <directory of the logs: round28/>
+cd "$1" || exit 2
+
+recorded() {  # the exit code that summary.txt holds for a stage
+  awk -v s="== $1 " 'index($0, s) == 1 { found = 1; next } found && /exit [0-9]+ after/ { print $2; exit }' summary.txt
+}
+
+show() {  # show STAGE KIND [PATTERN]
+  local stage=$1 kind=$2 pattern=${3:-}
+  printf '%s\n  recorded exit code: %s; %s\n' "$stage" "$(recorded "$stage")" "$kind"
+  if [ -n "$pattern" ]; then
+    rg -n -e "$pattern" "$stage.txt" | sed 's/^/    /' | cut -c1-210
+  fi
+}
+
+show Q00-state "a print-out of the state; no check"
+show Q00b-product-since-round-27 "the count in the last line is the check" 'differ from round 27: [0-9]+'
+show Q00c-nondocs-since-round-27 "the count in the last lines is the check" '^files: [0-9]+'
+show Q01-main-untouched "the command is the check; its own lines say ok" '^ok '
+show Q02-no-python-files "the last line is the exit code of rg (1 means no match)" '^matches: '
+show Q03-fmt "the command is the check"
+show Q04-clippy "the command is the check"
+show Q04b-clippy-wasm32 "the last line is the exit code of the check" 'clippy wasm32 exit: '
+show Q04c-rustdoc-host "the last line is the exit code of the check" 'rustdoc host exit: '
+show Q04d-rustdoc-wasm32 "the last line is the exit code of the check" 'rustdoc wasm32 exit: '
+show Q05-build "the exit code of the build is printed by the stage" 'build exit: '
+show Q05b-lottie-scan "the command is the check"
+show Q05c-size-gate "the stage ends in cat; the size gate prints its own verdict" 'budget .* brotli: '
+show Q05d-page-hashes "the stage ends in a verdict line" '^verdict: '
+show Q06-test "the command is the check"
+show Q07-contract-verify-release "the command is the check; its last line counts the scenarios" 'scenarios: '
+show Q08-contract-coverage "the command is the check"
+show Q09-mcp-verify-release "the command is the check; its last line counts the scenarios" 'scenarios: '
+show Q10-e2e "the command is the check; its last line counts the stories" '^total '
+show Q10b-python-sdk-client "the command is the check" 'every check holds'
+show Q10c-bark-key-matrix "the command is the check (it failed the first time)"
+show Q11-cargo-audit "the stage prints the exit codes of the audit and of its control" '^(control )?exit: '
+show Q11b-yanked-live "the stage prints the exit code of the check (the pipe would hide it)" '^exit: |^checked '
+show Q12-wheel-macos-arm64 "the last command of a chain with && is the smoke test" 'every check holds'
+show Q14-cutover-evidence "three commands joined by ;, so the recorded code is the last one's; see Q14b-rerun-exit-codes.txt" '^[0-9]+ covered rows checked'
+show Q15-ci-tools "the script ends with exit \$fail (the number of failed commands), so the recorded code is the check; its last line prints the number" '^failed commands: '
+show Q16-pytest "the command is the check" '[0-9]+ passed'
+show Q17-pre-commit "the command is the check"
+show Q20-audit-links "the command is the check" '^checked '
+show Q21-warning-scan "a scan; matches are the lines of the failed first try of Q10c" '^matches: |^Q'
+show Q22-state-after "a print-out of the state; no check"

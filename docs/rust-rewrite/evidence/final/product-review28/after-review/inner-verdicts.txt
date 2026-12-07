@@ -1,0 +1,93 @@
+Q00-state
+  recorded exit code: 0; a print-out of the state; no check
+Q00b-product-since-round-27
+  recorded exit code: 0; the count in the last line is the check
+    1:files in crates, src, contract, xtask, Cargo.toml, Cargo.lock, rust-toolchain.toml, packaging and tools that differ from round 27: 0  (expected 0)
+Q00c-nondocs-since-round-27
+  recorded exit code: 0; the count in the last lines is the check
+    6:files: 5  (expected 5: two contributor guides, the new workflow, two Python tests)
+Q01-main-untouched
+  recorded exit code: 0; the command is the check; its own lines say ok
+    1:ok    this tree is the worktree of branch rust-rewrite (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust)
+    2:ok    main is on the commit the rewrite started from (084c664f)
+    3:ok    main has the same number of changed paths (83)
+    4:ok    the patch of the text files equals the packed patch (sha256 00b885b4f66d1b8d)
+    5:ok    the untracked source files equal the packed copies (8 of 8)
+Q02-no-python-files
+  recorded exit code: 0; the last line is the exit code of rg (1 means no match)
+    1:matches: 1  (1 means none)
+Q03-fmt
+  recorded exit code: 0; the command is the check
+Q04-clippy
+  recorded exit code: 0; the command is the check
+Q04b-clippy-wasm32
+  recorded exit code: 0; the last line is the exit code of the check
+    2:clippy wasm32 exit: 0
+Q04c-rustdoc-host
+  recorded exit code: 0; the last line is the exit code of the check
+    11:rustdoc host exit: 0
+Q04d-rustdoc-wasm32
+  recorded exit code: 0; the last line is the exit code of the check
+    3:rustdoc wasm32 exit: 0
+Q05-build
+  recorded exit code: 0; the exit code of the build is printed by the stage
+    59:build exit: 0
+Q05b-lottie-scan
+  recorded exit code: 0; the command is the check
+Q05c-size-gate
+  recorded exit code: 0; the stage ends in cat; the size gate prints its own verdict
+    8:budget 430 KB = 430000 bytes brotli: ok
+Q05d-page-hashes
+  recorded exit code: 0; the stage ends in a verdict line
+    10:verdict: the three page files have the same sha256 as in round 27
+Q06-test
+  recorded exit code: 0; the command is the check
+Q07-contract-verify-release
+  recorded exit code: 0; the command is the check; its last line counts the scenarios
+    287:284 scenarios: 284 pass, 0 pending, 0 fail
+Q08-contract-coverage
+  recorded exit code: 0; the command is the check
+Q09-mcp-verify-release
+  recorded exit code: 0; the command is the check; its last line counts the scenarios
+    125:122 scenarios: 122 pass, 0 pending, 0 fail
+Q10-e2e
+  recorded exit code: 0; the command is the check; its last line counts the stories
+    56:total 13: 13 pass, 0 fail, 0 skip
+Q10b-python-sdk-client
+  recorded exit code: 0; the command is the check
+    7:every check holds
+Q10c-bark-key-matrix
+  recorded exit code: 1; the command is the check (it failed the first time)
+Q11-cargo-audit
+  recorded exit code: 0; the stage prints the exit codes of the audit and of its control
+    8:exit: 0  (0 expected)
+    10:control exit: 1  (1 expected)
+Q11b-yanked-live
+  recorded exit code: 0; the stage prints the exit code of the check (the pipe would hide it)
+    6:checked 442 registry packages of 430 crates (10 without a registry source skipped): ok 442, YANKED 0, CHECKSUM DIFFERS 0, NOT IN INDEX 0, NO CHECKSUM IN LOCK 0, FETCH FAILED 0
+    7:exit: 0  (0 expected)
+Q12-wheel-macos-arm64
+  recorded exit code: 0; the last command of a chain with && is the smoke test
+    33:     every check holds
+    34:every check holds
+Q14-cutover-evidence
+  recorded exit code: 0; three commands joined by ;, so the recorded code is the last one's; see Q14b-rerun-exit-codes.txt
+    1:530 covered rows checked, 0 dangling names, 0 rows with no evidence
+Q15-ci-tools
+  recorded exit code: 0; the script ends with exit $fail (the number of failed commands), so the recorded code is the check; its last line prints the number
+    23:failed commands: 0
+Q16-pytest
+  recorded exit code: 0; the command is the check
+    113:6468 passed, 3 skipped, 1342 subtests passed in 63.85s (0:01:03)
+Q17-pre-commit
+  recorded exit code: 0; the command is the check
+Q20-audit-links
+  recorded exit code: 0; the command is the check
+    1:checked 1421 distinct backtick tokens; 0 problems
+Q21-warning-scan
+  recorded exit code: 0; a scan; matches are the lines of the failed first try of Q10c
+    1:Q10c-bark-key-matrix.txt:2:Traceback (most recent call last):
+    2:Q10c-bark-key-matrix.txt:16:RuntimeError: oracle server ended at start with 1; log: Traceback (most recent call last):
+    3:matches: 0  (1 means none)
+Q22-state-after
+  recorded exit code: 0; a print-out of the state; no check
