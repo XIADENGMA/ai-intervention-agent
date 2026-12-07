@@ -10,13 +10,18 @@
 //!
 //! The cases are the ones that the review of round 15 found with a probe on a refused connection.
 //! The text of a failure is logged in two places: a push that could not be sent, and a withdrawal
-//! that failed. Each has a test.
+//! that failed. Three tests read the lines that the provider logs, for a refused connection, a
+//! timeout and a withdrawal. The fourth runs the push and the withdrawal through the log engine of
+//! the Web UI (its layer, its sanitizer, its ring and the writer behind the file), because that is
+//! where a person reads them.
 
+use std::io::{self, Write};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use ai_intervention_agent::clock::SystemClock;
 use ai_intervention_agent::config::model::NotificationConfig;
+use ai_intervention_agent::logging::{Logging, Zone};
 use ai_intervention_agent::notify::models::{
     NotificationEvent, NotificationTrigger, NotificationType,
 };
@@ -26,6 +31,7 @@ use ai_intervention_agent::notify::settings::SettingsHandle;
 use aiia_contract::fake_bark::{FakeBark, Reply, closed_port_url};
 use serde_json::Value;
 use tracing::field::{Field, Visit};
+use tracing::subscriber::DefaultGuard;
 use tracing::{Event, Subscriber};
 use tracing_subscriber::Layer;
 use tracing_subscriber::layer::{Context, SubscriberExt};
@@ -59,6 +65,53 @@ impl<S: Subscriber> Layer<S> for Lines {
     }
 }
 
+impl Lines {
+    fn all(&self) -> Vec<String> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+/// Keeps every line for the length of the test. The guard puts the subscriber back when it drops.
+fn capture() -> (Lines, DefaultGuard) {
+    let lines = Lines::default();
+    let guard =
+        tracing::subscriber::set_default(tracing_subscriber::registry().with(lines.clone()));
+    (lines, guard)
+}
+
+/// The writer behind the file `logs/web_ui.log`, and behind the standard error of the Web UI, as
+/// far as the test can tell: it keeps the bytes that the engine writes.
+#[derive(Clone, Default)]
+struct Written(Arc<Mutex<Vec<u8>>>);
+
+impl Write for Written {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .extend_from_slice(bytes);
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+impl Written {
+    fn text(&self) -> String {
+        let bytes = self
+            .0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        String::from_utf8_lossy(&bytes).into_owned()
+    }
+}
+
 fn config(url: &str) -> NotificationConfig {
     NotificationConfig {
         bark_enabled: true,
@@ -83,23 +136,44 @@ fn event() -> NotificationEvent {
     event
 }
 
-/// One push to `url` that cannot connect. The lines that were logged, and whether it was delivered.
-async fn failed_push(url: &str) -> (Vec<String>, bool) {
-    let lines = Lines::default();
-    let _guard =
-        tracing::subscriber::set_default(tracing_subscriber::registry().with(lines.clone()));
-    let provider = BarkNotificationProvider::new(
-        SettingsHandle::new(config(url)),
-        Arc::new(SystemClock::new()),
-    );
+fn provider(settings: NotificationConfig) -> BarkNotificationProvider {
+    BarkNotificationProvider::new(SettingsHandle::new(settings), Arc::new(SystemClock::new()))
+}
+
+/// One push with `settings`. Whether it was delivered.
+async fn push_with(settings: NotificationConfig) -> bool {
+    let provider = provider(settings);
     let delivery = provider.send(&event()).await.expect("the channel answers");
     provider.close();
-    let logged = lines
-        .0
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .clone();
-    (logged, delivery.ok)
+    delivery.ok
+}
+
+/// The failure of a push is logged, no line holds a secret of the address, and the reason is
+/// still there: a person who reads the log must be able to tell a refused connection from a
+/// timeout.
+fn assert_failure_logged_without_secrets(label: &str, lines: &[String]) {
+    let failure: Vec<&String> = lines
+        .iter()
+        .filter(|line| line.contains("Bark push could not be sent"))
+        .collect();
+    assert!(
+        !failure.is_empty(),
+        "{label}: the failure is not logged at all: {lines:?}"
+    );
+    for line in lines {
+        for secret in [PATH_SECRET, QUERY_SECRET, PASSWORD_SECRET] {
+            assert!(
+                !line.contains(secret),
+                "{label}: the line holds a secret of the address ({secret}): {line}"
+            );
+        }
+    }
+    assert!(
+        failure
+            .iter()
+            .any(|line| line.contains("error sending request")),
+        "{label}: the reason was cut away: {failure:?}"
+    );
 }
 
 /// Where nothing listens, with `tail` after the host and the port.
@@ -119,53 +193,58 @@ async fn a_refused_push_does_not_log_the_secrets_of_the_address() {
             "a token in the query",
             refused(&format!("/push?token={QUERY_SECRET}")),
         ),
-        (
-            "a password in the user info",
-            refused("/push").replacen("http://", &format!("http://bark:{PASSWORD_SECRET}@"), 1),
-        ),
     ];
     for (label, url) in cases {
-        let (lines, delivered) = failed_push(&url).await;
+        let (lines, _guard) = capture();
+        let delivered = push_with(config(&url)).await;
         assert!(!delivered, "{label}: a closed port cannot take a push");
-        let failure: Vec<&String> = lines
-            .iter()
-            .filter(|line| line.contains("Bark push could not be sent"))
-            .collect();
-        assert!(
-            !failure.is_empty(),
-            "{label}: the failure is not logged at all: {lines:?}"
-        );
-        for line in &lines {
-            for secret in [PATH_SECRET, QUERY_SECRET, PASSWORD_SECRET] {
-                assert!(
-                    !line.contains(secret),
-                    "{label}: the line holds a secret of the address ({secret}): {line}"
-                );
-            }
-        }
-        // The reason is still there. A person who reads the log must be able to tell a refused
-        // connection from a timeout.
-        assert!(
-            failure
-                .iter()
-                .any(|line| line.contains("error sending request")),
-            "{label}: the reason was cut away: {failure:?}"
-        );
+        assert_failure_logged_without_secrets(label, &lines.all());
     }
 }
 
+/// This test was green before the fix, and it stays green when the fix is switched off. The
+/// provider moves the user info into an Authorization header and sends reqwest the address without
+/// it, so reqwest never names the password. The test guards against a change that sends the
+/// address as typed.
+#[tokio::test]
+async fn a_password_in_the_user_info_does_not_reach_the_log() {
+    let url = refused("/push").replacen("http://", &format!("http://bark:{PASSWORD_SECRET}@"), 1);
+    let (lines, _guard) = capture();
+    let delivered = push_with(config(&url)).await;
+    assert!(!delivered, "a closed port cannot take a push");
+    assert_failure_logged_without_secrets("a password in the user info", &lines.all());
+}
+
+/// A server that answers after the time that the provider waits. A timeout is another kind of
+/// failure than a refused connection, and reqwest names the address in its text as well.
+#[tokio::test]
+async fn a_push_that_times_out_does_not_log_the_secrets_of_the_address() {
+    let slow = Reply {
+        delay_ms: 2_500,
+        ..Reply::success()
+    };
+    let server = FakeBark::start(vec![slow]).expect("a fake Bark server");
+    let url = format!(
+        "{}/{PATH_SECRET}/push?token={QUERY_SECRET}",
+        server.base_url()
+    );
+    let mut settings = config(&url);
+    settings.bark_timeout = 1;
+    let (lines, _guard) = capture();
+    let delivered = push_with(settings).await;
+    assert!(!delivered, "an answer that comes too late takes no push");
+    assert_failure_logged_without_secrets("a timeout", &lines.all());
+}
+
 /// The push of a task to a server that cuts every connection, and then the withdrawal of that
-/// push. The push may have reached the server, so the withdrawal is owed. The lines that were
-/// logged, and whether the withdrawal was accepted.
-async fn cut_push_and_withdrawal(url: &str) -> (Vec<String>, bool) {
-    let lines = Lines::default();
-    let _guard =
-        tracing::subscriber::set_default(tracing_subscriber::registry().with(lines.clone()));
+/// push. The push may have reached the server, so the withdrawal is owed, and the task ending is
+/// what sends it: the call of `retract` is the second request (without it the server sees one).
+/// Whether the withdrawal was accepted.
+async fn cut_push_and_withdrawal(url: &str) -> bool {
     let mut settings = config(url);
     settings.bark_retract = true;
     settings.retry_count = 0;
-    let provider =
-        BarkNotificationProvider::new(SettingsHandle::new(settings), Arc::new(SystemClock::new()));
+    let provider = provider(settings);
     let mut task_event = event();
     task_event
         .metadata
@@ -180,16 +259,11 @@ async fn cut_push_and_withdrawal(url: &str) -> (Vec<String>, bool) {
     );
     let withdrawn = provider.retract("task-r1500", None).await;
     provider.close();
-    let logged = lines
-        .0
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .clone();
-    (logged, withdrawn)
+    withdrawn
 }
 
-#[tokio::test]
-async fn a_failed_withdrawal_does_not_log_the_secrets_of_the_address() {
+/// A server that cuts the first two connections: the push and the withdrawal.
+fn cutting_server() -> (FakeBark, String) {
     let cut = Reply {
         abort: true,
         ..Reply::success()
@@ -199,13 +273,21 @@ async fn a_failed_withdrawal_does_not_log_the_secrets_of_the_address() {
         "{}/{PATH_SECRET}/push?token={QUERY_SECRET}",
         server.base_url()
     );
-    let (lines, withdrawn) = cut_push_and_withdrawal(&url).await;
+    (server, url)
+}
+
+#[tokio::test]
+async fn a_failed_withdrawal_does_not_log_the_secrets_of_the_address() {
+    let (server, url) = cutting_server();
+    let (lines, _guard) = capture();
+    let withdrawn = cut_push_and_withdrawal(&url).await;
     assert!(
         !withdrawn,
         "a server that cuts the connection takes nothing back"
     );
     // Both requests reached the server: the push and the withdrawal.
     assert_eq!(server.wait_for(2, Duration::from_secs(5)).len(), 2);
+    let lines = lines.all();
     for wanted in [
         "Bark push could not be sent",
         "withdrawing a Bark push failed",
@@ -222,5 +304,59 @@ async fn a_failed_withdrawal_does_not_log_the_secrets_of_the_address() {
                 "the line holds a secret of the address ({secret}): {line}"
             );
         }
+    }
+}
+
+/// The lines of the provider go through the log engine of the Web UI: its `tracing` layer, its
+/// sanitizer (which cannot find a key of 22 letters in a path), its ring (the recent-logs route
+/// reads it) and its writer (the file `logs/web_ui.log` and the standard error). Neither the text
+/// that the writer got nor an entry of the ring may hold a secret of the address, and both must
+/// still say that the push failed and that its withdrawal failed.
+#[tokio::test]
+async fn the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring() {
+    let written = Written::default();
+    let engine = Logging::new(
+        Arc::new(SystemClock::new()),
+        Box::new(written.clone()),
+        Zone::Fixed(0),
+    );
+    let _guard =
+        tracing::subscriber::set_default(tracing_subscriber::registry().with(engine.layer()));
+
+    let url = refused(&format!("/{PATH_SECRET}/push?token={QUERY_SECRET}"));
+    assert!(
+        !push_with(config(&url)).await,
+        "a closed port takes no push"
+    );
+    let (server, url) = cutting_server();
+    assert!(!cut_push_and_withdrawal(&url).await);
+    assert_eq!(server.wait_for(2, Duration::from_secs(5)).len(), 2);
+
+    let file = written.text();
+    let ring: Vec<String> = engine
+        .recent_logs(None)
+        .into_iter()
+        .map(|entry| entry.message)
+        .collect();
+    for (place, text) in [("the file", file.clone()), ("the ring", ring.join("\n"))] {
+        for wanted in [
+            "Bark push could not be sent",
+            "withdrawing a Bark push failed",
+        ] {
+            assert!(
+                text.contains(wanted),
+                "{place} has no line that says {wanted:?}: {text}"
+            );
+        }
+        for secret in [PATH_SECRET, QUERY_SECRET] {
+            assert!(
+                !text.contains(secret),
+                "{place} holds a secret of the address ({secret}): {text}"
+            );
+        }
+        assert!(
+            text.contains("error sending request"),
+            "{place}: the reason was cut away: {text}"
+        );
     }
 }

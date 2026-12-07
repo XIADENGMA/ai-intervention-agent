@@ -255,18 +255,17 @@ impl SendFailure {
         }
     }
 
-    fn from_reqwest(error: &reqwest::Error) -> Self {
-        let mut message = error.to_string();
+    fn from_reqwest(error: reqwest::Error) -> Self {
         // reqwest writes the address after the kind of the failure: `error sending request for
         // url (…)`. The address of a Bark server often holds a secret: the device key as a path
         // segment, a token in the query, a password in the user info. httpx never names the
         // address in the text of a failure, so the log of the Python release holds no secret.
         // This one must hold none either, and `sanitize_error_text` cannot find a key of 22
         // letters in a path. The same text goes to the log file, the standard error of the Web
-        // UI and the recent-logs route.
-        if let Some(url) = error.url() {
-            message = message.replace(&format!(" for url ({url})"), "");
-        }
+        // UI and the recent-logs route. `without_url` is the call of reqwest that takes the
+        // address out of the error, so the text does not depend on how reqwest words it.
+        let error = error.without_url();
+        let mut message = error.to_string();
         let mut source = error.source();
         while let Some(cause) = source {
             message.push_str(": ");
@@ -450,10 +449,7 @@ impl Inner {
                         .get(CONTENT_TYPE)
                         .and_then(|value| value.to_str().ok())
                         .map(str::to_owned);
-                    let body = response
-                        .bytes()
-                        .await
-                        .map_err(|error| SendFailure::from_reqwest(&error))?;
+                    let body = response.bytes().await.map_err(SendFailure::from_reqwest)?;
                     return Ok(Answer {
                         status,
                         content_type,
@@ -467,7 +463,7 @@ impl Inner {
                         tokio::time::sleep(wait).await;
                     }
                 }
-                Err(error) => return Err(SendFailure::from_reqwest(&error)),
+                Err(error) => return Err(SendFailure::from_reqwest(error)),
             }
         }
     }

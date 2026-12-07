@@ -440,7 +440,7 @@ cargo install --locked --path crates/ai-intervention-agent
 
 The second `export` is for macOS. A proxy of rustup sets `DYLD_FALLBACK_LIBRARY_PATH` for the programs that it starts, and with the folder of the toolchain on `PATH` you skip the proxy. Without the variable, `rust-objcopy` of the toolchain cannot load `libLLVM.dylib` ([rust-lang/rust#164063](https://github.com/rust-lang/rust/issues/164063)). The build still succeeds, but it prints `warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)` twice (the note says `Library not loaded: @rpath/libLLVM.dylib`), and the binary keeps its debug info: 23.5 MB, not 20.4 MB. It works the same. In a clone that you built before, run `cargo clean --release -p ai-intervention-agent` first, because a new value of the variable does not make cargo build again.
 
-To make it last, repair the proxies (`ls -l ~/.cargo/bin/rustc` must lead to a file that exists), or take the other `rust` package out of the front of `PATH`. When the proxies are broken, `rustup run 1.100.1 cargo xtask build-ui` does not help: the build starts `rustc` by name, and `rustup run` puts `~/.cargo/bin` in front of `PATH`, not the folder of the toolchain.
+To make it last, repair the proxies (`ls -l ~/.cargo/bin/rustc` must lead to a file that exists), or take the other `rust` package out of the front of `PATH`. When the proxies are broken, `rustup run 1.100.1 cargo xtask build-ui` does not help: the build starts `rustc` by name (the program in `RUSTC`, if you set that variable), and `rustup run` puts `~/.cargo/bin` in front of `PATH`, not the folder of the toolchain.
 
 ## Still stuck?
 
