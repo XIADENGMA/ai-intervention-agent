@@ -1,0 +1,34 @@
+🔗 Found bin bindings
+📡 Using build options bindings from pyproject.toml
+💻 Using `MACOSX_DEPLOYMENT_TARGET=11.0` for aarch64-apple-darwin by default
+   Compiling aws-lc-sys v0.47.0
+   Compiling objc2 v0.6.5
+   Compiling mac-notification-sys v0.6.15
+   Compiling objc2-core-foundation v0.3.2
+   Compiling block2 v0.6.2
+   Compiling objc2-foundation v0.3.2
+   Compiling notify-rust v4.19.0
+   Compiling aws-lc-rs v1.19.0
+   Compiling rustls v0.23.46
+   Compiling rustls-webpki v0.103.17
+   Compiling tokio-rustls v0.26.6
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `release` profile [optimized] target(s) in 1m 59s
+📦 Built wheel to /private/tmp/aiia-wheels-r28-1796664872/ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+total 20856
+-rw-r--r--  1 xiadengma  wheel  10675315 Dec  8 01:54 ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+ok   install: ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl into a new virtual environment
+ok   --version: 1.9.2
+ok   --print-config: a JSON object with web_ui
+ok   web: page 200, loader 200, app_bg.wasm 1285584 bytes
+     binary /var/folders/j_/858rbb_50zqf8mnr_kv02vvw0000gn/T/aiia-smoke-_7et949i/venv/bin/ai-intervention-agent
+     ok   initialize: protocol 2025-11-25, server AI Intervention Agent MCP 1.9.2
+     ok   tools/list: ['interactive_feedback'], 22 parameters
+     ok   resources/read: ['aiia://server/info'], keys ['build', 'error_stats', 'fastmcp', 'interactive_feedback', 'middleware']
+     ok   empty message: code -32602: Invalid params: Invalid argument: message is empty (a blank message co
+     ok   tools/call: ['answered with status 200'], '用户输入: typed in the page\n请积极调用 interactive_feedback'
+     every check holds
+every check holds

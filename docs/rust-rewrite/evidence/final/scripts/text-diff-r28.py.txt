@@ -1,0 +1,80 @@
+# original first line: #!/usr/bin/env python3
+"""Round 28: what kind of instruction words differ in the code of two release binaries?
+
+usage: text-diff-r28.py <old binary> <new binary>
+
+sections-compare-r28.py places the differing bytes of two release binaries in sections. For the code section (__TEXT,__text) this
+script goes one step further. It reads the section as 4-byte arm64 instruction words and, for every word that differs, says
+what the word is in the old file and in the new one: `bl` (branch with link, opcode 100101), `b` (branch, 000101), `adrp` (bit 31
+set, bits 28 to 24 equal 10000), `add` with a 12-bit immediate (bits 30 to 23 equal 00100010 with bit 31 set for 64 bits) or
+something else. For the branches it prints how far the target moved (the difference of the two 26-bit offsets, in words). It
+prints the counts, the most common moves, and the first 12 differing words. It does not decide why the words differ. It writes nothing.
+"""
+
+from __future__ import annotations
+
+import collections
+import re
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+OLD = Path(sys.argv[1])
+NEW = Path(sys.argv[2])
+old, new = OLD.read_bytes(), NEW.read_bytes()
+if len(old) != len(new):
+    raise SystemExit(f"sizes differ: {len(old)} and {len(new)}")
+
+text = subprocess.check_output(["otool", "-l", str(OLD)], text=True)
+match = re.search(r"sectname __text\n\s+segname __TEXT\n\s+addr (\S+)\n\s+size (\S+)\n\s+offset (\d+)", text)
+if not match:
+    raise SystemExit("no __TEXT,__text in the load commands")
+address, size, offset = int(match.group(1), 16), int(match.group(2), 16), int(match.group(3))
+print(f"old: {OLD}")
+print(f"new: {NEW}")
+print(f"__TEXT,__text: file offset {offset}, size {size} bytes, {size // 4} words")
+
+
+def sign_extend(value: int, bits: int) -> int:
+    return value - (1 << bits) if value & (1 << (bits - 1)) else value
+
+
+def kind(word: int) -> str:
+    if (word >> 26) == 0b100101:
+        return "bl"
+    if (word >> 26) == 0b000101:
+        return "b"
+    if (word & 0x9F000000) == 0x90000000:
+        return "adrp"
+    if (word & 0xFF800000) == 0x91000000:
+        return "add (64-bit, immediate)"
+    return "other"
+
+
+counts: collections.Counter[tuple[str, str]] = collections.Counter()
+moves: collections.Counter[int] = collections.Counter()
+samples: list[str] = []
+differing_words = 0
+for position in range(offset, offset + size - 3, 4):
+    a, b = old[position : position + 4], new[position : position + 4]
+    if a == b:
+        continue
+    differing_words += 1
+    wa, wb = struct.unpack("<I", a)[0], struct.unpack("<I", b)[0]
+    ka, kb = kind(wa), kind(wb)
+    counts[(ka, kb)] += 1
+    if ka == kb == "bl" or ka == kb == "b":
+        moves[sign_extend(wb & 0x03FFFFFF, 26) - sign_extend(wa & 0x03FFFFFF, 26)] += 1
+    if len(samples) < 12:
+        samples.append(f"  address 0x{address + position - offset:x}  old {wa:08x} ({ka})  new {wb:08x} ({kb})")
+print(f"words that differ: {differing_words} of {size // 4}")
+print("kind of the word in the old file and in the new file:")
+for (ka, kb), number in counts.most_common():
+    print(f"  {number:7d}  {ka} -> {kb}")
+branches = sum(moves.values())
+print(f"branches (bl or b) that stay branches: {branches}; how far the target moved, in words (count):")
+for delta, number in moves.most_common(12):
+    print(f"  {delta:+8d}  {number}")
+print("the first differing words:")
+print("\n".join(samples))

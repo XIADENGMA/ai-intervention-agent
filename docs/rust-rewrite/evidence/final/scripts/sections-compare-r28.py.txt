@@ -1,0 +1,84 @@
+# original first line: #!/usr/bin/env python3
+"""Round 28: in which section of the Mach-O file do two release binaries differ?
+
+usage: sections-compare-r28.py <old binary> <new binary>
+
+The script of round 24 (binary-compare-r24.py) knows three groups of differing bytes: the build identifier, the times of the
+embedded files and the hashes in the code signature. Two builds of one tree in two folders differ in many more bytes. This
+script does not explain them. It places every differing byte in a section of the file (it reads the section table with otool)
+and prints a table: the segment and section, its size, the number of bytes that differ, and the share. It reads both files
+and the output of `otool -l` on the first one; it writes nothing.
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+OLD = Path(sys.argv[1])
+NEW = Path(sys.argv[2])
+old, new = OLD.read_bytes(), NEW.read_bytes()
+if len(old) != len(new):
+    raise SystemExit(f"sizes differ: {len(old)} and {len(new)}")
+
+# the section table
+text = subprocess.check_output(["otool", "-l", str(OLD)], text=True)
+sections: list[tuple[str, str, int, int]] = []  # segment, section, file offset, size
+segment = None
+current: dict[str, str] = {}
+for line in text.splitlines():
+    line = line.strip()
+    if line.startswith("sectname "):
+        current = {"sectname": line.split()[1]}
+    elif line.startswith("segname ") and "sectname" in current:
+        current["segname"] = line.split()[1]
+    elif line.startswith("size ") and "sectname" in current and "size" not in current:
+        current["size"] = str(int(line.split()[1], 16))
+    elif line.startswith("offset ") and "sectname" in current and "offset" not in current:
+        current["offset"] = line.split()[1]
+        if "size" in current and "segname" in current:
+            sections.append((current["segname"], current["sectname"], int(current["offset"]), int(current["size"])))
+        current = {}
+    elif line.startswith("segname "):
+        segment = line.split()[1]
+    # the load commands of segments (LC_SEGMENT_64) also give the file range of the whole segment
+segments: list[tuple[str, int, int]] = []
+for match in re.finditer(r"segname (\S+)\n\s+vmaddr \S+\n\s+vmsize \S+\n\s+fileoff (\d+)\n\s+filesize (\d+)", text):
+    segments.append((match.group(1), int(match.group(2)), int(match.group(3))))
+
+# the differing offsets, found a block at a time
+BLOCK = 65536
+diff_offsets: list[int] = []
+for start in range(0, len(old), BLOCK):
+    a, b = old[start : start + BLOCK], new[start : start + BLOCK]
+    if a != b:
+        diff_offsets.extend(start + i for i in range(len(a)) if a[i] != b[i])
+print(f"old: {OLD}  {len(old)} bytes")
+print(f"new: {NEW}  {len(new)} bytes")
+print(f"differing bytes: {len(diff_offsets)}")
+
+
+def place(offset: int) -> str:
+    for segname, sectname, sect_offset, size in sections:
+        if sect_offset <= offset < sect_offset + size and sect_offset != 0:
+            return f"{segname},{sectname}"
+    for segname, fileoff, filesize in segments:
+        if fileoff <= offset < fileoff + filesize:
+            return f"{segname} (outside every section: padding or load commands)"
+    return "outside every segment"
+
+
+counts: dict[str, int] = {}
+for offset in diff_offsets:
+    key = place(offset)
+    counts[key] = counts.get(key, 0) + 1
+
+sizes = {f"{segname},{sectname}": size for segname, sectname, _, size in sections}
+print()
+print(f"{'where':64s} {'size':>10s} {'differ':>10s} {'share':>7s}")
+for key, number in sorted(counts.items(), key=lambda item: -item[1]):
+    size = sizes.get(key)
+    share = f"{100.0 * number / size:6.1f}%" if size else "      -"
+    print(f"{key:64s} {size if size is not None else '-':>10} {number:>10} {share:>7s}")

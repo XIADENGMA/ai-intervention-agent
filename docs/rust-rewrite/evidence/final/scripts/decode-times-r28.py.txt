@@ -1,0 +1,67 @@
+# original first line: #!/usr/bin/env python3
+"""Round 28: read the differing places of two release binaries as the times of embedded files.
+
+usage: decode-times-r28.py <old binary> <new binary>
+
+binary-compare-r24.py looks for two differing bytes in each time and calls anything else unexplained. When the two builds are far
+enough apart in time, three bytes of each time differ, and the script leaves those places unexplained although they are the same
+ten places as in round 24. This script takes the differing bytes of the two files (the build identifier at the start and the code
+signature at the end are left out), puts the bytes that lie within 64 of each other into one group, and for each group looks for
+an eight-byte little-endian number that reads as a time between the years 2020 and 2040 in both files. It prints each group, the
+two times (UTC), and the number of differing bytes, and at the end the number of groups, how many of them hold such a time, and
+how many differing bytes are in those groups. It writes nothing.
+"""
+
+from __future__ import annotations
+
+import datetime
+import struct
+import sys
+from pathlib import Path
+
+OLD = Path(sys.argv[1]).read_bytes()
+NEW = Path(sys.argv[2]).read_bytes()
+if len(OLD) != len(NEW):
+    raise SystemExit(f"sizes differ: {len(OLD)} and {len(NEW)}")
+
+LOW, HIGH = 1_577_836_800, 2_208_988_800  # 2020-01-01 and 2040-01-01
+SIGNATURE_START = 20220704  # the code signature (the value that binary-compare-r24.py prints)
+HEADER_END = 4096  # the load commands, with the build identifier
+
+differing = [i for i in range(len(OLD)) if OLD[i] != NEW[i]]
+groups: list[list[int]] = []
+for offset in differing:
+    if offset < HEADER_END or offset >= SIGNATURE_START:
+        continue
+    if groups and offset - groups[-1][-1] <= 64:
+        groups[-1].append(offset)
+    else:
+        groups.append([offset])
+
+
+def utc(value: int) -> str:
+    return datetime.datetime.fromtimestamp(value, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
+print(f"old: {sys.argv[1]}")
+print(f"new: {sys.argv[2]}")
+print(f"differing bytes: {len(differing)}; outside the build identifier and the code signature: {sum(len(g) for g in groups)} in {len(groups)} groups")
+decoded = 0
+decoded_bytes = 0
+for group in groups:
+    start, end = group[0], group[-1]
+    found = None
+    for base in range(max(0, start - 8), end + 1):
+        old_value = struct.unpack_from("<Q", OLD, base)[0]
+        new_value = struct.unpack_from("<Q", NEW, base)[0]
+        if LOW < old_value < HIGH and LOW < new_value < HIGH and base <= end and base + 8 > start:
+            found = (base, old_value, new_value)
+            break
+    if found:
+        decoded += 1
+        decoded_bytes += len(group)
+        base, old_value, new_value = found
+        print(f"  {start}..{end}  {len(group)} bytes  time at {base}: old {old_value} = {utc(old_value)}  new {new_value} = {utc(new_value)}")
+    else:
+        print(f"  {start}..{end}  {len(group)} bytes  NO time in these bytes")
+print(f"groups that hold a time: {decoded} of {len(groups)}, with {decoded_bytes} differing bytes")

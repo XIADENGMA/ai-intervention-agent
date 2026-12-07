@@ -1,0 +1,121 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 28 (the pickup, the fresh verification, the cold build, the browser smoke, the review).
+
+usage: decide-r28.py <worktree> [part]
+
+part is `a` (the rows written before the review: the pickup, the verification, the browser smoke, the cold builds and the binary comparison) or `b` (the rows
+that follow the review). The script appends the rows through tools/decide.sh and refuses to run a part twice (it looks for the first
+row of the part). The first row of part a has the phase `start`: it is the first row of this run. Rows 1 to 283 were written by the
+chats before it (the first on 2026-12-02, the last on 2026-12-07).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+PART = sys.argv[2] if len(sys.argv) > 2 else "a"
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+DECIDE = ROOT / "tools" / "decide.sh"
+
+ROWS_A = [
+    (
+        "start",
+        "Take up the goal of chat e9224d17 in a new chat at 579b9547, and check the branch once more before the owner signs off",
+        "The goal asks for a fresh verification at the current head, a comparison of the page and the release binary with round 27, a review by two other vendors of the "
+        "latest changes and of this run's decisions, the records, and a sign-off request. Rows 1 to 283 were written by the chats before this one; this run starts at row 284. "
+        "Options: (a) trust round 27 and ask for the sign-off; (b) verify again. I took (b): the advisory database changes every day (row 283), and two commits came after the commit "
+        "that round 27 verified.",
+        "docs/rust-rewrite/decisions.tsv (rows 1 to 283); evidence/final/product-review28/README.md; evidence/final/round28/Q00-state.txt; "
+        "evidence/final/round28/Q00b-product-since-round-27.txt; evidence/final/round28/Q01-main-untouched.txt",
+        "The branch is at 579b9547 with a clean tree. main is at 084c664f and its 83 changed paths are untouched. Since 40812485 (the commit round 27 verified) two commits changed the tree: "
+        "b189878f (the daily audit workflow, two contributor guides, the security page, two Python tests) and 579b9547 (the records of round 27). "
+        "No file in crates, src, contract, xtask, Cargo.toml, Cargo.lock, rust-toolchain.toml, packaging or tools differs: 0 files.",
+    ),
+    (
+        "verify",
+        "Run the full verification of round 27 again on 579b9547 (final-rerun28.sh, 31 stages), with a fresh pull of the advisory database",
+        "Options: (a) a short check (build, tests, audit); (b) every stage again, as in round 27; (c) also Linux and Windows. I took (b). (c) is not possible here: OrbStack is off and stays off, "
+        "and the Mac has no mingw compiler for the TLS crate. The script of round 27 is reused with these changes: the Q00 stages compare with round 27, Q05d compares the page hashes with round 27 "
+        "and prints a verdict, Q11 prints the date, and Q11b (the yanked check against the live index, run by hand in round 27) is a stage. It needs a clean tree and ran alone on the Mac.",
+        "evidence/final/round28/summary.txt; evidence/final/scripts/final-rerun28.sh.txt; evidence/final/product-review28/README.md",
+        "30 of 31 stages exit 0 on the first run (22 minutes). 4,420 Rust tests passed and 0 failed, contract replay 284 of 284, mcp-verify slow 122 of 122, e2e 13 of 13 (debug binary), "
+        "6,468 Python tests passed (3 skipped, 1,342 subtests), size gate 418,803 of 430,000 bytes, wasm32 clippy and both rustdoc commands exit 0. The one stage that failed is the next row.",
+    ),
+    (
+        "finding",
+        "Stage Q10c (the Bark key matrix) failed because the default interpreter of the test bench lost flask; I ran the stage again by hand and kept the failed log",
+        "pair.py takes the interpreter of the oracle from AIIA_ORACLE_PYTHON, and without it from /private/tmp/aiia-venv-cutover-ci/bin/python. That environment cannot import flask now: "
+        "flask/__init__.py and most of the files of the package are gone (flask/__main__.py and flask/debughelpers.py are left, with three folders), and the folders have the modification time 2026-12-08 00:01:42. pair.py starts the Rust server first and the oracle second: "
+        "the Rust server started, the oracle ended at its start, and the matrix stopped before it sent a request. Options: (a) run all 31 stages again; (b) run Q10c alone with the variable set and keep the first log; (c) change the default in pair.py. "
+        "(c) edits a bench file in /private/tmp that is not in the repository. I took (b). I did not look for the cause; a clean-up of /private/tmp is my guess.",
+        "evidence/final/round28/Q10c-bark-key-matrix.txt; evidence/final/round28/Q10c2-bark-key-matrix-rerun.txt; evidence/final/round28/summary.txt; evidence/final/scripts/final-rerun28.sh.txt (the note at its end)",
+        "The rerun exits 0 after 11 s, and the last line says that the Rust program writes 0 secrets that the oracle does not write. Its two Traceback lines are the only matches of the warning scan (Q21). "
+        "The first run sent no request, so it says nothing about the product, for or against.",
+    ),
+    (
+        "verify",
+        "Pull the advisory database before cargo audit and ask GitHub for its head after the run",
+        "Row 283: a database is a statement about one day. Options: (a) pull and trust the pull, as in round 27; (b) also ask the remote after the run, which costs one request. I took (b).",
+        "evidence/final/round28/Q11-cargo-audit.txt; evidence/final/round28/control-cargo-audit-before.txt; evidence/final/round28/Q11b-yanked-live.txt; evidence/final/product-review28/advisory-db/db-remote-head.txt",
+        "cargo-audit 0.23.0 with the database at 3fb8d8a3c (committed 2026-12-07T14:59:19+01:00, 1,627 advisories): exit 0 on Cargo.lock; the control on the lock of 21960f85 exits 1. "
+        "git ls-remote of github.com/RustSec/advisory-db returns the same head 33 minutes after the audit. The yanked check against the live index: ok 442, yanked 0, checksum differs 0, not in the index 0, fetch failed 0 (151 s).",
+    ),
+    (
+        "decision",
+        "Page identity: the three page files equal the ones of round 27 by sha256; the release binary cannot be compared with round 27's, so I run the three-engine browser smoke again on this binary",
+        "The goal says that the browser evidence of round 27 carries over if the page and the release binary are identical to round 27's, and that the smoke runs again if not. "
+        "The three page files are identical (app_bg.wasm 0b84f4ac, app.js ee17081b, boot.js a63f8b6e). The binary of round 27 (sha256 8af5321b) is gone, because the build of this run replaced it, and a sha256 names one build. "
+        "Options: (a) carry the evidence over from the page alone; (b) run the smoke again. The smoke starts the binary, so I took (b). It runs alone on the Mac, one engine after the other (about an hour).",
+        "evidence/final/round28/Q05d-page-hashes.txt; evidence/final/product-review28/browser-smoke/; evidence/final/scripts/browser-r28.sh.txt",
+        "Chromium 7 of 7 scripts (1,005 checks), WebKit 7 of 7 (996) and Firefox 7 of 7 (996), from 02:14:32 to 03:10:48, on the release binary ced9d3e8 at 579b9547. "
+        "K-02 reports 0 errors, 0 warnings and 0 page errors that no check allowed in all 21 runs, and the tree had 0 changed paths before and after. "
+        "WebKit s10_theme passed 178 of 178 (round 27: 176 of 178, under load). I do not know why it passed this time, and I changed nothing. "
+        "This smoke replaces the browser evidence of round 27 for the page and the binary of this run. It says nothing about binaries built in other folders.",
+    ),
+    (
+        "finding",
+        "The release binary is not the same file in every build: a clean clone in another folder gives another sha256, and a clone in a path of the same length still differs in 84,136 bytes",
+        "Round 24 found that two builds in one folder differ in 120 bytes (build identifier, times of the embedded files, code signature). The cold build was meant to test the page and the gates, and it showed more. "
+        "Options: (a) note it and go on; (b) measure where the bytes differ and test that the cold binary behaves the same; (c) look for the cause and change the build (for example remap the path prefix). "
+        "I took (b). (c) is a change of the product build, and the behavior does not change, so it is a decision for the owner and I did not try it.",
+        "evidence/final/product-review28/cold-build/C5-binary-compare.txt; evidence/final/product-review28/cold-build-2/; evidence/final/scripts/sections-compare-r28.py.txt; evidence/final/scripts/cold-r28.sh.txt; evidence/final/scripts/cold-r28b.sh.txt",
+        "B (a clean clone in a folder of 26 characters) passes the contract replay 284 of 284 and the slow MCP replay 122 of 122. A and B differ in 7,812,268 bytes (38%, 7,600,244 of them in __TEXT,__const), "
+        "and the printable strings of the two files differ in one line, the absolute path of the product crate (87 and 55 characters). B2 (a second clone in a folder of 58 characters, the length of the worktree's) "
+        "differs from A in 84,136 bytes (0.41%): __text 52,321, __LINKEDIT 21,868, __TEXT,__const 7,753, __DATA_CONST,__const 2,040. The three groups known since round 24 explain 3,376 of them. "
+        "The three page files are the same in every build.",
+    ),
+]
+
+ROWS_A.append(
+    (
+        "decision",
+        "Split the two variables with two more builds, X in the worktree and Y in the second clone, each into a new empty target folder of 34 characters, and then stop",
+        "A, B and B2 differ in the folder of the sources and in the folder of the build output at once. Options: (a) stop at the observation; (b) two builds of about four minutes each, which separate the two; "
+        "(c) try --remap-path-prefix or another build option, which changes the product build and is not mine to decide. I took (b). The wheel build of Q12 had already compiled the product again in the same folder "
+        "and given the same sha256 as Q05.",
+        "evidence/final/product-review28/fresh-target-build/; evidence/final/product-review28/fresh-target-build-2/; evidence/final/product-review28/cold-build-2/text-diff-A-vs-B2.txt; "
+        "evidence/final/scripts/reproduce-r28.sh.txt; evidence/final/scripts/reproduce-r28b.sh.txt; evidence/final/scripts/decode-times-r28.py.txt; evidence/final/scripts/text-diff-r28.py.txt",
+        "X differs from A in 139 bytes and Y from B2 in 140: the build identifier (15 and 16 bytes), two hashes of the code signature (64) and the ten embedded file times (60), the three groups of round 24. "
+        "So the target folder does not matter, and one source folder gives one binary, from a warm and from an empty target folder (Q05 and the maturin build of Q12 have the same sha256 too). "
+        "Another source folder of the same length changes 84,156 bytes (Y against A), mostly address operands and branch offsets: 15,430 of 2,247,853 code words differ, and 109 of the 251 branches that stay branches move by 2 words. "
+        "I did not find the cause. The sha256 of a release binary names one build in one source folder, and a binary that CI builds in another folder is not expected to match it. "
+        "The page is the same in every folder. I did not change the build. Item 17 of the list in the audit asks the owner.",
+    )
+)
+
+ROWS_B: list[tuple[str, str, str, str, str]] = []  # filled in after the review
+
+ROWS = {"a": ROWS_A, "b": ROWS_B}[PART]
+if not ROWS:
+    raise SystemExit(f"no rows for part {PART}")
+FIRST = ROWS[0][1]
+assert FIRST not in LOG.read_text(encoding="utf-8"), f"the rows of part {PART} of round 28 are in the log already"
+for row in ROWS:
+    for field in row:
+        assert "@@" not in field, f"a placeholder is left: {field[:80]}"
+for phase, decision, why, evidence, result in ROWS:
+    subprocess.run([str(DECIDE), phase, decision, why, evidence, result], check=True, cwd=ROOT)
+print(f"appended {len(ROWS)} rows")

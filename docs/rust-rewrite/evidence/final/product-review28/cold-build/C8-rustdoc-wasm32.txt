@@ -1,0 +1,15 @@
+    Checking aiia-types v1.9.2 (/private/tmp/aiia-cold-r28/crates/aiia-types)
+    Checking aiia-ui-lottie v1.9.2 (/private/tmp/aiia-cold-r28/crates/aiia-ui-lottie)
+    Checking aiia-ui-render v1.9.2 (/private/tmp/aiia-cold-r28/crates/aiia-ui-render)
+    Checking aiia-ui-web v1.9.2 (/private/tmp/aiia-cold-r28/crates/aiia-ui-web)
+ Documenting aiia-ui-render v1.9.2 (/private/tmp/aiia-cold-r28/crates/aiia-ui-render)
+ Documenting aiia-ui-lottie v1.9.2 (/private/tmp/aiia-cold-r28/crates/aiia-ui-lottie)
+ Documenting aiia-ui-web v1.9.2 (/private/tmp/aiia-cold-r28/crates/aiia-ui-web)
+ Documenting aiia-types v1.9.2 (/private/tmp/aiia-cold-r28/crates/aiia-types)
+ Documenting aiia-lottie-probe v1.9.2 (/private/tmp/aiia-cold-r28/tools/lottie-parity/probe)
+    Checking aiia-ui-core v1.9.2 (/private/tmp/aiia-cold-r28/crates/aiia-ui-core)
+ Documenting aiia-ui-core v1.9.2 (/private/tmp/aiia-cold-r28/crates/aiia-ui-core)
+ Documenting aiia-ui v1.9.2 (/private/tmp/aiia-cold-r28/crates/aiia-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.19s
+   Generated /private/tmp/aiia-target-cold-r28/wasm32-unknown-unknown/doc/aiia_lottie_probe/index.html and 6 other files
+rustdoc wasm32 exit: 0

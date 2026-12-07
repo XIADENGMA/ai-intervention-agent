@@ -1,0 +1,7 @@
+ok                   zerovec 0.11.9
+ok                   zerovec-derive 0.11.7
+ok                   zlib-rs 0.6.9
+ok                   zmij 1.0.23
+ok                   zruntime 0.2.4
+checked 442 registry packages of 430 crates (10 without a registry source skipped): ok 442, YANKED 0, CHECKSUM DIFFERS 0, NOT IN INDEX 0, NO CHECKSUM IN LOCK 0, FETCH FAILED 0
+exit: 0  (0 expected)

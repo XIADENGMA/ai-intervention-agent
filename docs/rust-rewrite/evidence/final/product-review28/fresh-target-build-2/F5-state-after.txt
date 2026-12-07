@@ -1,0 +1,4 @@
+changed paths in the second clone after the build: 0 (0 expected)
+changed paths in the worktree: 0 (0 expected)
+579b9547c0908a0bc16fc8eeab0ed66e300d463f
+ 3:20  up 10 days,  9:44, 2 users, load averages: 4.81 6.10 6.28

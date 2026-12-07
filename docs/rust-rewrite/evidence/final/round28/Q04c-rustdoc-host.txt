@@ -1,0 +1,11 @@
+    Checking tokio-rustls v0.26.6
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Checking hyper-rustls v0.27.10
+    Checking reqwest v0.13.5
+    Checking aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+ Documenting aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+ Documenting ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+ Documenting xtask v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/xtask)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.42s
+   Generated /private/tmp/aiia-target-lead-1100/doc/ai_intervention_agent/index.html and 9 other files
+rustdoc host exit: 0

@@ -1,0 +1,87 @@
+# original first line: #!/usr/bin/env python3
+"""Round 28: the edits of docs/rust-rewrite/audit.md.
+
+usage: audit-r28-edit.py <repo root>
+
+Three exact-text edits, each of which must occur exactly once. The script stops before it writes anything if one does not, and it refuses to run twice.
+
+1. The row of the evidence commits (line 10): the sentences about round 28 and the count of the changed product files (unchanged: 19).
+2. The new paragraph of round 28, before the block of round 4.
+3. A new item 17 at the end of the list for the user (the release binary is not the same file in another folder).
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+
+ROW10_OLD = "`git diff --name-only 5402a2f0 HEAD -- tools` 仍然只列探针那一个文件。 |"
+ROW10_NEW = (
+    "`git diff --name-only 5402a2f0 HEAD -- tools` 仍然只列探针那一个文件。"
+    "第 28 轮是这个系列的第九遍整套 Mac 验证（提交 `579b9547`，`evidence/final/round28/`）：自 `40812485` 起，上面那些路径下没有任何文件不同"
+    "（`crates`、`src`、`contract`、`xtask`、`Cargo.toml`、`Cargo.lock`、`rust-toolchain.toml`、`packaging`、`tools`：0 个），所以两个计数不变。"
+    "同一轮的记录提交只改 `docs/`，不计入。 |"
+)
+
+PARAGRAPH = (
+    '**第 28 轮：整套验证在 `579b9547` 上再跑一遍，页面与第 27 轮逐字节相同，浏览器冒烟重跑，并发现发布版二进制的 sha256 随源码目录变化。** 这一轮没有改任何产品文件：'
+    '自 `40812485`（第 27 轮验证的提交）起，`crates`、`src`、`contract`、`xtask`、`Cargo.toml`、`Cargo.lock`、`rust-toolchain.toml`、'
+    '`packaging`、`tools` 下没有文件不同，后面两个提交（`b189878f`、`579b9547`）只改文档、CI 和 Python 测试。`main` 没有动（`084c664f`，83 个改动路径，'
+    '补丁校验 `00b885b4f66d1b8d`，8 个未跟踪源文件都相同）。整套验证 31 个阶段（01:34:32 到 01:56:27）：30 个第一次退出码 0；`Q10c`（Bark 密钥矩阵）第一次退出码 1，原因在测试台：'
+    '它起的 Python 原版用默认的解释器 `/private/tmp/aiia-venv-cutover-ci/bin/python`，'
+    '这个环境现在导入不了 `flask`（`flask` 包的目录里只剩两个文件和三个子目录，目录时间 00:01:42）；先起来的 Rust 服务器没有收到任何请求，'
+    '所以这次失败对产品没有说明什么。我没有查那个环境为什么缺文件，「`/private/tmp` 被清理过」只是我的猜测。我把 `AIIA_ORACLE_PYTHON` 指到工作树虚拟环境里的 Python，手动重跑同一条命令，'
+    '退出码 0，11 秒，Rust 程序写出而原版没写的密钥是 0 个。失败的日志留着，它的两行 `Traceback` 是第 21 阶段（扫日志里的警告和错误）仅有的匹配。其余结果：'
+    '`cargo test --workspace` 4,420 个通过、0 个失败；契约重放 284/284，没有场景的路由 0 条（共 60 条）；MCP 慢速重放 122/122；e2e 13/13（调试版二进制，'
+    'PATH 上没有可用的 Python）；Python SDK 客户端通过；`cargo audit` 用当天新拉的通告库（头提交 `3fb8d8a3c`，1,627 条）退出码 0，对第 27 轮之前的锁文件（`21960f85`）'
+    '的对照退出码 1；审计后 33 分钟再问 GitHub，头提交没变；对 `index.crates.io` 的 yanked 检查 442/442；wheel（maturin 1.16.0）冒烟通过；pytest 6,468 通过、'
+    '3 跳过、1,342 个子测试；pre-commit 通过；审计文档的 1,421 个反引号记号 0 个问题；页面大小闸门 418,803 字节 brotli（预算 430,000）'
+    '。页面的三个文件与第 27 轮逐字节相同（`app_bg.wasm` `0b84f4ac`、页面脚本 `ee17081b`、`boot.js` `a63f8b6e`）。发布版二进制不能和第 27 轮的比：'
+    'sha256 指的是一次构建，第 27 轮那个文件已经被这一轮的构建换掉了。所以我在这一轮的二进制（`ced9d3e8`）上把三个引擎的浏览器冒烟重跑了一遍：Chromium、WebKit、Firefox 各 7/7（1,005、996、'
+    '996 项），`K-02` 在 21 次运行里都是 0 个错误、0 个警告、0 个没有被允许的页面错误；WebKit 的 `s10_theme` 这次 178/178，第 27 轮在负载下是 176/178，我不知道这次为什么过，'
+    '也没有改任何东西。冷构建：全新克隆、空的 target 目录，`cargo xtask build` 293 秒，三个页面文件的哈希相同，大小闸门、wasm32 的 clippy 与两个 rustdoc 都通过；'
+    '它的二进制过了契约重放 284/284 和 MCP 慢速重放 122/122。但它不是整套验证的那个文件：大小相同（20,378,832 字节），7,812,268 字节不同（38%；字符串里只有一行不同，是产品 crate 的绝对路径，'
+    '87 个字符对 55 个字符）；换成路径一样长的第二个克隆，仍有 84,136 字节不同（0.41%，主要是代码里的地址操作数和跳转偏移，15,430 个指令字不同）。为分开两个变量，我又建了两个：同一个源码目录、空的 target 目录，'
+    '只差 139 字节（构建标识、代码签名里的两个哈希、十个内嵌页面文件的时间，第 24 轮已知的三组）；第二个克隆换一个空的 target 目录，差 140 字节。结论：同一个源码目录里构建可复现，target 目录没有影响，'
+    '源码目录的路径有影响，页面在每个目录里都相同。我没有找原因，没有试 `--remap-path-prefix`，也没有改构建，交给所有者决定（第 17 项）。没有证明的：这个仓库的工作流（包括每天的审计）都没有在 GitHub 上跑过；'
+    '没有 Linux 与 Windows 的运行（OrbStack 关着，没有 mingw）；e2e、wheel 冒烟与浏览器冒烟只在整套验证的那个二进制上跑，冷构建的二进制只做了两个重放；binaryen 本机是 134、CI 是 133；'
+    '`cargo audit` 的结果只对当天成立；这个提交里的记录，除我之外还没有人读过，审阅在这个提交之后做，结果记在下一个提交里。我还违反过一次自己的规矩：浏览器冒烟期间在 `/private/tmp` 下跑了一条 `find`，'
+    '不到一分钟就杀掉了，当时 WebKit 的 `s1_foundation` 与 `s1b_server` 在跑，都通过了。（`evidence/final/product-review28/README.md`、'
+    '`evidence/final/round28/`，决定行 `decisions.tsv:284` 到 `decisions.tsv:290`。）'
+)
+
+ITEM17_ANCHOR = "\n\n## 过程中的例外"
+ITEM17 = (
+    '17. **发布版二进制的 sha256 随源码目录变化。** 第 28 轮的冷构建（全新克隆、空的 target 目录）得到的发布版二进制与整套验证的不是同一个文件：大小相同（20,378,832 字节），内容不同。'
+    '同一个源码目录里构建可复现：在空的 target 目录里重建，只差 139 字节（构建标识、代码签名里的两个哈希、十个内嵌页面文件的时间，第 24 轮已知的三组）'
+    '，wheel 的 maturin 构建出的文件与 `cargo xtask build` 的相同。target 目录没有影响。源码目录有影响：路径一样长、字符不同，84,136 字节不同（0.41%，主要是代码里的地址操作数与跳转偏移）'
+    '；路径长度不同，7,812,268 字节不同（我的解读是字符串里的绝对路径变了长度，后面的数据整体移位；我没有逐字节核实）。页面的三个文件在每个目录里都相同，'
+    '冷克隆的二进制也过了契约重放 284/284 与 MCP 慢速重放 122/122，所以行为没有变。影响在于：CI 在别的目录里构建的二进制不会有本机构建的那个 sha256，别的开发者在别的目录里构建的也不会；'
+    '这个 sha256 只能指一次构建。我没有找原因，没有试 `--remap-path-prefix`，没有改构建。推荐：不动。要让发布版二进制跨目录一致，先找出原因，再决定要不要改发布工作流的构建选项；这会改发布的构建，改完要重跑整套验证。'
+    '证据：`evidence/final/product-review28/README.md`，决定行 `decisions.tsv:289`、`decisions.tsv:290`。'
+)
+
+ANCHOR = "\n\n<!-- round4-blocks:begin -->"
+
+EDITS = [
+    (ROW10_OLD, ROW10_NEW, "evidence-commits row"),
+    (ANCHOR, "\n\n" + PARAGRAPH + ANCHOR, "paragraph of round 28"),
+    (ITEM17_ANCHOR, "\n" + ITEM17 + ITEM17_ANCHOR, "item 17 of the list for the user"),
+]
+
+text = AUDIT.read_text(encoding="utf-8")
+if "**第 28 轮：" in text:
+    raise SystemExit("the paragraph of round 28 is in the audit already")
+for old, new, what in EDITS:
+    if "@@" in new:
+        raise SystemExit(f"{what}: a placeholder is left")
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to find occurs {count} times, not once")
+for old, new, _what in EDITS:
+    text = text.replace(old, new)
+AUDIT.write_text(text, encoding="utf-8")
+print("edited", AUDIT.relative_to(ROOT))

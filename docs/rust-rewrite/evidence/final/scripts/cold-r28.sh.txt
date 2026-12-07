@@ -1,0 +1,57 @@
+# original first line: #!/bin/bash
+# usage: cold-r28.sh <outdir>
+# Round 28, the cold build. The full verification of round 28 (final-rerun28.sh) ran in a worktree whose target folder
+# was warm and whose generated files (the page in crates/ai-intervention-agent/assets/wasm) were already there. A warm
+# tree can hide a file that is needed and is not tracked. This script builds from the commit alone:
+#   1. clone the repository at its head into a new folder (committed files only),
+#   2. build the page and the release binary there (`cargo xtask build`) into an empty target folder,
+#   3. compare the three page files and the release binary with the ones of the full verification,
+#   4. run the three gates for wasm32 and rustdoc cold (clippy for wasm32, rustdoc for the host and for wasm32).
+# The clone is in another path than the worktree. The comparison tells whether the page depends on the path of the
+# checkout. A difference there is an observation, not a failure: the page of CI is built in yet another path.
+# The tree of the worktree is not touched. Raw output of each stage goes to <outdir>/<stage>.txt, one line per stage to
+# <outdir>/summary.txt.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+OUT=${1:?usage: cold-r28.sh <outdir>}
+mkdir -p "$OUT"
+: > "$OUT/summary.txt"
+CLONE=/private/tmp/aiia-cold-r28
+CTARGET=/private/tmp/aiia-target-cold-r28
+VERIFIED_OUT=/private/tmp/final-rerun28-out
+VERIFIED_BIN=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+KEEP=/private/tmp/r28-compare
+COMPARE=/private/tmp/final-rerun28/binary-compare-r24.py
+if [ -e "$CLONE" ] || [ -e "$CTARGET" ]; then echo "the clone or the target folder exists already" >&2; exit 1; fi
+if [ -n "$(git -C "$repo" status --porcelain)" ]; then echo "the tree is not clean" >&2; exit 1; fi
+
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$TOOLCHAIN/lib:$HOME/lib:/usr/local/lib:/usr/lib"
+hash -r
+export CARGO_BUILD_JOBS=8
+export CARGO_TERM_COLOR=never NO_COLOR=1
+
+stage() {
+  local name=$1; shift
+  local start=$SECONDS
+  echo "== $name $(date +%T)" >> "$OUT/summary.txt"
+  bash -c "$*" > "$OUT/$name.txt" 2>&1
+  local rc=$?
+  echo "   exit $rc after $((SECONDS - start)) s" >> "$OUT/summary.txt"
+  return 0
+}
+
+mkdir -p "$KEEP"
+stage C0-state "cd $repo && git rev-parse HEAD && git log -1 --format=%cI && rustc -V && cargo -V && uptime && echo '--- the binary of the full verification, kept before anything else runs:' && cp -p $VERIFIED_BIN $KEEP/binary-A && ls -l $KEEP/binary-A && shasum -a 256 $KEEP/binary-A"
+stage C1-clone "git clone --quiet --no-hardlinks $repo $CLONE && cd $CLONE && git rev-parse HEAD && echo \"changed paths in the clone: \$(git status --porcelain | wc -l | tr -d ' ') (0 expected)\" && echo '--- generated page files that the clone holds before the build (none expected):' && ls -l crates/ai-intervention-agent/assets/wasm 2>&1 | head; echo '--- untracked or ignored files in the clone (none expected besides the empty folders):' && git status --porcelain --ignored | head"
+stage C2-build "cd $CLONE && export CARGO_TARGET_DIR=$CTARGET && cargo xtask build; echo \"build exit: \$?\"; ls -l $CTARGET/release/ai-intervention-agent; shasum -a 256 $CTARGET/release/ai-intervention-agent; echo \"symbols: \$(nm $CTARGET/release/ai-intervention-agent 2>/dev/null | wc -l)\""
+stage C3-page-hashes "cd $CLONE && shasum -a 256 crates/ai-intervention-agent/assets/wasm/app_bg.wasm crates/ai-intervention-agent/assets/wasm/app.js crates/ai-intervention-agent/assets/wasm/boot.js | tee $OUT/C3-cold-hashes.tmp; echo '--- the three hashes of the full verification (first three lines of its Q05d):'; head -n 3 $VERIFIED_OUT/Q05d-page-hashes.txt | tee $OUT/C3-verified-hashes.tmp; if diff -q $OUT/C3-cold-hashes.tmp $OUT/C3-verified-hashes.tmp > /dev/null; then echo 'verdict: the three page files of the cold build have the same sha256 as in the full verification'; else echo 'verdict: the three page files of the cold build DIFFER from the full verification'; fi; rm -f $OUT/C3-cold-hashes.tmp $OUT/C3-verified-hashes.tmp"
+stage C4-size-gate "cd $CLONE && export CARGO_TARGET_DIR=$CTARGET && cargo xtask size-gate"
+stage C5-binary-compare "a=$KEEP/binary-A; b=$CTARGET/release/ai-intervention-agent; echo \"A (full verification): \$(wc -c < \$a) bytes  sha256 \$(shasum -a 256 \$a | cut -d' ' -f1)\"; echo \"B (cold clone):         \$(wc -c < \$b) bytes  sha256 \$(shasum -a 256 \$b | cut -d' ' -f1)\"; if [ \"\$(wc -c < \$a)\" = \"\$(wc -c < \$b)\" ]; then python3 $COMPARE \$a \$b; else echo 'the two files have different sizes, so the byte comparison of the script does not apply'; cmp \$a \$b | head -n 1; fi"
+stage C6-clippy-wasm32 "cd $CLONE && export CARGO_TARGET_DIR=$CTARGET && cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --lib -- -D warnings; echo \"clippy wasm32 exit: \$?\""
+stage C7-rustdoc-host "cd $CLONE && export CARGO_TARGET_DIR=$CTARGET && RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps --document-private-items; echo \"rustdoc host exit: \$?\""
+stage C8-rustdoc-wasm32 "cd $CLONE && export CARGO_TARGET_DIR=$CTARGET && RUSTDOCFLAGS='-D warnings' cargo doc --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --no-deps --document-private-items; echo \"rustdoc wasm32 exit: \$?\""
+stage C9-state-after "cd $CLONE && echo \"changed paths in the clone after the stages: \$(git status --porcelain | wc -l | tr -d ' ') (0 expected)\"; cd $repo && echo \"changed paths in the worktree after the stages: \$(git status --porcelain | wc -l | tr -d ' ') (0 expected)\"; git rev-parse HEAD"
+stage C10-warning-scan "cd $OUT && rg -n -i '(^|[^a-z])(warning|error)[:\\[]' C*.txt | rg -v 'exit: 0|error_|warnings = |-D warnings|deny warnings|no error|0 error' | head -n 20; echo \"lines that match: \$(rg -c -i '(^|[^a-z])(warning|error)[:\\[]' C*.txt | wc -l | tr -d ' ') files\""
+echo "== all stages ended $(date +%T)" >> "$OUT/summary.txt"

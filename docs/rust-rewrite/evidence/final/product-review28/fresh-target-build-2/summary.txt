@@ -1,0 +1,13 @@
+== F0-state 03:17:20
+   exit 0 after 0 s
+== F1-build 03:17:20
+   exit 0 after 187 s
+== F2-page-hashes 03:20:27
+   exit 0 after 0 s
+== F3-compare-A-Y 03:20:27
+   exit 0 after 1 s
+== F4-compare-B2-Y 03:20:28
+   exit 0 after 1 s
+== F5-state-after 03:20:29
+   exit 0 after 0 s
+== all stages ended 03:20:29

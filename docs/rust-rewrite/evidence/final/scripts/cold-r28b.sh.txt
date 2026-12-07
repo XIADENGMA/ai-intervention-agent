@@ -1,0 +1,63 @@
+# original first line: #!/bin/bash
+# usage: cold-r28b.sh <outdir>
+# Round 28, part two of the cold build. Stage C5 of cold-r28.sh found that the release binary built in a clean clone
+# in another folder has the same size as the one of the full verification and another content: 7,812,268 bytes differ
+# (the script of round 24 explains none of them), while the three page files are byte for byte the same. The strings of
+# the two binaries differ in one place only, the absolute path of the crate folder (it is in the binary once). The two
+# paths have another length, so every byte behind that string moves. This script tests that reading:
+#   D1  the clone of cold-r28.sh runs the contract replay and the slow MCP replay on its own binary (B). A binary that
+#       differs in 38 percent of its bytes must still do what the contract says.
+#   D2  a second clone, in a folder whose path has exactly the length of the path of the worktree, builds the binary
+#       again (B2), reusing the target folder of the first clone.
+#   D3  the page files of B2.
+#   D4  A (the full verification) against B2, byte by byte. If the reading is right, the only differing bytes are the
+#       characters of the path itself, plus the three known groups (build identifier, times of the embedded files, hashes
+#       in the code signature).
+# The tree of the worktree is not touched. Raw output of each stage goes to <outdir>/<stage>.txt, one line per stage
+# to <outdir>/summary.txt.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+OUT=${1:?usage: cold-r28b.sh <outdir>}
+mkdir -p "$OUT"
+: > "$OUT/summary.txt"
+CLONE=/private/tmp/aiia-cold-r28
+CTARGET=/private/tmp/aiia-target-cold-r28
+KEEP=/private/tmp/r28-compare
+VERIFIED_OUT=/private/tmp/final-rerun28-out
+COMPARE=/private/tmp/final-rerun28/binary-compare-r24.py
+BASE=/private/tmp/aiia-cold-r28b-
+WORKTREE_LEN=${#repo}
+PAD=$((WORKTREE_LEN - ${#BASE}))
+CLONE2=$BASE$(printf 'x%.0s' $(seq 1 $PAD))
+if [ ${#CLONE2} -ne $WORKTREE_LEN ]; then echo "the path of the second clone has the wrong length" >&2; exit 1; fi
+if [ -e "$CLONE2" ]; then echo "the second clone exists already" >&2; exit 1; fi
+if [ ! -d "$CLONE" ] || [ ! -d "$CTARGET" ]; then echo "run cold-r28.sh first" >&2; exit 1; fi
+if [ -n "$(git -C "$repo" status --porcelain)" ]; then echo "the tree is not clean" >&2; exit 1; fi
+
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$TOOLCHAIN/lib:$HOME/lib:/usr/local/lib:/usr/lib"
+hash -r
+export CARGO_BUILD_JOBS=8
+export CARGO_TERM_COLOR=never NO_COLOR=1
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_CANDIDATE_BIN AIIA_RUST_BINARY
+
+stage() {
+  local name=$1; shift
+  local start=$SECONDS
+  echo "== $name $(date +%T)" >> "$OUT/summary.txt"
+  bash -c "$*" > "$OUT/$name.txt" 2>&1
+  local rc=$?
+  echo "   exit $rc after $((SECONDS - start)) s" >> "$OUT/summary.txt"
+  return 0
+}
+
+stage D0-state "echo \"the worktree path: $repo\"; echo \"length of the worktree path: $WORKTREE_LEN\"; echo \"second clone: $CLONE2\"; echo \"length of the second clone path: ${#CLONE2}\"; cd $repo && git rev-parse HEAD && uptime && shasum -a 256 $KEEP/binary-A $KEEP/binary-B"
+stage D1a-contract-verify-cold-binary "cd $CLONE && export CARGO_TARGET_DIR=$CTARGET && cargo xtask contract verify --binary $KEEP/binary-B; echo \"exit: \$?  (0 expected)\""
+stage D1b-mcp-verify-slow-cold-binary "cd $CLONE && export CARGO_TARGET_DIR=$CTARGET && cargo xtask contract mcp-verify --slow --binary $KEEP/binary-B; echo \"exit: \$?  (0 expected)\""
+stage D2-clone-and-build "git clone --quiet --no-hardlinks $repo $CLONE2 && cd $CLONE2 && git rev-parse HEAD && echo \"changed paths in the clone: \$(git status --porcelain | wc -l | tr -d ' ') (0 expected)\" && export CARGO_TARGET_DIR=$CTARGET && cargo xtask build; echo \"build exit: \$?\"; cp -p $CTARGET/release/ai-intervention-agent $KEEP/binary-B2; ls -l $KEEP/binary-B2; shasum -a 256 $KEEP/binary-B2"
+stage D3-page-hashes "cd $CLONE2 && shasum -a 256 crates/ai-intervention-agent/assets/wasm/app_bg.wasm crates/ai-intervention-agent/assets/wasm/app.js crates/ai-intervention-agent/assets/wasm/boot.js | tee $OUT/D3-b2-hashes.tmp; echo '--- the three hashes of the full verification (first three lines of its Q05d):'; head -n 3 $VERIFIED_OUT/Q05d-page-hashes.txt | tee $OUT/D3-verified-hashes.tmp; if diff -q $OUT/D3-b2-hashes.tmp $OUT/D3-verified-hashes.tmp > /dev/null; then echo 'verdict: the three page files of the second clone have the same sha256 as in the full verification'; else echo 'verdict: the three page files of the second clone DIFFER from the full verification'; fi; rm -f $OUT/D3-b2-hashes.tmp $OUT/D3-verified-hashes.tmp"
+stage D4-binary-compare-same-length-path "a=$KEEP/binary-A; b=$KEEP/binary-B2; echo \"A (full verification, worktree path):  \$(wc -c < \$a) bytes  sha256 \$(shasum -a 256 \$a | cut -d' ' -f1)\"; echo \"B2 (second clone, path of the same length): \$(wc -c < \$b) bytes  sha256 \$(shasum -a 256 \$b | cut -d' ' -f1)\"; python3 $COMPARE \$a \$b | cut -c1-240; echo '--- where the path of the crate folder is in each file (byte offset of the match, then the match):'; LC_ALL=C grep -abo '$repo/crates/ai-intervention-agent' \$a | head -n 3; LC_ALL=C grep -abo '$CLONE2/crates/ai-intervention-agent' \$b | head -n 3"
+stage D5-state-after "cd $CLONE2 && echo \"changed paths in the second clone after the stages: \$(git status --porcelain | wc -l | tr -d ' ') (0 expected)\"; cd $CLONE && echo \"changed paths in the first clone after the stages: \$(git status --porcelain | wc -l | tr -d ' ') (0 expected)\"; cd $repo && echo \"changed paths in the worktree after the stages: \$(git status --porcelain | wc -l | tr -d ' ') (0 expected)\"; git rev-parse HEAD"
+stage D6-warning-scan "cd $OUT && rg -n -i '(^|[^a-z])(warning|error)[:\\[]' D*.txt | rg -v 'exit: 0|error_|warnings = |-D warnings|deny warnings|no error|0 error' | head -n 20; echo \"lines that match: \$(rg -c -i '(^|[^a-z])(warning|error)[:\\[]' D*.txt | wc -l | tr -d ' ') files\""
+echo "== all stages ended $(date +%T)" >> "$OUT/summary.txt"

@@ -1,0 +1,5 @@
+ok    this tree is the worktree of branch rust-rewrite (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust)
+ok    main is on the commit the rewrite started from (084c664f)
+ok    main has the same number of changed paths (83)
+ok    the patch of the text files equals the packed patch (sha256 00b885b4f66d1b8d)
+ok    the untracked source files equal the packed copies (8 of 8)

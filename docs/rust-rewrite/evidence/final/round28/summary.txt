@@ -1,0 +1,65 @@
+== Q00-state 01:34:32
+   exit 0 after 0 s
+== Q00b-product-since-round-27 01:34:32
+   exit 0 after 0 s
+== Q00c-nondocs-since-round-27 01:34:32
+   exit 0 after 0 s
+== Q01-main-untouched 01:34:32
+   exit 0 after 0 s
+== Q02-no-python-files 01:34:32
+   exit 0 after 0 s
+== Q03-fmt 01:34:32
+   exit 0 after 2 s
+== Q04-clippy 01:34:34
+   exit 0 after 19 s
+== Q04b-clippy-wasm32 01:34:53
+   exit 0 after 0 s
+== Q04c-rustdoc-host 01:34:53
+   exit 0 after 9 s
+== Q04d-rustdoc-wasm32 01:35:02
+   exit 0 after 0 s
+== Q05-build 01:35:02
+   exit 0 after 140 s
+== Q05b-lottie-scan 01:37:22
+   exit 0 after 0 s
+== Q05c-size-gate 01:37:22
+   exit 0 after 6 s
+== Q05d-page-hashes 01:37:28
+   exit 0 after 0 s
+== Q06-test 01:37:28
+   exit 0 after 528 s
+== Q07-contract-verify-release 01:46:16
+   exit 0 after 104 s
+== Q08-contract-coverage 01:48:00
+   exit 0 after 0 s
+== Q09-mcp-verify-release 01:48:00
+   exit 0 after 64 s
+== Q10-e2e 01:49:04
+   exit 0 after 61 s
+== Q10b-python-sdk-client 01:50:05
+   exit 0 after 1 s
+== Q10c-bark-key-matrix 01:50:06
+   exit 1 after 1 s
+== Q11-cargo-audit 01:50:07
+   exit 0 after 1 s
+== Q11b-yanked-live 01:50:08
+   exit 0 after 151 s
+== Q12-wheel-macos-arm64 01:52:39
+   exit 0 after 131 s
+== Q14-cutover-evidence 01:54:50
+   exit 0 after 14 s
+== Q15-ci-tools 01:55:04
+   exit 0 after 10 s
+== Q16-pytest 01:55:14
+   exit 0 after 64 s
+== Q17-pre-commit 01:56:18
+   exit 0 after 6 s
+== Q20-audit-links 01:56:24
+   exit 0 after 3 s
+== Q21-warning-scan 01:56:27
+   exit 0 after 0 s
+== Q22-state-after 01:56:27
+   exit 0 after 0 s
+== all stages ended 01:56:27
+== Q10c2-bark-key-matrix-rerun 01:56:53  (run by hand after the script ended; same command as Q10c, with AIIA_ORACLE_PYTHON set)
+   exit 0 after 11 s

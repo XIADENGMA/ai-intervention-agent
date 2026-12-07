@@ -1,0 +1,11 @@
+old: /private/tmp/r28-compare/binary-B  20378832 bytes
+new: /private/tmp/r28-compare/binary-B2  20378832 bytes
+differing bytes: 7748795
+
+where                                                                  size     differ   share
+__TEXT,__const                                                      9062872    7592529   83.8%
+__LINKEDIT (outside every section: padding or load commands)              -     120396       -
+__TEXT,__text                                                       8991412      20408    0.2%
+__DATA_CONST,__const                                                 598136      15445    2.6%
+__TEXT (outside every section: padding or load commands)                  -         16       -
+__DATA,__data                                                         23112          1    0.0%

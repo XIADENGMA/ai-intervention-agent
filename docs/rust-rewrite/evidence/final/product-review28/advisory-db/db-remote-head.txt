@@ -1,0 +1,6 @@
+checked at 2026-12-07T18:23:10Z
+local database: 3fb8d8a3cefedbe6f98a6ecea0b2af55080e800b committed 2026-12-07T14:59:19+01:00
+remote url: https://github.com/RustSec/advisory-db.git
+remote HEAD (git ls-remote of the URL, not of the local folder):
+3fb8d8a3cefedbe6f98a6ecea0b2af55080e800b	HEAD
+3fb8d8a3cefedbe6f98a6ecea0b2af55080e800b	refs/heads/main
