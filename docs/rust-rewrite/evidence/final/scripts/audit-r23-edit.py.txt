@@ -1,0 +1,91 @@
+# original first line: #!/usr/bin/env python3
+"""Edit docs/rust-rewrite/audit.md for round 23 (the banner on the screen).
+
+usage: audit-r23-edit.py <worktree>
+
+Each edit replaces one exact text and checks that the text occurs once. The script refuses to run twice (it looks for the
+paragraph of round 23). The decision rows are 265 and 266.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+AUDIT = ROOT / "docs" / "rust-rewrite" / "audit.md"
+
+PARAGRAPH = (
+    "**第 23 轮：看了屏幕。** 第 18 轮之后，桌面通知的证据一直是间接的：程序的日志说库显示了横幅，通知服务（`usernoted`）的日志说它呈现了横幅，"
+    "没有人看过屏幕（第 16 项一直把它列为没有人看过的）。这一轮用 `screencapture` 截屏幕右上角、菜单栏下面的一小块（1092,26,420,150，单位是点），"
+    "大约每 0.18 秒一帧，把真实的探针跑了两次（`system_enabled = true`；发布版二进制，sha256 以 `4905676f` 开头，与第 21 轮的构建相同；"
+    "`4dbc9a21` 之后没有任何产品文件改动）。两次屏幕上都出现了同一条横幅：Terminal 的图标，标题「New question from your AI」，正文是任务的文字"
+    "「R23 banner on the screen 通知 ✅」，中文和表情都画对了。它在通知服务的「Presenting … as banner」那一行之后 0.02 到 0.14 秒内出现，停了约 5 秒，"
+    "没有人点，自己消失。两次裁出的横幅图片逐字节相同（`evidence/final/product-review23/banner.png`）。程序的日志、通知服务的日志和屏幕三者对得上。"
+    "横幅来自 MCP 进程在新任务时的发送；探针里调用的自检路由什么也没有显示：Web UI 进程里没有桌面渠道（它的日志是「no provider is registered」，"
+    "健康路由是 `not_registered`），Python 原版一样（第 18 轮基线运行的健康输出是同一行，`docs/rust-rewrite/api/mcp-notifier.md` 写明了这个设计），我没有改。"
+    "由此更正第 18 轮探针脚本头部的两句话：它说新任务只推 Bark、自检路由会真的发出桌面通知，两半都不对；脚本照原样留着，第 18 轮的 README 加了一句指向第 23 轮。"
+    "这一轮没有改任何产品文件，没有请审阅者读这一轮。没有显示的：用户的 Mac 上第一条横幅的权限提示、点击、长文本与 Markdown、声音、别的 macOS 版本、Linux 与 Windows。"
+    "（`evidence/final/product-review23/README.md`，决定行 `decisions.tsv:265` 与 `decisions.tsv:266`。）"
+)
+
+TAIL = (
+    "- 第 23 轮：两次探针运行在用户的屏幕上各放出一条横幅（约 5 秒，没有人点，自己消失），通知中心的历史里多了两条 Terminal 的记录，文字是「R23 banner on the screen」。"
+    "我截的是屏幕右上角的一小块，原始帧（61 张与 57 张 BMP，共约 114 MB）留在 /private/tmp，没有进仓库，仓库里只有裁到横幅大小的一张图和每一帧的 sha256；"
+    "那块区域在横幅旁边露出一部分浏览器窗口，我看过两张完整的帧。我先截了两张菜单栏的小图来确认 `screencapture` 能用，同样留在 /private/tmp。"
+    "第 18 轮探针脚本头部有两句错话，到这一轮才发现，已在记录里更正（脚本照原样留着）。"
+    "这一轮没有升级版本号，没有 `git push`，没有碰 `main` 的目录。"
+)
+
+
+def replace_once(text: str, old: str, new: str, what: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to replace occurs {count} times, not once")
+    return text.replace(old, new)
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    if "第 23 轮：看了屏幕" in text:
+        raise SystemExit("the edits of round 23 are in audit.md already")
+
+    # 1. The row of the evidence commits: round 23 changes no file of the product and is no full run.
+    text = replace_once(
+        text,
+        "只跑了短验证（`evidence/final/round22/`），不计入这七遍。 |",
+        "只跑了短验证（`evidence/final/round22/`），不计入这七遍。第 23 轮没有改任何产品文件，只补了屏幕上的证据（`evidence/final/product-review23/`），同样不计入。 |",
+        "evidence commits, round 23",
+    )
+
+    # 2. The paragraph of round 23, after the paragraph of round 22.
+    marker = "<!-- round4-blocks:begin -->"
+    text = replace_once(text, "\n\n" + marker, "\n\n" + PARAGRAPH + "\n\n" + marker, "paragraph of round 23")
+
+    # 3. Item 16 of the list of what the user decides or still has to look at: the screen.
+    text = replace_once(
+        text,
+        "还没有人看过的：屏幕本身（我没有看，也没有截图；第一条横幅在 macOS 27.2.1 上被归入通知中心的历史，没有出现在屏幕上，`docs/troubleshooting.md` 已写明）、别的 macOS 版本",
+        "屏幕本身，第 23 轮看了：两次运行，每次屏幕上都是同一条横幅（Terminal 的图标、标题「New question from your AI」、任务的文字），"
+        "时间与通知服务的日志、程序自己的日志对得上（`evidence/final/product-review23/README.md`）。"
+        "第一条横幅在 macOS 27.2.1 上被归入通知中心的历史、没有出现在屏幕上，那是 Terminal 的权限还没有决定的时候，这一轮没有重复，`docs/troubleshooting.md` 已写明。"
+        "还没有人看过的：别的 macOS 版本",
+        "item 16, the screen",
+    )
+    text = replace_once(
+        text,
+        "`decisions.tsv:252` 到 `decisions.tsv:256`、`decisions.tsv:257` 到 `decisions.tsv:262`。\n",
+        "`decisions.tsv:252` 到 `decisions.tsv:256`、`decisions.tsv:257` 到 `decisions.tsv:262`、`decisions.tsv:265` 与 `decisions.tsv:266`。\n",
+        "item 16, the decision rows",
+    )
+
+    # 4. The list at the end.
+    if not text.endswith("\n"):
+        text += "\n"
+    text += TAIL + "\n"
+    AUDIT.write_text(text, encoding="utf-8")
+    print("edited", AUDIT)
+
+
+if __name__ == "__main__":
+    main()

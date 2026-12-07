@@ -1,0 +1,9 @@
+source: window 2026-12-07 18:40:09 .. 2026-12-07 18:40:20
+sender: com.apple.Terminal
+kept 5 lines
+
+2026-12-07 18:40:10.550198  connect  usernoted: [com.apple.unc:application] Added legacy connection for com.apple.Terminal pid: 33979
+2026-12-07 18:40:10.557999  request  usernoted: [com.apple.unc:application] Added request <NotificationRecord app:"com.apple.Terminal" ident:"D5B2-ADE5" req:"C2D3138D-4B8F-4A26-B962-BCA81DE5E730" uuid:"D6CC72E6" source:"6A10AAFD" staticCategory:"<LEGACY options=(legacyBehavior, hiddenPreviewShowsTitle)>" <response action: closed actIdent:  foreground: true text: nil> >
+2026-12-07 18:40:10.672921  deliver  usernoted: [com.apple.unc:application] Delivering <NotificationRecord app:"com.apple.Terminal" ident:"D5B2-ADE5" req:"C2D3138D-4B8F-4A26-B962-BCA81DE5E730" uuid:"D6CC72E6" source:"6A10AAFD" alertStyle:"banner" staticCategory:"<LEGACY options=(legacyBehavior, hiddenPreviewShowsTitle)>"> to [ .alert .lockScreen .notificationCenter ]: askBefo
+2026-12-07 18:40:10.673022  present  usernoted: [com.apple.unc:application] Presenting <NotificationRecord app:"com.apple.Terminal" ident:"D5B2-ADE5" req:"C2D3138D-4B8F-4A26-B962-BCA81DE5E730" uuid:"D6CC72E6" source:"6A10AAFD" alertStyle:"banner" staticCategory:"<LEGACY options=(legacyBehavior, hiddenPreviewShowsTitle)>"> as banner (["badge", "sound", "alert"])
+2026-12-07 18:40:10.679243  sound    NotificationCenter: [com.apple.unc:dnd] Not playing sound for <NotificationRecord app:"com.apple.Terminal" ident:"D5B2-ADE5" req:"C2D3138D-4B8F-4A26-B962-BCA81DE5E730" uuid:"D6CC72E6" source:"6A10AAFD" alertStyle:"banner" staticCategory:"<LEGACY options=(legacyBehavior, hiddenPreviewShowsTitle)>">: consoleConnected: true, isMuted: false, hasSound:

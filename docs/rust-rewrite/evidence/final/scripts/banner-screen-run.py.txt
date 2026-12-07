@@ -1,0 +1,117 @@
+# original first line: #!/usr/bin/env python3
+"""Round 23: does the desktop banner of the Rust program show on the screen of this Mac?
+
+usage: banner-screen-run.py <outdir> <web port>
+
+Rounds 18 to 22 said "nobody looked at the screen": the evidence that macOS showed the banner was the log of the notification
+daemon. This run looks at the screen. It does three things:
+
+1. It takes a few frames of a small part of the screen (the top right corner under the menu bar, where a banner appears) before
+   anything runs. These frames show what that part looks like without a banner.
+2. It starts the probe own-r23-banner-probe.mjs, which starts the release binary of the Rust program in a room of its own (its
+   own HOME, config file and Web UI port) with the desktop channel on, and uses the self-test route of the Web UI once. That route
+   sends one desktop notification through the same channel that a real task uses. The probe prints the clock just before the
+   request. While the probe runs, this script keeps taking frames of the same part of the screen, about three a second.
+3. It compares every frame with the frames from before (the number of pixel rows that differ) and writes a timeline that has the
+   time of each frame relative to the request. It converts the frames with the largest change near the request to PNG files, so
+   that a reader can look at them.
+
+The frames are raw BMP files and stay in the output folder, outside the repository: a part of the screen can show other things
+that are on the desktop. Only a frame that a person has looked at, and that shows nothing but the banner and a neutral background,
+is a candidate for the evidence.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import struct
+import subprocess
+import sys
+import time
+
+OUT, PORT = sys.argv[1], sys.argv[2]
+NODE = os.path.expanduser("~/.local/share/fnm/node-versions/v24.22.1/installation/bin/node")
+PROBE = "/private/tmp/k02/own-r23-banner-probe.mjs"
+REGION = "1092,26,420,150"  # x, y, width, height in points: the top right corner of a 1512 x 982 desktop, under the menu bar
+FRAMES = os.path.join(OUT, "frames")
+os.makedirs(FRAMES, exist_ok=True)
+frames: list[dict] = []
+
+
+def grab(label: str) -> dict:
+    index = len(frames)
+    path = os.path.join(FRAMES, f"f{index:03d}-{label}.bmp")
+    t0 = time.time()
+    done = subprocess.run(["/usr/sbin/screencapture", "-x", "-t", "bmp", "-R", REGION, path], capture_output=True, text=True, check=False)
+    t1 = time.time()
+    frame = {"index": index, "label": label, "path": path, "t0": t0, "t1": t1, "mid": (t0 + t1) / 2, "rc": done.returncode, "err": done.stderr.strip()}
+    frames.append(frame)
+    return frame
+
+
+def rows_of(path: str) -> list[bytes]:
+    data = open(path, "rb").read()
+    offset = struct.unpack_from("<I", data, 10)[0]
+    width, height = struct.unpack_from("<ii", data, 18)
+    bits = struct.unpack_from("<H", data, 28)[0]
+    row_bytes = ((width * bits + 31) // 32) * 4
+    return [data[offset + r * row_bytes : offset + (r + 1) * row_bytes] for r in range(abs(height))]
+
+
+for _ in range(3):
+    grab("before")
+
+probe_out = os.path.join(OUT, "probe.txt")
+probe_err = os.path.join(OUT, "probe.err.txt")
+work = os.path.join(OUT, "work")
+os.makedirs(work, exist_ok=True)
+started = time.time()
+with open(probe_out, "w", encoding="utf-8") as stdout, open(probe_err, "w", encoding="utf-8") as stderr:
+    process = subprocess.Popen(
+        [NODE, PROBE, "rust", work, PORT],
+        stdout=stdout,
+        stderr=stderr,
+        env={**os.environ, "PATH": os.path.dirname(NODE) + ":" + os.environ.get("PATH", "")},
+    )
+    while process.poll() is None and time.time() - started < 120:
+        grab("run")
+    if process.poll() is None:
+        process.kill()
+    exit_code = process.wait()
+for _ in range(14):
+    grab("after")
+
+text = open(probe_out, encoding="utf-8").read()
+match = re.search(r"self-test request at epoch ms (\d+)", text)
+trigger = int(match.group(1)) / 1000 if match else None
+
+baseline = [rows_of(frames[i]["path"]) for i in range(3)]
+lines = [f"probe exit code: {exit_code}", f"region (x,y,w,h in points): {REGION}", f"frames: {len(frames)}", ""]
+lines.append("the request of the self-test: " + (time.strftime("%H:%M:%S", time.localtime(trigger)) + f".{int((trigger % 1) * 1000):03d}" if trigger else "NOT FOUND"))
+lines.append("")
+lines.append("frame  label   seconds from the request  rows that differ from the frames before (of the 300 rows)")
+scores = []
+for frame in frames:
+    rows = rows_of(frame["path"])
+    differing = min(sum(1 for a, b in zip(rows, base) if a != b) for base in baseline)
+    frame["differing"] = differing
+    rel = frame["mid"] - trigger if trigger else float("nan")
+    scores.append((differing, frame))
+    flag = "  <== changed" if differing >= 30 else ""
+    lines.append(f"{frame['index']:>5}  {frame['label']:<7} {rel:>10.2f}                   {differing:>4}{flag}")
+failed = [f for f in frames if f["rc"] != 0]
+lines.append("")
+lines.append(f"captures that failed: {len(failed)}")
+for f in failed[:3]:
+    lines.append(f"  frame {f['index']}: rc {f['rc']} {f['err']}")
+with open(os.path.join(OUT, "timeline.txt"), "w", encoding="utf-8") as handle:
+    handle.write("\n".join(lines) + "\n")
+print("\n".join(lines))
+
+near = [f for d, f in scores if trigger and -1.0 <= f["mid"] - trigger <= 7.0]
+near.sort(key=lambda f: -f["differing"])
+for frame in near[:3]:
+    png = frame["path"].replace(".bmp", ".png")
+    subprocess.run(["/usr/bin/sips", "-s", "format", "png", frame["path"], "--out", png], capture_output=True, check=False)
+    print("candidate:", png, "rows", frame["differing"], "seconds from the request", round(frame["mid"] - trigger, 2))

@@ -1,0 +1,68 @@
+# original first line: #!/usr/bin/env python3
+"""Round 23: make the files of the screen check ready, outside the repository.
+
+usage: prepare-r23.py <run folder of the two runs> <stage folder>
+
+The folder of the runs holds run1/ and run2/, each made by banner-screen-run.py (frames/, timeline.txt, probe.txt, work/), and
+daemon-run1.txt and daemon-run2.txt (made by r18-notify-excerpt.py.txt). The script writes into the stage folder:
+
+  banner-run1.png, banner-run2.png     frame 9 of each run, cut to the banner (696 x 124 pixels, from x 116 and y 32 of the frame of
+                                       840 x 300 pixels), so that nothing of the screen but the banner stays
+  frames-run1.sha256.txt, ...          the sha256 of every raw frame (the BMP files stay outside the repository)
+  timeline-run1.txt, ...               the table of frames
+  probe-run1.txt, ...                  the output of the probe
+  daemon-run1.txt, ...                 the lines of the notification daemons
+  mcp-log-run1.txt, ...                the standard error of the MCP process (the log of the Rust program)
+  web-ui-log-run1.txt, ...             the log of the Web UI process
+
+A text file is copied with its trailing spaces cut and one newline at the end (what the hooks of the repository would do).
+The script refuses to run when the stage folder exists.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import subprocess
+import sys
+from pathlib import Path
+
+RUNS = Path(sys.argv[1])
+STAGE = Path(sys.argv[2])
+SIPS = "/usr/bin/sips"
+FRAME = "f009-run.png"
+CROP = ("124", "696", "32", "116")  # height, width, offset y, offset x
+
+assert not STAGE.exists(), "the stage folder exists already"
+STAGE.mkdir(parents=True)
+
+
+def clean(src: Path, dst: Path) -> None:
+    lines = [line.rstrip() for line in src.read_text(encoding="utf-8").splitlines()]
+    dst.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
+
+
+for number in (1, 2):
+    run = RUNS / f"run{number}"
+    frame = run / "frames" / FRAME
+    out = STAGE / f"banner-run{number}.png"
+    height, width, offset_y, offset_x = CROP
+    subprocess.run(
+        [SIPS, "-c", height, width, "--cropOffset", offset_y, offset_x, str(frame), "--out", str(out)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    bmps = sorted((run / "frames").glob("*.bmp"))
+    assert bmps, f"no raw frames in {run}"
+    sums = [f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}" for path in bmps]
+    (STAGE / f"frames-run{number}.sha256.txt").write_text("\n".join(sums) + "\n", encoding="utf-8")
+    clean(run / "timeline.txt", STAGE / f"timeline-run{number}.txt")
+    clean(run / "probe.txt", STAGE / f"probe-run{number}.txt")
+    clean(RUNS / f"daemon-run{number}.txt", STAGE / f"daemon-run{number}.txt")
+    clean(run / "work" / "rust-notify" / "server.log", STAGE / f"mcp-log-run{number}.txt")
+    clean(run / "work" / "rust-notify" / "logs" / "web_ui.log", STAGE / f"web-ui-log-run{number}.txt")
+    print(f"run {number}: {len(bmps)} raw frames, banner image {out.stat().st_size} bytes")
+
+print("stage folder:", STAGE)
+for path in sorted(STAGE.iterdir()):
+    print(f"{path.stat().st_size:8d}  {path.name}")

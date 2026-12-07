@@ -1,0 +1,21 @@
+kind rust, started 2026-12-07T10:42:30.596Z
+self-test request at epoch ms 1796640150934
+self-test at 2026-12-07T10:42:30.941Z: HTTP 200, success=true, providers_dispatched=["system"], event_id set=true
+health.checks.notification: {"delivery_success_rate":null,"enabled":true,"events_finalized":0,"events_in_flight":1,"ok":true,"per_provider":{"bark":null,"sound":null,"system":{"attempts":2,"avg_latency_ms":null,"failure":2,"failure_streak":2,"last_error_class":"not_registered","last_error_present":true,"last_failure_age_seconds":0.71,"last_success_age_seconds":null,"success":0,"success_rate":0,"success_streak":0},"web":null},"providers_count":0,"queue_size":1}
+call returned, isError=false, answer status 200
+server log: 58 lines, 15 about notifications
+  | 2026-12-07T10:42:30.607081Z  INFO ai_intervention_agent::config::paths: config file from AI_INTERVENTION_AGENT_CONFIG_FILE: /private/tmp/review-out/r23/run2/work/rust-notify/config.toml
+  | 2026-12-07T10:42:30.607280Z  INFO ai_intervention_agent::config::manager: config file loaded: /private/tmp/review-out/r23/run2/work/rust-notify/config.toml
+  | 2026-12-07T10:42:30.625287Z  INFO ai_intervention_agent::service_manager: Web UI 子进程日志将写入: /private/tmp/review-out/r23/run2/work/rust-notify/logs/web_ui.log
+  | 2026-12-07T10:42:30.829418Z DEBUG ai_intervention_agent::notify::providers: the system channel is created
+  | 2026-12-07T10:42:30.829420Z  INFO ai_intervention_agent::notify::providers: the notification channels are created count=1
+  | 2026-12-07T10:42:30.829424Z DEBUG ai_intervention_agent::notify::manager: the provider is registered provider="system"
+  | 2026-12-07T10:42:30.829425Z  INFO ai_intervention_agent::notify::manager: the notification system is initialized
+  | 2026-12-07T10:42:30.835328Z  INFO ai_intervention_agent.server_feedback: event=task.notified task_id=ai-intervention-agent-rust-d1f7ce8c-dd26-4633-9052-19f416df61f0 host=127.0.0.1 port=18874
+  | 2026-12-07T10:42:30.835401Z DEBUG ai_intervention_agent::web::system_host::base_url: resolve_external_base_url(for_external_use): dropped the loopback address "http://127.0.0.1:18874"
+  | 2026-12-07T10:42:30.840116Z DEBUG ai_intervention_agent::notify::manager: the notification event is made event_id="notification_1796640150835_26063ddf"
+  | 2026-12-07T10:42:30.840128Z DEBUG ai_intervention_agent::notify::manager: the event is processed event_id="notification_1796640150835_26063ddf"
+  | 2026-12-07T10:42:30.840138Z DEBUG ai_intervention_agent::notify::manager: a send is queued provider="system"
+  | 2026-12-07T10:42:32.995412Z DEBUG ai_intervention_agent::notify::providers::system: system notification shown event=notification_1796640150835_26063ddf
+  | 2026-12-07T10:42:32.995531Z  INFO ai_intervention_agent::notify::manager: the notification is done event_id="notification_1796640150835_26063ddf" success=1 total=1
+  | 2026-12-07T10:42:32.995541Z DEBUG ai_intervention_agent.server_feedback: 已为任务 ai-intervention-agent-rust-d1f7ce8c-dd26-4633-9052-19f416df61f0 发送通知，事件 ID: notification_1796640150835_26063ddf
