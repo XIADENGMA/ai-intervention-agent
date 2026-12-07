@@ -1,0 +1,297 @@
+file crates/ai-intervention-agent/src/notify/providers/system.rs sha256 69209006de44190cd2c7878d95809cdccc596216985f79cb3469a6aae17e7ba4
+file crates/ai-intervention-agent/src/notify/providers/bark.rs sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3
+file crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs sha256 ce75e2bb7bca908e3511c5a8c32028d4f7c031b7e28aeeac2f5af4cd83d5b656
+file crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs sha256 1c487f4ee34a50860f6f7e0dbc5325c44f16e2bf4e28ce76b3eff5dac5a863c6
+the old test files are the ones of commit 7667138e
+
+== 1 the tree as it is: exit 0
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+test the_library_gets_the_name_of_the_sender ... ok
+test terminal_is_the_sender ... ok
+test a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+test the_values_reach_the_notification ... ok
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.29s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+run 1: 13 tests, all ok (the tree as it is): True
+
+-- system.rs mutated, F: the product passes a call that does nothing, not the library (the sender test file is the one of 7667138e)
+
+== 2 gap of F01: F against the sender test file of 7667138e: exit 0
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test terminal_is_the_sender ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.26s
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+-- system.rs restored, sha256 69209006de44190cd2c7878d95809cdccc596216985f79cb3469a6aae17e7ba4 (same as before)
+-- gap_notify_system_macos_sender.rs restored, sha256 ce75e2bb7bca908e3511c5a8c32028d4f7c031b7e28aeeac2f5af4cd83d5b656 (same as before)
+run 2: 2 tests, all ok (the old tests do not see F): True
+
+-- bark.rs mutated, K: the reason is cut from the withdrawal line only (the Bark test file is the one of 7667138e)
+
+== 3 gap of F08: K against the Bark test file of 7667138e: exit 0
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.43s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+-- bark.rs restored, sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3 (same as before)
+-- gap_notify_bark_failure_log.rs restored, sha256 1c487f4ee34a50860f6f7e0dbc5325c44f16e2bf4e28ce76b3eff5dac5a863c6 (same as before)
+run 3: 5 tests, all ok (the old tests do not see K): True
+
+-- system.rs mutated, F: the product passes a call that does nothing, not the library
+
+== 4 F against the 13 tests: exit 101
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+test the_library_gets_the_name_of_the_sender ... ok
+test terminal_is_the_sender ... ok
+test a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... FAILED
+failures:
+thread 'the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next' (112730129) panicked at crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs:67:5:
+failures:
+    the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+test the_values_reach_the_notification ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.45s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_system_macos_sender`
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+error: 1 target failed:
+    `-p ai-intervention-agent --test gap_notify_system_macos_sender`
+-- system.rs restored, sha256 69209006de44190cd2c7878d95809cdccc596216985f79cb3469a6aae17e7ba4 (same as before)
+run 4: failed ['the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next']; passed 12; exactly the expected tests fail: True
+
+-- system.rs mutated, G: the library gets the name of Finder
+
+== 5 G against the 13 tests: exit 101
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+test terminal_is_the_sender ... ok
+test a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own ... ok
+test the_library_gets_the_name_of_the_sender ... FAILED
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+failures:
+thread 'the_library_gets_the_name_of_the_sender' (112731004) panicked at crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs:37:5:
+failures:
+    the_library_gets_the_name_of_the_sender
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+test the_values_reach_the_notification ... ok
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.67s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_system_macos_sender`
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+error: 1 target failed:
+    `-p ai-intervention-agent --test gap_notify_system_macos_sender`
+-- system.rs restored, sha256 69209006de44190cd2c7878d95809cdccc596216985f79cb3469a6aae17e7ba4 (same as before)
+run 5: failed ['the_library_gets_the_name_of_the_sender']; passed 12; exactly the expected tests fail: True
+
+-- system.rs mutated, H: the words of the library are written in the Debug form
+
+== 6 H against the 13 tests: exit 101
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+test terminal_is_the_sender ... ok
+test the_library_gets_the_name_of_the_sender ... ok
+test a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own ... FAILED
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+failures:
+thread 'a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own' (112732013) panicked at crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs:49:5:
+failures:
+    a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test the_values_reach_the_notification ... ok
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.11s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_system_macos_sender`
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+error: 1 target failed:
+    `-p ai-intervention-agent --test gap_notify_system_macos_sender`
+-- system.rs restored, sha256 69209006de44190cd2c7878d95809cdccc596216985f79cb3469a6aae17e7ba4 (same as before)
+run 6: failed ['a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own']; passed 12; exactly the expected tests fail: True
+
+-- system.rs mutated, I: a refusal of the library is swallowed
+
+== 7 I against the 13 tests: exit 101
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+test terminal_is_the_sender ... ok
+test the_library_gets_the_name_of_the_sender ... ok
+test a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own ... FAILED
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+failures:
+thread 'a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own' (112732908) panicked at crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs:49:5:
+failures:
+    a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+test the_values_reach_the_notification ... ok
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.38s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_system_macos_sender`
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+error: 1 target failed:
+    `-p ai-intervention-agent --test gap_notify_system_macos_sender`
+-- system.rs restored, sha256 69209006de44190cd2c7878d95809cdccc596216985f79cb3469a6aae17e7ba4 (same as before)
+run 7: failed ['a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own']; passed 12; exactly the expected tests fail: True
+
+-- bark.rs mutated, K: the reason is cut from the withdrawal line only
+
+== 8 K against the 13 tests: exit 101
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... FAILED
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... FAILED
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+failures:
+thread 'a_failed_withdrawal_does_not_log_the_secrets_of_the_address' (112733633) panicked at crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs:312:9:
+thread 'the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring' (112733637) panicked at crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs:393:13:
+failures:
+    a_failed_withdrawal_does_not_log_the_secrets_of_the_address
+    the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+test terminal_is_the_sender ... ok
+test the_library_gets_the_name_of_the_sender ... ok
+test a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+test the_values_reach_the_notification ... ok
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.35s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_bark_failure_log`
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+error: 1 target failed:
+    `-p ai-intervention-agent --test gap_notify_bark_failure_log`
+-- bark.rs restored, sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3 (same as before)
+run 8: failed ['a_failed_withdrawal_does_not_log_the_secrets_of_the_address', 'the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring']; passed 11; exactly the expected tests fail: True
+
+-- system.rs mutated, J: the call that really sends is gone from `show`
+
+== 9 J against the 13 tests (a known survivor): exit 0
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+test terminal_is_the_sender ... ok
+test the_library_gets_the_name_of_the_sender ... ok
+test a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+test the_values_reach_the_notification ... ok
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.14s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+-- system.rs restored, sha256 69209006de44190cd2c7878d95809cdccc596216985f79cb3469a6aae17e7ba4 (same as before)
+run 9: 13 tests, all ok (J survives, as predicted: only a real banner can see that line): True
+
+== 10 the tree as it is again: exit 0
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.53s
+test terminal_is_the_sender ... ok
+test the_library_gets_the_name_of_the_sender ... ok
+test a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+test the_values_reach_the_notification ... ok
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.03s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+run 10: 13 tests, all ok (the tree as it is): True
+
+-- system.rs at the end, sha256 69209006de44190cd2c7878d95809cdccc596216985f79cb3469a6aae17e7ba4 (same as before)
+
+-- bark.rs at the end, sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3 (same as before)
+
+-- gap_notify_system_macos_sender.rs at the end, sha256 ce75e2bb7bca908e3511c5a8c32028d4f7c031b7e28aeeac2f5af4cd83d5b656 (same as before)
+
+-- gap_notify_bark_failure_log.rs at the end, sha256 1c487f4ee34a50860f6f7e0dbc5325c44f16e2bf4e28ce76b3eff5dac5a863c6 (same as before)
+
+verdict: OK (10 checks, 14 restores, all as expected: True, every restore exact: True)

@@ -1,0 +1,23 @@
+# original first line: #!/bin/bash
+# usage: rustdoc-after-r20.sh <outdir>
+# The state of the doc comments at d08ab105 (the commit of round 20), from the worktree of the branch. The same two runs
+# of cargo doc as rustdoc-before-r20.sh, with warnings printed and not denied, so that the counts can be compared with the
+# logs at 7667138e: the public docs of every crate of the workspace (the probe under tools/ included), and the stricter run
+# that stage Q04b of the verification uses (private items too, without the probe). The first run keeps the 2 warnings of the
+# probe, because nothing under tools/ changes. Every other crate has none.
+set -u
+OUT=${1:?usage: rustdoc-after-r20.sh <outdir>}
+mkdir -p "$OUT"
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$PATH"
+unset DYLD_FALLBACK_LIBRARY_PATH DYLD_LIBRARY_PATH
+export CARGO_TARGET_DIR=${AIIA_TARGET:-/private/tmp/aiia-target-lead-1100}
+export CARGO_TERM_COLOR=never NO_COLOR=1
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 1
+git rev-parse HEAD > "$OUT/commit.txt"
+git status --porcelain > "$OUT/tree.txt"
+cargo doc --workspace --no-deps > "$OUT/rustdoc-public-after.txt" 2>&1
+echo "exit $?" >> "$OUT/rustdoc-public-after.txt"
+cargo doc --workspace --exclude aiia-lottie-probe --no-deps --document-private-items > "$OUT/rustdoc-private-after.txt" 2>&1
+echo "exit $?" >> "$OUT/rustdoc-private-after.txt"
+echo done > "$OUT/done.txt"

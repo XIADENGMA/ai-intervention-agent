@@ -1,0 +1,5 @@
+the processes that the launch service put in the front (SETFRONT) in the window:
+pid 44671: running, and not the Terminal app
+pid 53876: running, and not the Terminal app
+pid 56323: running, and not the Terminal app
+no process called Terminal runs now

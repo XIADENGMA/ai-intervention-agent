@@ -1,0 +1,94 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 20 (the review of round 19, the answer to it, the click window, the page, the verification).
+
+usage: decide-r20.py <worktree>
+
+The script appends five rows through tools/decide.sh and refuses to run twice (it looks for the first row).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+
+N = {
+    "TESTS": "4,420",
+    "CONTRACT": "284",
+    "MCP": "122",
+    "E2E": "13",
+    "PYTEST": "6,440 passed and 3 skipped",
+}
+
+FIRST = "Round 15 part 4: GLM 5.3 and Muse Wonder 1.0 read the macOS banner fix, its tests and the records of rounds 15 to 19 (7667138e)"
+assert FIRST not in LOG.read_text(encoding="utf-8"), "the rows of round 20 are in the log already"
+
+ROWS = [
+    (
+        "review",
+        FIRST,
+        "The fix of round 18 and the lock of round 19 are the second and third changes of product source since round 8, and Claude wrote them, so another vendor had to read them. "
+        "I asked six questions: the fix, the tests, the claims of the docs, the records against the raw files, the answers to part 3, and anything else. "
+        "Read only, isolated, no subagents, no Max Mode. The jobs ran nothing.",
+        "evidence/reviews/round19-glm.md, round19-muse.md; evidence/final/scripts/make-brief-r19.py.txt, copy-reports-r19.py.txt",
+        "Both jobs finished (GLM 1,539 s, Muse 651 s, exit code 0). GLM would sign off: 8 findings, all P3. Muse would not, on two conditions: 10 findings (F01 and F02 P2, F03 to F10 P3). "
+        "The 18 findings are 16 problems: 13 true, 1 partly true (Muse F03: the change at 13:05:02.985 is in the window file, and the README cited the probe file), "
+        "1 wrong (GLM F6: httpx_url.rs moves the user info into a header, and GLM searched bark.rs alone), and 1 that reading cannot settle (GLM F7: what a click on the banner does). "
+        "The main finding: the lock of round 19 stops at the wrapper. With the call of the library replaced by one that does nothing, all six desktop tests stay green. "
+        "Commit d08ab105 answers them. Another vendor has not read d08ab105 or the records of round 20. Reviewed by GLM 5.3 (Z.ai) and Muse Wonder 1.0 (Meta).",
+    ),
+    (
+        "fix",
+        "Answer the review of round 19: a seam for the call of the library, exact comments and docs, a check of the withdrawal reason, rustdoc clean (commit d08ab105)",
+        "Options: (a) narrow the claim and record the hole (cheap, and the hole stays); (b) a seam: name_the_macos_sender_through takes the call of the library, so that a test sees the name that the library gets and the words of a refusal; "
+        "(c) a real banner in a test (refused: decisions/notify.tsv:6 says that the real notifier must not run in tests, because on macOS it can prompt). "
+        "I took (b), and kept (a) for the one line that no test can reach, the call that really sends in DesktopNotifier::show.",
+        "crates/ai-intervention-agent/src/notify/providers/system.rs; crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs; crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs; "
+        "crates/ai-intervention-agent/tests/gap_notify_system_show_through.rs; docs/troubleshooting.md; docs/troubleshooting.zh-CN.md; evidence/final/product-review20/mutation-proof-r20.txt; evidence/final/scripts/mutant-r20.py.txt",
+        "Mutation proof: 10 checks, 14 restores, every restore exact. The tests of 7667138e do not see F (the call of the library replaced by one that does nothing) or K (the reason cut from the line \"withdrawing a Bark push failed\"). "
+        "The tests of this commit do: F fails the test that asks the library by hand, G (another name) the test of the name, H and I (the words of the library, a swallowed refusal) the test of the words of a refusal, "
+        "and K the withdrawal test and the log-engine test. J (the call that really sends, gone from DesktopNotifier::show) survives, as predicted: only a real banner can see that line. "
+        "The words of a refusal now say that no banner is sent and mark the text of the library as its own. The docs say that the first banner is held on macOS 27.2.1. "
+        "16 one-line edits in 12 files make every doc link resolve, and cargo doc with -D warnings and private items is clean for every crate except the probe under tools/ (2 warnings stay). "
+        "Records corrected: README of round 18 (the permission, the run loop, the idle samples), README of round 19 (Not mutated, the rustdoc counts), row 246 of this log and two sentences of the audit.",
+    ),
+    (
+        "verify",
+        "What a click on the banner does: the unified log around the two clicks of round 18 (GLM F7)",
+        "GLM asked what a click on the body of the banner does now that the sender is Terminal. I do not click on the screen of the owner. Run 1 of round 18 holds two clicks that I did not make (13:40:18.140 and 13:40:19.419), so I read the log around them.",
+        "evidence/final/product-review20/click-window/; evidence/final/scripts/r20-click-window.sh.txt",
+        "In the nine seconds from 13:40:17 to 13:40:26 the only lines that name Terminal are the two responses of the clicks. The launch service logs no launch and no activation of Terminal, and the three applications that it put in the front are not Terminal. "
+        "So in the one case that the log holds, a click did not open Terminal. One run, clicks that I did not make, the log alone, and I did not see the screen. The docs say nothing about a click.",
+    ),
+    (
+        "finding",
+        "The page of round 20 differs from the page of round 19 in one comment line of the glue file",
+        "Stage Q05d of round 20 printed another hash for app.js than round 19, and the same hash for app_bg.wasm. A changed hash that I cannot explain is a defect until I can. "
+        "The round changed doc comments in the UI crates, and wasm-bindgen copies the doc comment of an exported function into the glue.",
+        "evidence/final/product-review20/glue-comment-check.txt; evidence/final/scripts/glue-comment-r20.py.txt; evidence/final/round20/Q05d-page-hashes.txt",
+        "With the old words put back in memory (one pair of brackets round Animations in the doc comment of animation_call), the hash of app.js is the hash of round 19 (ac530750fb6f...), and the hash of app_bg.wasm is the same as before (10bcf13d250f...). "
+        "The one comment line is the whole difference. The wasm did not change, so the behavior of the page did not change, and I did not run the browser tests again.",
+    ),
+    (
+        "final verification",
+        "Mac verification of round 20 on d08ab105",
+        "The commit changes product source (system.rs and 16 doc comment lines) and tests, and the rule is one full verification after every change of product source.",
+        "docs/rust-rewrite/evidence/final/round20/ (27 stage logs and summary.txt); evidence/final/scripts/final-rerun20.sh.txt",
+        "27 of 27 stages ended with exit code 0. cargo test --workspace: {TESTS} passed, 0 failed, 0 ignored. Contract {CONTRACT} scenarios pass, MCP {MCP} pass, end to end {E2E} pass, the Bark key matrix shows no secret that the Rust program writes and the oracle does not, "
+        "the macOS wheel smoke test passes, the whole Python suite has {PYTEST}, pre-commit passes, the audit links have 0 problems, and the scan for warnings and errors has no match. "
+        "Stage Q04b runs rustdoc with warnings denied and private items included: clean. The product diff since round 19 is system.rs, the 12 doc comment files and three test files. "
+        "Not run: Linux and Windows (the container is off, and this Mac has no compiler for the Windows target).",
+    ),
+]
+
+numbers = {key: value for key, value in N.items()}
+ROWS = [tuple(field.replace("{TESTS}", numbers["TESTS"]).replace("{CONTRACT}", numbers["CONTRACT"]).replace("{MCP}", numbers["MCP"]).replace("{E2E}", numbers["E2E"]).replace("{PYTEST}", numbers["PYTEST"]) for field in row) for row in ROWS]
+for row in ROWS:
+    for field in row:
+        assert "@@" not in field, "a number is still missing"
+    subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True, cwd=ROOT)
+lines = LOG.read_text(encoding="utf-8").splitlines()
+print(f"appended {len(ROWS)} rows; the log has {len(lines)} lines; the rows are lines {len(lines) - len(ROWS) + 1} to {len(lines)}")

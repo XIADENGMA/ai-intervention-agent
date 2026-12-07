@@ -1,0 +1,54 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running `/private/tmp/aiia-target-lead-1100/debug/xtask build`
+==> check the tools
+  wasm-bindgen 0.2.130 (matches Cargo.lock)
+  wasm-opt version 134
+==> cargo build (release-wasm)
+   Compiling aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+   Compiling aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Finished `release-wasm` profile [optimized] target(s) in 11.88s
+  4620644 bytes
+==> wasm-bindgen --target web
+  app_bg.wasm 1433946 bytes, app.js 137193 bytes
+==> wasm-opt -Oz
+  app_bg.wasm 1291202 bytes
+==> write the files
+  /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent/assets/wasm
+  version 0da6fa1a9a05
+
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137193       20183       16613
+app_bg.wasm     1291202      505840      402458
+total           1430093      526929      419772
+budget 430 KB = 430000 bytes brotli: ok
+run `cargo xtask size-gate` to enforce the budget
+==> size gate
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137193       20183       16613
+app_bg.wasm     1291202      505840      402458
+total           1430093      526929      419772
+budget 430 KB = 430000 bytes brotli: ok
+==> cargo build --release
+   Compiling aws-lc-sys v0.47.0
+   Compiling objc2 v0.6.5
+   Compiling mac-notification-sys v0.6.15
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+   Compiling objc2-core-foundation v0.3.2
+   Compiling block2 v0.6.2
+   Compiling objc2-foundation v0.3.2
+   Compiling notify-rust v4.19.0
+   Compiling aws-lc-rs v1.19.0
+   Compiling rustls v0.23.46
+   Compiling rustls-webpki v0.103.17
+   Compiling tokio-rustls v0.26.6
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+    Finished `release` profile [optimized] target(s) in 1m 45s
+/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent  20378832 bytes
+build exit: 0
+-rwxr-xr-x  1 xiadengma  wheel  20378832 Dec  7 15:19 /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+c1790d151698bc5e45c708130991e8960c05b0938f070d5d80d967ae388c783a  /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+symbols:      255

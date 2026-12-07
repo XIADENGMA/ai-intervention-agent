@@ -1,0 +1,76 @@
+# original first line: #!/usr/bin/env python3
+"""Round 20: copy the evidence of the round into the worktree.
+
+usage: copy-evidence-r20.py <worktree>
+
+It makes one folder under docs/rust-rewrite/evidence/final/, adds three files to a second one, and refuses to run when the first
+folder exists:
+
+  round20/            the 27 stage logs and the summary of the full verification on commit d08ab105 (copied by copy-mac-logs.py.txt, so the
+                      lines "test <name> ... ok" of Q06-test.txt are cut, as in the rounds before)
+  product-review20/   the mutation proof, the click window, the check of the glue of the page and the two runs of cargo doc at d08ab105
+                      (the README of the folder is made by build-readme-r20.py afterwards)
+  product-review19/   gets the commit and the state of the tree of the two runs of cargo doc at 7667138e (the logs are there since commit d08ab105)
+
+What it copies, and from where (all folders are in /private/tmp, outside the repository):
+
+  /private/tmp/review-out/r20-final/                    the stage logs
+  /private/tmp/review-out/r20/mutation-proof-r20.txt    the mutation proof
+  /private/tmp/review-out/r20/glue-comment-check.txt    the check of the glue of the page
+  /private/tmp/review-out/r20/click-window/             the queries of the click window
+  /private/tmp/review-out/r20/rustdoc-after/            the two runs of cargo doc at d08ab105
+  /private/tmp/review-out/r20/rustdoc-before/           the commit and the tree of the two runs at 7667138e
+
+Nothing in the copy holds a key, a token or the text of a banner.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL = ROOT / "docs" / "rust-rewrite" / "evidence" / "final"
+ROUND = FINAL / "round20"
+REVIEW = FINAL / "product-review20"
+REVIEW19 = FINAL / "product-review19"
+OUT = Path("/private/tmp/review-out/r20")
+PY = "/usr/bin/python3"
+
+assert not ROUND.exists() and not REVIEW.exists(), "the folders of round 20 exist already"
+
+subprocess.run(
+    [PY, "-B", str(FINAL / "scripts" / "copy-mac-logs.py.txt"), "/private/tmp/review-out/r20-final", str(ROUND)],
+    check=True,
+    capture_output=True,
+    text=True,
+)
+
+(REVIEW / "click-window").mkdir(parents=True)
+
+
+def clean(src: Path, dst: Path) -> None:
+    """Copy a text file, trim trailing spaces and end it with one newline (what the pre-commit hooks would do)."""
+    text = src.read_text(encoding="utf-8")
+    lines = [line.rstrip() for line in text.splitlines()]
+    dst.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
+
+
+clean(OUT / "mutation-proof-r20.txt", REVIEW / "mutation-proof-r20.txt")
+clean(OUT / "glue-comment-check.txt", REVIEW / "glue-comment-check.txt")
+for name in ("window.txt", "front-processes.txt", "query1-terminal-or-launchservices.txt", "query2-terminal-launch.txt"):
+    clean(OUT / "click-window" / name, REVIEW / "click-window" / name)
+clean(OUT / "rustdoc-after" / "rustdoc-public-after.txt", REVIEW / "rustdoc-public-after.txt")
+clean(OUT / "rustdoc-after" / "rustdoc-private-after.txt", REVIEW / "rustdoc-private-after.txt")
+
+before = OUT / "rustdoc-before"
+tree = (before / "tree.txt").read_text(encoding="utf-8").strip()
+(REVIEW19 / "rustdoc-at-7667138e-tree.txt").write_text(
+    f"commit {(before / 'commit.txt').read_text(encoding='utf-8').strip()}\n"
+    f"git status --porcelain: {'(empty: the tree was clean)' if not tree else tree}\n",
+    encoding="utf-8",
+)
+
+count = sum(1 for path in (ROUND, REVIEW) for item in path.rglob("*") if item.is_file())
+print(f"copied {count} files under {FINAL}, and one file under product-review19")

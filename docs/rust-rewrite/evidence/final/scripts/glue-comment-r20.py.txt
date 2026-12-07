@@ -1,0 +1,47 @@
+# original first line: #!/usr/bin/env python3
+"""Round 20: show that the glue of the page changed by one comment line, and that the wasm did not change.
+
+usage: glue-comment-r20.py <worktree>
+
+Stage Q05d of the verification prints the hashes of the three files of the page. Between round 19 (64ce1d53, the page of
+that round) and round 20 (d08ab105) the hash of app_bg.wasm is the same, and the hash of app.js is not. The round
+changed doc comments in twelve Rust files, and wasm-bindgen copies the doc comment of an exported function into the glue.
+The glue holds the doc comment of the exported function `animation_call` (animations.rs, line 48). That comment lost one
+pair of brackets around `Animations`.
+
+This script puts the old words back into the built app.js, in memory, and prints the hash of the result. If it equals the
+hash of round 19, then that one line is the whole difference. It reads the built file and writes nothing.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+GLUE = ROOT / "crates/ai-intervention-agent/assets/wasm/app.js"
+WASM = ROOT / "crates/ai-intervention-agent/assets/wasm/app_bg.wasm"
+ROUND19_GLUE = "ac530750fb6fcd94a8cee48b6382aadd5e6574cde4f625ee8f7c2e1c19f5a183"
+ROUND19_WASM = "10bcf13d250f64461ea14d7f6228b65b3126cc3e81965aaf83bf9180367db262"
+NEW = b" * Run one of the calls of `Animations` by name on the page that is running. The browser test"
+OLD = b" * Run one of the calls of [`Animations`] by name on the page that is running. The browser test"
+
+glue = GLUE.read_bytes()
+wasm_hash = hashlib.sha256(WASM.read_bytes()).hexdigest()
+glue_hash = hashlib.sha256(glue).hexdigest()
+print(f"app_bg.wasm now        {wasm_hash}")
+print(f"app_bg.wasm, round 19  {ROUND19_WASM}")
+print(f"the wasm is the same: {wasm_hash == ROUND19_WASM}")
+print(f"app.js now             {glue_hash}")
+print(f"app.js, round 19       {ROUND19_GLUE}")
+print(f"the glue is the same: {glue_hash == ROUND19_GLUE}")
+count = glue.count(NEW)
+print(f"the line with the new words occurs {count} time(s) in app.js")
+assert count == 1, "the line must occur once"
+restored = glue.replace(NEW, OLD)
+restored_hash = hashlib.sha256(restored).hexdigest()
+print(f"app.js with the old words put back  {restored_hash}")
+print(f"equal to the glue of round 19: {restored_hash == ROUND19_GLUE}")
+print(f"bytes: now {len(glue)}, with the old words {len(restored)}, difference {len(restored) - len(glue)} (two brackets)")
+sys.exit(0 if restored_hash == ROUND19_GLUE and wasm_hash == ROUND19_WASM else 1)

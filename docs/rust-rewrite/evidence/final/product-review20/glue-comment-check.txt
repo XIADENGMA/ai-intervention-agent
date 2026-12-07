@@ -1,0 +1,10 @@
+app_bg.wasm now        10bcf13d250f64461ea14d7f6228b65b3126cc3e81965aaf83bf9180367db262
+app_bg.wasm, round 19  10bcf13d250f64461ea14d7f6228b65b3126cc3e81965aaf83bf9180367db262
+the wasm is the same: True
+app.js now             60e98dd34e319fa60a4a7ed7105a361180eac53e17ada080be8f94ce41ae2c82
+app.js, round 19       ac530750fb6fcd94a8cee48b6382aadd5e6574cde4f625ee8f7c2e1c19f5a183
+the glue is the same: False
+the line with the new words occurs 1 time(s) in app.js
+app.js with the old words put back  ac530750fb6fcd94a8cee48b6382aadd5e6574cde4f625ee8f7c2e1c19f5a183
+equal to the glue of round 19: True
+bytes: now 137193, with the old words 137195, difference 2 (two brackets)
