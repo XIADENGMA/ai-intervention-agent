@@ -1,0 +1,57 @@
+2026-12-07T10:40:10.295686Z  INFO ai_intervention_agent::config::paths: config file from AI_INTERVENTION_AGENT_CONFIG_FILE: /private/tmp/review-out/r23/run1/work/rust-notify/config.toml
+2026-12-07T10:40:10.296264Z  INFO ai_intervention_agent::config::manager: config file loaded: /private/tmp/review-out/r23/run1/work/rust-notify/config.toml
+2026-12-07T10:40:10.296278Z DEBUG ai_intervention_agent::config::manager: config file structure is valid
+2026-12-07T10:40:10.296423Z DEBUG ai_intervention_agent::config::manager: network_security left out of the config
+2026-12-07T10:40:10.296613Z DEBUG ai_intervention_agent::config::manager: config file structure is valid
+2026-12-07T10:40:10.296655Z DEBUG ai_intervention_agent::config::manager_netsec: network_security config cache updated
+2026-12-07T10:40:10.296702Z DEBUG ai_intervention_agent::config::manager: config change callback registered
+2026-12-07T10:40:10.296755Z  INFO ai_intervention_agent::config::watcher: config file watcher started, interval 2 s
+2026-12-07T10:40:10.296788Z DEBUG ai_intervention_agent::config::watcher: config file watch loop started
+2026-12-07T10:40:10.297079Z  WARN ai_intervention_agent.server: event=server.boot version=1.9.2 transport=stdio mcp_name='AI Intervention Agent MCP' middleware=ErrorHandlingMiddleware,RateLimitingMiddleware,ToolCallCounterMiddleware,DereferenceRefsMiddleware,TimingMiddleware,LoggingMiddleware
+2026-12-07T10:40:10.315589Z  INFO ai_intervention_agent.server_feedback: event=task.created task_id=ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee message_len=29 options_count=0 has_defaults=False
+2026-12-07T10:40:10.315602Z  INFO ai_intervention_agent.server_feedback: 收到反馈请求: prompt_len=29 (自动生成task_id: ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee)
+2026-12-07T10:40:10.315882Z DEBUG ai_intervention_agent::service_manager: Web 服务未运行: 127.0.0.1:18873
+2026-12-07T10:40:10.315886Z  INFO ai_intervention_agent::service_manager: Web UI 未运行，正在启动...
+2026-12-07T10:40:10.319762Z DEBUG ai_intervention_agent::service_manager: Web 服务未运行: 127.0.0.1:18873
+2026-12-07T10:40:10.319879Z  INFO ai_intervention_agent::service_manager: Web UI 子进程日志将写入: /private/tmp/review-out/r23/run1/work/rust-notify/logs/web_ui.log
+2026-12-07T10:40:10.319907Z  INFO ai_intervention_agent::service_manager: 启动 Web 服务进程: /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent web --prompt  --predefined-options  --host 127.0.0.1 --port 18873 --external-base-url  --mdns-hostname ai.local --trusted-hosts  --exit-when-unused
+2026-12-07T10:40:10.320218Z  INFO ai_intervention_agent::service_manager: Web 服务进程已启动，PID: 33981
+2026-12-07T10:40:10.320233Z  INFO ai_intervention_agent::service_manager: 已注册服务进程: web_ui_127.0.0.1_18873 (PID: 33981)
+2026-12-07T10:40:10.320329Z DEBUG ai_intervention_agent::service_manager: Web 服务未运行: 127.0.0.1:18873
+2026-12-07T10:40:10.320340Z DEBUG ai_intervention_agent::service_manager: 等待服务启动... (0.0s)
+2026-12-07T10:40:10.523591Z DEBUG ai_intervention_agent::service_manager: Web 服务运行中: 127.0.0.1:18873
+2026-12-07T10:40:10.524446Z DEBUG ai_intervention_agent::service_manager: 服务健康检查通过
+2026-12-07T10:40:10.524451Z  INFO ai_intervention_agent::service_manager: 🌐 Web服务已启动: http://127.0.0.1:18873（0.2s）
+2026-12-07T10:40:10.524491Z DEBUG ai_intervention_agent::notify::providers: the system channel is created
+2026-12-07T10:40:10.524493Z  INFO ai_intervention_agent::notify::providers: the notification channels are created count=1
+2026-12-07T10:40:10.524497Z DEBUG ai_intervention_agent::notify::manager: the provider is registered provider="system"
+2026-12-07T10:40:10.524500Z  INFO ai_intervention_agent::notify::manager: the notification system is initialized
+2026-12-07T10:40:10.524772Z  INFO ai_intervention_agent::web_ui_lease_keeper: 已向 Web UI 登记租约: http://127.0.0.1:18873
+2026-12-07T10:40:10.535344Z  INFO ai_intervention_agent.server_feedback: 任务已通过API添加到队列: ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee
+2026-12-07T10:40:10.535354Z  INFO ai_intervention_agent.server_feedback: event=task.notified task_id=ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee host=127.0.0.1 port=18873
+2026-12-07T10:40:10.535441Z DEBUG ai_intervention_agent::config::manager_netsec: cached network_security config used
+2026-12-07T10:40:10.535466Z DEBUG ai_intervention_agent::web::system_host::base_url: resolve_external_base_url(for_external_use): dropped the loopback address "http://127.0.0.1:18873"
+2026-12-07T10:40:10.545518Z DEBUG ai_intervention_agent::notify::manager: the notification event is made event_id="notification_1796640010535_1818a1d5"
+2026-12-07T10:40:10.545560Z DEBUG ai_intervention_agent::notify::manager: the event is processed event_id="notification_1796640010535_1818a1d5"
+2026-12-07T10:40:10.545570Z DEBUG ai_intervention_agent::notify::manager: a send is queued provider="system"
+2026-12-07T10:40:12.583134Z DEBUG ai_intervention_agent::notify::providers::system: system notification shown event=notification_1796640010535_1818a1d5
+2026-12-07T10:40:12.583295Z  INFO ai_intervention_agent::notify::manager: the notification is done event_id="notification_1796640010535_1818a1d5" success=1 total=1
+2026-12-07T10:40:12.583303Z DEBUG ai_intervention_agent.server_feedback: 已为任务 ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee 发送通知，事件 ID: notification_1796640010535_1818a1d5
+2026-12-07T10:40:12.583322Z  INFO ai_intervention_agent.server_feedback: 后端等待时间: 280秒 (前端倒计时: 240秒)
+2026-12-07T10:40:12.583359Z  INFO ai_intervention_agent.server_feedback: 等待任务完成: ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee, 超时: 280秒（SSE + 轮询）
+2026-12-07T10:40:12.583747Z DEBUG ai_intervention_agent.server_feedback: SSE 连接已建立: ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee
+2026-12-07T10:40:15.770756Z  INFO ai_intervention_agent.server_feedback: SSE 检测到任务完成: ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee
+2026-12-07T10:40:15.771009Z  INFO ai_intervention_agent.server_feedback: 任务完成: ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee
+2026-12-07T10:40:15.771023Z  INFO ai_intervention_agent.server_feedback: 反馈请求处理完成
+2026-12-07T10:40:15.771025Z  INFO ai_intervention_agent.server_feedback: event=task.completed task_id=ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee duration_ms=5455
+2026-12-07T10:40:15.772236Z  INFO ai_intervention_agent::service_manager: 开始清理所有服务进程...
+2026-12-07T10:40:15.772241Z DEBUG ai_intervention_agent::service_manager: 正在清理进程: web_ui_127.0.0.1_18873
+2026-12-07T10:40:15.772248Z  INFO ai_intervention_agent::service_manager: 正在终止服务进程: web_ui_127.0.0.1_18873 (PID: 33981)
+2026-12-07T10:40:15.785377Z  INFO ai_intervention_agent::service_manager: 服务进程 web_ui_127.0.0.1_18873 已关闭
+2026-12-07T10:40:15.785387Z DEBUG ai_intervention_agent::service_manager: 进程 web_ui_127.0.0.1_18873 的资源已清理
+2026-12-07T10:40:15.785551Z DEBUG ai_intervention_agent::service_manager: Web 服务未运行: 127.0.0.1:18873
+2026-12-07T10:40:15.785554Z DEBUG ai_intervention_agent::service_manager: 端口 127.0.0.1:18873 已释放
+2026-12-07T10:40:15.785555Z DEBUG ai_intervention_agent::service_manager: 已注销服务进程: web_ui_127.0.0.1_18873
+2026-12-07T10:40:15.785557Z  INFO ai_intervention_agent::service_manager: 所有服务进程清理完成
+2026-12-07T10:40:15.785592Z  INFO ai_intervention_agent::config::watcher: config file watcher stopped
+2026-12-07T10:40:15.785595Z DEBUG ai_intervention_agent::config::watcher: the file watcher is not running

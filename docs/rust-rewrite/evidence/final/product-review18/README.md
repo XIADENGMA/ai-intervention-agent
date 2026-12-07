@@ -94,7 +94,7 @@ The full verification ran on `7373a174` (`evidence/final/round18/`, 26 stages, a
 
 ## What this does not show
 
-- **The screen.** Nobody on my side looked at the banner. The user should switch on `system_enabled`, allow Terminal and look once.
+- **The screen.** Nobody on my side looked at the banner. The user should switch on `system_enabled`, allow Terminal and look once. Round 23 looked: two runs, and the screen shows the banner (`evidence/final/product-review23/README.md`).
 - **Other macOS versions.** Only 27.2.1 on arm64. Another version may treat a legacy client of Terminal in another way. The docs say that a refused banner is not logged, so a user who sees nothing knows where to look.
 - **Linux and Windows.** The container was off, so the two legs did not run again for this commit. The new code sits behind the macOS condition. A reader can check that in the diff of `crates/ai-intervention-agent/src/notify/providers/system.rs`.
 - **Other clients.** Claude Desktop and the Cursor IDE did not run. Only the agent runtime of Cursor did. The runs used one model at the low effort level.
@@ -107,3 +107,4 @@ The full verification ran on `7373a174` (`evidence/final/round18/`, 26 stages, a
 - `desktop-notification/before-fix/`, `desktop-notification/identity-probe/`, `desktop-notification/after-fix-run1/`, `desktop-notification/after-fix-run2/`: the banner.
 - `evidence/final/round18/`: the stage logs of the full verification.
 - Scripts, all kept as they ran, in `evidence/final/scripts/`: `own-r18-cursor-client.py.txt`, `r18-cursor-run.sh.txt`, `r18-tee-proxy.py.txt`, `copy-client-evidence-r18.py.txt`, `r18-compare-a.py.txt`, `own-r18-notify-probe.mjs.txt`, `r18-notify-run.py.txt`, `r18-notify-excerpt.py.txt`, `r18-spawn-watch.py.txt`, `r18-watch-summary.py.txt`, `r18-identity-run.py.txt`, `r18-identity-probe-main.rs.txt`, `r18-identity-probe-Cargo.toml.txt`, `r18-quick.sh.txt`, `final-rerun18.sh.txt`, `copy-evidence-r18.py.txt`, `build-readme-r18.py.txt`.
+- The header of `own-r18-notify-probe.mjs.txt` says that a new task pushes to Bark only and that the self-test route sends the desktop banner. Both are wrong: the banners of this round came from the task, and the self-test route sends nothing that shows. Round 23 has the proof and the correction (`evidence/final/product-review23/README.md`).

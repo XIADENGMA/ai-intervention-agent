@@ -1,0 +1,27 @@
+2026-12-07 18:40:10,325 - ai_intervention_agent.logging - INFO - 日志级别已设置为: DEBUG
+2026-12-07 18:40:10,327 - ai_intervention_agent.config.watcher - INFO - config file watcher started, interval 2 s
+2026-12-07 18:40:10,327 - ai_intervention_agent.config.watcher - DEBUG - config file watch loop started
+2026-12-07 18:40:10,329 - ai_intervention_agent.config.paths - INFO - config file from AI_INTERVENTION_AGENT_CONFIG_FILE: /private/tmp/review-out/r23/run1/work/rust-notify/config.toml
+2026-12-07 18:40:10,331 - ai_intervention_agent.tasks.queue - INFO - task queue ready max_tasks=10 persistence=Some("/private/tmp/review-out/r23/run1/work/rust-notify/tasks-18873.json")
+2026-12-07 18:40:10,331 - ai_intervention_agent.tasks.cleanup - INFO - task cleanup started
+2026-12-07 18:40:10,332 - ai_intervention_agent.config.manager - DEBUG - config change callback registered
+2026-12-07 18:40:10,332 - ai_intervention_agent.web.config_sync - DEBUG - 已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）
+2026-12-07 18:40:10,524 - ai_intervention_agent.tasks.queue - INFO - task added: ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee, unanswered 1/10
+2026-12-07 18:40:10,534 - ai_intervention_agent.tasks.queue - DEBUG - the task snapshot was saved
+2026-12-07 18:40:10,535 - ai_intervention_agent.web.routes.tasks.create - INFO - task added through the API: ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee
+2026-12-07 18:40:10,631 - ai_intervention_agent.notify.manager - DEBUG - the notification event is made event_id=notification_1796640010625_39f9b2c9
+2026-12-07 18:40:10,631 - ai_intervention_agent.notify.manager - DEBUG - the event is processed event_id=notification_1796640010625_39f9b2c9
+2026-12-07 18:40:10,631 - ai_intervention_agent.notify.manager - DEBUG - a send is queued provider=system
+2026-12-07 18:40:10,631 - ai_intervention_agent.notify.manager - DEBUG - no provider is registered provider=system
+2026-12-07 18:40:10,634 - ai_intervention_agent.notify.manager - WARNING - some channels did not deliver, a retry is scheduled event_id=notification_1796640010625_39f9b2c9 unsent=system retry=1/3
+2026-12-07 18:40:10,635 - ai_intervention_agent.web.routes.notify.system_test - INFO - System notification self-test event_id=notification_1796640010625_39f9b2c9 types=["system"]
+2026-12-07 18:40:12,583 - ai_intervention_agent.web.sse.forward - INFO - SSE event bus registered with the task queue
+2026-12-07 18:40:12,682 - ai_intervention_agent.notify.manager - WARNING - some channels did not deliver, a retry is scheduled event_id=notification_1796640010625_39f9b2c9 unsent=system retry=2/3
+2026-12-07 18:40:15,167 - ai_intervention_agent.notify.manager - WARNING - some channels did not deliver, a retry is scheduled event_id=notification_1796640010625_39f9b2c9 unsent=system retry=3/3
+2026-12-07 18:40:15,770 - ai_intervention_agent.tasks.queue - INFO - task completed, no active task now: ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee
+2026-12-07 18:40:15,770 - ai_intervention_agent.tasks.queue - INFO - task ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee is marked completed and goes in 10 seconds
+2026-12-07 18:40:15,770 - ai_intervention_agent.tasks.queue - DEBUG - the task snapshot is empty, the file was removed
+2026-12-07 18:40:15,770 - ai_intervention_agent.web.routes.tasks.submit - INFO - answer of task ai-intervention-agent-rust-03a9641c-c9d1-40b4-a110-a6f26ef314ee submitted | opts=0 imgs=0 text_len=17
+2026-12-07 18:40:15,772 - ai_intervention_agent.config.watcher - INFO - config file watcher stopped
+2026-12-07 18:40:15,772 - ai_intervention_agent.tasks.cleanup - INFO - task cleanup stopped
+2026-12-07 18:40:15,772 - ai_intervention_agent.config.watcher - DEBUG - the file watcher is not running

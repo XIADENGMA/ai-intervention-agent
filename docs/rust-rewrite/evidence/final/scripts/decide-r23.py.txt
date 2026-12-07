@@ -1,0 +1,53 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 23 (the banner on the screen, and the correction of the header of a probe of round 18).
+
+usage: decide-r23.py <worktree>
+
+The script appends two rows through tools/decide.sh and refuses to run twice (it looks for the first row).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+
+FIRST = "Look at the desktop banner on the screen (round 23)"
+assert FIRST not in LOG.read_text(encoding="utf-8"), "the rows of round 23 are in the log already"
+
+ROWS = [
+    (
+        "verify",
+        FIRST,
+        "Round 18 sent a real desktop banner and proved it with the log of the program and the log of the macOS notification daemons. Nobody looked at the screen, and rounds 19 to 22 kept that as the first open item. "
+        "The owner is away and asked me to go on and to test for real. Options: (a) leave the screen for the owner, as before; "
+        "(b) take small pictures of the screen with screencapture, which works from my shell because the permission is there, and compare them with the logs; "
+        "(c) drive the notification center with a GUI tool, which would touch the owner's desktop more than needed. I took (b): a region of 420 by 150 points under the menu bar, "
+        "raw frames outside the repository, and only the banner cut out of one frame in the repository.",
+        "evidence/final/product-review23/README.md; evidence/final/product-review23/banner.png; evidence/final/product-review23/timeline-run1.txt; evidence/final/product-review23/timeline-run2.txt; "
+        "evidence/final/product-review23/daemon-run1.txt; evidence/final/product-review23/daemon-run2.txt; evidence/final/scripts/banner-screen-run.py.txt; evidence/final/scripts/own-r23-banner-probe.mjs.txt",
+        "Two runs, two minutes apart, with the release binary of round 21 (sha256 4905676ffa71, no product file changed since). Both show the same banner on the screen: the icon of Terminal, the title New question from your AI, "
+        "and the text of the task (a Chinese word and an emoji included). It appears 0.02 s to 0.14 s after the line of the daemon, stays about 5 s and goes without a click. "
+        "The log of the program, the log of the daemon and the screen agree. No frame before the line of the daemon differs from the frames before it. "
+        "Not shown: the first banner on a Mac that has not decided about Terminal, a click, a long text, the sound, other macOS versions, Linux, Windows. Nobody but me looked at the frames.",
+    ),
+    (
+        "correction",
+        "The header of the probe of round 18 is wrong about the task and the self-test route",
+        "The header of own-r18-notify-probe.mjs says that a new task of the MCP tool pushes to Bark only, so the script uses the self-test route of the Web UI, which really sends one desktop notification. "
+        "The screen check of round 23 showed the banner of the task, and the log of the Web UI process says that the self-test finds no system provider.",
+        "evidence/final/product-review23/README.md; evidence/final/product-review23/web-ui-log-run1.txt; evidence/final/product-review23/mcp-log-run1.txt; "
+        "evidence/final/product-review18/desktop-notification/before-fix/probe-output-oracle.txt; api/mcp-notifier.md",
+        "Both halves are wrong. The MCP process sends a new task to the desktop channel, as the Python original does, and the self-test route sends nothing that shows, in the Rust program and in the original alike "
+        "(not_registered in the health line of both, providers_count 0). The banners of rounds 18 and 19 came from the task. I left the kept script as it ran and put the correction in the README of round 23, "
+        "with a sentence in the README of round 18. I did not change the product: the split follows the design in api/mcp-notifier.md.",
+    ),
+]
+
+for row in ROWS:
+    subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True, cwd=ROOT)
+lines = LOG.read_text(encoding="utf-8").splitlines()
+print(f"appended {len(ROWS)} rows; the log has {len(lines)} lines; the rows are lines {len(lines) - len(ROWS) + 1} to {len(lines)}")
