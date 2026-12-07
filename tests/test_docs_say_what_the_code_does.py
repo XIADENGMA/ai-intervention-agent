@@ -1122,12 +1122,57 @@ class TestTheClippyJobChecksTheWasm32CodeAndTheDocs:
         ]
         assert [line.removeprefix(self.DOC_FLAGS) for line in in_recipe] == in_job
 
-    @pytest.mark.parametrize("name", ["workflow.md", "workflow.zh-CN.md"])
-    def test_the_workflow_doc_lists_the_commands(self, name: str) -> None:
+    @pytest.mark.parametrize(
+        ("name", "doc_sentence"),
+        [
+            (
+                "workflow.md",
+                "`{host}`, and the same command with `{wasm32}` added",
+            ),
+            (
+                "workflow.zh-CN.md",
+                "`{host}`；页面 crate 再加上 `{wasm32}`，同样跑一遍",
+            ),
+        ],
+    )
+    def test_the_workflow_doc_lists_the_commands(
+        self, name: str, doc_sentence: str
+    ) -> None:
+        # The docs spell out the wasm32 rustdoc command as the host command plus the excludes and the
+        # target, so the sentence that does that is pinned whole, in both languages.
         doc = _read(DOCS / name)
         assert f"`{self.WASM32_CLIPPY}`" in doc
-        assert f"`{self.DOC_FLAGS}{self.HOST_DOC}`" in doc
-        assert f"`{self.EXCLUDES} --target wasm32-unknown-unknown`" in doc
+        sentence = doc_sentence.format(
+            host=f"{self.DOC_FLAGS}{self.HOST_DOC}",
+            wasm32=f"{self.EXCLUDES} --target wasm32-unknown-unknown",
+        )
+        assert sentence in doc
+
+    @pytest.mark.parametrize(
+        ("name", "phrases"),
+        [
+            (
+                "contributor-guide-invariant-tests.md",
+                [
+                    "CI also lints the page crates for wasm32 and builds the docs of the host "
+                    "and of wasm32 with warnings denied"
+                ],
+            ),
+            (
+                "contributor-guide-invariant-tests.zh-CN.md",
+                [
+                    "CI 还会为 wasm32 检查",
+                    "以“警告即失败”构建本机目标和 wasm32 目标的文档",
+                ],
+            ),
+        ],
+    )
+    def test_the_contributor_guides_say_that_ci_lints_and_documents_the_wasm32_code(
+        self, name: str, phrases: list[str]
+    ) -> None:
+        text = " ".join(_read(DOCS / name).split())  # the guides wrap their lines
+        for phrase in phrases:
+            assert phrase in text, phrase
 
     @pytest.mark.parametrize(
         ("name", "phrase"),
