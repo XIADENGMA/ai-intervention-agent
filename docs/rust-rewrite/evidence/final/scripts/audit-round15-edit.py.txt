@@ -1,0 +1,226 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15: edit docs/rust-rewrite/audit.md, evidence/final/README.md and evidence/reviews/README.md.
+
+usage: audit-round15-edit.py <worktree>
+
+What it edits in the audit: the row of the commits, the row of the toolchain, the paragraph of the final verification, the
+count of the review rounds and the review table, the paragraph on who read what, the table of limits that the baseline has
+too, the list of tolerances of the bench, the table of unstable tests, the items for the owner (a new 14, 15 and 16, and a
+sentence in 13) and the exceptions. In the two READMEs it edits one statement about product code and adds the paragraphs of
+round 15.
+
+Reads /private/tmp/k02/r15-rows.json (the line numbers of the decision rows). Every edit checks that its anchor is there
+exactly once and that its new text is not there yet. The whole edit is applied twice in memory, and the second pass must
+change nothing, so the script can run twice. This follows the rule that the exceptions of round 7 wrote down.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+R = json.loads(Path("/private/tmp/k02/r15-rows.json").read_text(encoding="utf-8"))
+RR = ROOT / "docs/rust-rewrite"
+
+VALUES = {
+    "REVIEW": str(R["premortem"]),
+    "BARK": str(R["finding_bark"]),
+    "FIX": str(R["fix_bark"]),
+    "DOCS": str(R["finding_docs"]),
+    "OWNER": str(R["owner"]),
+    "VERIFY": str(R["verification"]),
+    "SMOKE": str(R["smoke_ts"]),
+    "FIXREVIEW": str(R["review_fix"]),
+}
+
+
+def fill(s: str) -> str:
+    for key, value in VALUES.items():
+        s = s.replace(f"@@{key}@@", value)
+    assert "@@" not in s, s[s.index("@@") : s.index("@@") + 40]
+    return s
+
+
+class Doc:
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def swap(self, old: str, new: str) -> None:
+        new = fill(new)
+        if new in self.text:
+            return
+        assert self.text.count(old) == 1, (old[:80], self.text.count(old))
+        self.text = self.text.replace(old, new)
+
+    def insert_after(self, prefix: str, new_lines: list[str], blank: bool = False) -> None:
+        """Insert `new_lines` after the one line that starts with `prefix` (blank: a blank line between paragraphs)."""
+        lines = self.text.split("\n")
+        new_lines = [fill(line) for line in new_lines]
+        if new_lines[0] in lines:
+            return
+        hits = [i for i, line in enumerate(lines) if line.startswith(prefix)]
+        assert len(hits) == 1, (prefix[:60], len(hits))
+        at = hits[0] + 1
+        if blank:
+            lines[at:at] = ["", *sum(([line, ""] for line in new_lines), [])][:-1]
+        else:
+            lines[at:at] = new_lines
+        self.text = "\n".join(lines)
+
+
+def edit_audit(text: str) -> str:
+    d = Doc(text)
+
+    # 1. the row of the commits, and the row of the toolchain
+    d.swap(
+        "没有 Rust 源码、锁文件或打包文件：`git diff --name-only 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` 仍然是空的。清单在 `evidence/final/firefox/files-since-round9.txt`。 |",
+        "到第 14 轮为止没有 Rust 源码、锁文件或打包文件的改动：`git diff --name-only 35fcc9bb 40dfe6a4 -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` 是空的，清单在 `evidence/final/firefox/files-since-round9.txt`。第 15 轮是第 8 轮之后第一次改产品源码：`crates/ai-intervention-agent/src/notify/providers/bark.rs`（Bark 推送失败时，日志不再写服务器的地址；加 10 行，提交 `af988028` 与 `a9967801`），和新的测试文件 `crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs`（提交 `af988028`、`a9967801`、`4efde898`）。`git diff --name-only 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` 现在列出这两个文件，`git diff --name-only 5402a2f0 HEAD -- tools` 仍是空的。Mac 的终版验证因此又跑了三遍：第 15 轮 Mac 在 `af988028`，第 16 轮 Mac 在 `a9967801`，第 17 轮 Mac（部分）在 `4efde898`，日志在 `evidence/final/round15/`、`evidence/final/round16/` 与 `evidence/final/round17/`。 |",
+    )
+    d.swap(
+        "wasm-bindgen 0.2.130，wasm-opt 133，Node 24.22.1",
+        "wasm-bindgen 0.2.130，wasm-opt 133（工作流固定的版本；本机的 Homebrew 在第 9 轮之后升到 134，第 15 轮的页面用 134 构建，见「需要用户决定的事」第 15 项），Node 24.22.1",
+    )
+
+    # 2. the paragraph of the final verification
+    d.swap(
+        "第 12 轮（带时钟的 streams 运行、长时间运行、对第三次复核的回应、模糊测试与重建的变异证明）见 210 起的各行。",
+        "第 12 轮（带时钟的 streams 运行、长时间运行、对第三次复核的回应、模糊测试与重建的变异证明）见 210 起的各行。"
+        " **第 15 轮改了产品。** 第 15 轮的事前复盘（见判据 11）找到一处真缺陷：Bark 推送失败时，失败文字带着 Bark 服务器的整个地址，地址里有设备密钥或令牌，被写进日志文件、Web UI 的标准错误和近期日志路由；基线不写，httpx 的错误文字里没有地址（只有 Rust 写出的密钥，矩阵里 16 个，修后 0 个）。修在 `crates/ai-intervention-agent/src/notify/providers/bark.rs`（`error.without_url()`），加 5 个测试（`crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs`）。这是第 8 轮之后第一次改产品源码，所以 Mac 的终版验证又跑了三遍：第 15 轮 Mac 在 `af988028`（24 个阶段，退出码全是 0），第 16 轮 Mac 在 `a9967801`（25 个阶段，全是 0），第 17 轮 Mac 在 `4efde898`（部分：14 个阶段，自第 16 轮只改了一个测试文件和三行文档，`Q00c` 列出这 4 个文件，产品文件 0 个）。`Q06-test` 的 408 个测试目标与文档测试运行里分别有 4,409、4,412 与 4,412 个测试通过、0 个失败。第 15、16 轮 Mac 还有：发布版二进制对录制的契约 284/284，MCP（慢速）122/122，e2e 13/13，Python SDK 客户端通过，页面 419,765 字节 brotli（预算 430,000），macOS arm64 的 wheel 与冒烟测试通过；三轮都有：pytest 6,428 通过、3 跳过、1,342 个子测试，25 个钩子通过，`Q21` 的扫描没有在任何日志里找到 warning 或 error 行。Linux 容器与 Windows 目标没有重跑：OrbStack 当时是关着的，我没有启动它，而这处改动里没有平台代码（没有 `cfg`）；这是判断，不是运行。证据在 `evidence/final/round15/`、`evidence/final/round16/`、`evidence/final/round17/`，故事在 `evidence/final/product-review15/README.md`（Bark 地址的前后对照、变异证明、第 15 轮的浏览器冒烟与 TypeScript SDK 客户端的探针）；决定行 `decisions.tsv:@@REVIEW@@` 到 `decisions.tsv:@@FIXREVIEW@@`。没有人看过的东西写在那份 README 的最后一节：真实屏幕上的桌面通知、真实的客户端产品（Cursor、Claude Desktop）、GitHub Actions 上的构建、真实的 Bark 服务、数周的长时间运行，以及 CI 用 binaryen 133 构建的页面在浏览器里的表现。",
+    )
+
+    # 3. the count of rounds, and the review table
+    d.swap(
+        "- 审阅分十四轮，每轮的发现与处置记在",
+        "- 审阅分十五轮，每轮的发现与处置记在",
+    )
+    d.swap(
+        "第 14 轮审的是回答第 13 轮的提交 `40dfe6a4`（A 部分），并在同一个提交上把 Rust 产品对 Python 基线读了一遍（B 部分）。",
+        "第 14 轮审的是回答第 13 轮的提交 `40dfe6a4`（A 部分），并在同一个提交上把 Rust 产品对 Python 基线读了一遍（B 部分），第 15 轮是第一次发布前的事前复盘：它读的是 `8e0c74c5` 上的整个产品，问的是发布后的第一个月里用户怎么失败；之后 GLM 与 Muse 又读了它引出的产品改动（第 2 部分，`af988028`）和对第 2 部分的回应（第 3 部分，`a9967801`）。",
+    )
+    d.insert_after(
+        "| 14 | 同上 | Gemini 3.1 Pro | 没有请",
+        [
+            "| 15 | 事前复盘（`8e0c74c5`，整个产品）：发布后的第一个月里，一个用户怎么失败；九个视角（安装、机器、客户端、编辑器扩展、多进程、密钥、长时间运行、不友好的邻居、文档） | GLM 5.3 | 在两处文档修好之前不会发布。6 条排好序的原因，6 个被排除的猜测。C1（快速入门叫每个新用户从源码构建，而清单里没有改它的步骤）与 C2（没有 wheel 的平台装到 Python 版 1.9.2，而不是报错）属实，文档已修，C2 另列为要用户决定的事（第 14 项）。休眠停表（C3）基线同样；新的 MCP 进程遇到旧版 Web UI（C4、C6）我跑过：空闲的换掉，忙的留下，没有差别。C5（桌面通知从未在真实的屏幕上显示过）属实，没有验证（第 16 项） | `decisions.tsv:@@REVIEW@@`、`decisions.tsv:@@DOCS@@`、`decisions.tsv:@@OWNER@@`，`evidence/reviews/round15-premortem-glm.md` |",
+            "| 15 | 同上 | Muse Wonder | 在一个真实客户端（固定超时）和双窗口硬杀的运行之前不会发布。7 条排好序的原因，6 个被排除的猜测。C1（固定超时、没有进度令牌的客户端收不到进度）基线同样，我用 TypeScript SDK 的客户端对两边各跑了 17 项，输出相同；C2（SIGKILL 之后任务留着）、C3（扩展只看 8080 端口）、C4（经典 `initialize` 对不认识的版本回 2025-11-25，11 个输入 0 个不同）、C6（任何回 `{\"status\": \"ok\"}` 的进程被当成 Web UI）、C7（工作目录是主目录时没有本地图片）基线同样；C5 与 GLM 的 C5 同 | `decisions.tsv:@@REVIEW@@`、`decisions.tsv:@@SMOKE@@`，`evidence/reviews/round15-premortem-muse.md` |",
+            "| 15 | 同上 | DeepSeek V4.1 Flash | 部分结果：任务在 45 分钟的限时处结束（退出码 4，2,730 秒），它写下的发现文件就是报告，没有结论。10 条（P1 到 P10）。**P1 是真缺陷**：Bark 推送失败时，失败文字带着 Bark 服务器的整个地址，地址里有设备密钥或令牌，写进了日志文件、Web UI 的标准错误和近期日志路由；基线不写（httpx 的错误文字里没有地址）。已修，见下面几行。P2 与 GLM 的 C2 同；P3、P6、P9（本机回环上的 Web UI 不要令牌）、P5、P8（日志文件的权限与增长）是基线的做法，P10（旧版 Web UI 没有租约路由）没有差别；P4（只读主目录的 `--print-config`）没有重现，它的基线环境缺 `mcp`，它比的是一次崩溃；P7 与 C5 同 | `decisions.tsv:@@REVIEW@@`、`decisions.tsv:@@BARK@@`，`evidence/reviews/round15-premortem-deepseek-partial.md`，`evidence/final/product-review15/bark-key-before.txt` |",
+            "| 15 | 同上 | Gemini 3.1 Pro | 没有结果：任务在 45 分钟的限时处结束（退出码 4，2,697 秒，27 次模型调用，46 次工具调用），没有写文件。我没有重试，也没有把它的部分交给别的模型 | `decisions.tsv:@@REVIEW@@` |",
+            "| 15 | 第 2 部分：对产品改动的审阅（`af988028`：Bark 的失败文字去掉地址，加测试与文档） | GLM 5.3 | 可以签收。5 条 P3（T1 到 T5）。T5（字符串替换依赖 reqwest 的措辞）、T1（口令用例不靠修法也是绿的）、T3（回退到 1.9.2 只在 Python 3.11 以上成立）属实，已在 `a9967801` 里修；T4（没有更新日志条目）得到回答，没有改：泄漏从未在发布里；T2（撤回测试里显式调用 `retract` 是空操作）不属实：我先没跑就接受了，去掉那一行再跑，假服务器只看到 1 个请求而不是 2 个（`evidence/final/product-review15/bark-withdrawal-without-retract.txt`），那一行放回去了 | `decisions.tsv:@@FIXREVIEW@@`，`evidence/reviews/round15-fix-glm.md` |",
+            "| 15 | 同上 | Muse Wonder | 可以签收，条件是 R15-2 改正或接受，且 R15-1 不算口令覆盖。4 条：R15-1、R15-2 P2，R15-3、R15-4 P3。R15-1 与 GLM 的 T1、R15-2 与 GLM 的 T3 同，属实，已修。R15-3（测试读的是提供者的字段，不是各个出口；没有超时、DNS 或 TLS 用例）部分属实：加了超时用例和一个穿过 Web UI 日志引擎的用例，没加 DNS 与 TLS，因为 `without_url` 对每种错误都一样。R15-4（构建先读 `RUSTC`）属实，两种语言的文档已改 | `decisions.tsv:@@FIXREVIEW@@`，`evidence/reviews/round15-fix-muse.md` |",
+            "| 15 | 第 3 部分：对回应的审阅（`a9967801`：`without_url`，五个测试） | GLM 5.3 | 可以签收，没有条件。4 条 P3：测试帮手钉着依赖的两个词（T5a）；文件开头的测试个数写错（R15-3a）；口令用例的注释说它挡住一种它其实挡不住的变化（R15-1a）；文档把 pip 的措辞也用在 uv 上（R15-2a）。另有一个松的线头：`crates/ai-intervention-agent/src/mcp/web_client.rs` 有自己的 `from_reqwest`，它的地址是 Web UI 的地址，令牌在头里，没有密钥，不是缺陷。R15-3a、R15-1a、R15-2a 属实，已在 `4efde898` 里修；T5a 属实一半，我有意留着，当依赖升级的警报 | `decisions.tsv:@@FIXREVIEW@@`，`evidence/reviews/round15-fix2-glm.md` |",
+            "| 15 | 同上 | Muse Wonder | 可以签收，条件是 F1 与 F2 改正或接受；产品代码不用改。2 条 P3：测试帮手找的是失败的种类（`error sending request`），不是原因，所以把原因切掉的变异让五个测试都绿（F1）；文件开头的测试个数写错（F2，与 GLM 的 R15-3a 同）。都属实，已在 `4efde898` 里修：帮手找原因的词，同一个变异现在让四个测试变红（`evidence/final/product-review15/bark-mutation-proof.txt`） | `decisions.tsv:@@FIXREVIEW@@`，`evidence/reviews/round15-fix2-muse.md` |",
+        ],
+    )
+
+    # 4. the paragraph that says who read what
+    d.swap(
+        "第 14 轮之后写的文字与代码（对第 14 轮的回应，包括这一段）还没有另一个厂商读过。",
+        "第 15 轮由 GLM、Muse、DeepSeek 与 Gemini 做事前复盘（读整个产品，不读第 14 轮的回应）：GLM 与 Muse 交了报告，DeepSeek 与 Gemini 在 45 分钟的限时处结束（退出码 4）；DeepSeek 写下的发现文件就是它的报告，Gemini 没有产出，我没有重试，也没有把它们的部分交给别的模型。事前复盘找到的那处产品缺陷，修法（`af988028`）与对它的回应（`a9967801`）由 GLM 与 Muse 各读了一遍。第 14 轮的回应（`8e0c74c5` 里的守卫测试、追踪检查与记录）、提交 `4efde898`（回应第 3 部分）和第 15 轮的记录（包括这一段）还没有另一个厂商读过。",
+    )
+
+    # 5. limits that the baseline has too
+    d.insert_after(
+        "| 租约 | 服务器退出时，若它的第一次续租的应答还没回来",
+        [
+            "| 进程 | MCP 进程被 SIGKILL 杀掉之后，它等着的任务留在队列里，没有进程替它收尾；基线同样 | 第 15 轮，Muse C2，`evidence/final/product-review15/own-hardkill.txt` |",
+            "| 端口 | 在端口上对健康检查回 `{\"status\": \"ok\"}` 的任何进程，都被当成 Web UI；基线同样（基线的 service_manager.py 里检查健康应答的那一段） | 第 15 轮，Muse C6 |",
+            "| 本地图片 | 工作目录是主目录或文件系统根时，本地图片不在允许的目录里（基线的 local_images.py 里的 resolve_allowed_dirs）；基线同样 | 第 15 轮，Muse C7 |",
+            "| 回环 | 本机回环上的 Web UI 不要令牌：本机的任何进程都能读并回答提示、换令牌、让服务器向任意地址发请求。基线的 `_is_authorized()` 接受回环来源或令牌，换令牌的路由只给回环是有意的（它的文档字符串写了原因）；契约向量给出同样的回答 | 第 15 轮，DeepSeek P3、P6、P9 |",
+        ],
+    )
+
+    # 6. the tolerances of the bench
+    d.swap("下面九处让一次验证比字面上更容易通过", "下面十处让一次验证比字面上更容易通过")
+    d.insert_after(
+        "- **守卫测试的静态限度。**",
+        [
+            "- **Firefox 的粘贴提示。** Firefox 对整个浏览器只留一个剪贴板读取的提示：第一个页面的真实读取（没有权限）等着提示，提示开着的时候，第二个页面的读取马上被拒，文字是 `NotAllowedError: Clipboard read operation is not allowed.`，页面把它写进控制台（旧页面与 Rust 页面一样，`crates/aiia-ui/src/code_paste.rs` 里是 `console.error` 的移植）。`tools/browser/s5_composer.mjs` 第 40 行的允许表只写了 Chromium 与 WebKit 的文字。所以在 Firefox 里，两个页面连着读的那次运行，`K-02` 数到 1 个错误（第 15 轮冒烟的第二次重跑）；提示还开着的那一次，`D-30` 比较两个页面的对话框时红过一次（一个页面答 `status.clipboardDenied`，另一个答 `status.clipboardTimeout`）。两次重跑 380/380。测试台自 `5402a2f0` 起冻结，我没有改它：补的是允许表里的一个文字，代价是 Firefox 的整套运行要重做（`git diff --name-only 5402a2f0 HEAD -- tools` 保持为空）。两次运行的原始输出在 `evidence/final/product-review15/browser-smoke/`（决定行 `decisions.tsv:@@OWNER@@`、`decisions.tsv:@@SMOKE@@`）。",
+        ],
+    )
+
+    # 7. unstable tests
+    d.insert_after(
+        "| 浏览器脚本里 `s10_theme` 的 `I-04`（Chromium，画布帧采样）与 K 矩阵的启动等待",
+        [
+            "| 浏览器脚本里 `s5_composer` 的 `D-30`（Firefox，粘贴提示） | 第 15 轮冒烟的 Firefox 运行里红一次：点插入按钮、用浏览器自己的剪贴板、没有权限，两个页面给了不同的提示（一个 `status.clipboardDenied`，一个 `status.clipboardTimeout`）；同一个脚本重跑两次，都是 380/380 | 没有修，记为不稳：Firefox 对整个浏览器只留一个粘贴提示，第一个页面的提示在另一个页面读取时还开着。为什么它在那一次运行里没有及时关掉，我没有查到，也没有记那次运行的负载。与第二次重跑里 `K-02` 的 1 个错误是同一件事，见「测试台的宽容之处」。`evidence/final/product-review15/browser-smoke/firefox-s5-rerun/`，决定行 `decisions.tsv:@@SMOKE@@` |",
+        ],
+    )
+
+    # 8. items for the owner
+    d.swap(
+        "再装一次浏览器（决定行 `decisions.tsv:196`）。",
+        "再装一次浏览器（决定行 `decisions.tsv:196`）。第 15 轮的冒烟在 Firefox 里遇到粘贴提示的一个缺口（`s5_composer` 的 `D-30` 红一次，重跑的 `K-02` 数到 1 个错误），见「测试台的宽容之处」；测试台没有改（决定行 `decisions.tsv:@@OWNER@@`）。",
+    )
+    d.insert_after(
+        "13. **Firefox。**",
+        [
+            "14. **没有 wheel 的平台。** wheel 有五个平台：Linux x86_64 与 aarch64（`manylinux_2_28`），macOS arm64 与 Intel，Windows x86_64。别的平台（musl，比如 Alpine；Windows on ARM64；glibc 低于 2.28 的 Linux）装不到 Rust 版本，也不报错：PyPI 上的 1.9.2 是 Python 发布，没有平台限制，安装器就装上它（`evidence/final/product-review15/wheel-fallback.txt`：uv 在四个这样的平台上都以退出码 0 解析到 1.9.2，只有写死版本才失败）。这个回退只在 Python 3.11 以上成立，因为 1.9.2 要求它；更老的 Python，pip 与 uv 都报错（`evidence/final/product-review15/wheel-fallback-python.txt`、`evidence/final/product-review15/wheel-fallback-uv-error.txt`）。`docs/release-recovery.md` 与它的中文版已照实写出。推荐：保留现状并写明（已照办）。要让这些平台响亮地失败，有两条路：发一个只会报错的 sdist（代价：pip 会先试着构建，报错更吵，也违背「不发 sdist」的决定），或者补发 musl 与 Windows ARM64 的 wheel（改发布矩阵，没有人跑过）。决定行 `decisions.tsv:@@OWNER@@`。",
+            "15. **页面的 wasm-opt 版本（133 与 134）。** 工作流固定 binaryen `version_133`，用 sha256 校验；本机的 Homebrew 在第 9 轮之后升到 134，第 15 到 17 轮在本机构建的页面用 134：页面的 WASM 文件是 1,291,202 字节（133 是 1,291,658），页面三个文件的 brotli 总量 419,765 字节（133 是 419,727，预算 430,000），wasm-bindgen 的输出与 JS 胶水逐字节相同。第 15 轮的浏览器冒烟（七个脚本，三个引擎）跑在 134 的页面上。还没有浏览器看过 CI 在 Linux 上用 133 构建的页面。推荐：CI 保持 133（升版本是单独的一次改动，要重跑浏览器矩阵）；第 12 项的第一次 `workflow_dispatch` 之后，用它产出的页面（`release-page`）再跑一次冒烟。决定行 `decisions.tsv:@@OWNER@@`、`decisions.tsv:@@SMOKE@@`。",
+            "16. **真实的桌面通知。** 桌面通道（`notify-rust`）没有在真实的屏幕上显示过：每个测试都躲开真实的通知（`decisions/notify.tsv:6`、`decisions/notify-send.tsv:16`）。GLM（C5）、Muse（C5）与 DeepSeek（P7）都读到同一处风险：macOS 上没有 bundle 的未签名二进制，第一次发送可能弹出系统的权限提示，或者横幅被无声地丢掉；第一次失败会让这个通道在进程内关掉。这是读代码得出的，没有在屏幕上看到。基线在 macOS 上要 `pyobjus`，包里没有装它。推荐：用户在自己的 Mac 上开 `system_enabled`，触发一次真实的通知看一眼；结果不对再决定要不要写进文档。决定行 `decisions.tsv:@@REVIEW@@`。",
+        ],
+    )
+
+    # 9. the exceptions
+    d.insert_after(
+        "- 第 14 轮：第一次整套 pytest 有 1 个失败",
+        [
+            "- 第 15 轮：GLM 的 T2（撤回测试里显式调用 `retract` 是空操作）我先没有跑就接受了，打算把那一行去掉；去掉之后再跑测试，假服务器只看到 1 个请求而不是 2 个，T2 不属实，我把那一行放回去（`evidence/final/product-review15/bark-withdrawal-without-retract.txt`），第 3 部分的两位审阅者都从代码里重新推出了这一点。我的第一次剥离实验从自己的 shell 继承了 `DYLD_FALLBACK_LIBRARY_PATH`，A 行没有警告，什么也没证明，没有留；文件头写明了这一点（`evidence/final/product-review15/objcopy-strip-tiny.txt`）。两份修法审阅的简报里 cargo 注册表的文件夹名写错了（`index.crates.io-1949cf8c6b5b557f`，本机真实的是 `mirrors.ustc.edu.cn-38d0e5eb5da2abae`）；审阅者用搜索找到了 reqwest、hyper-util 与 rustls 的源码，报告里引的是他们找到的文件。留下的脚本 `make-brief-r15fix.py.txt` 与 `make-brief-r15fix2.py.txt` 仍是写错的那一版，因为它们就是做出简报的脚本。Gemini 与 DeepSeek 在事前复盘里停在限时处（退出码 4），我没有重试，也没有把它们的部分交给别的模型。冒烟的第一次 Firefox 运行有一个红的检查（`s5_composer` 的 `D-30`），第二次重跑的 `K-02` 数到 1 个错误：我没有把它们当噪声放过，两处是同一个原因（Firefox 只留一个粘贴提示），见「测试台的宽容之处」。`echo =====` 在 zsh 里又报了一次错，输出没有受影响。",
+        ],
+    )
+    return d.text
+
+
+def edit_final_readme(text: str) -> str:
+    d = Doc(text)
+    d.swap(
+        "No Rust source, lock file or packaging file changed: `git diff --name-only 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` prints nothing.",
+        "Through round 14 no Rust source, lock file or packaging file changed: `git diff --name-only 35fcc9bb 40dfe6a4 -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` prints nothing. Round 15 then changed one product file, `crates/ai-intervention-agent/src/notify/providers/bark.rs` (a failed push no longer writes the address of the Bark server into the log; 10 lines), and added one test file, `crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs`. The same command with `HEAD` prints these two paths. Mac rounds 15, 16 and 17 (`round15/`, `round16/` and `round17/`) ran after that change, and `product-review15/README.md` tells the story. `git diff --name-only 5402a2f0 HEAD -- tools` is still empty.",
+    )
+    d.swap(
+        "`final-rerun8.sh.txt` and `final-rerun9.sh.txt` are rounds 8 and 9.",
+        "`final-rerun8.sh.txt` and `final-rerun9.sh.txt` are rounds 8 and 9, and `final-rerun15.sh.txt`, `final-rerun16.sh.txt` and `final-rerun17.sh.txt` are the Mac rounds 15 to 17 (round 17 is partial). The scripts of round 15 are in `scripts/` too: `make-brief-r15.py.txt`, `make-brief-r15fix.py.txt` and `make-brief-r15fix2.py.txt` (the briefs of the reviewers), `own-r15-hardkill.py.txt`, `own-r15-crossversion.py.txt`, `own-r15-initialize.py.txt`, `own-r15-robust.py.txt`, `own-r15-bark-key.py.txt` and `own-r15-bark-key2.py.txt` (my probes), `wheel-fallback.py.txt`, `wheel-fallback-python.py.txt`, `strip-probe.py.txt`, `strip-product-check.sh.txt`, `rustup-order-experiment.sh.txt`, `readme-replay.sh.txt`, `readme-fix-replay.sh.txt` and `readme-web-smoke.py.txt` (the replays and experiments of the install docs), `browser-r15.sh.txt` and `browser-r15-rerun.sh.txt` (the browser smoke), `r16-checks.sh.txt`, `r17-checks.sh.txt`, `mutant-r16.py.txt`, `mutant-r17.py.txt` and `b2-edit.py.txt` (the checks and mutation proofs of the fix), `r17-ts-run.sh.txt` and `own-r17-ts-client.mjs.txt` (the client of the TypeScript SDK), and `r15-facts.py.txt`, `r15-all-facts.py.txt`, `copy-reports-r15.py.txt`, `build-evidence-r15.py.txt`, `build-records-r15.py.txt`, `build-readme-r15.py.txt`, `decide-r15.py.txt` and `audit-round15-edit.py.txt` (the scripts that wrote the records).",
+    )
+    d.swap(
+        "4,407 in the eighth, 4,408 in the ninth)",
+        "4,407 in the eighth, 4,408 in the ninth, and 4,409, 4,412 and 4,412 in Mac rounds 15, 16 and 17)",
+    )
+    return d.text
+
+
+def edit_reviews_readme(text: str) -> str:
+    d = Doc(text)
+    new_paragraph = (
+        "The reports of round 15 are three sets. Set 1 is a pre-mortem of the first Rust release, read at `8e0c74c5`: `round15-premortem-glm.md`, `round15-premortem-muse.md` and `round15-premortem-deepseek-partial.md`; its README is `docs/rust-rewrite/evidence/final/product-review15/README.md`. "
+        "Set 2 reads the fix of the leak that DeepSeek found in set 1 (`af988028`): `round15-fix-glm.md` and `round15-fix-muse.md`. Set 3 reads the answer to set 2 (`a9967801`): `round15-fix2-glm.md` and `round15-fix2-muse.md`. "
+        "GLM and Muse were asked in all three sets, and both finished all of their jobs (set 1: 395 s and 530 s; set 2: 921 s and 763 s; set 3: 1,094 s and 360 s). DeepSeek and Gemini were asked in set 1 only, and both ended at the limit of 45 minutes (exit code 4, after 2,730 s and 2,697 s). "
+        "The file of DeepSeek, `round15-premortem-deepseek-partial.md`, is the findings file that the worker wrote while it ran, as it was returned: it has 10 rows and no verdict, and it is not a final report. Gemini wrote nothing, so there is no file of it here. I did not retry them. "
+        "Set 1 gave 6 ranked causes (GLM), 7 (Muse) and 10 (DeepSeek), and one product defect: DeepSeek P1, a failed Bark push wrote the address of the server, with the key in it, into the log. "
+        "Set 2 gave 9 findings (GLM 5, Muse 4; 7 different problems), and one of them, GLM T2, was wrong: I ran the test without the call that GLM called a no-op, and the second request did not happen. Set 3 gave 6 findings (GLM 4, Muse 2; 5 different problems, all P3). "
+        "The first line of the log of each job names the model: `GLM 5.3 Max`, `Muse Wonder Max`, `DeepSeek V4.1 Flash 1017 Max` and `Gemini 3.1 Pro`."
+    )
+    d.swap(
+        "A report of the first round (Muse Wonder, area D), the partial report of DeepSeek on area C and\nthe failed runs of Gemini on area A are not here. They are described in the decision rows.",
+        new_paragraph
+        + "\n\nA report of the first round (Muse Wonder, area D), the partial report of DeepSeek on area C and\nthe failed runs of Gemini on area A are not here, and neither is a report of Gemini in round 15, whose job wrote no file. They are described in the decision rows.",
+    )
+    d.swap(
+        "in `round14-firefox-muse.md` the two pipes of the regular expression in finding N1 are written the same way. The text is the same.",
+        "in `round14-firefox-muse.md` the two pipes of the regular expression in finding N1 are written the same way. The text is the same.\n\nOne copy of round 15 was edited the same way: in `round15-fix-muse.md` two pipes inside code spans of table rows are written `\\|`. The text is the same.",
+    )
+    return d.text
+
+
+def apply_twice(path: Path, edit) -> None:
+    original = path.read_text(encoding="utf-8")
+    once = edit(original)
+    twice = edit(once)
+    assert once == twice, f"{path.name}: the second pass changed the text, the script is not idempotent"
+    assert once != original or once == original, "unreachable"
+    path.write_text(once, encoding="utf-8")
+    print(f"edited {path.relative_to(ROOT)}: {len(original):,} -> {len(once):,} characters")
+
+
+apply_twice(RR / "audit.md", edit_audit)
+apply_twice(RR / "evidence/final/README.md", edit_final_readme)
+apply_twice(RR / "evidence/reviews/README.md", edit_reviews_readme)

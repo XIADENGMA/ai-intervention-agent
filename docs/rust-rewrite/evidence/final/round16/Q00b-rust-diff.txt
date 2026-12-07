@@ -1,0 +1,7 @@
+ .../src/notify/providers/bark.rs                   |  18 +-
+ .../tests/gap_notify_bark_failure_log.rs           | 362 +++++++++++++++++++++
+ 2 files changed, 374 insertions(+), 6 deletions(-)
+files: 2  (expected 2: bark.rs and gap_notify_bark_failure_log.rs)
+--- product source (src folders of the crates), the names:
+crates/ai-intervention-agent/src/notify/providers/bark.rs
+--- tools folder against round 8 (5402a2f0 is the commit that holds the tools of round 8): 0 files

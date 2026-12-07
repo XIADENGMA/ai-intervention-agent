@@ -1,0 +1,15 @@
+# original first line: #!/bin/bash
+# usage: pytest-r15-whole.sh <log>
+# The whole Python test run on the tree of the records of round 15 (every file of the commit staged). The log gets the
+# output of pytest and, at the end, the exit code.
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 2
+LOG=${1:?usage: pytest-r15-whole.sh <log>}
+{
+  echo "start $(date +%T)"
+  git rev-parse HEAD
+  git diff --cached --name-only | wc -l
+} > "$LOG" 2>&1
+env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1 PYTHONDONTWRITEBYTECODE=1 \
+  uv run --no-sync pytest -q -rs -o log_cli=false -n 4 --dist=loadfile -p no:cacheprovider >> "$LOG" 2>&1
+echo "pytest exit $?" >> "$LOG"
+echo "end $(date +%T)" >> "$LOG"

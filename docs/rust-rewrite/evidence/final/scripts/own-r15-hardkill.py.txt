@@ -1,0 +1,131 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15, probe of Muse's C2: an MCP process that is killed with SIGKILL while its question is open.
+
+Two MCP processes of one kind share one Web UI port. A asks first (it starts the Web UI), B asks second (it joins).
+A is killed with SIGKILL. Then the tasks are read every 3 s. The same is done for the Rust program and the Python
+oracle. A difference would be a regression of the port. No difference means the behavior is inherited.
+
+usage: own-r15-hardkill.py <work folder> <port base> [watch seconds]
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import signal
+import sys
+import threading
+import time
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, "/private/tmp/k02")
+import pair  # noqa: E402
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+work = Path(sys.argv[1])
+port_base = int(sys.argv[2])
+watch = float(sys.argv[3]) if len(sys.argv) > 3 else 75.0
+work.mkdir(parents=True, exist_ok=True)
+
+
+def http(port: int, path: str, timeout: float = 4.0):
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=timeout) as r:
+            return r.status, r.read().decode("utf-8", "replace")
+    except Exception as exc:  # noqa: BLE001
+        return getattr(exc, "code", None), str(exc)
+
+
+def tasks(port: int):
+    status, body = http(port, "/api/tasks")
+    if status != 200:
+        return None
+    try:
+        return [(t.get("task_id", "")[:8], t.get("status"), (t.get("prompt") or t.get("message") or "")[:12]) for t in json.loads(body).get("tasks", [])]
+    except ValueError:
+        return None
+
+
+def initialize(srv: pair.McpServer) -> None:
+    srv.send({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "probe", "version": "0"}}})
+    reply = srv.read(timeout=20)
+    assert isinstance(reply, dict) and reply.get("id") == 1, reply
+    srv.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+
+
+def ask(srv: pair.McpServer, text: str) -> None:
+    srv.send({"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "interactive_feedback", "arguments": {"message": text}}})
+
+
+def wait_tasks(port: int, count: int, limit: float = 30.0):
+    end = time.monotonic() + limit
+    seen = None
+    while time.monotonic() < end:
+        seen = tasks(port)
+        if seen is not None and len(seen) >= count:
+            return seen
+        time.sleep(0.3)
+    return seen
+
+
+def scenario(kind: str, port: int, out: dict) -> None:
+    text = pair.base_config(REPO)
+    a = pair.McpServer(kind, work / f"{kind}-a", REPO, port, text)
+    b = pair.McpServer(kind, work / f"{kind}-b", REPO, port, text)
+    log: list[str] = []
+    try:
+        initialize(a)
+        initialize(b)
+        ask(a, "Q-from-A")
+        first = wait_tasks(port, 1)
+        log.append(f"after A asked: {first}")
+        ask(b, "Q-from-B")
+        both = wait_tasks(port, 2)
+        log.append(f"after B asked: {both}")
+        started = time.monotonic()
+        os.kill(a.proc.pid, signal.SIGKILL)
+        a.proc.wait(timeout=5)
+        log.append("A killed with SIGKILL")
+        last = None
+        while time.monotonic() - started < watch:
+            now = tasks(port)
+            if now != last:
+                log.append(f"t={time.monotonic() - started:5.1f}s tasks: {now}")
+                last = now
+            time.sleep(3)
+        health = http(port, "/api/health")
+        log.append(f"after {watch:.0f} s: health {health[0]}, tasks {tasks(port)}")
+        # What does the user see? The active task is in the page. Answer it, as the user would, and watch B take over.
+        current = tasks(port) or []
+        active = [t for t in current if t[1] == "active"]
+        if active:
+            full = json.loads(http(port, "/api/tasks")[1])["tasks"]
+            tid = next(t["task_id"] for t in full if t.get("status") == "active")
+            req = urllib.request.Request(f"http://127.0.0.1:{port}/api/tasks/{tid}/submit", data=b"feedback_text=late+answer", method="POST", headers={"Content-Type": "application/x-www-form-urlencoded"})
+            try:
+                with urllib.request.urlopen(req, timeout=5) as r:
+                    log.append(f"answered the orphan task: HTTP {r.status}")
+            except Exception as exc:  # noqa: BLE001
+                log.append(f"answering the orphan task failed: {exc}")
+            time.sleep(2)
+            log.append(f"after the answer: tasks {tasks(port)}")
+    finally:
+        a.stop()
+        b.stop()
+    out[kind] = log
+
+
+results: dict[str, list[str]] = {}
+threads = [
+    threading.Thread(target=scenario, args=("rust", port_base, results)),
+    threading.Thread(target=scenario, args=("oracle", port_base + 4, results)),
+]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+for kind in ("rust", "oracle"):
+    print(f"== {kind}")
+    for line in results.get(kind, ["<no result>"]):
+        print("  ", line)

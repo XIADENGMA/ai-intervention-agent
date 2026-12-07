@@ -1,0 +1,21 @@
+# usage: table-check-r15.py <ABS worktree> <glob under docs/rust-rewrite/evidence/reviews>
+import importlib.util
+import pathlib
+import sys
+
+root = pathlib.Path(sys.argv[1])
+spec = importlib.util.spec_from_file_location(
+    "r908", root / "tests" / "test_markdown_renders_as_written_r908.py"
+)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+bad = 0
+for path in sorted((root / "docs/rust-rewrite/evidence/reviews").glob(sys.argv[2])):
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    problems = module.table_problems(text)
+    print(path.name, len(problems), "problem(s)")
+    for line, why in problems:
+        bad += 1
+        print("  line", line, why)
+print("total problems", bad)

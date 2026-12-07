@@ -1,0 +1,36 @@
+# Round 15: big input, slow input, many connections (areas that no reviewer read)
+# Made by own-r15-robust.py.txt, both programs side by side. Three observations: the Rust server refuses a body over the cap
+# at once (A1: 413 after 287 bytes, the oracle reads 101 MiB first); a half-open header is not closed by either program
+# within 40 s (B2); with a limit of 40 open files the Rust server logs `Too many open files` and the oracle does not, and
+# both recover (C1).
+
+# Round 15 own probes: big input, slow input, many connections
+# date 2026-12-07 02:50:23 +0800, work /private/tmp/review-out/own15/run1
+
+## Upload size (POST /api/submit, multipart with one file part image_0)
+probe | program | reply | sent bytes | seconds | note | health after | rss KiB before->after | open files before->after
+A1 101 MiB file (over the cap) | rust | HTTP/1.1 413 Payload Too Large {"error":"payload_too_large","message":"Request is larger than the server accepts (limit:  | 287 | 0.0 | [send ConnectionResetError after 287 bytes][read ConnectionResetError] | 200 | 15232->15280 | 13->13
+A1 101 MiB file (over the cap) | oracle | HTTP/1.1 413 REQUEST ENTITY TOO LARGE {"error":"payload_too_large","message":"Request is larger than the server accepts (limit:  | 105906489 | 30.0 | [read timeout] | 200 | 53248->68816 | 11->11
+A2 60 MiB file (under the cap, not an image) | rust | HTTP/1.1 200 OK {"clear_content":true,"message":"Reply sent","persistent":true,"status":"success"}  | 62914873 | 0.03 |  | 200 | 15296->31408 | 13->13
+A2 60 MiB file (under the cap, not an image) | oracle | HTTP/1.1 200 OK {"clear_content":true,"message":"Reply sent","persistent":true,"status":"success"}  | 62914873 | 0.12 |  | 200 | 68816->80416 | 11->11
+A3 Content-Length 100 GB, 2 bytes sent | rust | HTTP/1.1 413 Payload Too Large {"error":"payload_too_large","message":"Request is larger than the server accepts (limit:  | 2 | 0.0 |  | 200 |  |
+A3 Content-Length 100 GB, 2 bytes sent | oracle | HTTP/1.1 413 REQUEST ENTITY TOO LARGE {"error":"payload_too_large","message":"Request is larger than the server accepts (limit:  | 2 | 0.01 |  | 200 |  |
+A4 chunked 101 MiB JSON to /api/update-language | rust | HTTP/1.1 400 Bad Request {"error":"invalid_json","message":"Request body must be valid JSON, sent with Content-Type | 105906176 | 0.02 |  | 200 | 31456->138384 |
+A4 chunked 101 MiB JSON to /api/update-language | oracle | HTTP/1.1 400 BAD REQUEST {"error":"invalid_json","message":"Request body must be valid JSON, sent with Content-Type | 105906176 | 0.09 |  | 200 | 80432->393984 |
+A5 JSON 2 MiB to /api/update-language | rust | HTTP/1.1 400 Bad Request {"error":"invalid_json","message":"Request body must be valid JSON, sent with Content-Type | 2097168 | 0.0 |  | 200 |  |
+A5 JSON 2 MiB to /api/update-language | oracle | HTTP/1.1 400 BAD REQUEST {"error":"invalid_json","message":"Request body must be valid JSON, sent with Content-Type | 2097168 | 0.01 |  | 200 |  |
+
+## Connections held open
+probe | program | result
+B1 300 idle connections | rust | 300 opened; health while open 200; open files 13->313->13 after close; health after 200
+B1 300 idle connections | oracle | 300 opened; health while open 200; open files 11->311->11 after close; health after 200
+B2 20 connections with half a header, watched 40 s | rust | closed by the server: 0 of 20 (at [] s); health after 200; still open at the end 20
+B2 20 connections with half a header, watched 40 s | oracle | closed by the server: 0 of 20 (at [] s); health after 429; still open at the end 20
+
+## File descriptor limit (the server starts with a soft limit of 40 open files)
+probe | program | result
+C1 120 connections against a limit of 40 files | rust | opened 120; health while full: no answer; healthy after close: yes; process alive: True; 'Too many open files' in log: True
+C1 120 connections against a limit of 40 files | oracle | opened 120; health while full: no answer; healthy after close: yes; process alive: True; 'Too many open files' in log: False
+
+# done
+exit 0

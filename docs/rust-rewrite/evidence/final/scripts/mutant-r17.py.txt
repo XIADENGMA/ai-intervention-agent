@@ -1,0 +1,140 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15, the proof of the tests of the Bark fix, for the two mutations that matter (the address and the reason).
+
+usage: mutant-r17.py <plan: gap | final> <log file>
+
+The file bark.rs of the live tree is the only file that changes, and only for the length of a mutated run. It is written
+back from a copy of its bytes after each run, and the script checks the sha256 after each restore. Each run is
+`cargo test -p ai-intervention-agent --test gap_notify_bark_failure_log`.
+
+Two mutations of `SendFailure::from_reqwest`:
+  A  the address stays in the text:  `let error = error.without_url();`  ->  `let error = error;`
+  B  the reason is cut away:         `let mut source = error.source();`  ->  `let mut source = error.source().filter(|_| false);`
+     (the text keeps the kind, `error sending request`, and loses the chain: `client error (Connect): tcp connect error: ...`)
+
+Plan `gap` (run on the tests of commit a9967801): the question is whether those tests notice B.
+  1. the tree as it is: five tests pass;   2. mutation B: the answer, recorded as it is (the expected answer is that all five
+  pass, because the helper looked for `error sending request` only, which is the kind and not the reason);   3. the tree again.
+Plan `final` (run on the tests of the answer to the part 3 review):
+  1. the tree as it is: five tests pass;
+  2. mutation A: four fail (refused, timeout, withdrawal, engine) and one passes (the password in the user info, which the
+     provider moves into a header, so reqwest never names it);
+  3. mutation B: four fail (refused, password, timeout, engine: each looks for the words of the reason) and one passes (the
+     withdrawal test looks for the two lines and for the secrets, not for the words of a reason);
+  4. the tree as it is: five tests pass.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+PLAN = sys.argv[1]
+LOG = Path(sys.argv[2])
+assert PLAN in ("gap", "final"), PLAN
+ROOT = Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+FILE = ROOT / "crates/ai-intervention-agent/src/notify/providers/bark.rs"
+TOOLCHAIN = Path.home() / ".rustup/toolchains/1.100.1-aarch64-apple-darwin"
+ENV = {
+    **{k: v for k, v in os.environ.items() if k not in ("DYLD_FALLBACK_LIBRARY_PATH", "DYLD_LIBRARY_PATH")},
+    "PATH": f"{TOOLCHAIN}/bin:{os.environ['PATH']}",
+    "CARGO_TARGET_DIR": "/private/tmp/aiia-target-lead-1100",
+    "CARGO_TERM_COLOR": "never",
+    "NO_COLOR": "1",
+}
+COMMAND = ["cargo", "test", "-p", "ai-intervention-agent", "--test", "gap_notify_bark_failure_log"]
+REFUSED = "a_refused_push_does_not_log_the_secrets_of_the_address"
+TIMEOUT = "a_push_that_times_out_does_not_log_the_secrets_of_the_address"
+WITHDRAWAL = "a_failed_withdrawal_does_not_log_the_secrets_of_the_address"
+ENGINE = "the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring"
+PASSWORD = "a_password_in_the_user_info_does_not_reach_the_log"
+ALL = {REFUSED, TIMEOUT, WITHDRAWAL, ENGINE, PASSWORD}
+
+MUTATION_A = (b"        let error = error.without_url();\n", b"        let error = error;\n", "A: `let error = error.without_url();` -> `let error = error;`")
+MUTATION_B = (
+    b"        let mut source = error.source();\n",
+    b"        let mut source = error.source().filter(|_| false);\n",
+    "B: `let mut source = error.source();` -> `let mut source = error.source().filter(|_| false);`",
+)
+
+original = FILE.read_bytes()
+digest = hashlib.sha256(original).hexdigest()
+lines: list[str] = [f"plan {PLAN}", f"file {FILE.relative_to(ROOT)} sha256 {digest}"]
+
+
+def run(label: str) -> tuple[int, dict[str, str]]:
+    done = subprocess.run(COMMAND, cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=1200)
+    text = done.stdout + done.stderr
+    lines.append(f"\n== {label}: exit {done.returncode}")
+    keep = [line for line in text.splitlines() if line.startswith(("test ", "test result", "error", "warning", "failures:", "    "))]
+    lines.extend(line[:300] for line in keep[:80])
+    status = dict(re.findall(r"^test (\w+) \.\.\. (\w+)$", text, re.M))
+    return done.returncode, status
+
+
+def mutated_run(label: str, mutation: tuple[bytes, bytes, str]) -> tuple[int, dict[str, str]]:
+    old, new, text = mutation
+    assert original.count(old) == 1, f"the line of mutation {text} is not there exactly once"
+    try:
+        FILE.write_bytes(original.replace(old, new))
+        lines.append(f"\n-- bark.rs mutated, {text}")
+        result = run(label)
+    finally:
+        FILE.write_bytes(original)
+        back = hashlib.sha256(FILE.read_bytes()).hexdigest()
+        lines.append(f"-- bark.rs restored, sha256 {back} ({'same as before' if back == digest else 'DIFFERENT'})")
+        restored.append(back == digest)
+    return result
+
+
+restored: list[bool] = []
+checks: list[bool] = []
+
+
+def all_ok(status: dict[str, str], code: int) -> bool:
+    return code == 0 and set(status) == ALL and set(status.values()) == {"ok"}
+
+
+def split(status: dict[str, str]) -> tuple[set[str], set[str]]:
+    return {n for n, s in status.items() if s == "FAILED"}, {n for n, s in status.items() if s == "ok"}
+
+
+try:
+    code1, status1 = run("1 the tree as it is")
+    checks.append(all_ok(status1, code1))
+    lines.append(f"run 1: {len(status1)} tests, all ok: {checks[-1]}")
+    if PLAN == "gap":
+        code2, status2 = mutated_run("2 mutation B (the reason is cut away)", MUTATION_B)
+        failed2, passed2 = split(status2)
+        checks.append(all_ok(status2, code2))
+        lines.append(f"run 2: failed {sorted(failed2)}; passed {len(passed2)} of {len(status2)}; all five pass (the tests do not see mutation B): {checks[-1]}")
+        code3, status3 = run("3 the tree as it is again")
+        checks.append(all_ok(status3, code3))
+        lines.append(f"run 3: {len(status3)} tests, all ok: {checks[-1]}")
+    else:
+        code2, status2 = mutated_run("2 mutation A (the address stays in the text)", MUTATION_A)
+        failed2, passed2 = split(status2)
+        checks.append(code2 != 0 and failed2 == {REFUSED, TIMEOUT, WITHDRAWAL, ENGINE} and passed2 == {PASSWORD})
+        lines.append(f"run 2: failed {sorted(failed2)}; passed {sorted(passed2)}; as expected: {checks[-1]}")
+        code3, status3 = mutated_run("3 mutation B (the reason is cut away)", MUTATION_B)
+        failed3, passed3 = split(status3)
+        checks.append(code3 != 0 and failed3 == {REFUSED, PASSWORD, TIMEOUT, ENGINE} and passed3 == {WITHDRAWAL})
+        lines.append(f"run 3: failed {sorted(failed3)}; passed {sorted(passed3)}; as expected: {checks[-1]}")
+        code4, status4 = run("4 the tree as it is again")
+        checks.append(all_ok(status4, code4))
+        lines.append(f"run 4: {len(status4)} tests, all ok: {checks[-1]}")
+finally:
+    FILE.write_bytes(original)
+    final = hashlib.sha256(FILE.read_bytes()).hexdigest()
+    restored.append(final == digest)
+    lines.append(f"\n-- bark.rs at the end, sha256 {final} ({'same as before' if final == digest else 'DIFFERENT'})")
+
+verdict = "OK" if (all(checks) and all(restored)) else "WRONG"
+lines.append(f"\nverdict: {verdict} ({len(checks)} checks, {len(restored)} restores, all as expected: {all(checks)}, every restore exact: {all(restored)})")
+LOG.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print("\n".join(lines[-14:]))
+sys.exit(0 if verdict == "OK" else 1)

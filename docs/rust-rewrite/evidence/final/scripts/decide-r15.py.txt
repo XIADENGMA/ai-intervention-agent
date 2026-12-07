@@ -1,0 +1,201 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 15 (the pre-mortem, the Bark secret in the log, the reviews of the fix, the verification).
+
+usage: decide-r15.py <worktree> <facts json> rows
+       decide-r15.py <worktree> <facts json> final <pytest log> <log of the first run>
+
+`rows` appends the eight rows through tools/decide.sh and refuses to run twice (it looks for the first row). `final` appends the
+row of the whole Python test run, from the log that the run wrote and the log of the first run (which had one failure), and
+refuses to run twice too. Both write the line numbers of
+the rows to /private/tmp/k02/r15-rows.json for the script that edits the audit.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+F = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+MODE = sys.argv[3]
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+ROWS_JSON = Path("/private/tmp/k02/r15-rows.json")
+J = F["jobs"]
+R15, R16, R17 = F["round15"], F["round16"], F["round17"]
+T = F["smoke_totals"]
+TS = F["ts_probe"]
+
+
+def n(value: int) -> str:
+    return f"{value:,}"
+
+
+def append(row: tuple[str, str, str, str, str]) -> int:
+    subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True, cwd=ROOT)
+    return len(LOG.read_text(encoding="utf-8").splitlines())
+
+
+FIRST = "Round 15 review at commit 8e0c74c5 (GLM 5.3, Muse Wonder 1.0, DeepSeek V4.1 Flash and Gemini 3.1 Pro): a pre-mortem of the first Rust release"
+LAST = "The whole Python test run on the tree of the records of round 15"
+
+if MODE == "rows":
+    assert FIRST not in LOG.read_text(encoding="utf-8"), "the rows of round 15 are in the log already"
+    rows = [
+        (
+            "review",
+            FIRST,
+            "Rounds 1 to 14 compared the Rust program with the oracle or checked the records. None asked how a user fails in the first month after the release. "
+            "Under the delegation of the owner I took my recommended default and asked four reviewers to imagine that month, rank the likely causes and run the cheapest test for the top ones, "
+            "through nine lenses (install, the machine, the clients, the editor extension, many processes, secrets, long runs, a hostile neighbour, the docs). "
+            "Each ran isolated, read only, with no subagents, and started programs only with its own HOME. In the same round I replayed the quick start of README.md in a clean clone, twice, "
+            "and probed the cases that the reviewers named when a probe was cheap (a hard kill, an older Web UI, the classic initialize, big and slow input).",
+            "docs/rust-rewrite/evidence/reviews/round15-premortem-glm.md, round15-premortem-muse.md, round15-premortem-deepseek-partial.md; evidence/final/product-review15/README.md; "
+            "evidence/final/scripts/make-brief-r15.py.txt, pair.py.txt, detach.py.txt",
+            f"GLM finished in {J['premortem_glm']['seconds']} s (6 ranked causes, 6 refuted guesses; would not ship before two docs fixes) and Muse in {J['premortem_muse']['seconds']} s "
+            "(7 ranked causes, 6 refuted guesses; would not ship before one real client and a hard-kill run). "
+            f"DeepSeek stopped at the limit of 45 minutes (exit 4, {n(J['premortem_deepseek']['seconds'])} s), and its findings file (10 ranked causes) is its report. "
+            f"Gemini stopped at the limit (exit 4, {n(J['premortem_gemini']['seconds'])} s, {J['premortem_gemini']['model_calls']} model calls, {J['premortem_gemini']['tool_lines']} tool calls) and wrote nothing. "
+            "I did not retry it and did not give its part to another model. One product defect (DeepSeek P1, the next row), several gaps in the install docs, no other product change. "
+            "Reviewed by GLM 5.3 (Z.ai), Muse Wonder 1.0 (Meta) and DeepSeek V4.1 Flash (DeepSeek, partial).",
+        ),
+        (
+            "finding",
+            "A failed Bark push wrote the address of the Bark server, with the device key and a token in it, into the log file, the standard error of the Web UI and the recent-logs route",
+            "SendFailure::from_reqwest built the text from the Display of the reqwest error, and reqwest appends ` for url (...)` after the kind of the failure. "
+            "The address of a Bark server holds the device key in the path or a token in the query. sanitize_error_text is a port of the Python function and has no pattern for a key of 22 letters in a path. "
+            "The oracle never writes the address, because httpx does not put the URL in the text of its errors. "
+            "DeepSeek P1 raised it, and I reproduced it with the release binary: three failing addresses, two secrets each. "
+            "A matrix of 2 log levels x 4 scenarios x 2 programs found 16 secrets that only the Rust program wrote (the scenarios refused and cut, in the ring and in the files).",
+            "evidence/final/product-review15/bark-key-before.txt, bark-key-matrix-before.txt; evidence/final/scripts/own-r15-bark-key.py.txt, own-r15-bark-key2.py.txt",
+            "True, and the only defect of the product that round 15 found. The product source had not changed since round 8, so this is the first change after the final verification.",
+        ),
+        (
+            "fix",
+            "Keep the address out of the failure text with `error.without_url()`, in three commits, each after a review: af988028 (a string replace), a9967801 (without_url) and 4efde898 (the tests look for the words of the reason)",
+            "The first form cut ` for url (...)` out of the string. GLM T5 saw that it depends on the wording of reqwest 0.13.x. "
+            "`without_url` clears the stored address and keeps the kind and the source chain, so may_have_reached, the retry of a refused connection and the reason in the text do not change "
+            "(GLM and Muse read this against reqwest 0.13.5). Five tests in gap_notify_bark_failure_log.rs: three forms of the address on a refused port, a password in the user info, a timeout "
+            "(a reply after 2.5 s against a wait of 1 s), a failed withdrawal, and a run of the push and the withdrawal through the log engine of the Web UI (layer, sanitizer, ring and writer). "
+            "The password test is green without the fix on purpose: the provider moves the user info into a header, and the test records that second line of defence. "
+            "Part 3 found that a mutation that cuts the reason away left all five tests green, so the helper now looks for the words `tcp connect error` and `operation timed out`.",
+            "crates/ai-intervention-agent/src/notify/providers/bark.rs; crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs; "
+            "evidence/final/product-review15/bark-log-tests.txt, bark-mutation-proof.txt, bark-withdrawal-without-retract.txt, checks-b-and-b2.txt, notify-tests.txt; "
+            "evidence/final/scripts/mutant-r16.py.txt, mutant-r17.py.txt",
+            "Fixed. First form: red before the fix, red with the fix switched off, green with it. Final form: mutation A (the address stays) fails four tests, mutation B (the reason is cut) fails four, "
+            "the password test and the withdrawal test stay green where they should, and every restore is exact by sha256. The same mutation B on the tests of a9967801 leaves all five green, which is the gap that Muse F1 named. "
+            f"clippy with -D warnings is clean; the 35 notify targets pass ({F['checks17']['notify']['passed']} tests); the 70 docs test files pass ({F['checks17']['docs_tests'].split(',')[0]}). The 16 secrets became 0.",
+        ),
+        (
+            "finding",
+            "The replay of the quick start and the pre-mortem found gaps in the install docs; the reviews of the fix found three more",
+            "(1) The README quick start said to build from source, and docs/release-checklist.md had no step that changes it (GLM C1). "
+            "(2) The quick start named the toolchain before it cloned the repository, so rustup installed stable and not the pinned 1.100.1 (my replay; rustup-order-experiment.txt). "
+            "(3) cargo xtask build-ui stops when a Homebrew rust comes first on PATH, and the usual fix meets rust-lang/rust#164063 (rust-objcopy cannot find libLLVM.dylib): "
+            "section 26 of docs/troubleshooting.md, both languages, with a fix block that I ran in a replica of the broken PATH. "
+            "(4) docs/release-recovery.md said that a platform without a wheel gets an error. It gets the Python release 1.9.2 (GLM C2, DeepSeek P2). "
+            "(5) That fallback needs Python 3.11 or newer, because 1.9.2 asks for it: an older Python gets an error from both tools (GLM T3, Muse R15-2). "
+            "(6) Section 26 said that the build starts rustc by name, and it reads RUSTC first (Muse R15-4). "
+            "(7) The sentence quoted the words of pip for uv too. uv says `No solution found when resolving dependencies` (GLM R15-2a).",
+            "README.md, README.zh-CN.md, docs/troubleshooting.md, docs/troubleshooting.zh-CN.md, docs/release-checklist.md, docs/release-recovery.md, docs/release-recovery.zh-CN.md; "
+            "evidence/final/product-review15/readme-replay.txt, rustup-order-experiment.txt, objcopy-strip-tiny.txt, wheel-fallback.txt, wheel-fallback-python.txt, wheel-fallback-uv-error.txt",
+            "All true; fixed in af988028, a9967801 and 4efde898. No product change comes from them: `strip = true` stays.",
+        ),
+        (
+            "decision",
+            "Owner decisions under the delegation for round 15: keep the fallback to 1.9.2 and document it, leave binaryen at 133 in CI, leave the Firefox bench alone, no rerun of the Linux and Windows runs",
+            "Under the delegation of the owner I took my recommended default for each open choice. "
+            "(1) A platform with no wheel falls back to the Python release 1.9.2 when Python is 3.11 or newer. The alternatives are an sdist that only raises an error, so that such a platform fails loudly, "
+            "or musl and Windows ARM64 wheels. I kept the behavior and wrote it down: an sdist would make pip try a build that cannot work, and more wheels are a change of the release matrix that nobody has run. "
+            "The audit asks the owner (item 14). "
+            "(2) The workflows pin binaryen 133 and this Mac now has 134. I left CI at 133 (it is pinned with a sha256) and recorded the difference of the page: 1,291,202 bytes of app_bg.wasm against 1,291,658 (item 15). "
+            "(3) The first Firefox run failed D-30 once, and the second rerun counted one console error. Both are the paste prompt of Firefox. The allowance of tools/browser/s5_composer.mjs lacks the text of Firefox. "
+            "I did not edit the bench, which is frozen since 5402a2f0; the edit and its cost are a known limit in the audit. "
+            "(4) GLM T2 (the explicit retract is a no-op) was wrong: I had accepted it without a run, and the run refuted it. GLM T4 (no changelog bullet) got an answer and no change, because the leak was never in a release. "
+            "No DNS or TLS test, because without_url is the same for every kind of error. "
+            "(5) The Linux container runs and the Windows target runs of the final verification were not repeated: OrbStack was off and I did not start it, and the change has no platform code. "
+            "(6) The desktop notification was never shown on a real screen (GLM C5, Muse C5, DeepSeek P7); the audit lists it as item 16, with a check that the owner can run on a Mac. "
+            "Gemini and DeepSeek were not retried.",
+            "evidence/final/product-review15/README.md; docs/rust-rewrite/audit.md (the section of decisions for the owner, items 14 to 16, and the known limits)",
+            "Taken. The owner can overrule any of them. Item (1) is in the audit as an owner decision with its options.",
+        ),
+        (
+            "final verification",
+            "Mac verification of rounds 15, 16 and 17 after the change of bark.rs: af988028, a9967801 and 4efde898",
+            "bark.rs is the first product source that changed after the final verification of round 8. Each round ran the round script: state, main untouched, no Python files, fmt, clippy, release build, page size gate, "
+            "tests, contract, MCP, e2e, Python SDK client, the matrix of the Bark address, the macOS arm64 wheel, cutover evidence, CI tools, pytest, hooks, audit links and the scan for warning and error lines. "
+            "Round 17 was partial: it differs from round 16 in one test file and three docs lines (stage Q00c lists the four files and shows 0 product files).",
+            "evidence/final/round15/, round16/, round17/; evidence/final/scripts/final-rerun15.sh.txt, final-rerun16.sh.txt, final-rerun17.sh.txt",
+            f"Round 15: {len(R15['stages'])} stages, round 16: {len(R16['stages'])} stages, round 17: {len(R17['stages'])} stages, all exit 0. "
+            f"Rust tests {n(R15['rust_tests']['passed'])}, {n(R16['rust_tests']['passed'])} and {n(R17['rust_tests']['passed'])} passed, 0 failed; contract 284/284, MCP 122/122, e2e 13/13 (rounds 15 and 16); "
+            f"pytest {n(R16['pytest']['passed'])} passed, {R16['pytest']['skipped']} skipped, {n(R16['pytest']['subtests'])} subtests; hooks {R16['pre_commit_passed']} passed; no warning or error line in any log; "
+            "the Rust diff against round 8 is 2 files; tools unchanged since 5402a2f0. The Linux and Windows runs were not repeated.",
+        ),
+        (
+            "verify",
+            "Browser smoke on the page that this Mac builds now (binaryen 134), and a client of the TypeScript SDK against both programs",
+            "Homebrew moved binaryen from 133 to 134 after round 9, so the page has a new app_bg.wasm (1,291,202 bytes; the input of wasm-opt is unchanged). No browser round had seen it, "
+            "so I ran seven scripts (s1_foundation, s1b_server, s2_live, s4_submit, s5_composer, s10_theme, s11_story) in three engines. "
+            "Muse named a client with a fixed timeout as the first thing to try, and no test started one: the probe of the TypeScript SDK sets a fixed timeout with and without progress, cancels, "
+            "and runs three calls at once, against the Rust binary and the oracle, with one script.",
+            "evidence/final/product-review15/browser-smoke/, ts-sdk-probe/; evidence/final/scripts/browser-r15.sh.txt, browser-r15-rerun.sh.txt, r17-ts-run.sh.txt, own-r17-ts-client.mjs.txt",
+            f"Chromium {n(T['chromium']['passed'])} of {n(T['chromium']['total'])}, WebKit {n(T['webkit']['passed'])} of {n(T['webkit']['total'])}, Firefox {T['firefox']['passed']} of {T['firefox']['total']}. "
+            "The red check is D-30 of s5_composer in Firefox: the paste prompt of the engine (one prompt for the whole browser) was still open when the other page read, and I did not record why. Two reruns of the script passed 380 of 380, and the second counted one console error: the refusal text of Firefox, "
+            "which the allowance of the script does not name. "
+            f"TypeScript SDK probe: {TS['rust_summary'][0]} checks and {TS['rust_summary'][1]} failures for each program, identical outputs. "
+            "Not covered: a client product, the other 10 scripts and the K matrix on this page, a page that CI builds.",
+        ),
+        (
+            "review",
+            "Round 15 parts 2 and 3: GLM 5.3 and Muse Wonder 1.0 read the fix (af988028) and the answer to it (a9967801)",
+            "The fix is the first change of product source since round 8, and Claude wrote it, so another vendor had to read it. Part 2 asked five questions about af988028 "
+            "(completeness, edge cases of the fix, the tests, the docs, anything else). Part 3 asked the same about a9967801, and asked whether each of the seven answers to part 2 closes its problem. "
+            "Read only, isolated, no subagents.",
+            "evidence/reviews/round15-fix-glm.md, round15-fix-muse.md, round15-fix2-glm.md, round15-fix2-muse.md; evidence/final/scripts/make-brief-r15fix.py.txt, make-brief-r15fix2.py.txt",
+            f"All four jobs finished (GLM {J['fix_glm']['seconds']} s and {n(J['part3_glm']['seconds'])} s, Muse {J['fix_muse']['seconds']} s and {J['part3_muse']['seconds']} s). "
+            "Part 2: 9 findings, 7 problems (GLM T1 to T5, all P3; Muse R15-1 and R15-2 P2, R15-3 and R15-4 P3). Five were fixed (T5, T1 and R15-1, R15-3 in part, T3 and R15-2, R15-4), "
+            "one got an answer and no change (T4), and one was wrong (T2, refuted by a run). Both would sign off (Muse on the condition that R15-2 is corrected or accepted). "
+            "Part 3: 6 findings, 5 problems, all P3 and true; four were fixed in 4efde898 and one was kept as a canary (T5a). Both would sign off (GLM with no condition; Muse on the condition that F1 and F2 are corrected or accepted, and no change of product code). "
+            "The commit 4efde898 and the records of round 15 have not been read by another vendor. Reviewed by GLM 5.3 (Z.ai) and Muse Wonder 1.0 (Meta).",
+        ),
+    ]
+    numbers: dict[str, int] = {}
+    keys = ["premortem", "finding_bark", "fix_bark", "finding_docs", "owner", "verification", "smoke_ts", "review_fix"]
+    for key, row in zip(keys, rows, strict=True):
+        numbers[key] = append(row)
+    ROWS_JSON.write_text(json.dumps(numbers, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(numbers))
+elif MODE == "final":
+    assert LAST not in LOG.read_text(encoding="utf-8"), "the final row of round 15 is in the log already"
+    pytest_log = Path(sys.argv[4]).read_text(encoding="utf-8")
+    first_log = Path(sys.argv[5]).read_text(encoding="utf-8")
+    result = re.search(r"^(\d+) passed, (\d+) skipped, (\d+) subtests passed in ([\d.]+)s", pytest_log, re.M)
+    assert result, "no pytest summary line in the log"
+    passed, skipped, subtests, seconds = result.groups()
+    first = re.search(r"^(\d+) failed, (\d+) passed, (\d+) skipped, (\d+) subtests passed in ([\d.]+)s", first_log, re.M)
+    assert first, "no pytest summary line with a failure in the first log"
+    first_failed, first_passed, first_skipped, first_subtests, _first_seconds = first.groups()
+    assert first_failed == "1" and first_skipped == skipped and first_subtests == subtests, first.groups()
+    assert int(first_passed) + 1 == int(passed), (first_passed, passed)
+    assert "test_no_table_is_unrecognised_or_cut_short" in first_log and "round15-premortem-muse.md" in first_log
+    lines_with_the_words = len(re.findall(r"^.*(?:warning|error).*$", pytest_log, re.I | re.M))
+    row = (
+        "test",
+        LAST,
+        "The run is the whole suite with the files of the records staged: every file of the commit in place (the evidence of rounds 15 to 17, the reports, the scripts, the audit, the log of decisions). "
+        "The collection has 8 ids more than in the rounds 15 to 17: the heading outline test runs once for each Markdown file, and the commit adds 8 (the README of the folder product-review15 and the 7 reports). "
+        "No test file changes.",
+        "evidence/final/product-review15/pytest-whole-r15.txt; evidence/final/product-review15/superseded/pytest-whole-r15-first-run.txt; "
+        "evidence/final/scripts/pytest-r15-whole.sh.txt; evidence/final/scripts/table-check-r15.py.txt",
+        f"First run: {first_failed} failed, {first_passed} passed, {first_skipped} skipped. The table test of this repository found that the delimiter row of the table of ranked causes in round15-premortem-muse.md "
+        "has 10 cells for a header of 9, so a renderer does not show a table. I made the row 9 cells wide (the README of the reviews says so) and kept the first log in superseded/. "
+        f"Second run: {passed} passed, {skipped} skipped, {subtests} subtests passed in {seconds} s; {lines_with_the_words} lines with the word warning or error in the log.",
+    )
+    numbers = json.loads(ROWS_JSON.read_text(encoding="utf-8"))
+    numbers["pytest"] = append(row)
+    ROWS_JSON.write_text(json.dumps(numbers, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(numbers))
+else:
+    raise SystemExit("mode: rows or final")

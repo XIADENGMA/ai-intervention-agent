@@ -1,0 +1,75 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15, second pass: the edits that need the result of the whole Python run on the tree of the records.
+
+usage: records-r15-edit2.py <worktree>
+
+Edits docs/rust-rewrite/audit.md (the final paragraph, the range of decision rows and the exceptions of round 15) and
+docs/rust-rewrite/evidence/final/README.md (the list of kept scripts). Each edit replaces one anchor that must occur exactly once,
+and the script refuses to run when its first new text is in the audit already. The first pass is audit-round15-edit.py.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+FINAL_README = ROOT / "docs/rust-rewrite/evidence/final/README.md"
+
+audit = AUDIT.read_text(encoding="utf-8")
+final_readme = FINAL_README.read_text(encoding="utf-8")
+assert "记录提交上的整套 pytest 另跑了两次" not in audit, "the second pass ran already"
+
+
+def replace_once(text: str, old: str, new: str, label: str) -> str:
+    count = text.count(old)
+    assert count == 1, f"{label}: the anchor occurs {count} times"
+    return text.replace(old, new)
+
+
+audit = replace_once(
+    audit,
+    "`Q21` 的扫描没有在任何日志里找到 warning 或 error 行。Linux 容器与 Windows 目标没有重跑",
+    "`Q21` 的扫描没有在任何日志里找到 warning 或 error 行。记录提交上的整套 pytest 另跑了两次（决定行 `decisions.tsv:242`）："
+    "第一次 6,439 个里有 1 个失败（Muse 事前复盘副本里那张表的分隔行有 10 格而表头 9 格，仓库的表格测试认不出这张表），"
+    "改成 9 格后第二次 6,436 通过、3 跳过、1,342 个子测试，日志里没有 warning 或 error 行"
+    "（`evidence/final/product-review15/pytest-whole-r15.txt`）；收集的测试比前三轮多 8 个，"
+    "因为标题层级测试对每个 Markdown 文件跑一次，而这个提交加了 8 个。Linux 容器与 Windows 目标没有重跑",
+    "final paragraph",
+)
+audit = replace_once(
+    audit,
+    "决定行 `decisions.tsv:234` 到 `decisions.tsv:241`。",
+    "决定行 `decisions.tsv:234` 到 `decisions.tsv:242`。",
+    "range of decision rows",
+)
+audit = replace_once(
+    audit,
+    "`echo =====` 在 zsh 里又报了一次错，输出没有受影响。",
+    "`echo =====` 在 zsh 里又报了一次错，输出没有受影响；整套运行之后读脚本的那条命令里又来了一次，同样无害。"
+    "记录提交上的第一次整套 pytest 有 1 个失败：Muse 事前复盘副本里的表格，分隔行 10 格而表头 9 格，"
+    "仓库的表格测试（`tests/test_markdown_renders_as_written_r908.py`）认不出这张表。"
+    "我把分隔行改成 9 格（词没变，说明写在 `docs/rust-rewrite/evidence/reviews/README.md`）；"
+    "那次运行的日志留在 `evidence/final/product-review15/superseded/pytest-whole-r15-first-run.txt`；修好之后的第二次整套运行没有失败。",
+    "exceptions of round 15",
+)
+
+final_readme = replace_once(
+    final_readme,
+    "`r17-ts-run.sh.txt` and `own-r17-ts-client.mjs.txt` (the client of the TypeScript SDK), and `r15-facts.py.txt`",
+    "`r17-ts-run.sh.txt` and `own-r17-ts-client.mjs.txt` (the client of the TypeScript SDK), `pytest-r15-whole.sh.txt` and "
+    "`table-check-r15.py.txt` (the whole Python run on the tree of the records, and the table test of the repository run on the copies "
+    "of the reports), and `r15-facts.py.txt`",
+    "list of kept scripts, first anchor",
+)
+final_readme = replace_once(
+    final_readme,
+    "`decide-r15.py.txt` and `audit-round15-edit.py.txt` (the scripts that wrote the records)",
+    "`decide-r15.py.txt`, `audit-round15-edit.py.txt` and `records-r15-edit2.py.txt` (the scripts that wrote the records)",
+    "list of kept scripts, second anchor",
+)
+
+AUDIT.write_text(audit, encoding="utf-8")
+FINAL_README.write_text(final_readme, encoding="utf-8")
+print("edited", AUDIT, "and", FINAL_README)

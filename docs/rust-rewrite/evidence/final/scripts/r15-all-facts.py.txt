@@ -1,0 +1,218 @@
+# original first line: #!/usr/bin/env python3
+"""Collect every number that the records of rounds 15 and 16 quote, from the logs, into one JSON file.
+
+usage: r15-all-facts.py <output json>
+
+Sources (all outputs of earlier steps, none typed in by hand):
+  /private/tmp/final-r15            the Mac round on af988028 (the first form of the fix)
+  /private/tmp/final-r16            the Mac round on a9967801 (the final form)
+  /private/tmp/browser-r15          the browser smoke on the page of this Mac (wasm-opt 134)
+  /private/tmp/browser-r15-rerun    the two reruns of s5_composer in Firefox
+  /private/tmp/r16-checks           the checks before commit B (the five tests, the mutation proof, clippy, the notify tests)
+  /tmp/mr-job.*                     the reviewer jobs (the folders are named in the table below)
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+out = Path(sys.argv[1])
+facts: dict[str, object] = {}
+
+
+def run_facts(folder: str) -> dict:
+    text = subprocess.check_output([sys.executable, "-B", "/private/tmp/k02/r15-facts.py", folder], text=True)
+    return json.loads(text)
+
+
+facts["round15"] = run_facts("/private/tmp/final-r15")
+if Path("/private/tmp/final-r16/summary.txt").exists() and "all stages ended" in Path("/private/tmp/final-r16/summary.txt").read_text():
+    facts["round16"] = run_facts("/private/tmp/final-r16")
+
+
+def partial_facts(folder: str) -> dict:
+    """The partial round 17: the stages that a test file and three docs lines can change."""
+    root = Path(folder)
+    read = lambda name: (root / name).read_text(encoding="utf-8", errors="replace")  # noqa: E731
+    summary = read("summary.txt")
+    exits = re.findall(r"== (\S+) \d\d:\d\d:\d\d\n\s+exit (\d+) after (\d+) s", summary)
+    out: dict = {
+        "stages": {name: {"exit": int(code), "seconds": int(seconds)} for name, code, seconds in exits},
+        "stages_bad": [name for name, code, _ in exits if code != "0"],
+        "all_ended": "all stages ended" in summary,
+        "commit": read("Q00-state.txt").splitlines()[0].strip(),
+    }
+    same = read("Q00c-same-product-as-round16.txt")
+    out["product_files_changed_since_round16"] = int(re.search(r"^files: (\d+)", same, re.M).group(1))
+    out["files_changed_since_round16"] = [line.strip() for line in same.split("--- all files changed since a9967801:")[1].splitlines() if line.strip()]
+    results = re.findall(r"^test result: (\w+)\. (\d+) passed; (\d+) failed; (\d+) ignored", read("Q06-test.txt"), re.M)
+    out["rust_tests"] = {
+        "targets": len(results),
+        "passed": sum(int(r[1]) for r in results),
+        "failed": sum(int(r[2]) for r in results),
+        "ignored": sum(int(r[3]) for r in results),
+        "all_ok": all(r[0] == "ok" for r in results),
+    }
+    pytest = re.search(r"^(\d+) passed, (\d+) skipped, (\d+) subtests passed in ([\d.]+)s", read("Q16-pytest.txt"), re.M)
+    out["pytest"] = {"passed": int(pytest.group(1)), "skipped": int(pytest.group(2)), "subtests": int(pytest.group(3)), "seconds": float(pytest.group(4))}
+    out["pre_commit_passed"] = len(re.findall(r"\.Passed$", read("Q17-pre-commit.txt"), re.M))
+    out["pre_commit_failed"] = len(re.findall(r"\.Failed$", read("Q17-pre-commit.txt"), re.M))
+    links = re.search(r"checked (\d+) distinct backtick tokens; (\d+) problems", read("Q20-audit-links.txt"))
+    out["audit_links"] = {"tokens": int(links.group(1)), "problems": int(links.group(2))}
+    out["warning_scan_clean"] = "matches: 1" in read("Q21-warning-scan.txt")
+    out["page_hashes"] = re.findall(r"^([0-9a-f]{64})\s+crates/ai-intervention-agent/assets/wasm/(\S+)", read("Q05d-page-hashes.txt"), re.M)
+    return out
+
+
+if Path("/private/tmp/final-r17/summary.txt").exists() and "all stages ended" in Path("/private/tmp/final-r17/summary.txt").read_text():
+    facts["round17"] = partial_facts("/private/tmp/final-r17")
+
+
+def smoke(path: Path) -> list[dict]:
+    rows = []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    index = 0
+    while index < len(lines):
+        match = re.match(r"^(s\w+) (chromium|webkit|firefox) (\d+)/(\d+)$", lines[index])
+        if match:
+            row = {"script": match.group(1), "engine": match.group(2), "passed": int(match.group(3)), "total": int(match.group(4)), "console": "", "failed": []}
+            index += 1
+            while index < len(lines) and not re.match(r"^s\w+ (chromium|webkit|firefox) ", lines[index]):
+                if "K-02 Rust-page console" in lines[index]:
+                    row["console"] = lines[index].strip()
+                elif "FAIL" in lines[index]:
+                    row["failed"].append(lines[index].strip())
+                index += 1
+            rows.append(row)
+        else:
+            index += 1
+    return rows
+
+
+smoke_dir = Path("/private/tmp/browser-r15")
+facts["smoke"] = {engine: smoke(smoke_dir / f"{engine}-summary.txt") for engine in ("chromium", "webkit", "firefox")}
+facts["smoke_progress"] = (smoke_dir / "progress.txt").read_text().splitlines()
+facts["smoke_header"] = (smoke_dir / "header.txt").read_text().splitlines()
+rerun_dir = Path("/private/tmp/browser-r15-rerun")
+facts["smoke_rerun"] = {f"run{n}": smoke(rerun_dir / f"firefox-s5-run{n}.txt") for n in (1, 2) if (rerun_dir / f"firefox-s5-run{n}.txt").exists()}
+facts["smoke_rerun_progress"] = (rerun_dir / "progress.txt").read_text().splitlines()
+facts["smoke_totals"] = {
+    engine: {"scripts": len(rows), "passed": sum(row["passed"] for row in rows), "total": sum(row["total"] for row in rows)}
+    for engine, rows in facts["smoke"].items()
+}
+
+checks = Path("/private/tmp/r16-checks")
+mutant = (checks / "mutant-r16.log").read_text(encoding="utf-8")
+facts["checks"] = {
+    "tests": re.findall(r"^test (\w+) \.\.\. (\w+)$", (checks / "t1-bark-tests.log").read_text(), re.M),
+    "tests_result": re.search(r"^test result: .*$", (checks / "t1-bark-tests.log").read_text(), re.M).group(0),
+    "mutant_verdict": re.search(r"^verdict: .*$", mutant, re.M).group(0),
+    "mutant_runs": re.findall(r"^run \d: .*$", mutant, re.M),
+    "notify": dict(
+        zip(
+            ("passed", "failed", "ignored", "targets"),
+            (lambda rows: (sum(int(r[1]) for r in rows), sum(int(r[2]) for r in rows), sum(int(r[3]) for r in rows), len(rows)))(
+                re.findall(r"^test result: (\w+)\. (\d+) passed; (\d+) failed; (\d+) ignored", (checks / "t4-notify-tests.log").read_text(), re.M)
+            ),
+        )
+    ),
+    "clippy_exit": (checks / "progress.txt").read_text(),
+}
+for name in ("t3-clippy",):
+    facts["checks"][name + "_lines"] = len((checks / f"{name}.log").read_text().splitlines())
+
+
+def job(folder: str) -> dict:
+    root = Path(folder)
+    if not (root / "exit.txt").exists():
+        return {"folder": folder, "exit": None}
+    start = (root / "brief.md").stat().st_mtime
+    end = (root / "exit.txt").stat().st_mtime
+    log = (root / "log.txt").read_text(encoding="utf-8", errors="replace")
+    first = log.splitlines()[:1]
+    done = re.search(r"\[model-relay\] done: (finished|cancelled) in (\d+)s(?:, (\d+) tokens)?", log)
+    calls = re.search(r"(\d+) model calls", log)
+    tools = len(re.findall(r"^\[model-relay\] tool: ", log, re.M))
+    return {
+        "folder": folder,
+        "exit": int((root / "exit.txt").read_text().strip()),
+        "seconds": int(done.group(2)) if done else round(end - start),
+        "seconds_by_files": round(end - start),
+        "how": done.group(1) if done else "",
+        "tokens": int(done.group(3)) if done and done.group(3) else None,
+        "model_calls": int(calls.group(1)) if calls else None,
+        "tool_lines": tools,
+        "started": first[0] if first else "",
+    }
+
+
+facts["jobs"] = {
+    "premortem_glm": job("/tmp/mr-job.Xgw2Wd"),
+    "premortem_muse": job("/tmp/mr-job.730Y5i"),
+    "premortem_deepseek": job("/tmp/mr-job.cAjKXR"),
+    "premortem_gemini": job("/tmp/mr-job.3k7G2n"),
+    "fix_glm": job("/tmp/mr-job.5MDPKb"),
+    "fix_muse": job("/tmp/mr-job.DKbAJo"),
+    "part3_glm": job("/tmp/mr-job.PdZvke"),
+    "part3_muse": job("/tmp/mr-job.UQUj8S"),
+}
+# The Firefox reruns: what the real-clipboard section of D-30 did in each run (the paste prompt of Firefox).
+notes: dict[str, object] = {}
+for n in (1, 2):
+    log = rerun_dir / f"work-{n}" / "firefox" / "s5_composer.log"
+    if log.exists():
+        text = log.read_text(encoding="utf-8", errors="replace")
+        hint = re.search(r"D-30 pass  a click on the insert button with the browser's own clipboard \(no permission\): the same dialog  \((\S+)\)", text)
+        refused = re.findall(r"^K-02 not allowed x(\d+): (.*)$", text, re.M)
+        notes[f"run{n}"] = {"hint": hint.group(1) if hint else None, "k02_not_allowed": refused}
+first_log = smoke_dir / "work-firefox" / "firefox" / "s5_composer.log"
+if first_log.exists():
+    text = first_log.read_text(encoding="utf-8", errors="replace")
+    fail = re.search(r"D-30 FAIL  a click on the insert button with the browser's own clipboard \(no permission\): the same dialog", text)
+    notes["first_run_d30_failed"] = bool(fail)
+facts["smoke_clipboard_notes"] = notes
+
+# The checks of commit B2 (r17-checks): five tests, two mutation proofs, clippy, notify tests, docs tests.
+r17c = Path("/private/tmp/r17-checks")
+if (r17c / "main" / "t1-bark-tests.log").exists():
+    t1 = (r17c / "main" / "t1-bark-tests.log").read_text(encoding="utf-8", errors="replace")
+    facts["checks17"] = {
+        "tests": re.findall(r"^test (\w+) \.\.\. (\w+)$", t1, re.M),
+        "tests_result": re.search(r"^test result: .*$", t1, re.M).group(0),
+        "gap_verdict": re.search(r"^verdict: .*$", (r17c / "mutant-gap-on-a9967801.log").read_text(encoding="utf-8"), re.M).group(0),
+        "gap_runs": re.findall(r"^run \d: .*$", (r17c / "mutant-gap-on-a9967801.log").read_text(encoding="utf-8"), re.M),
+        "final_verdict": re.search(r"^verdict: .*$", (r17c / "mutant-final-on-b2.log").read_text(encoding="utf-8"), re.M).group(0),
+        "final_runs": re.findall(r"^run \d: .*$", (r17c / "mutant-final-on-b2.log").read_text(encoding="utf-8"), re.M),
+        "notify": dict(
+            zip(
+                ("passed", "failed", "ignored", "targets"),
+                (lambda rows: (sum(int(r[1]) for r in rows), sum(int(r[2]) for r in rows), sum(int(r[3]) for r in rows), len(rows)))(
+                    re.findall(r"^test result: (\w+)\. (\d+) passed; (\d+) failed; (\d+) ignored", (r17c / "main" / "t4-notify-tests.log").read_text(), re.M)
+                ),
+            )
+        ),
+        "docs_tests": re.search(r"(\d+) passed.*", (r17c / "main" / "t5-docs-tests.log").read_text(), re.M).group(0) if (r17c / "main" / "t5-docs-tests.log").exists() else None,
+    }
+
+# The TypeScript SDK probe (r17-ts-run.sh): both programs, same script, outputs compared.
+ts = Path("/private/tmp/ts-r17")
+if (ts / "diff.txt").exists():
+    progress = (ts / "progress.txt").read_text(encoding="utf-8")
+    facts["ts_probe"] = {
+        "header": (ts / "header.txt").read_text(encoding="utf-8").splitlines(),
+        "rust_summary": re.search(r"^checks: (\d+), failures: (\d+)$", (ts / "rust.txt").read_text(encoding="utf-8"), re.M).groups(),
+        "oracle_summary": re.search(r"^checks: (\d+), failures: (\d+)$", (ts / "oracle.txt").read_text(encoding="utf-8"), re.M).groups(),
+        "rust_exit": int((ts / "rust.exit").read_text().strip()),
+        "oracle_exit": int((ts / "oracle.exit").read_text().strip()),
+        "diff_bytes": (ts / "diff.txt").stat().st_size,
+        "progress": progress.splitlines(),
+        "rust_stderr_bytes": (ts / "rust.err").stat().st_size,
+        "oracle_stderr_bytes": (ts / "oracle.err").stat().st_size,
+    }
+
+out.write_text(json.dumps(facts, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+print(json.dumps({k: facts[k] for k in ("smoke_totals", "smoke_clipboard_notes", "checks17", "ts_probe") if k in facts}, indent=2, ensure_ascii=False)[:6000])

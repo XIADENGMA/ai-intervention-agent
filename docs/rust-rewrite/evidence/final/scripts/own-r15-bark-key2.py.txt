@@ -1,0 +1,117 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15, the matrix behind the fix for DeepSeek's P1: where does a secret of the Bark address reach a log?
+
+Two log levels (INFO, DEBUG), four scenarios, both programs side by side. Each scenario has its own device key and
+its own token, so the output says which scenario wrote which secret:
+  refused  nothing listens at the address (the case of the finding)
+  ok       a local server answers 200
+  http500  a local server answers 500 and names the path of the request in its body
+  cut      a local server closes the connection with no answer
+The probe reads the recent-logs route and every log file of each program, and looks for the secrets.
+
+usage: own-r15-bark-key2.py <work folder> <port base>
+"""
+
+from __future__ import annotations
+
+import http.server
+import json
+import sys
+import threading
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/private/tmp/k02")
+import pair  # noqa: E402
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+
+SCENARIOS = {
+    "refused": ("Rf8Kq2ZmX9bTn4VcL7wYdA", "tkRf8Kq2ZmX9bTn4VcL7wYdB"),
+    "ok": ("Ok8Kq2ZmX9bTn4VcL7wYdA", "tkOk8Kq2ZmX9bTn4VcL7wYdB"),
+    "http500": ("H58Kq2ZmX9bTn4VcL7wYdA", "tkH58Kq2ZmX9bTn4VcL7wYdB"),
+    "cut": ("Ct8Kq2ZmX9bTn4VcL7wYdA", "tkCt8Kq2ZmX9bTn4VcL7wYdB"),
+}
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_POST(self) -> None:  # noqa: N802
+        length = int(self.headers.get("Content-Length") or 0)
+        self.rfile.read(length)
+        if "/Ok8" in self.path:
+            body, status = b'{"code":200,"message":"success"}', 200
+        elif "/H58" in self.path:
+            body, status = json.dumps({"code": 500, "message": f"no route {self.path}"}).encode(), 500
+        else:  # cut
+            self.connection.close()
+            return
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *_args) -> None:
+        pass
+
+
+def secrets_in(text: str) -> dict[str, list[str]]:
+    found: dict[str, list[str]] = {}
+    for name, (key, token) in SCENARIOS.items():
+        hit = [value for value in (key, token) if value in text]
+        if hit:
+            found[name] = hit
+    return found
+
+
+def run_level(level: str, work: Path, base: int, server_port: int) -> dict[str, dict[str, dict[str, list[str]]]]:
+    overlay = {("web_ui", "log_level"): f'"{level}"'}
+    result: dict[str, dict[str, dict[str, list[str]]]] = {}
+    with pair.Pair(str(work / level), REPO, base, overlay=overlay) as pr:
+        for name, (key, token) in SCENARIOS.items():
+            if name == "refused":
+                url = f"http://127.0.0.1:9/{key}/push?token={token}"
+            else:
+                url = f"http://127.0.0.1:{server_port}/{key}/push?token={token}"
+            body = json.dumps({"bark_url": url, "bark_device_key": key, "title": "probe", "message": "probe"})
+            for srv in (pr.rust, pr.oracle):
+                reply = srv.request("POST", "/api/test-bark", headers={"Content-Type": "application/json"}, body=body, timeout=40)
+                print(f"[{level}] {name:8} {srv.kind:6} HTTP {reply.status}  answer holds a secret: {secrets_in(reply.text())}")
+        time.sleep(1.5)
+        for srv in (pr.rust, pr.oracle):
+            ring = srv.request("GET", "/api/system/recent-logs").text()
+            files = ""
+            for path in sorted(srv.state.rglob("*.log")):
+                files += path.read_text(errors="replace")
+            result[srv.kind] = {"ring": secrets_in(ring), "files": secrets_in(files)}
+    return result
+
+
+def main() -> int:
+    work = Path(sys.argv[1])
+    base = int(sys.argv[2])
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    server_port = httpd.server_address[1]
+    problems = 0
+    print(f"local Bark stand-in on port {server_port}")
+    for index, level in enumerate(("INFO", "DEBUG")):
+        result = run_level(level, work, base + index * 200, server_port)
+        for kind in ("rust", "oracle"):
+            for where in ("ring", "files"):
+                found = result[kind][where]
+                print(f"[{level}] {kind:6} secrets in the {where:5}: {found or 'none'}")
+        # What matters is what the Rust program writes and the oracle does not. A server that repeats the
+        # path of the request in its error body ("http500") ends up in both logs, because both programs log
+        # the answer of a failing server.
+        for where in ("ring", "files"):
+            extra = {name: hit for name, hit in result["rust"][where].items() if name not in result["oracle"][where]}
+            if extra:
+                print(f"[{level}] ONLY RUST writes, in the {where}: {extra}")
+                problems += sum(len(v) for v in extra.values())
+    httpd.shutdown()
+    print(f"\nsecrets that the Rust program writes and the oracle does not: {problems}")
+    return 1 if problems else 0
+
+
+sys.exit(main())

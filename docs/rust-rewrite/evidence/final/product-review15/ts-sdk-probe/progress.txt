@@ -1,0 +1,6 @@
+== rust 10:28:40
+   exit 0 at 10:29:50
+== oracle 10:29:50
+   exit 0 at 10:31:06
+diff exit 0 (0 means the two outputs are identical)
+all done 10:31:06

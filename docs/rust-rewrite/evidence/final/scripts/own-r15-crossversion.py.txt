@@ -1,0 +1,220 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15, probe of GLM's C4 and C6: the upgrade and the rollback with two programs on one port.
+
+The 14 rounds compared Rust with Rust and Python with Python. A person who upgrades has an MCP process of one
+program and a Web UI of the other. This probe runs those mixes with real processes:
+
+  X1  an idle Python Web UI of an older release (it says 1.9.1) and the Rust MCP process that asks a question.
+      Expected: the Rust process stops the old Web UI with POST /api/close and starts its own, then the answer arrives.
+  X2  the same Python Web UI, with a task that is still open. Expected: the Rust process keeps using it (reuse), the
+      task of the Rust process is queued behind the open one, and both are answered.
+  X3  a Rust Web UI and the Python MCP process (the rollback, or a window that still runs the old release).
+      Expected: the Python process uses the Rust Web UI, and the answer arrives.
+
+The older release is made with a sitecustomize shim that changes what importlib.metadata says about the package, in the
+process of the Python Web UI only. Nothing in the oracle tree changes.
+
+usage: own-r15-crossversion.py <work folder> <port base>
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, "/private/tmp/k02")
+import pair  # noqa: E402
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+work = Path(sys.argv[1])
+base = int(sys.argv[2])
+work.mkdir(parents=True, exist_ok=True)
+shim = work / "ver-shim"
+shim.mkdir(exist_ok=True)
+(shim / "sitecustomize.py").write_text(
+    "import importlib.metadata as _m\n"
+    "_orig = _m.version\n"
+    "def version(name):\n"
+    "    if name in ('ai-intervention-agent', 'ai_intervention_agent'):\n"
+    "        return '1.9.1'\n"
+    "    return _orig(name)\n"
+    "_m.version = version\n",
+    encoding="utf-8",
+)
+OLD_ENV = {"PYTHONPATH": f"{shim}:{pair.ORACLE_ROOT}/src"}
+CONFIG = pair.base_config(REPO)
+
+
+def http(port: int, method: str, path: str, data: bytes | None = None, ctype: str | None = None, timeout: float = 5.0):
+    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", method=method, data=data, headers={"Content-Type": ctype} if ctype else {})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read().decode("utf-8", "replace")
+    except Exception as exc:  # noqa: BLE001
+        return getattr(exc, "code", None), str(exc)
+
+
+def tasks(port: int):
+    status, body = http(port, "GET", "/api/tasks")
+    if status != 200:
+        return None
+    try:
+        return json.loads(body).get("tasks", [])
+    except ValueError:
+        return None
+
+
+def version(port: int):
+    status, body = http(port, "GET", "/api/health", timeout=3)
+    if status != 200:
+        return f"<{status}>"
+    try:
+        return json.loads(body).get("version")
+    except ValueError:
+        return "<bad json>"
+
+
+def initialize(srv: pair.McpServer) -> None:
+    srv.send({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "probe", "version": "0"}}})
+    reply = srv.read(timeout=30)
+    assert isinstance(reply, dict) and reply.get("id") == 1, reply
+    srv.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+
+
+def ask(srv: pair.McpServer, text: str, rid: int = 10) -> None:
+    srv.send({"jsonrpc": "2.0", "id": rid, "method": "tools/call", "params": {"name": "interactive_feedback", "arguments": {"message": text}}})
+
+
+def wait_for(check, limit: float, step: float = 0.3):
+    end = time.monotonic() + limit
+    value = None
+    while time.monotonic() < end:
+        value = check()
+        if value:
+            return value
+        time.sleep(step)
+    return value
+
+
+def answer(port: int, task_id: str, text: str):
+    return http(port, "POST", f"/api/tasks/{urllib.parse.quote(task_id, safe='')}/submit", data=urllib.parse.urlencode({"feedback_text": text}).encode(), ctype="application/x-www-form-urlencoded")
+
+
+def final(srv: pair.McpServer, timeout: float = 25.0):
+    """Read lines until the answer of the call (id 10), and return it. Notifications are skipped."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        item = srv.read(timeout=max(0.5, end - time.monotonic()))
+        if item is None:
+            return None
+        if isinstance(item, dict) and item.get("id") == 10:
+            return item
+    return None
+
+
+def result_text(reply) -> str:
+    if not isinstance(reply, dict):
+        return f"<{reply!r}>"
+    if "error" in reply:
+        return f"error {reply['error']}"
+    content = (reply.get("result") or {}).get("content") or []
+    return " | ".join(str(c.get("text", c.get("type"))) for c in content)[:200]
+
+
+def log_lines(path: Path, words: list[str]) -> list[str]:
+    try:
+        lines = path.read_text(errors="replace").splitlines()
+    except OSError:
+        return []
+    return [line[:230] for line in lines if any(w in line for w in words)][:6]
+
+
+def x1_idle(port: int) -> bool:
+    print(f"== X1 idle Python Web UI of 1.9.1, Rust MCP process asks (port {port})")
+    old = pair.Server("oracle", work / "x1", REPO, port)
+    old.start(CONFIG, env_extra=OLD_ENV)
+    print("  old Web UI says version", version(port), "pid", old.proc.pid)
+    mcp = pair.McpServer("rust", work / "x1-mcp", REPO, port, CONFIG)
+    ok = False
+    try:
+        initialize(mcp)
+        started = time.monotonic()
+        ask(mcp, "X1 question")
+        got = wait_for(lambda: (tasks(port) or None) if version(port) == "1.9.2" else None, 40)
+        print(f"  after {time.monotonic() - started:.1f} s: Web UI says {version(port)}, old process alive: {old.alive()}, tasks {[(t['status'], t['prompt'][:10]) for t in (got or [])]}")
+        if got:
+            status, _ = answer(port, got[0]["task_id"], "X1 answer")
+            reply = final(mcp)
+            print("  answer HTTP", status, "-> MCP result:", result_text(reply))
+            ok = status == 200 and "X1 answer" in result_text(reply) and not old.alive()
+        for line in log_lines(mcp.stderr_path, ["older", "旧版", "替换", "replace", "停掉", "已退出"]):
+            print("  mcp log:", line)
+    finally:
+        mcp.stop()
+        old.stop()
+    print("  X1", "OK" if ok else "PROBLEM")
+    return ok
+
+
+def x2_busy(port: int) -> bool:
+    print(f"== X2 busy Python Web UI of 1.9.1 (a task is open), Rust MCP process asks (port {port})")
+    old = pair.Server("oracle", work / "x2", REPO, port)
+    old.start(CONFIG, env_extra=OLD_ENV)
+    status, body = http(port, "POST", "/api/tasks", data=json.dumps({"task_id": "old-open-1", "prompt": "an open task of the old release", "predefined_options": []}).encode(), ctype="application/json")
+    print("  created an open task on the old Web UI: HTTP", status, "; Web UI says version", version(port))
+    mcp = pair.McpServer("rust", work / "x2-mcp", REPO, port, CONFIG)
+    ok = False
+    try:
+        initialize(mcp)
+        ask(mcp, "X2 question")
+        got = wait_for(lambda: (tasks(port) if tasks(port) and len(tasks(port)) >= 2 else None), 30)
+        print(f"  Web UI says {version(port)} (the old one stays), old process alive: {old.alive()}, tasks {[(t['task_id'][:8], t['status'], t['prompt'][:12]) for t in (got or [])]}")
+        if got:
+            s1, _ = answer(port, "old-open-1", "answer to the old task")
+            second = wait_for(lambda: next((t for t in (tasks(port) or []) if t["status"] == "active" and t["task_id"] != "old-open-1"), None), 15)
+            s2, _ = answer(port, second["task_id"], "X2 answer") if second else (None, "")
+            reply = final(mcp)
+            print("  answers HTTP", s1, s2, "-> MCP result:", result_text(reply))
+            ok = s1 == 200 and s2 == 200 and "X2 answer" in result_text(reply) and old.alive() and version(port) == "1.9.1"
+        for line in log_lines(mcp.stderr_path, ["older", "旧版", "继续复用", "REPLACE", "任务没处理完"]):
+            print("  mcp log:", line)
+    finally:
+        mcp.stop()
+        old.stop()
+    print("  X2", "OK" if ok else "PROBLEM")
+    return ok
+
+
+def x3_rollback(port: int) -> bool:
+    print(f"== X3 Rust Web UI of 1.9.2, Python MCP process asks (port {port})")
+    new = pair.Server("rust", work / "x3", REPO, port)
+    new.start(CONFIG)
+    print("  Rust Web UI says version", version(port))
+    mcp = pair.McpServer("oracle", work / "x3-mcp", REPO, port, CONFIG)
+    ok = False
+    try:
+        initialize(mcp)
+        ask(mcp, "X3 question")
+        got = wait_for(lambda: tasks(port), 30)
+        print(f"  tasks {[(t['status'], t['prompt'][:10]) for t in (got or [])]}")
+        if got:
+            status, _ = answer(port, got[0]["task_id"], "X3 answer")
+            reply = final(mcp)
+            print("  answer HTTP", status, "-> MCP result:", result_text(reply))
+            ok = status == 200 and "X3 answer" in result_text(reply) and new.alive()
+        for line in log_lines(mcp.stderr_path, ["WARNING", "ERROR", "Traceback"]):
+            print("  mcp log:", line)
+    finally:
+        mcp.stop()
+        new.stop()
+    print("  X3", "OK" if ok else "PROBLEM")
+    return ok
+
+
+results = [x1_idle(base), x2_busy(base + 4), x3_rollback(base + 8)]
+print("ALL OK" if all(results) else "PROBLEMS FOUND", results)
+sys.exit(0 if all(results) else 1)

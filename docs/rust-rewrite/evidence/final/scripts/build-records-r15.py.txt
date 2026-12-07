@@ -1,0 +1,90 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15: copy the logs, the reports and the probe outputs of rounds 15 to 17 into docs/rust-rewrite/evidence.
+
+usage: build-records-r15.py <worktree>
+
+What it writes (everything under docs/rust-rewrite/evidence):
+  final/round15, round16, round17     the logs of the three Mac rounds (the lines `test ... ok` of Q06-test.txt are dropped)
+  final/product-review15/             the probe files (by build-evidence-r15.py), browser-smoke/, ts-sdk-probe/
+  reviews/round15-*.md                the reports of the reviewers (copy-reports-r15.py)
+Running it again writes the same files. It never deletes a file.
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+EVIDENCE = ROOT / "docs/rust-rewrite/evidence"
+FINAL = EVIDENCE / "final"
+K = Path("/private/tmp/k02")
+PY = sys.executable
+
+
+def clean(text: str) -> str:
+    """The normal form that the hooks make: no trailing blanks, one newline at the end."""
+    lines = [line.rstrip(" \t") for line in text.split("\n")]
+    body = "\n".join(lines).rstrip("\n")
+    return body + "\n" if body else ""
+
+
+def copy_text(source: Path, dest: Path, drop_ok_lines: bool = False) -> None:
+    text = source.read_text(encoding="utf-8", errors="replace")
+    if drop_ok_lines:
+        text = "\n".join(line for line in text.split("\n") if not re.match(r"^test .* \.\.\. ok$", line.rstrip()))
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(clean(text), encoding="utf-8")
+
+
+# 1. The Mac rounds.
+for number in (15, 16, 17):
+    source = Path(f"/private/tmp/final-r{number}")
+    dest = FINAL / f"round{number}"
+    count = 0
+    for path in sorted(source.iterdir()):
+        if path.is_file():
+            copy_text(path, dest / path.name, drop_ok_lines=path.name == "Q06-test.txt")
+            count += 1
+    print(f"round{number}: {count} files")
+
+# 2. The probe files of product-review15 (the script writes them under the worktree it is given).
+subprocess.run([PY, "-B", str(K / "build-evidence-r15.py"), str(ROOT)], check=True)
+
+# The probe of the Python version of the fallback (made earlier by build-evidence-r15.py of the first staging run, header included).
+copy_text(
+    K / "ev15-root/docs/rust-rewrite/evidence/final/product-review15/wheel-fallback-python.txt",
+    FINAL / "product-review15" / "wheel-fallback-python.txt",
+)
+
+# 3. The browser smoke (text only: the logs of the scripts and the summaries; the screenshots stay out).
+smoke_dest = FINAL / "product-review15" / "browser-smoke"
+smoke_src = Path("/private/tmp/browser-r15")
+for name in ("header.txt", "progress.txt", "chromium-summary.txt", "webkit-summary.txt", "firefox-summary.txt"):
+    copy_text(smoke_src / name, smoke_dest / name)
+for engine in ("chromium", "webkit", "firefox"):
+    for log in sorted((smoke_src / f"work-{engine}" / engine).glob("*.log")):
+        copy_text(log, smoke_dest / engine / log.name)
+rerun_src = Path("/private/tmp/browser-r15-rerun")
+rerun_dest = smoke_dest / "firefox-s5-rerun"
+for name in ("header.txt", "progress.txt", "firefox-s5-run1.txt", "firefox-s5-run2.txt"):
+    copy_text(rerun_src / name, rerun_dest / name)
+for n in (1, 2):
+    copy_text(rerun_src / f"work-{n}" / "firefox" / "s5_composer.log", rerun_dest / f"s5_composer-run{n}.log")
+print("browser smoke:", len(list(smoke_dest.rglob("*.*"))), "files")
+
+# 4. The TypeScript SDK probe.
+ts_src = Path("/private/tmp/ts-r17")
+ts_dest = FINAL / "product-review15" / "ts-sdk-probe"
+for name in ("header.txt", "progress.txt", "rust.txt", "oracle.txt", "diff.txt", "rust.exit", "oracle.exit", "rust.err", "oracle.err"):
+    source = ts_src / name
+    dest = ts_dest / (name + ".txt" if name.endswith((".exit", ".err")) else name)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    text = source.read_text(encoding="utf-8", errors="replace")
+    dest.write_text(clean(text) if text.strip() else "", encoding="utf-8")
+print("ts probe:", len(list(ts_dest.iterdir())), "files")
+
+# 5. The reports.
+subprocess.run([PY, "-B", str(K / "copy-reports-r15.py"), str(EVIDENCE / "reviews")], check=True)

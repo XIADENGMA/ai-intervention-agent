@@ -1,0 +1,98 @@
+Installed 1 package in 2ms
+ Downloading crates ...
+  Downloaded android_system_properties v0.1.6 (registry `ustc`)
+  Downloaded combine v4.6.9 (registry `ustc`)
+  Downloaded core_detect v1.0.0 (registry `ustc`)
+  Downloaded endi v1.1.1 (registry `ustc`)
+  Downloaded hex v0.4.3 (registry `ustc`)
+  Downloaded futures-lite v2.6.1 (registry `ustc`)
+  Downloaded anstyle-wincon v3.0.11 (registry `ustc`)
+  Downloaded iana-time-zone-haiku v0.1.2 (registry `ustc`)
+  Downloaded jiff-static v1.1.0 (registry `ustc`)
+  Downloaded jni v0.22.4 (registry `ustc`)
+  Downloaded jni-sys-macros v0.4.1 (registry `ustc`)
+  Downloaded jni-macros v0.22.4 (registry `ustc`)
+  Downloaded jni-sys v0.4.1 (registry `ustc`)
+  Downloaded once_cell_polyfill v1.70.2 (registry `ustc`)
+  Downloaded memoffset v0.9.1 (registry `ustc`)
+  Downloaded openssl-probe v0.2.2 (registry `ustc`)
+  Downloaded portable-atomic-util v0.2.8 (registry `ustc`)
+  Downloaded portable-atomic v1.15.0 (registry `ustc`)
+  Downloaded ordered-stream v0.2.0 (registry `ustc`)
+  Downloaded r-efi v6.0.0 (registry `ustc`)
+  Downloaded rustls-native-certs v0.8.5 (registry `ustc`)
+  Downloaded rustls-platform-verifier-android v0.2.0 (registry `ustc`)
+  Downloaded schannel v0.1.30 (registry `ustc`)
+  Downloaded linux-raw-sys v0.12.1 (registry `ustc`)
+  Downloaded redox_syscall v0.5.18 (registry `ustc`)
+  Downloaded serde_repr v0.1.21 (registry `ustc`)
+  Downloaded uds_windows v1.2.1 (registry `ustc`)
+  Downloaded valuable v0.1.1 (registry `ustc`)
+  Downloaded tauri-winrt-notification v0.8.1 (registry `ustc`)
+  Downloaded simd_cesu8 v1.2.0 (registry `ustc`)
+  Downloaded wasi v0.11.1+wasi-snapshot-preview1 (registry `ustc`)
+  Downloaded windows-link v0.2.1 (registry `ustc`)
+  Downloaded web-time v1.1.0 (registry `ustc`)
+  Downloaded windows-collections v0.3.2 (registry `ustc`)
+  Downloaded webpki-root-certs v1.0.12 (registry `ustc`)
+  Downloaded winapi-util v0.1.11 (registry `ustc`)
+  Downloaded windows-core v0.62.2 (registry `ustc`)
+  Downloaded windows-future v0.3.2 (registry `ustc`)
+  Downloaded windows-implement v0.60.2 (registry `ustc`)
+  Downloaded windows-interface v0.59.3 (registry `ustc`)
+  Downloaded windows v0.62.2 (registry `ustc`)
+  Downloaded zbus_macros v6.6.0 (registry `ustc`)
+  Downloaded zbus_utils v6.2.0 (registry `ustc`)
+  Downloaded zcheapstr v1.4.0 (registry `ustc`)
+  Downloaded windows-result v0.4.1 (registry `ustc`)
+  Downloaded windows-numerics v0.3.1 (registry `ustc`)
+  Downloaded windows-strings v0.5.1 (registry `ustc`)
+  Downloaded windows-targets v0.52.6 (registry `ustc`)
+  Downloaded windows-threading v0.2.1 (registry `ustc`)
+  Downloaded windows-version v0.1.7 (registry `ustc`)
+  Downloaded windows_i686_gnullvm v0.52.6 (registry `ustc`)
+  Downloaded windows_i686_gnu v0.52.6 (registry `ustc`)
+  Downloaded windows_x86_64_gnullvm v0.52.6 (registry `ustc`)
+  Downloaded zbus v6.6.0 (registry `ustc`)
+  Downloaded zruntime v0.2.4 (registry `ustc`)
+  Downloaded windows_aarch64_gnullvm v0.52.6 (registry `ustc`)
+  Downloaded windows_i686_msvc v0.52.6 (registry `ustc`)
+  Downloaded windows_x86_64_gnu v0.52.6 (registry `ustc`)
+  Downloaded windows_x86_64_msvc v0.52.6 (registry `ustc`)
+  Downloaded windows_aarch64_msvc v0.52.6 (registry `ustc`)
+  Downloaded windows-sys v0.61.2 (registry `ustc`)
+  Downloaded windows-sys v0.52.0 (registry `ustc`)
+🔗 Found bin bindings
+📡 Using build options bindings from pyproject.toml
+💻 Using `MACOSX_DEPLOYMENT_TARGET=11.0` for aarch64-apple-darwin by default
+   Compiling aws-lc-sys v0.47.0
+   Compiling objc2 v0.6.5
+   Compiling mac-notification-sys v0.6.15
+   Compiling objc2-core-foundation v0.3.2
+   Compiling block2 v0.6.2
+   Compiling objc2-foundation v0.3.2
+   Compiling notify-rust v4.19.0
+   Compiling aws-lc-rs v1.19.0
+   Compiling rustls v0.23.46
+   Compiling rustls-webpki v0.103.17
+   Compiling tokio-rustls v0.26.6
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `release` profile [optimized] target(s) in 1m 50s
+📦 Built wheel to /private/tmp/aiia-wheels-r16-1796608033/ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+total 20848
+-rw-r--r--  1 xiadengma  wheel  10671382 Dec  7 10:05 ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+ok   install: ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl into a new virtual environment
+ok   --version: 1.9.2
+ok   --print-config: a JSON object with web_ui
+ok   web: page 200, loader 200, app_bg.wasm 1291202 bytes
+     binary /var/folders/j_/858rbb_50zqf8mnr_kv02vvw0000gn/T/aiia-smoke-fzbnf3u4/venv/bin/ai-intervention-agent
+     ok   initialize: protocol 2025-11-25, server AI Intervention Agent MCP 1.9.2
+     ok   tools/list: ['interactive_feedback'], 22 parameters
+     ok   resources/read: ['aiia://server/info'], keys ['build', 'error_stats', 'fastmcp', 'interactive_feedback', 'middleware']
+     ok   empty message: code -32602: Invalid params: Invalid argument: message is empty (a blank message co
+     ok   tools/call: ['answered with status 200'], '用户输入: typed in the page\n请积极调用 interactive_feedback'
+     every check holds
+every check holds

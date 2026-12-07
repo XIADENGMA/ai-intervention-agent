@@ -1,0 +1,90 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15, the proof of the tests of the Bark fix, for the form of the fix that uses `without_url`.
+
+usage: mutant-r16.py <log file>
+
+It does three runs of the test file `gap_notify_bark_failure_log` of the live tree and writes one log:
+  1. the tree as it is (the fix is in): all five tests must pass;
+  2. the fix switched off, by one line (`let error = error.without_url();` becomes `let error = error;`): four tests
+     must fail (a refused push, a timeout, a failed withdrawal, and the same lines through the log engine of the Web UI)
+     and one must pass: the password in the user info, which was green before the first fix as well (the provider moves
+     the user info into a header, so reqwest never names it);
+  3. the tree as it is again: all five tests must pass.
+The mutated file is written back from a copy of its bytes, and the script checks the sha256 of the file after the
+restore. The file bark.rs of the live tree is the only file that changes, and only for the length of run 2.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+FILE = ROOT / "crates/ai-intervention-agent/src/notify/providers/bark.rs"
+LOG = Path(sys.argv[1])
+TOOLCHAIN = Path.home() / ".rustup/toolchains/1.100.1-aarch64-apple-darwin"
+ENV = {
+    **{k: v for k, v in os.environ.items() if k not in ("DYLD_FALLBACK_LIBRARY_PATH", "DYLD_LIBRARY_PATH")},
+    "PATH": f"{TOOLCHAIN}/bin:{os.environ['PATH']}",
+    "CARGO_TARGET_DIR": "/private/tmp/aiia-target-lead-1100",
+    "CARGO_TERM_COLOR": "never",
+    "NO_COLOR": "1",
+}
+COMMAND = ["cargo", "test", "-p", "ai-intervention-agent", "--test", "gap_notify_bark_failure_log"]
+GUARD = "a_password_in_the_user_info_does_not_reach_the_log"
+MUST_FAIL = {
+    "a_refused_push_does_not_log_the_secrets_of_the_address",
+    "a_push_that_times_out_does_not_log_the_secrets_of_the_address",
+    "a_failed_withdrawal_does_not_log_the_secrets_of_the_address",
+    "the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring",
+}
+
+original = FILE.read_bytes()
+digest = hashlib.sha256(original).hexdigest()
+OLD = b"        let error = error.without_url();\n"
+NEW = b"        let error = error;\n"
+assert original.count(OLD) == 1, "the line to mutate is not there exactly once"
+
+lines: list[str] = [f"file {FILE.relative_to(ROOT)} sha256 {digest}"]
+
+
+def run(label: str) -> tuple[int, dict[str, str]]:
+    done = subprocess.run(COMMAND, cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=1200)
+    text = done.stdout + done.stderr
+    lines.append(f"\n== {label}: exit {done.returncode}")
+    keep = [line for line in text.splitlines() if line.startswith(("test ", "test result", "error", "warning", "failures:", "    "))]
+    lines.extend(line[:300] for line in keep[:80])
+    status = dict(re.findall(r"^test (\w+) \.\.\. (\w+)$", text, re.M))
+    return done.returncode, status
+
+
+back = ""
+try:
+    first, first_status = run("1 the fix is in")
+    FILE.write_bytes(original.replace(OLD, NEW))
+    lines.append("\n-- bark.rs mutated: `let error = error.without_url();` -> `let error = error;`")
+    second, second_status = run("2 the fix is switched off")
+finally:
+    FILE.write_bytes(original)
+    back = hashlib.sha256(FILE.read_bytes()).hexdigest()
+    lines.append(f"\n-- bark.rs restored, sha256 {back} ({'same as before' if back == digest else 'DIFFERENT'})")
+third, third_status = run("3 the fix is in again")
+
+five = MUST_FAIL | {GUARD}
+ok1 = first == 0 and set(first_status) == five and set(first_status.values()) == {"ok"}
+failed2 = {name for name, state in second_status.items() if state == "FAILED"}
+passed2 = {name for name, state in second_status.items() if state == "ok"}
+ok2 = second != 0 and failed2 == MUST_FAIL and passed2 == {GUARD}
+ok3 = third == 0 and set(third_status) == five and set(third_status.values()) == {"ok"}
+lines.append(f"\nrun 1: {len(first_status)} tests, all ok: {ok1}")
+lines.append(f"run 2: failed {sorted(failed2)}; passed {sorted(passed2)}; as expected: {ok2}")
+lines.append(f"run 3: {len(third_status)} tests, all ok: {ok3}")
+verdict = "OK" if (ok1 and ok2 and ok3 and back == digest) else "WRONG"
+lines.append(f"\nverdict: {verdict} (exit codes {first}, {second}, {third})")
+LOG.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print("\n".join(lines[-12:]))
+sys.exit(0 if verdict == "OK" else 1)

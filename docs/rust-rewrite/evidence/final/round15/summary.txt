@@ -1,0 +1,49 @@
+== Q00-state 03:44:25
+   exit 0 after 0 s
+== Q00b-rust-diff 03:44:25
+   exit 0 after 0 s
+== Q01-main-untouched 03:44:25
+   exit 0 after 1 s
+== Q02-no-python-files 03:44:26
+   exit 0 after 0 s
+== Q03-fmt 03:44:26
+   exit 0 after 4 s
+== Q04-clippy 03:44:30
+   exit 0 after 21 s
+== Q05-build 03:44:51
+   exit 0 after 163 s
+== Q05b-lottie-scan 03:47:34
+   exit 0 after 1 s
+== Q05c-size-gate 03:47:35
+   exit 0 after 7 s
+== Q06-test 03:47:42
+   exit 0 after 611 s
+== Q07-contract-verify-release 03:57:53
+   exit 0 after 67 s
+== Q08-contract-coverage 03:59:00
+   exit 0 after 0 s
+== Q09-mcp-verify-release 03:59:00
+   exit 0 after 65 s
+== Q10-e2e 04:00:05
+   exit 0 after 63 s
+== Q10b-python-sdk-client 04:01:08
+   exit 0 after 1 s
+== Q10c-bark-key-matrix 04:01:09
+   exit 0 after 12 s
+== Q12-wheel-macos-arm64 04:01:21
+   exit 0 after 125 s
+== Q14-cutover-evidence 04:03:26
+   exit 0 after 13 s
+== Q15-ci-tools 04:03:39
+   exit 0 after 9 s
+== Q16-pytest 04:03:48
+   exit 0 after 50 s
+== Q17-pre-commit 04:04:38
+   exit 0 after 5 s
+== Q20-audit-links 04:04:43
+   exit 0 after 1 s
+== Q21-warning-scan 04:04:44
+   exit 0 after 1 s
+== Q22-state-after 04:04:45
+   exit 0 after 0 s
+== all stages ended 04:04:45

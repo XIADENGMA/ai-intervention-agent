@@ -1,0 +1,80 @@
+# original first line: #!/bin/bash
+# usage: final-rerun16.sh <outdir>
+# The sixteenth round of the final verification, on the Mac, a partial one. Round 8 (35fcc9bb) was the last full
+# round. Rounds 9 to 14 changed no Rust, page, contract, route or lock file. Round 15 changed one product file, the
+# way that a failed Bark push is written into the log (crates/ai-intervention-agent/src/notify/providers/bark.rs),
+# and added one test file (gap_notify_bark_failure_log.rs). Round 15 verified its first form (af988028, which cut the
+# address out of the text with a string replace). The two cross-vendor reviews of that fix asked for a more robust
+# call, and this round verifies the answer (a9967801): bark.rs takes the address out with the call of reqwest that
+# exists for it (`without_url`), the test file has five tests (a refused push, a timeout, a cut push with its
+# withdrawal, a password in the user info as a guard, and the same lines through the log engine of the Web UI), and the
+# docs say that the fallback to the Python release 1.9.2 needs Python 3.11 or newer. The change is not specific to an operating system
+# and does not touch the page. The browser smoke of round 15 ran on the page that this Mac builds (wasm-opt 134); this
+# round records the hashes of the page files (stage Q05d), so that the smoke can be tied to this build. This round
+# runs what the change can touch: format, clippy, the release build, every Rust test, the contract replay and the MCP
+# replay against the release binary, the end-to-end run, the SDK client, the matrix of the Bark probe (two log levels,
+# four scenarios, both programs), the macOS wheel and its smoke run, the cutover evidence, the CI tools, the Python
+# tests, the hooks, the links of the audit, and a scan of every log for warning and error lines.
+# Raw output of each stage goes to <outdir>/<stage>.txt, one line per stage to <outdir>/summary.txt. The tree must be
+# clean, so that the evidence names a commit.
+# Not run again, and why: cargo audit (Cargo.lock is the same as in round 9; the yanked check of the same lock ran in
+# Linux run 9), the Linux container and the Windows cross-check (OrbStack is off and stays off; the change has no code
+# for one operating system).
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+cd "$repo" || exit 1
+OUT=${1:?usage: final-rerun16.sh <outdir>}
+mkdir -p "$OUT"
+: > "$OUT/summary.txt"
+if [ -n "$(git status --porcelain)" ]; then echo "the tree is not clean" >&2; git status --porcelain >&2; exit 1; fi
+
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$TOOLCHAIN/lib:$HOME/lib:/usr/local/lib:/usr/lib"
+hash -r
+export CARGO_TARGET_DIR=${AIIA_TARGET:-/private/tmp/aiia-target-lead-1100}
+export CARGO_BUILD_JOBS=8
+export CARGO_TERM_COLOR=never NO_COLOR=1
+export UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1
+ORACLE_PY=$repo/.venv/bin/python
+RELEASE=$CARGO_TARGET_DIR/release/ai-intervention-agent
+WHEELS=/private/tmp/aiia-wheels-r16-$(date +%s)
+# The Rust checks run with no Python variable: a test that needs the oracle must skip, never pass.
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_CANDIDATE_BIN AIIA_RUST_BINARY
+
+stage() {
+  local name=$1; shift
+  local start=$SECONDS
+  echo "== $name $(date +%T)" >> "$OUT/summary.txt"
+  bash -c "$*" > "$OUT/$name.txt" 2>&1
+  local rc=$?
+  echo "   exit $rc after $((SECONDS - start)) s" >> "$OUT/summary.txt"
+  return 0
+}
+
+stage Q00-state 'git rev-parse HEAD; git log -1 --format=%cI; rustc -V; cargo -V; node -v; uv --version; uname -a; sysctl -n hw.ncpu; uptime; echo "--- the commits after round 8 (35fcc9bb):"; git log --oneline 35fcc9bb..HEAD | cat; echo "--- files that differ from round 8 and are not under docs/:"; git diff --name-only 35fcc9bb HEAD | rg -v "^docs/"'
+stage Q00b-rust-diff 'git diff --stat 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging | cat; echo "files: $(git diff --name-only 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging | wc -l | tr -d " ")  (expected 2: bark.rs and gap_notify_bark_failure_log.rs)"; echo "--- product source (src folders of the crates), the names:"; git diff --name-only 35fcc9bb HEAD -- crates/*/src src contract xtask Cargo.lock; echo "--- tools folder against round 8 (5402a2f0 is the commit that holds the tools of round 8): $(git diff --name-only 5402a2f0 HEAD -- tools | wc -l | tr -d " ") files"'
+stage Q01-main-untouched 'tools/check-main-untouched.sh'
+stage Q02-no-python-files 'git ls-files src crates | rg "\.py$"; echo "matches: $?  (1 means none)"'
+stage Q03-fmt 'cargo fmt --all -- --check'
+stage Q04-clippy 'cargo clippy --workspace --all-targets -- -D warnings'
+stage Q05-build "cargo xtask build; echo \"build exit: \$?\"; ls -l $RELEASE; shasum -a 256 $RELEASE; echo \"symbols: \$(nm $RELEASE 2>/dev/null | wc -l)\""
+stage Q05b-lottie-scan 'cargo xtask lottie-scan'
+stage Q05c-size-gate 'cargo xtask size-gate; cat crates/ai-intervention-agent/assets/wasm/manifest.json'
+stage Q05d-page-hashes 'shasum -a 256 crates/ai-intervention-agent/assets/wasm/app_bg.wasm crates/ai-intervention-agent/assets/wasm/app.js crates/ai-intervention-agent/assets/wasm/boot.js; wc -c crates/ai-intervention-agent/assets/wasm/app_bg.wasm; wasm-opt --version'
+stage Q06-test 'cargo test --workspace --no-fail-fast'
+stage Q07-contract-verify-release "cargo xtask contract verify --binary $RELEASE"
+stage Q08-contract-coverage 'cargo xtask contract coverage'
+stage Q09-mcp-verify-release "cargo xtask contract mcp-verify --slow --binary $RELEASE"
+stage Q10-e2e 'cargo xtask e2e'
+stage Q10b-python-sdk-client "$ORACLE_PY tools/mcp-clients/python_sdk.py $RELEASE"
+stage Q10c-bark-key-matrix "cd /private/tmp/k02 && AIIA_RUST_BIN=$RELEASE /private/tmp/aiia-tools-venv/bin/python -B own-r15-bark-key2.py /private/tmp/review-out/own15/bark-key2-final16 \$((20000 + RANDOM % 5000))"
+stage Q12-wheel-macos-arm64 "mkdir -p $WHEELS && (cd packaging/pypi && uvx --from 'maturin==1.16.0' maturin build --release --locked --out $WHEELS) && ls -l $WHEELS && /private/tmp/aiia-tools-venv/bin/python packaging/pypi/smoke_wheel.py $WHEELS/*.whl --expect-version 1.9.2 --mcp-client tools/mcp-clients/python_sdk.py"
+stage Q14-cutover-evidence 'uv run python tools/cutover/check_evidence.py --all; uv run python tools/cutover/run.py files-check; uv run python tools/cutover/run.py stats'
+stage Q15-ci-tools 'bash /private/tmp/ci-tools.sh'
+stage Q16-pytest 'uv run pytest -q -o log_cli=false -n 4 --dist=loadfile'
+stage Q17-pre-commit 'uv run pre-commit run --all-files'
+stage Q20-audit-links 'python3 /private/tmp/audit-check/links.py'
+stage Q21-warning-scan "cd $OUT && rg -n -e '^\\s*(warning|error)(\\[[A-Za-z0-9_]+\\])?:' -e 'panicked at' -e 'warnings summary' -e 'Traceback \\(most recent call last\\)' -e 'level switched' -e 'DeprecationWarning' -e 'SIGABRT' Q*.txt; echo \"matches: \$?  (1 means none)\""
+stage Q22-state-after 'git status --porcelain; git rev-parse HEAD; uptime'
+echo "== all stages ended $(date +%T)" >> "$OUT/summary.txt"

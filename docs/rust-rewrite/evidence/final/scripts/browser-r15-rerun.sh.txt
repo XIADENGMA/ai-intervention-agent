@@ -1,0 +1,29 @@
+# original first line: #!/bin/zsh
+# usage: browser-r15-rerun.sh <outdir> <runs>
+# Round 15, the rerun of s5_composer in Firefox. The smoke of browser-r15.sh had one red check there, D-30 "a click on
+# the insert button with the browser's own clipboard (no permission): the same dialog", on a machine with a load average
+# of 8 to 16 (other agents). The Python page got `status.clipboardDenied` and the Rust page got `status.clipboardTimeout`.
+# This script runs the same script again, alone, <runs> times in a row, on the same page and the same binary, and
+# writes one summary file for each run. It changes nothing in the tree.
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:$PATH
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+export PLAYWRIGHT_BROWSERS_PATH=/private/tmp/aiia-pw-browsers
+OUT=${1:?usage: browser-r15-rerun.sh <outdir> <runs>}
+RUNS=${2:-2}
+mkdir -p "$OUT"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 2
+{
+  echo "start $(date +%T)"
+  git rev-parse HEAD
+  shasum -a 256 crates/ai-intervention-agent/assets/wasm/app_bg.wasm crates/ai-intervention-agent/assets/wasm/app.js crates/ai-intervention-agent/assets/wasm/boot.js
+  shasum -a 256 "$AIIA_RUST_BINARY"
+  uptime
+} > "$OUT/header.txt" 2>&1
+for run in $(seq 1 "$RUNS"); do
+  start=$SECONDS
+  tools/browser/run-all.sh --engines firefox --only s5_composer --work "$OUT/work-$run" > "$OUT/firefox-s5-run$run.txt" 2>&1
+  echo "run $run exit $? after $((SECONDS - start)) s at $(date +%T), $(uptime | sed 's/.*load averages*: //')" >> "$OUT/progress.txt"
+done
+echo "all done $(date +%T)" >> "$OUT/progress.txt"

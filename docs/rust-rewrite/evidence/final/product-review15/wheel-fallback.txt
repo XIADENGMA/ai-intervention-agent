@@ -1,0 +1,29 @@
+# Round 15: GLM C2 and DeepSeek P2, what uv does on a platform that has no wheel of the new release
+# The index is a folder of nine metadata-only wheels named as PyPI would name them: ai_intervention_agent-1.9.2-py3-none-any
+# (Requires-Python >= 3.11, the Python release) and ai_intervention_agent-2.0.0-py3-none-<platform> for the five platforms of
+# release.yml. `uv pip compile --python-platform ...` resolves the requirement for nine platforms. Made by wheel-fallback.py.txt.
+# An unpinned requirement on a platform without a wheel resolves to 1.9.2 with exit 0. A pinned one fails with a hint.
+
+uv uv 0.13.13 (Homebrew 2026-12-04 aarch64-apple-darwin)
+
+== requirement: ai-intervention-agent
+  Linux x86_64, glibc 2.28 or newer (has a wheel)              -> exit 0: ai-intervention-agent==2.0.0
+  Linux aarch64, glibc 2.28 or newer (has a wheel)             -> exit 0: ai-intervention-agent==2.0.0
+  macOS arm64 (has a wheel)                                    -> exit 0: ai-intervention-agent==2.0.0
+  macOS x86_64 (has a wheel)                                   -> exit 0: ai-intervention-agent==2.0.0
+  Windows x86_64 (has a wheel)                                 -> exit 0: ai-intervention-agent==2.0.0
+  Linux musl, for example Alpine (no wheel)                    -> exit 0: ai-intervention-agent==1.9.2
+  Linux aarch64 musl (no wheel)                                -> exit 0: ai-intervention-agent==1.9.2
+  Windows on ARM64 (no wheel)                                  -> exit 0: ai-intervention-agent==1.9.2
+  Linux x86_64 with glibc 2.17, for example CentOS 7 (no wheel) -> exit 0: ai-intervention-agent==1.9.2
+
+== requirement: ai-intervention-agent==2.0.0
+  Linux x86_64, glibc 2.28 or newer (has a wheel)              -> exit 0: ai-intervention-agent==2.0.0
+  Linux aarch64, glibc 2.28 or newer (has a wheel)             -> exit 0: ai-intervention-agent==2.0.0
+  macOS arm64 (has a wheel)                                    -> exit 0: ai-intervention-agent==2.0.0
+  macOS x86_64 (has a wheel)                                   -> exit 0: ai-intervention-agent==2.0.0
+  Windows x86_64 (has a wheel)                                 -> exit 0: ai-intervention-agent==2.0.0
+  Linux musl, for example Alpine (no wheel)                    -> exit 1: hint: Wheels are available for `ai-intervention-agent` (v2.0.0) on the following platforms: `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `win_
+  Linux aarch64 musl (no wheel)                                -> exit 1: hint: Wheels are available for `ai-intervention-agent` (v2.0.0) on the following platforms: `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `win_
+  Windows on ARM64 (no wheel)                                  -> exit 1: hint: Wheels are available for `ai-intervention-agent` (v2.0.0) on the following platforms: `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `win_
+  Linux x86_64 with glibc 2.17, for example CentOS 7 (no wheel) -> exit 1: hint: Wheels are available for `ai-intervention-agent` (v2.0.0) on the following platforms: `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `win_

@@ -1,0 +1,14 @@
+# Round 15: DeepSeek P1, the first reproduction. Three failing addresses, a key in the path and a token in the query.
+# Binary: the release binary of the tip before the fix (sha256 begins 8a5e0e34). Made by own-r15-bark-key.py.txt.
+# The Rust program writes both keys into the recent-logs ring and into the log file. The oracle writes none.
+
+[refused] rust: HTTP 500, answer holds a key: []
+[refused] oracle: HTTP 500, answer holds a key: []
+[dns-failure] rust: HTTP 500, answer holds a key: []
+[dns-failure] oracle: HTTP 500, answer holds a key: []
+[refused-default-form] rust: HTTP 500, answer holds a key: []
+[refused-default-form] oracle: HTTP 500, answer holds a key: []
+rust: recent-logs HTTP 200, keys in the ring: ['pMxQ8vB2nK5tR7wY9zA1bKEY', 'tokQ7w3Zr9Lm2Xv5Np8Dd4Hs']; keys in log files of state-rust: ['pMxQ8vB2nK5tR7wY9zA1bKEY', 'tokQ7w3Zr9Lm2Xv5Np8Dd4Hs']
+   log line: 2026-12-07 03:21:41,168 - ai_intervention_agent.notify.providers.bark - ERROR - Bark push could not be sent reason=error sending request for url (http://127.0.0.1:9/pMxQ8vB2nK5tR7wY9zA1bKEY?token=tokQ7w3Zr9Lm2Xv5Np8Dd4Hs): client error (Connect): tcp connect e
+oracle: recent-logs HTTP 200, keys in the ring: []; keys in log files of state-oracle: []
+PROBLEM: the Rust program writes a key into its log

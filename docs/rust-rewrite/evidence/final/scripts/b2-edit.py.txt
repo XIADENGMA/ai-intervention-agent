@@ -1,0 +1,155 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15, the answer to the part 3 review of a9967801 (GLM and Muse, both P3, verdict yes): the test file and three docs lines.
+
+usage: b2-edit.py <worktree>
+
+Exact-string edits with a count check each. The script refuses to run twice (it looks for the first new line). Findings:
+  Muse F2, GLM R15-3a   the module doc counts the tests wrongly (three and a fourth; the file has five)
+  GLM R15-1a            the comment of the password test says it guards against a change that sends the address as typed; with the
+                        strip in place such a change leaks nothing, so the test stays green under it
+  Muse F1, GLM T5a      the helper looked for `error sending request` only, which is the kind of the failure and not its reason, so
+                        a timeout test could pass for another kind and the reason could be cut away unseen. The helper now looks for
+                        the words of the reason (`tcp connect error` for a refused connection, `operation timed out` for a timeout),
+                        in two constants with a comment that says to change them if an upgrade rewords them.
+  GLM R15-2a            the docs quote the error of pip (`requires a different Python`) for both pip and uv; uv says
+                        `No solution found when resolving dependencies`
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+TEST = ROOT / "crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs"
+text = TEST.read_text(encoding="utf-8")
+assert "const REFUSED: &str" not in text, "the edits are in the file already"
+
+
+def replace(source: str, old: str, new: str, count: int = 1) -> str:
+    assert source.count(old) == count, (source.count(old), old[:80])
+    return source.replace(old, new)
+
+
+# 1. The module doc.
+text = replace(
+    text,
+    "//! that failed. Three tests read the lines that the provider logs, for a refused connection, a\n"
+    "//! timeout and a withdrawal. The fourth runs the push and the withdrawal through the log engine of\n"
+    "//! the Web UI (its layer, its sanitizer, its ring and the writer behind the file), because that is\n"
+    "//! where a person reads them.\n",
+    "//! that failed. Four tests read the lines that the provider logs: a refused connection (three forms\n"
+    "//! of the address), a password in the user info, a timeout and a withdrawal. The fifth runs the push\n"
+    "//! and the withdrawal through the log engine of the Web UI (its layer, its sanitizer, its ring and\n"
+    "//! the writer behind the file), because that is where a person reads them.\n",
+)
+
+# 2. The words of the reason.
+text = replace(
+    text,
+    'const PASSWORD_SECRET: &str = "pw9Zk2Lq7Xm4Tn6Rb8Vc";\n',
+    'const PASSWORD_SECRET: &str = "pw9Zk2Lq7Xm4Tn6Rb8Vc";\n'
+    "\n"
+    "/// The words after `error sending request` that name the kind of a failure: hyper-util writes\n"
+    "/// `tcp connect error` for a refused connection, reqwest writes `operation timed out` for a\n"
+    "/// timeout. A person who reads the log tells the two apart by these words, so the tests look for\n"
+    "/// them. If an upgrade rewords one of them, change the constant.\n"
+    'const REFUSED: &str = "tcp connect error";\n'
+    'const TIMED_OUT: &str = "operation timed out";\n',
+)
+
+# 3. The helper.
+text = replace(
+    text,
+    "/// The failure of a push is logged, no line holds a secret of the address, and the reason is\n"
+    "/// still there: a person who reads the log must be able to tell a refused connection from a\n"
+    "/// timeout.\n"
+    "fn assert_failure_logged_without_secrets(label: &str, lines: &[String]) {\n",
+    "/// The failure of a push is logged, no line holds a secret of the address, and the reason is\n"
+    "/// still there, in the words of `reason`: a person who reads the log must be able to tell a\n"
+    "/// refused connection from a timeout.\n"
+    "fn assert_failure_logged_without_secrets(label: &str, lines: &[String], reason: &str) {\n",
+)
+text = replace(
+    text,
+    "    assert!(\n"
+    "        failure\n"
+    "            .iter()\n"
+    '            .any(|line| line.contains("error sending request")),\n'
+    '        "{label}: the reason was cut away: {failure:?}"\n'
+    "    );\n",
+    "    assert!(\n"
+    "        failure.iter().any(|line| line.contains(reason)),\n"
+    '        "{label}: the failure line does not say {reason:?}, the reason was cut away: {failure:?}"\n'
+    "    );\n",
+)
+
+# 4. The callers.
+text = replace(
+    text,
+    "        assert_failure_logged_without_secrets(label, &lines.all());\n",
+    "        assert_failure_logged_without_secrets(label, &lines.all(), REFUSED);\n",
+)
+text = replace(
+    text,
+    '    assert_failure_logged_without_secrets("a password in the user info", &lines.all());\n',
+    '    assert_failure_logged_without_secrets("a password in the user info", &lines.all(), REFUSED);\n',
+)
+text = replace(
+    text,
+    '    assert_failure_logged_without_secrets("a timeout", &lines.all());\n',
+    '    assert_failure_logged_without_secrets("a timeout", &lines.all(), TIMED_OUT);\n',
+)
+
+# 5. The comment of the password test.
+text = replace(
+    text,
+    "/// This test was green before the fix, and it stays green when the fix is switched off. The\n"
+    "/// provider moves the user info into an Authorization header and sends reqwest the address without\n"
+    "/// it, so reqwest never names the password. The test guards against a change that sends the\n"
+    "/// address as typed.\n",
+    "/// The password form. This test was green before the fix, and it stays green when the fix is\n"
+    "/// switched off: the provider moves the user info into an Authorization header and sends reqwest\n"
+    "/// the address without it, so reqwest never names the password. The test records that second line\n"
+    "/// of defence. It turns red only when the provider sends the address as typed and the failure\n"
+    "/// text still holds the address.\n",
+)
+
+# 6. The engine test.
+text = replace(
+    text,
+    "        assert!(\n"
+    '            text.contains("error sending request"),\n'
+    '            "{place}: the reason was cut away: {text}"\n'
+    "        );\n",
+    "        assert!(\n"
+    "            text.contains(REFUSED),\n"
+    '            "{place}: the line does not say {REFUSED:?}, the reason was cut away: {text}"\n'
+    "        );\n",
+)
+TEST.write_text(text, encoding="utf-8")
+print("wrote", TEST.relative_to(ROOT))
+
+# 7. The docs: pip and uv word the same refusal in different words.
+PIP_UV = "an error (pip says `requires a different Python`, uv says `No solution found when resolving dependencies`), and nothing is installed"
+for name, old, new in (
+    (
+        "docs/release-recovery.md",
+        "an older Python gets an error that says `requires a different Python`, and nothing is installed.",
+        f"an older Python gets {PIP_UV}.",
+    ),
+    (
+        "docs/release-checklist.md",
+        "An older Python gets an error that says `requires a different Python`, and nothing is installed.",
+        f"An older Python gets {PIP_UV}.",
+    ),
+    (
+        "docs/release-recovery.zh-CN.md",
+        "更旧的 Python 会得到「requires a different Python」的错误，什么也不装。",
+        "更旧的 Python 会得到错误（pip 写「requires a different Python」，uv 写「No solution found when resolving dependencies」），什么也不装。",
+    ),
+):
+    path = ROOT / name
+    body = path.read_text(encoding="utf-8")
+    path.write_text(replace(body, old, new), encoding="utf-8")
+    print("wrote", name)

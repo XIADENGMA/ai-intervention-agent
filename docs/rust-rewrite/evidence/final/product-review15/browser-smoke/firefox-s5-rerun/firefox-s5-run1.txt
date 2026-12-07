@@ -1,0 +1,2 @@
+s5_composer firefox 380/380
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 34 lines allowed; 33 Rust pages

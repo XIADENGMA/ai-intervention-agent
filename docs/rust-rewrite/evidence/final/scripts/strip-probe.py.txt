@@ -1,0 +1,69 @@
+# original first line: #!/usr/bin/env python3
+"""Build a tiny crate with the rustup toolchain of the repo and see whether the strip step of rustc warns.
+
+usage: strip-probe.py <new folder>
+
+Four builds, each in its own target folder: `strip = true` (what the repo has), the same with the library path of the
+toolchain set for the dynamic loader, `strip = false`, and `strip = "debuginfo"`. The toolchain is put first on PATH.
+Nothing is written outside <new folder>.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import textwrap
+from pathlib import Path
+
+root = Path(sys.argv[1])
+root.mkdir(parents=True, exist_ok=False)
+sysroot = Path.home() / ".rustup/toolchains/1.100.1-aarch64-apple-darwin"
+env_base = dict(os.environ)
+env_base["PATH"] = f"{sysroot / 'bin'}:{env_base['PATH']}"
+env_base["CARGO_TERM_COLOR"] = "never"
+env_base["NO_COLOR"] = "1"
+
+
+def make(name: str, profile_lines: str) -> Path:
+    directory = root / name
+    (directory / "src").mkdir(parents=True)
+    (directory / "src/main.rs").write_text('fn main() { println!("hello {}", std::env::args().count()); }\n')
+    (directory / "Cargo.toml").write_text(
+        textwrap.dedent(
+            f"""\
+            [package]
+            name = "strip_probe"
+            version = "0.1.0"
+            edition = "2021"
+
+            [profile.release]
+            {profile_lines}
+            """
+        )
+    )
+    return directory
+
+
+def build(directory: Path, label: str, extra_env: dict[str, str] | None = None, target_name: str = "target") -> None:
+    env = dict(env_base)
+    env.update(extra_env or {})
+    env["CARGO_TARGET_DIR"] = str(directory / target_name)
+    proc = subprocess.run(["cargo", "build", "--release", "-q"], cwd=directory, env=env, capture_output=True, text=True, timeout=150)
+    binary = directory / target_name / "release/strip_probe"
+    size = binary.stat().st_size if binary.exists() else None
+    warned = "rust-objcopy" in proc.stderr
+    runs = subprocess.run([str(binary)], capture_output=True, text=True, timeout=20).returncode == 0 if binary.exists() else False
+    symbols = subprocess.run(["nm", str(binary)], capture_output=True, text=True).stdout.count("\n") if binary.exists() else -1
+    print(f"{label:58s} exit={proc.returncode} size={size} warns={warned} runs={runs} nm-lines={symbols}", flush=True)
+    if warned:
+        print("    first stderr line:", proc.stderr.strip().splitlines()[0][:110], flush=True)
+
+
+print("rustc:", subprocess.run(["rustc", "--version"], env=env_base, capture_output=True, text=True).stdout.strip())
+a = make("a", "strip = true")
+build(a, "A strip = true (as the repo has it), toolchain first on PATH", target_name="t1")
+build(a, "B same, DYLD_FALLBACK_LIBRARY_PATH=<sysroot>/lib", {"DYLD_FALLBACK_LIBRARY_PATH": str(sysroot / "lib")}, target_name="t2")
+build(make("b", "strip = false"), "C strip = false")
+build(make("c", 'strip = "debuginfo"'), 'D strip = "debuginfo"')
+build(make("d", 'strip = "symbols"'), 'E strip = "symbols"')

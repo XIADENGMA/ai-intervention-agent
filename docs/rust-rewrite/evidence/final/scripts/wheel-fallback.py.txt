@@ -1,0 +1,76 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15, probe of GLM C2 and DeepSeek P2: what does uv install on a platform that has no wheel of the new release?
+
+The index is a folder with two kinds of wheels, named as PyPI would name them:
+  ai_intervention_agent-1.9.2-py3-none-any.whl                      the Python release that PyPI holds today
+  ai_intervention_agent-2.0.0-py3-none-<platform>.whl               the Rust release, one wheel per platform of release.yml
+(The files hold metadata only. uv resolves from metadata and never installs here: `uv pip compile`.)
+
+usage: wheel-fallback.py <work folder>
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+work = Path(sys.argv[1])
+index = work / "index"
+index.mkdir(parents=True, exist_ok=True)
+
+PLATFORM_TAGS = [
+    "manylinux_2_28_x86_64",
+    "manylinux_2_28_aarch64",
+    "macosx_11_0_arm64",
+    "macosx_10_12_x86_64",
+    "win_amd64",
+]
+
+
+def make_wheel(version: str, tag: str, requires_python: str | None) -> None:
+    name = f"ai_intervention_agent-{version}-{tag}.whl"
+    dist = f"ai_intervention_agent-{version}.dist-info"
+    metadata = f"Metadata-Version: 2.1\nName: ai-intervention-agent\nVersion: {version}\n"
+    if requires_python:
+        metadata += f"Requires-Python: {requires_python}\n"
+    wheel = f"Wheel-Version: 1.0\nGenerator: probe\nRoot-Is-Purelib: {'true' if tag.endswith('any') else 'false'}\nTag: {tag}\n"
+    with zipfile.ZipFile(index / name, "w") as zf:
+        zf.writestr(f"{dist}/METADATA", metadata)
+        zf.writestr(f"{dist}/WHEEL", wheel)
+        zf.writestr(f"{dist}/RECORD", "")
+
+
+make_wheel("1.9.2", "py3-none-any", ">=3.11")
+for tag in PLATFORM_TAGS:
+    make_wheel("2.0.0", f"py3-none-{tag}", None)
+
+
+def resolve(requirement: str, platform: str) -> str:
+    cmd = [
+        "uv", "pip", "compile", "-", "--no-index", "--find-links", str(index),
+        "--python-platform", platform, "--python-version", "3.12", "--no-header", "--no-annotate", "-q", "--no-cache",
+    ]
+    done = subprocess.run(cmd, input=requirement + "\n", capture_output=True, text=True, timeout=120)
+    out = done.stdout.strip().replace("\n", " | ")
+    err = done.stderr.strip().splitlines()
+    return f"exit {done.returncode}: {out or (err[-1] if err else '')}"[:200]
+
+
+rows = [
+    ("x86_64-manylinux_2_28", "Linux x86_64, glibc 2.28 or newer (has a wheel)"),
+    ("aarch64-manylinux_2_28", "Linux aarch64, glibc 2.28 or newer (has a wheel)"),
+    ("aarch64-apple-darwin", "macOS arm64 (has a wheel)"),
+    ("x86_64-apple-darwin", "macOS x86_64 (has a wheel)"),
+    ("x86_64-pc-windows-msvc", "Windows x86_64 (has a wheel)"),
+    ("x86_64-unknown-linux-musl", "Linux musl, for example Alpine (no wheel)"),
+    ("aarch64-unknown-linux-musl", "Linux aarch64 musl (no wheel)"),
+    ("aarch64-pc-windows-msvc", "Windows on ARM64 (no wheel)"),
+    ("x86_64-manylinux_2_17", "Linux x86_64 with glibc 2.17, for example CentOS 7 (no wheel)"),
+]
+print("uv", subprocess.run(["uv", "--version"], capture_output=True, text=True).stdout.strip())
+for requirement in ("ai-intervention-agent", "ai-intervention-agent==2.0.0"):
+    print(f"\n== requirement: {requirement}")
+    for platform, label in rows:
+        print(f"  {label:<60} -> {resolve(requirement, platform)}")
