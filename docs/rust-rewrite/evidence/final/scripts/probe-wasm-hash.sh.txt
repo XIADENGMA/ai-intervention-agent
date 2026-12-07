@@ -1,0 +1,17 @@
+# original first line: #!/bin/bash
+# Build the Lottie parity probe the way tools/lottie-parity/run.mjs builds it (cargo build, release-wasm profile,
+# wasm32-unknown-unknown) and print the sha256 of the raw module. Usage: probe-wasm-hash.sh <label>
+export PATH="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH"
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100
+export CARGO_TERM_COLOR=never
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 9
+LABEL="$1"
+echo "== $LABEL $(date '+%T')"
+echo "HEAD $(git --no-optional-locks rev-parse --short HEAD)"
+echo "lib.rs sha256 $(shasum -a 256 tools/lottie-parity/probe/src/lib.rs | cut -d' ' -f1)"
+cargo build -p aiia-lottie-probe --target wasm32-unknown-unknown --profile release-wasm 2>&1 | tail -3
+echo "build exit ${PIPESTATUS[0]}"
+W=$CARGO_TARGET_DIR/wasm32-unknown-unknown/release-wasm/aiia_lottie_probe.wasm
+ls -l "$W"
+shasum -a 256 "$W"
+echo "== end $(date '+%T')"

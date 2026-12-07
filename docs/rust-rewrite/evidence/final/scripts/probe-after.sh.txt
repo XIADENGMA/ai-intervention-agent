@@ -1,0 +1,15 @@
+# original first line: #!/bin/bash
+# After the edit of the two doc lines of the probe: the same raw module, a clean host rustdoc for the whole workspace, a clean wasm32 clippy and rustdoc.
+export PATH="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH"
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100
+export CARGO_TERM_COLOR=never
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 9
+OUT=/private/tmp/review-out/r22
+bash /private/tmp/k02/probe-wasm-hash.sh after > $OUT/probe-wasm-after.txt 2>&1
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items > $OUT/rustdoc-workspace-host.txt 2>&1
+echo "rustdoc workspace host exit: $?" >> $OUT/rustdoc-workspace-host.txt
+RUSTDOCFLAGS="-D warnings" cargo doc --target wasm32-unknown-unknown -p aiia-ui -p aiia-ui-web -p aiia-ui-lottie -p aiia-lottie-probe --no-deps --document-private-items > $OUT/rustdoc-wasm32.txt 2>&1
+echo "rustdoc wasm32 exit: $?" >> $OUT/rustdoc-wasm32.txt
+cargo clippy --target wasm32-unknown-unknown -p aiia-ui -p aiia-ui-web -p aiia-ui-lottie -p aiia-lottie-probe --lib -- -D warnings > $OUT/clippy-wasm32.txt 2>&1
+echo "clippy wasm32 exit: $?" >> $OUT/clippy-wasm32.txt
+echo done > $OUT/probe-after-done.txt

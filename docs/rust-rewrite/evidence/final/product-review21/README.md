@@ -102,7 +102,7 @@ The whole Python suite also ran on the staged tree that became `f6009d8b`, the c
 - **Three lines that no test can reach.** The call that really sends in `DesktopNotifier::show` (mutation J of round 20), the swallowing of a failure of the naming inside `show_through`, and the call that `name_the_macos_sender` hands to the seam (mutation L). All three need a real banner or a read of the main bundle.
 - **Linux and Windows.** The container was off, and this Mac has no compiler for the C code of the TLS crate on the Windows target. The change of this round is comments and two docs, so a reading is enough for the code. It is still a reading, not a run.
 - **The same limits as rounds 18 to 20:** other macOS versions, the Cursor IDE and Claude Desktop, GitHub Actions, macOS on Intel, a real Bark server.
-- **The probe under `tools/`.** `cargo doc` still prints 2 warnings for it, because nothing under `tools/` changes.
+- **The probe under `tools/`.** `cargo doc` still prints 2 warnings for it, because nothing under `tools/` changes. Round 22 closed this (commit `f64096c5`, `evidence/final/product-review22/README.md`).
 - **A reading of this round.** Nobody has read `4dbc9a21` or these records.
 - **A third vendor.** DeepSeek wrote no report (see above).
 

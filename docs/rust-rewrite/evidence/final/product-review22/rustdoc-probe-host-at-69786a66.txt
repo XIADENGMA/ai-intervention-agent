@@ -1,0 +1,21 @@
+ Documenting aiia-lottie-probe v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/lottie-parity/probe)
+warning: unresolved link to `Probe`
+ --> tools/lottie-parity/probe/src/lib.rs:4:47
+  |
+4 | //! the same size, and compares the pixels. [`Probe`] is the player on a canvas that the test page
+  |                                               ^^^^^ no item named `Probe` in scope
+  |
+  = help: to escape `[` and `]` characters, add '\' before them like `\[` or `\]`
+  = note: `#[warn(rustdoc::broken_intra_doc_links)]` on by default
+
+warning: unresolved link to `Mounted`
+ --> tools/lottie-parity/probe/src/lib.rs:5:13
+  |
+5 | //! made. [`Mounted`] is the player that the page ships, mounted on `#hourglass-lottie`, for the
+  |             ^^^^^^^ no item named `Mounted` in scope
+  |
+  = help: to escape `[` and `]` characters, add '\' before them like `\[` or `\]`
+
+warning: `aiia-lottie-probe` (lib doc) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.27s
+   Generated /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/target/doc/aiia_lottie_probe/index.html

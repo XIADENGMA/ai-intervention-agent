@@ -1,0 +1,30 @@
+    Checking pin-project-lite v0.2.19
+    Checking aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+    Checking futures-util v0.3.34
+    Checking throw_error v0.3.1
+    Checking event-listener v5.4.2
+    Checking either_of v0.1.9
+    Checking event-listener-strategy v0.5.4
+    Checking async-lock v3.5.0
+    Checking js-sys v0.3.107
+    Checking futures-executor v0.3.34
+    Checking futures v0.3.34
+    Checking hydration_context v0.3.2
+    Checking web-sys v0.3.107
+    Checking wasm-bindgen-futures v0.4.80
+    Checking any_spawner v0.3.0
+    Checking reactive_graph v0.2.16
+    Checking gloo-utils v0.2.0
+    Checking wasm-streams v0.5.0
+    Checking aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+    Checking aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+    Checking gloo-net v0.6.0
+    Checking server_fn v0.8.13
+    Checking aiia-lottie-probe v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/lottie-parity/probe)
+    Checking reactive_stores v0.4.4
+    Checking tachys v0.2.19
+    Checking leptos_server v0.8.8
+    Checking leptos_dom v0.8.8
+    Checking leptos v0.8.23
+    Checking aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.18s

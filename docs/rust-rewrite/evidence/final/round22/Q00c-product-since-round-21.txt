@@ -1,0 +1,5 @@
+product source, lock files, xtask, packaging, contract and the toolchain file since 4dbc9a21 (expected: none):
+files: 0  (expected 0)
+files under tools since 4dbc9a21: 1  (expected 1)
+files under tools since 5402a2f0 (the commit that holds the tools of round 8): 1  (expected 1, the same file)
+tools/lottie-parity/probe/src/lib.rs

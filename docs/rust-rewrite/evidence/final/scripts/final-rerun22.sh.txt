@@ -1,0 +1,58 @@
+# original first line: #!/bin/bash
+# usage: final-rerun22.sh <outdir>
+# The twenty-second round of the final verification, on the Mac, a short one. It checks one commit:
+#   f64096c5  tools/lottie-parity/probe/src/lib.rs: two doc lines. The module doc linked to Probe and Mounted, and on the host the
+#             crate is empty (#![cfg(target_arch = "wasm32")]), so `cargo doc --workspace` printed two warnings. The two names are
+#             code spans now. No line moves.
+# The last full verification (29 stages, round 21) is on 4dbc9a21. Since then one commit changed only docs (69786a66) and this one
+# changed the probe. Stage Q00b and Q00c show that, stage Q00e shows that only comment lines of the probe differ, and stage Q05e
+# builds the raw module that tools/lottie-parity/run.mjs builds and compares its sha256 with the build before the edit.
+# Not run again, and why: the tests of the workspace, the contract, the MCP check, the end-to-end run, the wheel, the Python suite
+# and the browser scripts. None of them builds or reads the probe: the crate is empty on the host, and the page ships the
+# aiia-ui build, not the probe. The Python suite and the hooks run on the tree of the records commit.
+# Raw output of each stage goes to <outdir>/<stage>.txt, one line per stage to <outdir>/summary.txt. The tree must be clean, so that
+# the evidence names a commit.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+cd "$repo" || exit 1
+OUT=${1:?usage: final-rerun22.sh <outdir>}
+mkdir -p "$OUT"
+: > "$OUT/summary.txt"
+if [ -n "$(git status --porcelain)" ]; then echo "the tree is not clean" >&2; git status --porcelain >&2; exit 1; fi
+
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$TOOLCHAIN/lib:$HOME/lib:/usr/local/lib:/usr/lib"
+hash -r
+export CARGO_TARGET_DIR=${AIIA_TARGET:-/private/tmp/aiia-target-lead-1100}
+export CARGO_BUILD_JOBS=8
+export CARGO_TERM_COLOR=never NO_COLOR=1
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_CANDIDATE_BIN AIIA_RUST_BINARY
+
+stage() {
+  local name=$1; shift
+  local start=$SECONDS
+  echo "== $name $(date +%T)" >> "$OUT/summary.txt"
+  bash -c "$*" > "$OUT/$name.txt" 2>&1
+  local rc=$?
+  echo "   exit $rc after $((SECONDS - start)) s" >> "$OUT/summary.txt"
+  return 0
+}
+
+BEFORE=/private/tmp/review-out/r22/probe-wasm-before.txt
+
+stage Q00-state 'git rev-parse HEAD; git log -1 --format=%cI; rustc -V; cargo -V; uname -a; sysctl -n hw.ncpu; uptime; echo "--- the commits after the last full verification (4dbc9a21, round 21):"; git log --oneline 4dbc9a21..HEAD | cat; echo "--- files that differ from 4dbc9a21 and are not under docs/:"; git diff --name-only 4dbc9a21 HEAD | rg -v "^docs/"'
+stage Q00b-since-round-21 'git diff --stat 4dbc9a21 HEAD -- . ":(exclude)docs" | cat; echo "--- all files changed since 4dbc9a21 that are not under docs/ (expected: tools/lottie-parity/probe/src/lib.rs):"; git diff --name-only 4dbc9a21 HEAD -- . ":(exclude)docs" | cat; echo "files: $(git diff --name-only 4dbc9a21 HEAD -- . ":(exclude)docs" | wc -l | tr -d " ")  (expected 1)"; echo "--- files changed since 4dbc9a21 under docs/: $(git diff --name-only 4dbc9a21 HEAD -- docs | wc -l | tr -d " ")  (expected 64, the records commit of round 21)"'
+stage Q00c-product-since-round-21 'echo "product source, lock files, xtask, packaging, contract and the toolchain file since 4dbc9a21 (expected: none):"; git diff --name-only 4dbc9a21 HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging | cat; echo "files: $(git diff --name-only 4dbc9a21 HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging | wc -l | tr -d " ")  (expected 0)"; echo "files under tools since 4dbc9a21: $(git diff --name-only 4dbc9a21 HEAD -- tools | wc -l | tr -d " ")  (expected 1)"; echo "files under tools since 5402a2f0 (the commit that holds the tools of round 8): $(git diff --name-only 5402a2f0 HEAD -- tools | wc -l | tr -d " ")  (expected 1, the same file)"; git diff --name-only 5402a2f0 HEAD -- tools | cat'
+stage Q00e-comment-only 'python3 -B /private/tmp/k02/comment-only-r21.py /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust 69786a66 tools/lottie-parity/probe/src/lib.rs; git diff 69786a66 HEAD -- tools | cat'
+stage Q01-main-untouched 'tools/check-main-untouched.sh'
+stage Q02-no-python-files 'git ls-files src crates | rg "\.py$"; echo "matches: $?  (1 means none)"'
+stage Q03-fmt 'cargo fmt --all -- --check'
+stage Q04-clippy 'cargo clippy --workspace --all-targets -- -D warnings'
+stage Q04b-rustdoc-host 'RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items; echo "rustdoc exit: $?"'
+stage Q04c-rustdoc-wasm32 'RUSTDOCFLAGS="-D warnings" cargo doc --target wasm32-unknown-unknown -p aiia-ui -p aiia-ui-web -p aiia-ui-lottie -p aiia-lottie-probe --no-deps --document-private-items; echo "rustdoc exit: $?"'
+stage Q04d-clippy-wasm32 'cargo clippy --target wasm32-unknown-unknown -p aiia-ui -p aiia-ui-web -p aiia-ui-lottie -p aiia-lottie-probe --lib -- -D warnings; echo "clippy exit: $?"'
+stage Q05e-probe-wasm "bash /private/tmp/k02/probe-wasm-hash.sh after-f64096c5 > $OUT/Q05e-build.txt 2>&1; cat $OUT/Q05e-build.txt; before=\$(rg -o '^[0-9a-f]{64}' $BEFORE | head -1); after=\$(rg -o '^[0-9a-f]{64}' $OUT/Q05e-build.txt | head -1); echo \"before: \$before\"; echo \"after:  \$after\"; if [ -n \"\$before\" ] && [ \"\$before\" = \"\$after\" ]; then echo 'verdict: the raw module is byte for byte the same'; else echo 'verdict: DIFFERENT'; fi; echo \"the file that the build before read: \$(rg -o '^lib.rs sha256 [0-9a-f]+' $BEFORE)\"; echo \"the file at 69786a66:               lib.rs sha256 \$(git show 69786a66:tools/lottie-parity/probe/src/lib.rs | shasum -a 256 | cut -d' ' -f1)\"; echo \"the file at HEAD:                  \$(rg -o '^lib.rs sha256 [0-9a-f]+' $OUT/Q05e-build.txt)\""
+stage Q21-warning-scan "cd $OUT && rg -n -e '^\\s*(warning|error)(\\[[A-Za-z0-9_]+\\])?:' -e 'panicked at' -e 'warnings summary' -e 'Traceback \\(most recent call last\\)' -e 'level switched' -e 'DeprecationWarning' -e 'SIGABRT' Q*.txt; echo \"matches: \$?  (1 means none)\""
+stage Q22-state-after 'git status --porcelain; git rev-parse HEAD; uptime'
+echo "== all stages ended $(date +%T)" >> "$OUT/summary.txt"

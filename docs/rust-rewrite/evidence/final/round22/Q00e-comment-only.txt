@@ -1,0 +1,17 @@
+tools/lottie-parity/probe/src/lib.rs: 126 lines at 69786a66, 126 at HEAD; 97 and 97 lines that are not comment lines; the lines that are not comment lines are the same
+verdict: OK, only comment lines differ
+diff --git a/tools/lottie-parity/probe/src/lib.rs b/tools/lottie-parity/probe/src/lib.rs
+index 0fe1cd23..243a4b55 100644
+--- a/tools/lottie-parity/probe/src/lib.rs
++++ b/tools/lottie-parity/probe/src/lib.rs
+@@ -1,8 +1,8 @@
+ //! The WebAssembly side of the pixel parity tool.
+ //!
+ //! The tool draws one frame with lottie-web and the same frame with this module, on canvases of
+-//! the same size, and compares the pixels. [`Probe`] is the player on a canvas that the test page
+-//! made. [`Mounted`] is the player that the page ships, mounted on `#hourglass-lottie`, for the
++//! the same size, and compares the pixels. `Probe` is the player on a canvas that the test page
++//! made. `Mounted` is the player that the page ships, mounted on `#hourglass-lottie`, for the
+ //! smoke test of the browser glue.
+ //!
+ //! The crate is empty on the host: it exists for `wasm32-unknown-unknown`.
