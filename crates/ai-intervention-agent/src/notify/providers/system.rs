@@ -54,7 +54,7 @@ static NAMED: OnceLock<Result<(), String>> = OnceLock::new();
 /// Name [`MACOS_SENDER`] as the sender, once for the process. The crate takes one name, and it
 /// must come before the first banner. The result of the first call is the result of every call.
 /// No test sees which call this hands to [`name_the_macos_sender_through`], so a change to that
-/// line needs a real banner to check.
+/// line needs a real banner, or a read of the main bundle identifier, to check.
 ///
 /// # Errors
 ///
