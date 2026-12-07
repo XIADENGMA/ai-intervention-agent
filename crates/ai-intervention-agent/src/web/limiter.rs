@@ -6,7 +6,7 @@
 //!
 //! The default limits run in the request pipeline, before the checks that refuse a client, as the
 //! `before_request` hook of the Python limiter does. The pipeline learns the policy of a route by
-//! asking the router, without running a handler (see [`probe`](super::probe)): the layer that
+//! asking the router, without running a handler (see [`probe`]): the layer that
 //! [`limited`] puts around the route answers the probe with the policy. A named limit runs inside
 //! the route, after the checks, as the decorator does.
 //!

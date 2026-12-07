@@ -40,7 +40,7 @@ The verdict line of the log is OK: 8 checks, 7 restores, every restore exact.
 
 The first run of the script (`mutation-proof-system-first-run.txt` in `superseded/`) said WRONG for runs 3 and 4. The tests had behaved as expected. The script ran `cargo test` without `--no-fail-fast`, and cargo stops after the first test file that fails, so the file `gap_notify_system_show_through.rs` did not run and the check "the other five pass" saw three. I added `--no-fail-fast` to the script and ran it again. The second log is the proof; the first stays as a record of the slip.
 
-Not mutated: the `cfg` gate itself, and `name_the_macos_sender()?` turned into `let _ = name_the_macos_sender();`. The second still names the sender before the send and only hides a failure to name it. A failure cannot be made on a Mac that has Terminal.
+Not mutated: the `cfg` gate itself, and `name_the_macos_sender()?` turned into `let _ = name_the_macos_sender();`. The second still names the sender before the send and only hides a failure to name it. On a Mac that has Terminal the naming does not fail in this program, so a test with the real library cannot show that mutation. Muse Wonder found that the sentence said more than that (F06 in `evidence/reviews/round19-muse.md`): the library also refuses when it cannot install its hook, and it refuses a second name. Neither can happen here, because the program names the sender before it sends anything. Round 20 moved the refusal into a seam that a test can reach. The mutation of `show_through` stays unproved.
 
 ## What I read in the libraries for this round
 
@@ -85,7 +85,7 @@ The program queued the send at 14:34:12.480 and logged "system notification show
 
 ## Found on the side
 
-`cargo doc --workspace --no-deps` prints 19 warnings in 4 crates (broken or ambiguous links in doc comments: 11 in `ai-intervention-agent`, 4 in `aiia-ui`, 2 in `aiia-ui-core` and 2 in a probe under `tools/`). None is in a file of this round, and the CI workflows do not run `cargo doc`. I did not change them in this round.
+`cargo doc --workspace --no-deps` prints 19 warnings in 4 crates (broken or ambiguous links in doc comments: 11 in `ai-intervention-agent`, 4 in `aiia-ui`, 2 in `aiia-ui-core` and 2 in a probe under `tools/`). None is in a file of this round, and the CI workflows do not run `cargo doc`. I did not change them in this round. The numbers had no raw log (F5 of GLM in `evidence/reviews/round19-glm.md`). Round 20 ran `cargo doc` on the tree of that commit and kept the logs in this folder (`rustdoc-public-at-7667138e.txt`: 2 + 2 + 4 + 11 = 19 warnings; `rustdoc-private-at-7667138e.txt`: the stricter run, which adds private items and leaves out the probe, 4 + 2 + 12 = 18 warnings). Round 20 fixed the warnings in the 3 crates of the product, which clears both runs. The 2 in the probe under tools/ stay.
 
 ## Files
 

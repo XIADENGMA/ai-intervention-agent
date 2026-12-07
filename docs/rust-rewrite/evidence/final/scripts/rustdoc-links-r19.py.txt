@@ -1,0 +1,46 @@
+# original first line: #!/usr/bin/env python3
+"""Round 19: make `cargo doc` quiet for the three product crates (18 warnings in doc comments, no code; 17 show without --document-private-items).
+
+usage: rustdoc-links-r19.py <worktree>
+
+Each edit is one doc-comment line in which a link cannot resolve (the target is private, or a name is both a module and a macro, or
+the link has a target that the label gives already). The edits keep the number of lines, so no line number of code moves. A link to a
+private item becomes a plain code span, and an ambiguous name gets the prefix `mod@`. Each old text must occur exactly once.
+The crate `aiia-lottie-probe` under tools/ has 2 more warnings; the rule is that tools/ does not change, so it stays.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1]) / "crates"
+
+EDITS = [
+    ("aiia-ui-core/src/options_dock.rs", "so does this one ([`jscompat::math_round`]).", "so does this one (`jscompat::math_round`)."),
+    ("aiia-ui-core/src/slash/mod.rs", "/// See [`boundary_index_units`]. The result counts code units.", "/// See `boundary_index_units`. The result counts code units."),
+    ("aiia-ui/src/animations.rs", "the three calls of [`Animations`]. The start", "the three calls of `Animations`. The start"),
+    ("aiia-ui/src/animations.rs", "/// Run one of the calls of [`Animations`] by name", "/// Run one of the calls of `Animations` by name"),
+    ("aiia-ui/src/settings/manager.rs", "[`Manager::start`] keeps that", "`Manager::start` keeps that"),
+    ("aiia-ui/src/tabs/mod.rs", "[`view`] draws, [`switch`]", "[`mod@view`] draws, [`switch`]"),
+    ("ai-intervention-agent/src/notify/bark_options.rs", "measured by [`payload_size`].", "measured by `payload_size`."),
+    ("ai-intervention-agent/src/skills/mod.rs", "[`frontmatter`] reads the YAML subset, [`entry`] turns a file into", "`frontmatter` reads the YAML subset, `entry` turns a file into"),
+    ("ai-intervention-agent/src/skills/mod.rs", "[`roots`] turns the setting into directories, [`scan`] walks", "`roots` turns the setting into directories, `scan` walks"),
+    ("ai-intervention-agent/src/skills/mod.rs", "and [`cache`] keeps the answer for 30 seconds.", "and `cache` keeps the answer for 30 seconds."),
+    ("ai-intervention-agent/src/web/probe.rs", "that carries a [`Probe`] with the decoded path.", "that carries a `Probe` with the decoded path."),
+    ("ai-intervention-agent/src/web/probe.rs", "fallback of the router: [`NotMatched`], which", "fallback of the router: `NotMatched`, which"),
+    ("ai-intervention-agent/src/web/system_health.rs", "in the order of [`PROVIDER_KEYS`].", "in the order of `PROVIDER_KEYS`."),
+    ("ai-intervention-agent/src/web/limiter.rs", "(see [`probe`](super::probe)):", "(see [`probe`]):"),
+    ("ai-intervention-agent/src/web/pipeline.rs", "with a probe (see [`probe`](super::probe)).", "with a probe (see [`probe`])."),
+    ("ai-intervention-agent/src/web/sse/mod.rs", "//! * [`format`] writes the text of payloads and frames.", "//! * [`mod@format`] writes the text of payloads and frames."),
+]
+
+done = 0
+for relative, old, new in EDITS:
+    path = ROOT / relative
+    text = path.read_text(encoding="utf-8")
+    assert text.count(old) == 1, (relative, text.count(old), old)
+    assert old.count("\n") == new.count("\n") == 0
+    path.write_text(text.replace(old, new), encoding="utf-8")
+    done += 1
+print(f"edited {done} lines in {len({e[0] for e in EDITS})} files")

@@ -6,7 +6,7 @@
 //!
 //! * [`bus`] holds the ring of events, the queues of the subscribers and the counters.
 //! * [`forward`] turns the changes of the task queue into `task_changed` events.
-//! * [`format`] writes the text of payloads and frames.
+//! * [`mod@format`] writes the text of payloads and frames.
 //! * [`latency`] keeps the readings behind `latency_ms`.
 //! * [`mode`] reads `AIIA_SSE_SCHEMA_VALIDATE`.
 //! * [`stats`] is the snapshot that the stats route returns.

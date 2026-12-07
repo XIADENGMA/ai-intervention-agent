@@ -12,9 +12,9 @@
 //! number of entries per directory, a number of bytes per file and a time budget, so that a huge
 //! or hostile directory cannot stall the Web UI.
 //!
-//! The parts, from the bottom: [`frontmatter`] reads the YAML subset, [`entry`] turns a file into
-//! a picker row and chooses the token, [`roots`] turns the setting into directories, [`scan`] walks
-//! them, and [`cache`] keeps the answer for 30 seconds. The walk reads the clock in the same
+//! The parts, from the bottom: `frontmatter` reads the YAML subset, `entry` turns a file into
+//! a picker row and chooses the token, `roots` turns the setting into directories, `scan` walks
+//! them, and `cache` keeps the answer for 30 seconds. The walk reads the clock in the same
 //! places as the Python code, so a test that drives a fake clock sees the same cut-off.
 
 mod cache;

@@ -7,7 +7,7 @@
 //! the dialog.
 //!
 //! An `async` function of the old script runs up to its first `await` as soon as it is called, so
-//! a request goes out in the click that caused it. [`Manager::start`] keeps that: it polls the
+//! a request goes out in the click that caused it. `Manager::start` keeps that: it polls the
 //! future once at once and gives it to the spawner only if it is still waiting.
 
 use std::cell::{Cell, RefCell};

@@ -1,0 +1,9 @@
+# original first line: #!/usr/bin/env python3
+"""Scratch: print the captured lines in the withdrawal test, to read the reason of a cut connection."""
+from pathlib import Path
+
+path = Path("crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs")
+text = path.read_text(encoding="utf-8")
+needle = "    let lines = lines.all();\n    for wanted in [\n        \"Bark push could not be sent\",\n        \"withdrawing a Bark push failed\","
+assert text.count(needle) == 1, text.count(needle)
+path.write_text(text.replace(needle, "    let lines = lines.all();\n    eprintln!(\"SCRATCH-LINES {lines:?}\");\n    for wanted in [\n        \"Bark push could not be sent\",\n        \"withdrawing a Bark push failed\","), encoding="utf-8")
