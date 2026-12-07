@@ -1,0 +1,8 @@
+program: rust
+probe exit code: 0
+window: 2026-12-07 14:34:11 .. 2026-12-07 14:34:23
+process ids of the program that talked to the notification daemon: 56583
+kept 2 log blocks (named process id of the program, or Finder or Terminal as sender)
+
+2026-12-07 14:34:12.494554+0800 0x6b58cec  Default     0x0                  973    0    usernoted: (libxpc.dylib) [com.apple.xpc:connection] [0x76eeba70c0] activating connection: mach=false listener=false peer=true name=com.apple.usernoted.client.peer[56583].0x76eeba70c0
+2026-12-07 14:34:12.494694+0800 0x6b58cec  Info        0x0                  973    0    usernoted: [com.apple.unc:application] Added legacy connection for com.apple.Terminal pid: 56583

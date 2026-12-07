@@ -1,0 +1,23 @@
+[0] uv run ruff format --check .
+[0] uv run ruff check .
+[0] uv run ty check .
+[0] uv run python scripts/check_i18n_locale_parity.py
+[0] uv run python scripts/check_locales.py
+[0] uv run python scripts/check_i18n_html_coverage.py
+[0] uv run python scripts/check_i18n_js_no_cjk.py --scope all
+[0] uv run python scripts/check_i18n_ts_no_cjk.py
+[0] uv run python scripts/check_i18n_rs_no_cjk.py
+[0] uv run python scripts/check_i18n_duplicate_values.py
+[0] uv run python scripts/check_i18n_locale_shape.py
+[0] uv run python scripts/check_i18n_orphan_keys.py
+[0] uv run python scripts/check_i18n_param_signatures.py --strict
+[0] uv run python scripts/check_brand_color_consistency.py --quiet
+[0] uv run python scripts/gen_pseudo_locale.py --check
+[0] uv run python scripts/gen_i18n_types.py --check
+[0] uv run python scripts/minify_assets.py --check
+[0] uv run python scripts/precompress_static.py --check
+[0] uv run python scripts/generate_pwa_icons.py --check
+[0] uv run python scripts/bump_version.py --check
+[0] uv run python scripts/dependency_audit.py --gate pr
+[0] node scripts/red_team_i18n_runtime.mjs --quiet
+failed commands: 0
