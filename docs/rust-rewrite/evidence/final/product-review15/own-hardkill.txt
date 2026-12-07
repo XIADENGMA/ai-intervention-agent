@@ -1,0 +1,22 @@
+# Round 15: two windows, the process of one is killed with SIGKILL (Muse C2)
+# Question: after a hard kill, does the task of the dead process stay, and does the Rust program differ from the oracle?
+# Made by the kept script own-r15-hardkill.py.txt. Both programs behave the same: the orphan task stays active and can be
+# answered by hand.
+
+== rust
+   after A asked: [('ai-inter', 'active', 'Q-from-A')]
+   after B asked: [('ai-inter', 'active', 'Q-from-A'), ('ai-inter', 'pending', 'Q-from-B')]
+   A killed with SIGKILL
+   t=  0.0s tasks: [('ai-inter', 'active', 'Q-from-A'), ('ai-inter', 'pending', 'Q-from-B')]
+   after 75 s: health 200, tasks [('ai-inter', 'active', 'Q-from-A'), ('ai-inter', 'pending', 'Q-from-B')]
+   answered the orphan task: HTTP 200
+   after the answer: tasks [('ai-inter', 'completed', 'Q-from-A'), ('ai-inter', 'active', 'Q-from-B')]
+== oracle
+   after A asked: [('aiia-ora', 'active', 'Q-from-A')]
+   after B asked: [('aiia-ora', 'active', 'Q-from-A'), ('aiia-ora', 'pending', 'Q-from-B')]
+   A killed with SIGKILL
+   t=  0.0s tasks: [('aiia-ora', 'active', 'Q-from-A'), ('aiia-ora', 'pending', 'Q-from-B')]
+   after 75 s: health 200, tasks [('aiia-ora', 'active', 'Q-from-A'), ('aiia-ora', 'pending', 'Q-from-B')]
+   answered the orphan task: HTTP 200
+   after the answer: tasks [('aiia-ora', 'completed', 'Q-from-A'), ('aiia-ora', 'active', 'Q-from-B')]
+exit 0

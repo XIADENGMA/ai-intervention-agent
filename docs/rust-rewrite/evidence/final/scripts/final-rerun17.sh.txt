@@ -1,0 +1,62 @@
+# original first line: #!/bin/bash
+# usage: final-rerun17.sh <outdir>
+# The seventeenth round of the final verification, on the Mac, a partial one: the stages that a test file and three docs
+# lines can change. Round 16 (a9967801) ran every stage. The two cross-vendor reviews of that commit (part 3 of round 15,
+# GLM 5.3 and Muse Wonder 1.0) both signed it off and found P3 problems in the test file gap_notify_bark_failure_log.rs
+# (a helper that looked for the kind of the failure and not for its reason, a module doc that counted the tests wrongly,
+# a comment that claimed too much) and in one sentence of three docs files (the error text of pip quoted for uv). The
+# answer changes that test file and those three docs lines. No product source, lock file, page file or script of the
+# build changes, and stage Q00c shows it. So this round runs: format, clippy, every Rust test, the Python tests, the
+# hooks, the links of the audit and a scan of every log for warning and error lines. It does not run the release
+# build, the contract replay, the MCP replay, the end-to-end run, the SDK client, the Bark matrix or the wheel: their
+# inputs (the release binary and the page) are the ones that round 16 ran, byte for byte (stage Q05d records the hashes
+# of the page files; the source of the product is the same).
+# Raw output of each stage goes to <outdir>/<stage>.txt, one line per stage to <outdir>/summary.txt. The tree must be
+# clean, so that the evidence names a commit.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+cd "$repo" || exit 1
+OUT=${1:?usage: final-rerun16.sh <outdir>}
+mkdir -p "$OUT"
+: > "$OUT/summary.txt"
+if [ -n "$(git status --porcelain)" ]; then echo "the tree is not clean" >&2; git status --porcelain >&2; exit 1; fi
+
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$TOOLCHAIN/lib:$HOME/lib:/usr/local/lib:/usr/lib"
+hash -r
+export CARGO_TARGET_DIR=${AIIA_TARGET:-/private/tmp/aiia-target-lead-1100}
+export CARGO_BUILD_JOBS=8
+export CARGO_TERM_COLOR=never NO_COLOR=1
+export UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1
+ORACLE_PY=$repo/.venv/bin/python
+RELEASE=$CARGO_TARGET_DIR/release/ai-intervention-agent
+WHEELS=/private/tmp/aiia-wheels-r16-$(date +%s)
+# The Rust checks run with no Python variable: a test that needs the oracle must skip, never pass.
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_CANDIDATE_BIN AIIA_RUST_BINARY
+
+stage() {
+  local name=$1; shift
+  local start=$SECONDS
+  echo "== $name $(date +%T)" >> "$OUT/summary.txt"
+  bash -c "$*" > "$OUT/$name.txt" 2>&1
+  local rc=$?
+  echo "   exit $rc after $((SECONDS - start)) s" >> "$OUT/summary.txt"
+  return 0
+}
+
+stage Q00-state 'git rev-parse HEAD; git log -1 --format=%cI; rustc -V; cargo -V; node -v; uv --version; uname -a; sysctl -n hw.ncpu; uptime; echo "--- the commits after round 8 (35fcc9bb):"; git log --oneline 35fcc9bb..HEAD | cat; echo "--- files that differ from round 8 and are not under docs/:"; git diff --name-only 35fcc9bb HEAD | rg -v "^docs/"'
+stage Q00b-rust-diff 'git diff --stat 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging | cat; echo "files: $(git diff --name-only 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging | wc -l | tr -d " ")  (expected 2: bark.rs and gap_notify_bark_failure_log.rs)"; echo "--- product source (src folders of the crates), the names:"; git diff --name-only 35fcc9bb HEAD -- crates/*/src src contract xtask Cargo.lock; echo "--- tools folder against round 8 (5402a2f0 is the commit that holds the tools of round 8): $(git diff --name-only 5402a2f0 HEAD -- tools | wc -l | tr -d " ") files"'
+stage Q00c-same-product-as-round16 'git diff --stat a9967801 HEAD | cat; echo "--- product source, lock files, xtask, packaging, contract, tools since a9967801 (must list no file):"; git diff --name-only a9967801 HEAD -- crates/ai-intervention-agent/src crates/aiia-contract/src crates/aiia-ui crates/aiia-ui-core crates/aiia-ui-lottie xtask contract tools packaging Cargo.toml Cargo.lock rust-toolchain.toml | cat; echo "files: $(git diff --name-only a9967801 HEAD -- crates/ai-intervention-agent/src crates/aiia-contract/src crates/aiia-ui crates/aiia-ui-core crates/aiia-ui-lottie xtask contract tools packaging Cargo.toml Cargo.lock rust-toolchain.toml | wc -l | tr -d " ")  (expected 0)"; echo "--- all files changed since a9967801:"; git diff --name-only a9967801 HEAD | cat'
+stage Q01-main-untouched 'tools/check-main-untouched.sh'
+stage Q02-no-python-files 'git ls-files src crates | rg "\.py$"; echo "matches: $?  (1 means none)"'
+stage Q03-fmt 'cargo fmt --all -- --check'
+stage Q04-clippy 'cargo clippy --workspace --all-targets -- -D warnings'
+stage Q05d-page-hashes 'shasum -a 256 crates/ai-intervention-agent/assets/wasm/app_bg.wasm crates/ai-intervention-agent/assets/wasm/app.js crates/ai-intervention-agent/assets/wasm/boot.js; wc -c crates/ai-intervention-agent/assets/wasm/app_bg.wasm; wasm-opt --version'
+stage Q06-test 'cargo test --workspace --no-fail-fast'
+stage Q16-pytest 'uv run pytest -q -o log_cli=false -n 4 --dist=loadfile'
+stage Q17-pre-commit 'uv run pre-commit run --all-files'
+stage Q20-audit-links 'python3 /private/tmp/audit-check/links.py'
+stage Q21-warning-scan "cd $OUT && rg -n -e '^\\s*(warning|error)(\\[[A-Za-z0-9_]+\\])?:' -e 'panicked at' -e 'warnings summary' -e 'Traceback \\(most recent call last\\)' -e 'level switched' -e 'DeprecationWarning' -e 'SIGABRT' Q*.txt; echo \"matches: \$?  (1 means none)\""
+stage Q22-state-after 'git status --porcelain; git rev-parse HEAD; uptime'
+echo "== all stages ended $(date +%T)" >> "$OUT/summary.txt"

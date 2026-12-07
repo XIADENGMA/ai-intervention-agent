@@ -1,0 +1,54 @@
+# Round 15: GLM T3 and Muse R15-2, does the fallback to the Python release 1.9.2 depend on the Python in use?
+# The index is a folder of six metadata-only wheels: ai_intervention_agent-1.9.2-py3-none-any (Requires-Python >= 3.11, as the
+# tag python-oracle-final says) and ai_intervention_agent-2.0.0-py3-none-<platform> for the five platforms of release.yml
+# (Requires-Python >= 3.8, as packaging/pypi/pyproject.toml says). `uv pip compile` and `pip download --no-deps` read them and
+# nothing is installed. Made by wheel-fallback-python.py.txt.
+# With Python 3.11 or newer, a platform that has no wheel gets 1.9.2 from both tools. With Python 3.10 or older it gets an error
+# from both tools, and nothing is installed.
+
+uv uv 0.13.13 (Homebrew 2026-12-04 aarch64-apple-darwin)
+pip 21.2.4
+
+== Python 3.12
+  Linux x86_64, glibc 2.28 or newer (has a wheel)
+      uv  : installs ai-intervention-agent==2.0.0
+      pip : installs ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_x86_64.whl
+  Linux x86_64 with musl, for example Alpine (no wheel)
+      uv  : installs ai-intervention-agent==1.9.2
+      pip : installs ai_intervention_agent-1.9.2-py3-none-any.whl
+  Windows on ARM64 (no wheel)
+      uv  : installs ai-intervention-agent==1.9.2
+      pip : installs ai_intervention_agent-1.9.2-py3-none-any.whl
+
+== Python 3.11
+  Linux x86_64, glibc 2.28 or newer (has a wheel)
+      uv  : installs ai-intervention-agent==2.0.0
+      pip : installs ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_x86_64.whl
+  Linux x86_64 with musl, for example Alpine (no wheel)
+      uv  : installs ai-intervention-agent==1.9.2
+      pip : installs ai_intervention_agent-1.9.2-py3-none-any.whl
+  Windows on ARM64 (no wheel)
+      uv  : installs ai-intervention-agent==1.9.2
+      pip : installs ai_intervention_agent-1.9.2-py3-none-any.whl
+
+== Python 3.10
+  Linux x86_64, glibc 2.28 or newer (has a wheel)
+      uv  : installs ai-intervention-agent==2.0.0
+      pip : installs ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_x86_64.whl
+  Linux x86_64 with musl, for example Alpine (no wheel)
+      uv  : ERROR  error: No solution found when resolving dependencies
+      pip : ERROR  ERROR: Package 'ai-intervention-agent' requires a different Python: 3.10.0 not in '>=3.11'
+  Windows on ARM64 (no wheel)
+      uv  : ERROR  error: No solution found when resolving dependencies
+      pip : ERROR  ERROR: Package 'ai-intervention-agent' requires a different Python: 3.10.0 not in '>=3.11'
+
+== Python 3.8
+  Linux x86_64, glibc 2.28 or newer (has a wheel)
+      uv  : installs ai-intervention-agent==2.0.0
+      pip : installs ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_x86_64.whl
+  Linux x86_64 with musl, for example Alpine (no wheel)
+      uv  : ERROR  error: No solution found when resolving dependencies
+      pip : ERROR  ERROR: Package 'ai-intervention-agent' requires a different Python: 3.8.0 not in '>=3.11'
+  Windows on ARM64 (no wheel)
+      uv  : ERROR  error: No solution found when resolving dependencies
+      pip : ERROR  ERROR: Package 'ai-intervention-agent' requires a different Python: 3.8.0 not in '>=3.11'

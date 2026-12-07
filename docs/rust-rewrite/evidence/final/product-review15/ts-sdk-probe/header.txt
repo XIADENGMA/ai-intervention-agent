@@ -1,0 +1,5 @@
+date: Mon Dec  7 10:28:40 CST 2026
+node: v24.22.1
+sdk: 1.32.2
+rust binary: 8bdad84b172ac747d400fbfc990c64224fb7be88aa26c3feadaea97e5716164d
+oracle: a1ce4af2b30202cf43697d4fc1cfe740c5871171

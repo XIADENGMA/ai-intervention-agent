@@ -1,0 +1,42 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15, probe of Muse's C4: what do both programs answer to a protocolVersion that they do not know?
+
+usage: own-r15-initialize.py <work folder> <port base>
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+import time
+
+sys.path.insert(0, "/private/tmp/k02")
+import pair  # noqa: E402
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+VERSIONS = ["2099-01-01", "2026-07-28", "1999-01-01", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05", "", "x", 5, None]
+
+
+def norm(reply):
+    text = json.dumps(reply, sort_keys=True, ensure_ascii=False)
+    return re.sub(r'"version": "[^"]*"', '"version": "<v>"', text)
+
+
+diffs = 0
+for index, version in enumerate(VERSIONS):
+    with pair.McpPair(work=f"{sys.argv[1]}/v{index}", repo=REPO, port_base=int(sys.argv[2]) + 4 * index) as m:
+        row = {}
+        for srv in (m.rust, m.oracle):
+            params = {"capabilities": {}, "clientInfo": {"name": "probe", "version": "0"}}
+            if version is not None:
+                params["protocolVersion"] = version
+            srv.send({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": params})
+            reply = srv.read(timeout=20)
+            row[srv.kind] = norm(reply)
+        same = row["rust"] == row["oracle"]
+        diffs += not same
+        proto = re.search(r'"protocolVersion": "([^"]*)"', row["rust"])
+        print(("SAME" if same else "DIFF"), repr(version), "->", proto.group(1) if proto else row["rust"][:120], "" if same else f"\n  rust:   {row['rust'][:300]}\n  oracle: {row['oracle'][:300]}", flush=True)
+print("differences:", diffs)
+sys.exit(1 if diffs else 0)

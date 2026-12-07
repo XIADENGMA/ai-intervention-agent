@@ -1,0 +1,22 @@
+# original first line: #!/bin/bash
+# At product scale: does DYLD_FALLBACK_LIBRARY_PATH=<sysroot>/lib remove the rust-objcopy warning and the 3 MB of symbols?
+# Runs in the clean clone of replay 2 (its own target folder). Rebuilds only the crate of the binary.
+set -u
+RR=/private/tmp/readme-replay2
+CLONE="$RR/ai-intervention-agent"
+export PATH="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$RR/root/bin:$PATH"
+export CARGO_BUILD_JOBS=8
+export CARGO_TERM_COLOR=never
+export NO_COLOR=1
+cd "$CLONE" || exit 1
+echo "sysroot: $(rustc --print sysroot)"
+cp target/release/ai-intervention-agent "$RR/binary-without-workaround"
+cargo clean --release -p ai-intervention-agent
+date "+start %H:%M:%S"
+DYLD_FALLBACK_LIBRARY_PATH="$(rustc --print sysroot)/lib" cargo build --release -p ai-intervention-agent
+echo "cargo exit $?"
+date "+end %H:%M:%S"
+ls -l target/release/ai-intervention-agent "$RR/binary-without-workaround"
+nm target/release/ai-intervention-agent | wc -l
+nm "$RR/binary-without-workaround" | wc -l
+./target/release/ai-intervention-agent --version

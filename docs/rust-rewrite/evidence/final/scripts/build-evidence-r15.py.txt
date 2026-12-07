@@ -1,0 +1,271 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15: write the probe files of docs/rust-rewrite/evidence/final/product-review15 from the scratch outputs.
+
+usage: build-evidence-r15.py <worktree>
+
+Each file is the whole output of one probe, with a header that says what the probe asked and which kept script made it.
+The scratch outputs are in /private/tmp/k02 and in the replay folders. Running the script again writes the same files.
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+dest = root / "docs/rust-rewrite/evidence/final/product-review15"
+dest.mkdir(parents=True, exist_ok=True)
+K = Path("/private/tmp/k02")
+
+
+def clean(text: str) -> str:
+    """The same normal form that the hooks make: no trailing blanks, one newline at the end."""
+    return "\n".join(line.rstrip(" \t") for line in text.split("\n")).rstrip("\n") + "\n"
+
+
+def put(name: str, header: str, body: str) -> None:
+    (dest / name).write_text(clean(header.rstrip("\n") + "\n\n" + body), encoding="utf-8")
+    print("wrote", name)
+
+
+def read(path: Path | str) -> str:
+    return Path(path).read_text(encoding="utf-8", errors="replace")
+
+
+# 1. The two replays of the README quick start in a clean clone.
+parts: list[str] = []
+for label, folder in (("replay 1 (stopped at step 05, the pitfall of the PATH)", "/private/tmp/readme-replay/logs"), ("replay 2 (all 12 steps)", "/private/tmp/readme-replay2/logs")):
+    parts.append(f"################ {label}")
+    for log in sorted(Path(folder).glob("*.log")):
+        parts.append(f"\n==== {log.name}\n{read(log).rstrip()}")
+put(
+    "readme-replay.txt",
+    "# Round 15: the quick start of README.md, replayed in a clean clone\n"
+    "# Question: does a stranger who follows the quick start get a working binary? Each replay ran in a new clone under a scratch\n"
+    "# folder, with its own CARGO_INSTALL_ROOT (replay 2 has the steps 01 to 12; replay 1 stopped at step 05, and that is why\n"
+    "# section 26 of docs/troubleshooting.md exists). Made by the kept scripts readme-replay.sh.txt, readme-web-smoke.py.txt,\n"
+    "# strip-product-check.sh.txt and readme-fix-replay.sh.txt. Step 11 builds the binary again with DYLD_FALLBACK_LIBRARY_PATH\n"
+    "# set; step 12 runs the fix block of section 26 in a replica of the broken PATH.",
+    "\n".join(parts),
+)
+
+# 2. Which toolchain does `rustup toolchain install` pick before and after the clone.
+put(
+    "rustup-order-experiment.txt",
+    "# Round 15: `rustup toolchain install` before and inside the clone\n"
+    "# Question: the quick start named the toolchain before it cloned the repository. Which toolchain does a stranger get?\n"
+    "# Made by the kept script rustup-order-experiment.sh.txt, with its own RUSTUP_HOME and CARGO_HOME.",
+    read("/private/tmp/rr-exp/experiment.log"),
+)
+
+# 3. The strip step of rustc on macOS, at the size of a tiny crate.
+put(
+    "objcopy-strip-tiny.txt",
+    "# Round 15: the strip step of rustc 1.100.1 on macOS (rust-objcopy, upstream rust-lang/rust#164063)\n"
+    "# Question: when does the build print `stripping debug info with rust-objcopy failed: signal: 6 (SIGABRT)` and leave the\n"
+    "# binary unstripped? Five builds of one tiny crate, the toolchain first on PATH, each in its own target folder.\n"
+    "# Made by the kept script strip-probe.py.txt, run with DYLD_FALLBACK_LIBRARY_PATH and DYLD_LIBRARY_PATH removed from the\n"
+    "# environment. A first run inherited the variable from my own shell session and printed no warning in row A; it proved\n"
+    "# nothing and is not kept. Row B is the fix of section 26 of docs/troubleshooting.md.",
+    read(K / "strip-probe-clean.out"),
+)
+
+# 4. My own probes of the pre-mortem.
+put(
+    "own-hardkill.txt",
+    "# Round 15: two windows, the process of one is killed with SIGKILL (Muse C2)\n"
+    "# Question: after a hard kill, does the task of the dead process stay, and does the Rust program differ from the oracle?\n"
+    "# Made by the kept script own-r15-hardkill.py.txt. Both programs behave the same: the orphan task stays active and can be\n"
+    "# answered by hand.",
+    read(K / "own-r15-hardkill.out"),
+)
+put(
+    "own-crossversion.txt",
+    "# Round 15: a new Rust MCP process meets an older Python Web UI, and a Python MCP process meets a Rust Web UI (GLM C4 and C6)\n"
+    "# Question: does the upgrade path work when the old Web UI is idle (it is replaced), busy (it is kept and the user is told)?\n"
+    "# The older Python release is simulated by a sitecustomize shim that reports 1.9.1. Made by own-r15-crossversion.py.txt.",
+    read(K / "own-r15-crossversion.out"),
+)
+put(
+    "own-initialize.txt",
+    "# Round 15: the protocol version of the classic initialize request (Muse C4)\n"
+    "# Question: does the Rust server answer a version that it does not know the way the oracle does? 11 inputs, both programs.\n"
+    "# Made by own-r15-initialize.py.txt.",
+    read(K / "own-r15-initialize.out"),
+)
+put(
+    "own-robust.txt",
+    "# Round 15: big input, slow input, many connections (areas that no reviewer read)\n"
+    "# Made by own-r15-robust.py.txt, both programs side by side. Three observations: the Rust server refuses a body over the cap\n"
+    "# at once (A1: 413 after 287 bytes, the oracle reads 101 MiB first); a half-open header is not closed by either program\n"
+    "# within 40 s (B2); with a limit of 40 open files the Rust server logs `Too many open files` and the oracle does not, and\n"
+    "# both recover (C1).",
+    read(K / "own-r15-robust.out"),
+)
+
+# 5. The Bark secret in the log: the finding of DeepSeek (P1).
+put(
+    "bark-key-before.txt",
+    "# Round 15: DeepSeek P1, the first reproduction. Three failing addresses, a key in the path and a token in the query.\n"
+    "# Binary: the release binary of the tip before the fix (sha256 begins 8a5e0e34). Made by own-r15-bark-key.py.txt.\n"
+    "# The Rust program writes both keys into the recent-logs ring and into the log file. The oracle writes none.",
+    read(K / "own-r15-bark-key-before.out"),
+)
+put(
+    "bark-key-after.txt",
+    "# Round 15: the same probe after the fix (sha256 of the binary begins 45896ecf). No key in any log of the Rust program.\n"
+    "# The reason of the failure is still in the line: `error sending request: client error (Connect): tcp connect error: ...`.",
+    read(K / "own-r15-bark-key-after.out"),
+)
+put(
+    "bark-key-matrix-before.txt",
+    "# Round 15: where does a secret of the Bark address reach a log? Before the fix (binary sha256 begins 8a5e0e34).\n"
+    "# 2 log levels x 4 scenarios x 2 programs. Each scenario has its own key and token, so a line says which scenario wrote it.\n"
+    "# Made by own-r15-bark-key2.py.txt. `ONLY RUST` lists what Rust writes and the oracle does not: 16 secrets (the scenarios\n"
+    "# refused and cut, 2 secrets, ring and files, 2 levels). Both programs log the answer of a failing server (http500), and\n"
+    "# the oracle writes the full address of a successful push into its log file (ok).",
+    read(K / "own-r15-bark-key2-before.out"),
+)
+put(
+    "bark-key-matrix-after.txt",
+    "# Round 15: the same matrix after the fix (binary sha256 begins 45896ecf). 0 secrets that only Rust writes.\n"
+    "# What stays is shared with the oracle: a server that repeats the path of the request in its error body (http500).",
+    read(K / "own-r15-bark-key2-after.out"),
+)
+
+# 6. The new tests: red before the fix, red with the fix switched off, green with it (first form), then the final form.
+red = read(K / "r15-red.log")
+mutant = read(K / "r15-mutant1.log")
+green = read(K / "r15-green3.log")
+final_tests = read("/private/tmp/r17-checks/main/t1-bark-tests.log")
+
+
+def tail_from_running(text: str) -> str:
+    start = text.find("Running tests/")
+    return text[start:] if start >= 0 else text
+
+
+put(
+    "bark-log-tests.txt",
+    "# Round 15: crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs\n"
+    "# 1. The first version of the file held one test. It ran against the unfixed bark.rs and failed: the line holds the key.\n"
+    "# 2. The second test (the withdrawal) was written after the fix. Both tests ran with the fix switched off (the condition\n"
+    "#    of the replace made false by `.filter(|_| false)`): both red. The change was restored and the diff checked.\n"
+    "# 3. Both tests ran with the fix (the first form, commit af988028, a string replace): green.\n"
+    "# 4. The five tests of the final form (without_url in a9967801, the words of the reason in 4efde898) on the tree of 4efde898: green.\n"
+    "#    The mutation proofs of the final form are in bark-mutation-proof.txt.\n"
+    "# Command: cargo test -j 6 -p ai-intervention-agent --test gap_notify_bark_failure_log",
+    "## 1. unfixed code, one test\n"
+    + tail_from_running(red)
+    + "\n## 2. fix switched off, two tests\n"
+    + tail_from_running(mutant)
+    + "\n## 3. with the fix (first form), two tests\n"
+    + tail_from_running(green)
+    + "\n## 4. the final five tests on the tree of 4efde898\n"
+    + tail_from_running(final_tests),
+)
+
+
+def strip_cargo_noise(text: str) -> str:
+    """Drop the lines `Downloaded ...`, `Downloading crates ...`, `Compiling ...` that a cold registry prints; keep the rest."""
+    kept = [line for line in text.splitlines() if not re.match(r"^\s*(Downloaded|Downloading|Compiling|Fresh|Locking|Adding)\b", line)]
+    return "\n".join(kept)
+
+
+put(
+    "bark-mutation-proof.txt",
+    "# Round 15: do the tests of the Bark failure log notice a broken fix? Mutation proofs, each restored and checked by sha256\n"
+    "# Mutation A: `without_url` is switched off (`let error = error.without_url();` becomes `let error = error;`), so the address stays.\n"
+    "# Mutation B: the reason is cut away (`let mut source = error.source();` becomes `error.source().filter(|_| false)`).\n"
+    "# Part 1: plan A on the tests of a9967801 (mutant-r16.py): four tests go red, the password test stays green, on purpose.\n"
+    "# Part 2: plan gap on the tests of a9967801 (mutant-r17.py gap): mutation B leaves all five green. This is the gap that Muse F1 named.\n"
+    "# Part 3: plan final on the tests of 4efde898 (mutant-r17.py final): mutation A fails four tests, mutation B fails four tests.\n"
+    "# Each part prints the verdict on its last line. A part fails if a mutated run is green where it must be red or a restore differs.",
+    "## Part 1: plan A on a9967801\n"
+    + strip_cargo_noise(read("/private/tmp/r16-checks/mutant-r16.log"))
+    + "\n\n## Part 2: plan gap on a9967801 (the tests before 4efde898)\n"
+    + strip_cargo_noise(read("/private/tmp/r17-checks/mutant-gap-on-a9967801.log"))
+    + "\n\n## Part 3: plan final on 4efde898\n"
+    + strip_cargo_noise(read("/private/tmp/r17-checks/mutant-final-on-b2.log")),
+)
+
+put(
+    "bark-withdrawal-without-retract.txt",
+    "# Round 15: GLM T2 said that the call `provider.retract(\"task-r1500\", None)` in the withdrawal test is a no-op. Was it?\n"
+    "# I took the call out and ran the five tests. The withdrawal test failed: `left: 1, right: 2`, the fake server saw one request\n"
+    "# and not two. The withdrawal is not owed inline here, because the push returned before the task ended, so the explicit\n"
+    "# retract is what sends the second request. The finding was wrong. I had first accepted it without a run, and the run\n"
+    "# refuted it. The call is back in the file.\n"
+    "# Part 1 is the failing test run. Part 2 is the first mutation run on that state (verdict WRONG: the withdrawal test failed even\n"
+    "# with the fix in, which is how I saw the mistake).",
+    "## Part 1: the five tests with the explicit retract removed\n"
+    + tail_from_running(read(K / "keep" / "t1-without-explicit-retract.log"))
+    + "\n\n## Part 2: the first mutation run on that state\n"
+    + read(K / "keep" / "mutant-first-try.log"),
+)
+
+# The text that uv prints for an older Python on a platform without a wheel (the sentence in three docs files).
+uv_error = subprocess.run(
+    ["uv", "pip", "compile", "-", "--no-index", "--find-links", "/private/tmp/wfp-r17/index", "--python-platform", "x86_64-unknown-linux-musl",
+     "--python-version", "3.10", "--no-header", "--no-annotate", "--no-cache"],
+    input="ai-intervention-agent\n", capture_output=True, text=True, timeout=120, check=False,
+)
+uv_version = subprocess.run(["uv", "--version"], capture_output=True, text=True, check=False).stdout.strip()
+put(
+    "wheel-fallback-uv-error.txt",
+    "# Round 15: GLM R15-2a, what does uv say when an older Python meets a platform without a wheel?\n"
+    "# The sentence in docs/release-recovery.md named pip and uv together and quoted the words of pip only. This is the whole text of\n"
+    "# uv for Python 3.10 on Linux with musl. The index is the folder of metadata-only wheels of wheel-fallback.py.txt (1.9.2 with\n"
+    "# Requires-Python >= 3.11, and 2.0.0 for the five platforms of release.yml).\n"
+    "# Command: printf 'ai-intervention-agent\\n' | uv pip compile - --no-index --find-links <index> --python-platform x86_64-unknown-linux-musl\n"
+    "#          --python-version 3.10 --no-header --no-annotate --no-cache\n"
+    f"# {uv_version}",
+    f"exit {uv_error.returncode}\n" + uv_error.stdout + uv_error.stderr,
+)
+
+# 7. The wheel fallback.
+put(
+    "wheel-fallback.txt",
+    "# Round 15: GLM C2 and DeepSeek P2, what uv does on a platform that has no wheel of the new release\n"
+    "# The index is a folder of nine metadata-only wheels named as PyPI would name them: ai_intervention_agent-1.9.2-py3-none-any\n"
+    "# (Requires-Python >= 3.11, the Python release) and ai_intervention_agent-2.0.0-py3-none-<platform> for the five platforms of\n"
+    "# release.yml. `uv pip compile --python-platform ...` resolves the requirement for nine platforms. Made by wheel-fallback.py.txt.\n"
+    "# An unpinned requirement on a platform without a wheel resolves to 1.9.2 with exit 0. A pinned one fails with a hint.",
+    read(K / "wheel-fallback.out"),
+)
+
+# 8. The notify test targets with the fix.
+log = read("/private/tmp/r17-checks/main/t4-notify-tests.log")
+lines = [line for line in log.splitlines() if line.startswith(("test result", "     Running", "running"))]
+lines = [re.sub(r"\(/private/tmp/aiia-target-lead-1100/[^)]*\)", "", line) for line in lines]
+put(
+    "notify-tests.txt",
+    "# Round 15: the 35 notify test targets on the tree of 4efde898 (the final form of the fix)\n"
+    "# Command: cargo test -j 6 -p ai-intervention-agent --test 'gap_notify_*' --test 'vectors_notify_*' --test mcp_notifier --test 'notify_*'\n"
+    "# Exit 0. Only the target names and the result lines are kept; the vectors are the recorded answers of the oracle.",
+    "\n".join(lines),
+)
+
+# 9. Clippy and the docs tests before commit B and before commit B2.
+r16c = Path("/private/tmp/r16-checks")
+r17c = Path("/private/tmp/r17-checks/main")
+docs_list = read(K / "docs-tests-r15b.txt").strip().splitlines()
+docs_tail = "\n".join(line for line in read(r17c / "t5-docs-tests.log").splitlines() if line.strip() and not line.startswith("bringing up nodes"))
+put(
+    "checks-b-and-b2.txt",
+    "# Round 15: clippy and the docs tests before commit B (a9967801, the folder r16-checks) and before commit B2 (4efde898, r17-checks)\n"
+    "# Commands (r16-checks.sh.txt and r17-checks.sh.txt): cargo clippy --workspace --all-targets -- -D warnings (exit 0, no warning line);\n"
+    "# pytest -q -n 4 --dist=loadfile over the 70 docs test files that Part 3 lists. The five tests and the notify targets are in\n"
+    "# bark-log-tests.txt and notify-tests.txt. The partial Mac rounds 16 and 17 ran clippy again (their Q04 only says Finished, because\n"
+    "# these runs had linted the same tree a few minutes earlier).",
+    "## clippy before commit B (a9967801)\n"
+    + read(r16c / "t3-clippy.log").rstrip()
+    + "\n\n## clippy before commit B2 (4efde898)\n"
+    + read(r17c / "t3-clippy.log").rstrip()
+    + "\n\n## docs tests before commit B2: the result\n"
+    + docs_tail
+    + "\n\n## docs tests before commit B2: the 70 files\n"
+    + "\n".join(docs_list),
+)

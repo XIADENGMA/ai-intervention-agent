@@ -1,0 +1,82 @@
+# Round 15: crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs
+# 1. The first version of the file held one test. It ran against the unfixed bark.rs and failed: the line holds the key.
+# 2. The second test (the withdrawal) was written after the fix. Both tests ran with the fix switched off (the condition
+#    of the replace made false by `.filter(|_| false)`): both red. The change was restored and the diff checked.
+# 3. Both tests ran with the fix (the first form, commit af988028, a string replace): green.
+# 4. The five tests of the final form (without_url in a9967801, the words of the reason in 4efde898) on the tree of 4efde898: green.
+#    The mutation proofs of the final form are in bark-mutation-proof.txt.
+# Command: cargo test -j 6 -p ai-intervention-agent --test gap_notify_bark_failure_log
+
+## 1. unfixed code, one test
+Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+
+running 1 test
+test a_refused_push_does_not_log_the_secrets_of_the_address ... FAILED
+
+failures:
+
+---- a_refused_push_does_not_log_the_secrets_of_the_address stdout ----
+
+thread 'a_refused_push_does_not_log_the_secrets_of_the_address' (109824403) panicked at crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs:136:17:
+a key in the path: the line holds a secret of the address (pMxQ8vB2nK5tR7wY9zA1bKEY): message=Bark push could not be sent reason=error sending request for url (http://127.0.0.1:53489/pMxQ8vB2nK5tR7wY9zA1bKEY): client error (Connect): tcp connect error: Connection refused (os error 61)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_refused_push_does_not_log_the_secrets_of_the_address
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_bark_failure_log`
+exit 101
+
+## 2. fix switched off, two tests
+Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+
+running 2 tests
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... FAILED
+test a_refused_push_does_not_log_the_secrets_of_the_address ... FAILED
+
+failures:
+
+---- a_failed_withdrawal_does_not_log_the_secrets_of_the_address stdout ----
+
+thread 'a_failed_withdrawal_does_not_log_the_secrets_of_the_address' (109891636) panicked at crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs:220:13:
+the line holds a secret of the address (pMxQ8vB2nK5tR7wY9zA1bKEY): message=Bark push could not be sent reason=error sending request for url (http://127.0.0.1:58554/pMxQ8vB2nK5tR7wY9zA1bKEY/push?token=tokQ7w3Zr9Lm2Xv5Np8Dd4Hs): client error (SendRequest): connection closed before message completed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a_refused_push_does_not_log_the_secrets_of_the_address stdout ----
+
+thread 'a_refused_push_does_not_log_the_secrets_of_the_address' (109891637) panicked at crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs:140:17:
+a key in the path: the line holds a secret of the address (pMxQ8vB2nK5tR7wY9zA1bKEY): message=Bark push could not be sent reason=error sending request for url (http://127.0.0.1:58553/pMxQ8vB2nK5tR7wY9zA1bKEY): client error (Connect): tcp connect error: Connection refused (os error 61)
+
+
+failures:
+    a_failed_withdrawal_does_not_log_the_secrets_of_the_address
+    a_refused_push_does_not_log_the_secrets_of_the_address
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_bark_failure_log`
+
+## 3. with the fix (first form), two tests
+Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+
+running 2 tests
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.03s
+
+
+## 4. the final five tests on the tree of 4efde898
+Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+
+running 5 tests
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s

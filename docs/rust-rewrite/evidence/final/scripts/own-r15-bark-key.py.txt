@@ -1,0 +1,65 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15, probe of DeepSeek's P1: does a secret in the Bark address reach the log?
+
+One push to an address that cannot be reached. The address holds a key in the path, one in the query. Both programs run
+side by side. The probe reads the answer of the route, the recent-logs route, and the log file of each program, and
+looks for the keys.
+
+usage: own-r15-bark-key.py <work folder> <port base>
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/private/tmp/k02")
+import pair  # noqa: E402
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+KEY_PATH = "pMxQ8vB2nK5tR7wY9zA1bKEY"
+KEY_QUERY = "tokQ7w3Zr9Lm2Xv5Np8Dd4Hs"
+
+CASES = [
+    ("refused", f"http://127.0.0.1:9/{KEY_PATH}?token={KEY_QUERY}"),
+    ("dns-failure", f"http://no-such-host.invalid/{KEY_PATH}?token={KEY_QUERY}"),
+    ("refused-default-form", "http://127.0.0.1:9/push"),
+]
+
+
+def hits(text: str) -> list[str]:
+    return [key for key in (KEY_PATH, KEY_QUERY) if key in text]
+
+
+def main() -> int:
+    work = Path(sys.argv[1])
+    base = int(sys.argv[2])
+    problems = 0
+    with pair.Pair(str(work), REPO, base) as pr:
+        for label, url in CASES:
+            body = json.dumps({"bark_url": url, "bark_device_key": KEY_PATH, "title": "probe", "message": "probe"})
+            for srv in (pr.rust, pr.oracle):
+                reply = srv.request("POST", "/api/test-bark", headers={"Content-Type": "application/json"}, body=body, timeout=30)
+                print(f"[{label}] {srv.kind}: HTTP {reply.status}, answer holds a key: {hits(reply.text())}")
+        time.sleep(1.0)
+        for srv in (pr.rust, pr.oracle):
+            logs = srv.request("GET", "/api/system/recent-logs")
+            file_text = ""
+            for path in list(srv.state.rglob("*.log")):
+                file_text += path.read_text(errors="replace")
+            in_ring = hits(logs.text())
+            in_file = hits(file_text)
+            print(f"{srv.kind}: recent-logs HTTP {logs.status}, keys in the ring: {in_ring}; keys in log files of {srv.state.name}: {in_file}")
+            for line in file_text.splitlines():
+                if "Bark" in line and ("could not be sent" in line or "无法发送" in line or "失败" in line):
+                    print("   log line:", line[:260])
+                    break
+            if srv.kind == "rust" and (in_ring or in_file):
+                problems += 1
+    print("PROBLEM: the Rust program writes a key into its log" if problems else "no key in any log of the Rust program")
+    return 1 if problems else 0
+
+
+sys.exit(main())

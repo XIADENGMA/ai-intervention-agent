@@ -1,0 +1,13 @@
+# Round 15: the same probe after the fix (sha256 of the binary begins 45896ecf). No key in any log of the Rust program.
+# The reason of the failure is still in the line: `error sending request: client error (Connect): tcp connect error: ...`.
+
+[refused] rust: HTTP 500, answer holds a key: []
+[refused] oracle: HTTP 500, answer holds a key: []
+[dns-failure] rust: HTTP 500, answer holds a key: []
+[dns-failure] oracle: HTTP 500, answer holds a key: []
+[refused-default-form] rust: HTTP 500, answer holds a key: []
+[refused-default-form] oracle: HTTP 500, answer holds a key: []
+rust: recent-logs HTTP 200, keys in the ring: []; keys in log files of state-rust: []
+   log line: 2026-12-07 03:40:48,751 - ai_intervention_agent.notify.providers.bark - ERROR - Bark push could not be sent reason=error sending request: client error (Connect): tcp connect error: Connection refused (os error 61)
+oracle: recent-logs HTTP 200, keys in the ring: []; keys in log files of state-oracle: []
+no key in any log of the Rust program

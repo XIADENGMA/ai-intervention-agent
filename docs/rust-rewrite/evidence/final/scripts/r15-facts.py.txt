@@ -1,0 +1,107 @@
+# original first line: #!/usr/bin/env python3
+"""Read the numbers that the records of rounds 15 and 16 quote from the logs of one Mac round.
+
+usage: r15-facts.py <round folder with the Q*.txt files> [<output json>]
+
+Nothing is typed in by hand: every number comes from a log line. The script stops with an error when a line that it
+needs is missing, so a record is never written from a log that does not say what the record says.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+folder = Path(sys.argv[1])
+out = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+
+
+def read(name: str) -> str:
+    path = folder / name
+    if not path.exists():
+        raise SystemExit(f"missing {path}")
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
+def need(pattern: str, text: str, what: str) -> re.Match[str]:
+    match = re.search(pattern, text, re.M)
+    if not match:
+        raise SystemExit(f"no line for {what}: /{pattern}/")
+    return match
+
+
+facts: dict[str, object] = {}
+summary = read("summary.txt")
+exits = re.findall(r"== (\S+) \d\d:\d\d:\d\d\n\s+exit (\d+) after (\d+) s", summary)
+facts["stages"] = {name: {"exit": int(code), "seconds": int(seconds)} for name, code, seconds in exits}
+facts["stages_bad"] = [name for name, code, _ in exits if code != "0"]
+facts["all_ended"] = "all stages ended" in summary
+
+state = read("Q00-state.txt").splitlines()
+facts["commit"] = state[0].strip()
+facts["rustc"] = next(line for line in state if line.startswith("rustc "))
+facts["uptime_start"] = next((line.strip() for line in state if "load average" in line), "")
+
+diff = read("Q00b-rust-diff.txt")
+facts["rust_diff_files"] = int(need(r"^files: (\d+)", diff, "the Rust diff count").group(1))
+facts["rust_diff_names"] = [
+    line.strip()
+    for line in diff.split("--- product source")[1].splitlines()[1:]
+    if line.strip() and not line.startswith("---")
+]
+facts["tools_diff_files"] = int(need(r"(\d+) files\s*$", diff, "the tools diff count").group(1))
+
+build = read("Q05-build.txt")
+facts["binary_bytes"] = int(need(r"^build exit: 0\n.*?\s(\d+) Dec", build, "binary size").group(1)) if re.search(r"^build exit: 0\n.*?\s(\d+) Dec", build, re.M) else None
+sha = need(r"^([0-9a-f]{64})\s+/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent", build, "binary sha256")
+facts["binary_sha256"] = sha.group(1)
+facts["binary_symbols"] = int(need(r"^symbols:\s+(\d+)", build, "symbol count").group(1))
+facts["wasm_opt"] = int(need(r"wasm-opt version (\d+)", build, "wasm-opt version").group(1))
+facts["build_warnings"] = len(re.findall(r"^\s*warning", build, re.M))
+
+gate = read("Q05c-size-gate.txt")
+facts["page_brotli"] = int(need(r"^total\s+\d+\s+\d+\s+(\d+)", gate, "size gate total").group(1))
+facts["page_wasm_bytes"] = int(need(r"^app_bg\.wasm\s+(\d+)", gate, "app_bg.wasm size").group(1))
+facts["size_gate_ok"] = "budget 430 KB = 430000 bytes brotli: ok" in gate
+
+test = read("Q06-test.txt")
+results = re.findall(r"^test result: (\w+)\. (\d+) passed; (\d+) failed; (\d+) ignored", test, re.M)
+facts["rust_tests"] = {
+    "targets": len(results),
+    "passed": sum(int(p) for _, p, _, _ in results),
+    "failed": sum(int(f) for _, _, f, _ in results),
+    "ignored": sum(int(i) for _, _, _, i in results),
+    "all_ok": all(status == "ok" for status, _, _, _ in results),
+}
+
+contract = need(r"^(\d+) scenarios: (\d+) pass, (\d+) pending, (\d+) fail", read("Q07-contract-verify-release.txt"), "contract verify")
+facts["contract"] = {"total": int(contract.group(1)), "pass": int(contract.group(2)), "pending": int(contract.group(3)), "fail": int(contract.group(4))}
+mcp = need(r"^(\d+) scenarios: (\d+) pass, (\d+) pending, (\d+) fail", read("Q09-mcp-verify-release.txt"), "mcp verify")
+facts["mcp"] = {"total": int(mcp.group(1)), "pass": int(mcp.group(2)), "pending": int(mcp.group(3)), "fail": int(mcp.group(4))}
+e2e = need(r"^total (\d+): (\d+) pass, (\d+) fail, (\d+) skip", read("Q10-e2e.txt"), "e2e")
+facts["e2e"] = {"total": int(e2e.group(1)), "pass": int(e2e.group(2)), "fail": int(e2e.group(3)), "skip": int(e2e.group(4))}
+facts["sdk_client_ok"] = "every check holds" in read("Q10b-python-sdk-client.txt")
+matrix = read("Q10c-bark-key-matrix.txt")
+facts["bark_matrix_only_rust"] = int(need(r"secrets that the Rust program writes and the oracle does not: (\d+)", matrix, "bark matrix").group(1))
+wheel = read("Q12-wheel-macos-arm64.txt")
+facts["wheel_ok"] = wheel.count("every check holds") >= 2
+facts["wheel_name"] = need(r"(ai_intervention_agent-[^\s]+\.whl)", wheel, "wheel name").group(1)
+pytest = need(r"^(\d+) passed, (\d+) skipped, (\d+) subtests passed in ([\d.]+)s", read("Q16-pytest.txt"), "pytest")
+facts["pytest"] = {"passed": int(pytest.group(1)), "skipped": int(pytest.group(2)), "subtests": int(pytest.group(3)), "seconds": float(pytest.group(4))}
+facts["pre_commit_passed"] = len(re.findall(r"\.Passed$", read("Q17-pre-commit.txt"), re.M))
+facts["pre_commit_failed"] = len(re.findall(r"\.Failed$", read("Q17-pre-commit.txt"), re.M))
+links = need(r"checked (\d+) distinct backtick tokens; (\d+) problems", read("Q20-audit-links.txt"), "audit links")
+facts["audit_links"] = {"tokens": int(links.group(1)), "problems": int(links.group(2))}
+facts["warning_scan_clean"] = "matches: 1" in read("Q21-warning-scan.txt")
+ci = need(r"failed commands: (\d+)", read("Q15-ci-tools.txt"), "ci tools")
+facts["ci_tools_failed"] = int(ci.group(1))
+page_hashes = folder / "Q05d-page-hashes.txt"
+if page_hashes.exists():
+    facts["page_hashes"] = re.findall(r"^([0-9a-f]{64})\s+crates/ai-intervention-agent/assets/wasm/(\S+)", page_hashes.read_text(), re.M)
+
+text = json.dumps(facts, indent=2, sort_keys=True, ensure_ascii=False)
+if out:
+    out.write_text(text + "\n", encoding="utf-8")
+print(text)

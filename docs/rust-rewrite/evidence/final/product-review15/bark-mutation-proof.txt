@@ -1,0 +1,173 @@
+# Round 15: do the tests of the Bark failure log notice a broken fix? Mutation proofs, each restored and checked by sha256
+# Mutation A: `without_url` is switched off (`let error = error.without_url();` becomes `let error = error;`), so the address stays.
+# Mutation B: the reason is cut away (`let mut source = error.source();` becomes `error.source().filter(|_| false)`).
+# Part 1: plan A on the tests of a9967801 (mutant-r16.py): four tests go red, the password test stays green, on purpose.
+# Part 2: plan gap on the tests of a9967801 (mutant-r17.py gap): mutation B leaves all five green. This is the gap that Muse F1 named.
+# Part 3: plan final on the tests of 4efde898 (mutant-r17.py final): mutation A fails four tests, mutation B fails four tests.
+# Each part prints the verdict on its last line. A part fails if a mutated run is green where it must be red or a restore differs.
+
+## Part 1: plan A on a9967801
+file crates/ai-intervention-agent/src/notify/providers/bark.rs sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3
+
+== 1 the fix is in: exit 0
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+
+-- bark.rs mutated: `let error = error.without_url();` -> `let error = error;`
+
+== 2 the fix is switched off: exit 101
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... FAILED
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... FAILED
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... FAILED
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... FAILED
+failures:
+failures:
+    a_failed_withdrawal_does_not_log_the_secrets_of_the_address
+    a_push_that_times_out_does_not_log_the_secrets_of_the_address
+    a_refused_push_does_not_log_the_secrets_of_the_address
+    the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.79s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_bark_failure_log`
+
+-- bark.rs restored, sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3 (same as before)
+
+== 3 the fix is in again: exit 0
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.53s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.72s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+
+run 1: 5 tests, all ok: True
+run 2: failed ['a_failed_withdrawal_does_not_log_the_secrets_of_the_address', 'a_push_that_times_out_does_not_log_the_secrets_of_the_address', 'a_refused_push_does_not_log_the_secrets_of_the_address', 'the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring']; passed ['a_password_in_the_user_info_does_not_reach_the_log']; as expected: True
+run 3: 5 tests, all ok: True
+
+verdict: OK (exit codes 0, 101, 0)
+
+## Part 2: plan gap on a9967801 (the tests before 4efde898)
+plan gap
+file crates/ai-intervention-agent/src/notify/providers/bark.rs sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3
+
+== 1 the tree as it is: exit 0
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.83s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+run 1: 5 tests, all ok: True
+
+-- bark.rs mutated, B: `let mut source = error.source();` -> `let mut source = error.source().filter(|_| false);`
+
+== 2 mutation B (the reason is cut away): exit 0
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.31s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+-- bark.rs restored, sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3 (same as before)
+run 2: failed []; passed 5 of 5; all five pass (the tests do not see mutation B): True
+
+== 3 the tree as it is again: exit 0
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.80s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+run 3: 5 tests, all ok: True
+
+-- bark.rs at the end, sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3 (same as before)
+
+verdict: OK (3 checks, 2 restores, all as expected: True, every restore exact: True)
+
+## Part 3: plan final on 4efde898
+plan final
+file crates/ai-intervention-agent/src/notify/providers/bark.rs sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3
+
+== 1 the tree as it is: exit 0
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.82s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+run 1: 5 tests, all ok: True
+
+-- bark.rs mutated, A: `let error = error.without_url();` -> `let error = error;`
+
+== 2 mutation A (the address stays in the text): exit 101
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... FAILED
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... FAILED
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... FAILED
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... FAILED
+failures:
+failures:
+    a_failed_withdrawal_does_not_log_the_secrets_of_the_address
+    a_push_that_times_out_does_not_log_the_secrets_of_the_address
+    a_refused_push_does_not_log_the_secrets_of_the_address
+    the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.50s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_bark_failure_log`
+-- bark.rs restored, sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3 (same as before)
+run 2: failed ['a_failed_withdrawal_does_not_log_the_secrets_of_the_address', 'a_push_that_times_out_does_not_log_the_secrets_of_the_address', 'a_refused_push_does_not_log_the_secrets_of_the_address', 'the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring']; passed ['a_password_in_the_user_info_does_not_reach_the_log']; as expected: True
+
+-- bark.rs mutated, B: `let mut source = error.source();` -> `let mut source = error.source().filter(|_| false);`
+
+== 3 mutation B (the reason is cut away): exit 101
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... FAILED
+test a_refused_push_does_not_log_the_secrets_of_the_address ... FAILED
+test a_password_in_the_user_info_does_not_reach_the_log ... FAILED
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... FAILED
+failures:
+failures:
+    a_password_in_the_user_info_does_not_reach_the_log
+    a_push_that_times_out_does_not_log_the_secrets_of_the_address
+    a_refused_push_does_not_log_the_secrets_of_the_address
+    the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.79s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_bark_failure_log`
+-- bark.rs restored, sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3 (same as before)
+run 3: failed ['a_password_in_the_user_info_does_not_reach_the_log', 'a_push_that_times_out_does_not_log_the_secrets_of_the_address', 'a_refused_push_does_not_log_the_secrets_of_the_address', 'the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring']; passed ['a_failed_withdrawal_does_not_log_the_secrets_of_the_address']; as expected: True
+
+== 4 the tree as it is again: exit 0
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... ok
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_password_in_the_user_info_does_not_reach_the_log ... ok
+test the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring ... ok
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.74s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+run 4: 5 tests, all ok: True
+
+-- bark.rs at the end, sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3 (same as before)
+
+verdict: OK (4 checks, 3 restores, all as expected: True, every restore exact: True)

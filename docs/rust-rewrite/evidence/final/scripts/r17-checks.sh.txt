@@ -1,0 +1,35 @@
+# original first line: #!/bin/bash
+# usage: r17-checks.sh <outdir>
+# Round 17 (the answer to the part 3 review of a9967801), the checks before the commit that holds it. The tree is not
+# clean on purpose here: the test file gap_notify_bark_failure_log.rs and three docs lines hold the edits. The partial
+# round script (final-rerun17.sh) runs on the committed tree afterwards. The mutation proof ran before this script
+# (mutant-r17.py, plan final); it is the only thing that changes bark.rs, and it ran alone.
+#   t1  the five tests of gap_notify_bark_failure_log
+#   t3  clippy over the workspace with -D warnings
+#   t4  the notify test targets
+#   t5  the docs tests (the list that the round 15 checks used, 72 files)
+set -u
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 1
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:/private/tmp/aiia-tools-venv/bin:$PATH"
+unset DYLD_FALLBACK_LIBRARY_PATH DYLD_LIBRARY_PATH
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100 CARGO_BUILD_JOBS=6 CARGO_TERM_COLOR=never NO_COLOR=1
+export UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1 PYTHONDONTWRITEBYTECODE=1
+OUT=${1:?usage: r17-checks.sh <outdir>}
+mkdir -p "$OUT"
+: > "$OUT/progress.txt"
+run() {
+  local name=$1; shift
+  echo "== $name $(date +%T)" >> "$OUT/progress.txt"
+  "$@" > "$OUT/$name.log" 2>&1
+  echo "   exit $? at $(date +%T)" >> "$OUT/progress.txt"
+}
+git status --porcelain > "$OUT/state-before.txt"
+shasum -a 256 crates/ai-intervention-agent/src/notify/providers/bark.rs crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs > "$OUT/sha-before.txt"
+run t1-bark-tests cargo test -p ai-intervention-agent --test gap_notify_bark_failure_log
+run t3-clippy cargo clippy --workspace --all-targets -- -D warnings
+run t4-notify-tests cargo test -p ai-intervention-agent --test 'gap_notify_*' --test 'vectors_notify_*' --test mcp_notifier --test 'notify_*'
+run t5-docs-tests bash -c 'uv run --no-sync pytest -q -rs -o log_cli=false -n 4 --dist=loadfile -p no:cacheprovider $(cat /private/tmp/k02/docs-tests-r15b.txt)'
+shasum -a 256 crates/ai-intervention-agent/src/notify/providers/bark.rs crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs > "$OUT/sha-after.txt"
+git status --porcelain > "$OUT/state-after.txt"
+echo "all done $(date +%T)" >> "$OUT/progress.txt"

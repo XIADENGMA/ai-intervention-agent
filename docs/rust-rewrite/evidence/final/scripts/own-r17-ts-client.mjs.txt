@@ -1,0 +1,255 @@
+# original first line: #!/usr/bin/env node
+// Round 17, a third family of real MCP client: the official TypeScript SDK (@modelcontextprotocol/sdk 1.32.2).
+//
+// usage: node own-r17-ts-client.mjs <rust|oracle> <work folder> <web port>
+//
+// The Rust binary is checked against two client libraries already (rmcp in the e2e tests, the Python SDK in
+// tools/mcp-clients/python_sdk.py). This script adds the TypeScript SDK, the client library of many editors, and
+// it does what none of the others did: it sets a fixed request timeout, with and without progress, and it
+// answers a call after the keepalive of 20 seconds has fired. The same script runs against the Python oracle, so
+// that every line that a program prints can be compared with the other program.
+//
+// Each scenario starts its own server process in its own room (its own HOME, config file, state folder and Web
+// UI port). The server writes its log to stderr; the script keeps it in <room>/server.log and prints no line of it.
+// Every printed line is `ok|FAIL <name>: <detail>`; details hold no time and no port, so the two outputs can be diffed.
+import fs from "node:fs";
+import path from "node:path";
+import { Client } from "/private/tmp/aiia-mcp-ts/node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js";
+import { StdioClientTransport } from "/private/tmp/aiia-mcp-ts/node_modules/@modelcontextprotocol/sdk/dist/esm/client/stdio.js";
+
+const REPO = process.env.AIIA_REPO ?? "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust";
+const RUST_BIN = process.env.AIIA_RUST_BIN ?? "/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent";
+const ORACLE_ROOT = process.env.AIIA_ORACLE_ROOT ?? "/private/tmp/aiia-oracle";
+const ORACLE_PY = process.env.AIIA_ORACLE_PYTHON ?? "/private/tmp/aiia-venv-cutover-ci/bin/python";
+
+const [kind, work, portText] = process.argv.slice(2);
+if (!["rust", "oracle"].includes(kind) || !work || !portText) {
+  console.error("usage: own-r17-ts-client.mjs <rust|oracle> <work folder> <web port>");
+  process.exit(2);
+}
+const basePort = Number(portText);
+let failures = 0;
+let checks = 0;
+
+function say(name, holds, detail) {
+  checks += 1;
+  if (!holds) failures += 1;
+  console.log(`${holds ? "ok  " : "FAIL"} ${name}: ${detail}`);
+}
+
+function setConfig(text, table, key, literal) {
+  const lines = text.split("\n");
+  let inTable = false;
+  for (let index = 0; index < lines.length; index += 1) {
+    const stripped = lines[index].trim();
+    if (stripped.startsWith("[")) {
+      inTable = stripped === `[${table}]`;
+      continue;
+    }
+    if (inTable && new RegExp(`^\\s*${key}\\s*=`).test(lines[index])) {
+      lines[index] = `${key} = ${literal}`;
+      return lines.join("\n");
+    }
+  }
+  throw new Error(`no ${key} in [${table}]`);
+}
+
+function room(name, port) {
+  const dir = path.join(work, `${kind}-${name}`);
+  for (const sub of ["home", "tmp"]) fs.mkdirSync(path.join(dir, sub), { recursive: true });
+  let config = fs.readFileSync(path.join(REPO, "config.toml.default"), "utf8");
+  config = setConfig(config, "notification", "macos_native_enabled", "false");
+  config = setConfig(config, "web_ui", "port", String(port));
+  fs.writeFileSync(path.join(dir, "config.toml"), config);
+  const env = {
+    PATH: "/usr/bin:/bin:/usr/sbin:/sbin",
+    HOME: path.join(dir, "home"),
+    TMPDIR: path.join(dir, "tmp"),
+    LANG: "en_US.UTF-8",
+    NO_COLOR: "1",
+    AI_INTERVENTION_AGENT_CONFIG_FILE: path.join(dir, "config.toml"),
+  };
+  if (kind === "rust") return { dir, command: RUST_BIN, args: [], cwd: REPO, env };
+  const src = `${ORACLE_ROOT}/src`;
+  return {
+    dir,
+    command: ORACLE_PY,
+    args: ["-m", "ai_intervention_agent.server"],
+    cwd: ORACLE_ROOT,
+    env: { ...env, PYTHONPATH: src, PYTHONUNBUFFERED: "1", PYTHONDONTWRITEBYTECODE: "1" },
+  };
+}
+
+async function withClient(name, port, body) {
+  const spec = room(name, port);
+  const transport = new StdioClientTransport({ command: spec.command, args: spec.args, env: spec.env, cwd: spec.cwd, stderr: "pipe" });
+  const log = fs.createWriteStream(path.join(spec.dir, "server.log"));
+  transport.stderr?.pipe(log);
+  const client = new Client({ name: "ts-sdk-probe", version: "0.0.0" }, { capabilities: {} });
+  try {
+    await client.connect(transport);
+    await body(client, { port, dir: spec.dir });
+  } catch (error) {
+    say(`${name} crashed`, false, `${error?.name}: ${String(error?.message ?? error).slice(0, 200)}`);
+  } finally {
+    await client.close().catch(() => {});
+  }
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function listTasks(port) {
+  try {
+    const reply = await fetch(`http://127.0.0.1:${port}/api/tasks`, { signal: AbortSignal.timeout(3000) });
+    return (await reply.json()).tasks ?? [];
+  } catch {
+    return null;
+  }
+}
+
+/** What a person does in the page: find the task with this prompt, wait, and submit text for it. */
+async function answerLater(port, prompt, text, delayMs) {
+  const deadline = Date.now() + 90_000;
+  while (Date.now() < deadline) {
+    const tasks = await listTasks(port);
+    const task = tasks?.find((entry) => entry.prompt === prompt && entry.status !== "completed");
+    if (task) {
+      await sleep(delayMs);
+      const form = new URLSearchParams({ feedback_text: text });
+      const reply = await fetch(`http://127.0.0.1:${port}/api/tasks/${task.task_id}/submit`, { method: "POST", body: form });
+      return reply.status;
+    }
+    await sleep(300);
+  }
+  return "no task";
+}
+
+const textOf = (result) => (result.content ?? []).map((block) => block.text ?? `[${block.type}]`).join("|");
+const first = (text, size = 120) => String(text).replace(/\s+/g, " ").slice(0, size);
+
+// S1: the handshake and the read-only methods.
+await withClient("s1-handshake", basePort, async (client) => {
+  const info = client.getServerVersion();
+  const caps = client.getServerCapabilities() ?? {};
+  say("S1 initialize", info?.name === "AI Intervention Agent MCP" && /^\d+\.\d+\.\d+/.test(info?.version ?? ""), `server "${info?.name}", capabilities ${JSON.stringify(Object.keys(caps).sort())}`);
+  const listed = await client.listTools();
+  const tool = listed.tools[0];
+  const properties = Object.keys(tool?.inputSchema?.properties ?? {});
+  say("S1 tools/list", listed.tools.length === 1 && tool.name === "interactive_feedback" && properties.includes("message") && properties.includes("predefined_options"), `${listed.tools.map((entry) => entry.name)}, ${properties.length} parameters, required ${JSON.stringify(tool?.inputSchema?.required ?? [])}`);
+  const resources = await client.listResources();
+  const uris = resources.resources.map((entry) => entry.uri);
+  const body = uris.length ? await client.readResource({ uri: uris[0] }) : null;
+  let parsed = {};
+  try {
+    parsed = JSON.parse(body?.contents?.[0]?.text ?? "{}");
+  } catch {
+    parsed = {};
+  }
+  say("S1 resources", JSON.stringify(uris) === JSON.stringify(["aiia://server/info"]) && "version" in parsed && "transport" in parsed, `${JSON.stringify(uris)}, keys ${JSON.stringify(Object.keys(parsed).sort().slice(0, 6))}`);
+  await client.ping();
+  say("S1 ping", true, "answered");
+  if (caps.prompts) {
+    const prompts = await client.listPrompts();
+    say("S1 prompts", true, `${prompts.prompts.length} prompts`);
+  } else {
+    say("S1 prompts", true, "not advertised");
+  }
+});
+
+// S2: calls that must fail.
+await withClient("s2-errors", basePort + 2, async (client) => {
+  for (const [label, params] of [
+    ["empty message", { name: "interactive_feedback", arguments: { message: "" } }],
+    ["no message", { name: "interactive_feedback", arguments: {} }],
+    ["message is a number", { name: "interactive_feedback", arguments: { message: 5 } }],
+    ["unknown tool", { name: "nope", arguments: {} }],
+  ]) {
+    try {
+      const result = await client.callTool(params);
+      say(`S2 ${label}`, Boolean(result.isError), `answer, isError=${Boolean(result.isError)}: ${first(textOf(result), 100)}`);
+    } catch (error) {
+      say(`S2 ${label}`, true, `error ${error?.code}: ${first(error?.message, 100)}`);
+    }
+  }
+  await client.ping();
+  say("S2 ping after the errors", true, "answered");
+});
+
+// S3: one answered call, with CJK text and an emoji in the message and in the options, and an answer with both.
+await withClient("s3-answer", basePort + 4, async (client, { port }) => {
+  const question = "TS SDK 问题 ✅ with options";
+  const person = answerLater(port, question, "typed in the page 你好 🎉", 600);
+  const result = await client.callTool({
+    name: "interactive_feedback",
+    arguments: { message: question, predefined_options: ["Alpha", { label: "Beta 测试", default: true }] },
+  });
+  const status = await person;
+  const text = textOf(result);
+  say("S3 answered call", !result.isError && text.includes("typed in the page 你好 🎉") && status === 200, `answer status ${status}, isError=${Boolean(result.isError)}, text ${JSON.stringify(first(text, 160))}`);
+});
+
+// S4: the fixed request timeout of 30 seconds, restarted by progress. The server sends progress every 20 seconds, so a call that lasts 55 seconds lives.
+await withClient("s4-progress", basePort + 6, async (client, { port }) => {
+  const question = "TS SDK slow answer";
+  const progress = [];
+  const person = answerLater(port, question, "late answer", 55_000);
+  const started = Date.now();
+  try {
+    const result = await client.callTool(
+      { name: "interactive_feedback", arguments: { message: question } },
+      undefined,
+      { timeout: 30_000, resetTimeoutOnProgress: true, maxTotalTimeout: 120_000, onprogress: (value) => progress.push(value) },
+    );
+    const seconds = Math.round((Date.now() - started) / 1000);
+    const messages = progress.map((entry) => entry.message ?? "").map((text) => text.replace(/\d+/g, "N"));
+    say("S4 slow call with progress", textOf(result).includes("late answer") && progress.length >= 2 && seconds >= 50, `survived ${seconds >= 50 ? ">= 50 s" : seconds + " s"}, ${progress.length >= 2 ? ">= 2" : progress.length} progress messages, shape ${JSON.stringify([...new Set(messages)])}, has total field ${progress.every((entry) => "total" in entry)}`);
+  } catch (error) {
+    say("S4 slow call with progress", false, `error ${error?.code}: ${first(error?.message, 100)} after ${Math.round((Date.now() - started) / 1000)} s, ${progress.length} progress messages`);
+  }
+  await person;
+});
+
+// S5: the same slow call with a fixed timeout of 8 seconds and no progress token. The client gives up, sends a
+// cancellation, and the server must not keep the task open for ever. Then the same connection must still work.
+await withClient("s5-timeout", basePort + 8, async (client, { port }) => {
+  const question = "TS SDK gives up";
+  let gaveUp = null;
+  try {
+    await client.callTool({ name: "interactive_feedback", arguments: { message: question } }, undefined, { timeout: 8_000 });
+    gaveUp = "answered";
+  } catch (error) {
+    gaveUp = `error ${error?.code}: ${first(error?.message, 60)}`;
+  }
+  say("S5 the client times out", gaveUp.startsWith("error -32001"), gaveUp);
+  let state = "none";
+  for (let index = 0; index < 40; index += 1) {
+    const tasks = await listTasks(port);
+    const task = tasks?.find((entry) => entry.prompt === question);
+    state = task ? task.status : tasks === null ? "web ui gone" : "gone";
+    if (state !== "pending" && state !== "active") break;
+    await sleep(500);
+  }
+  say("S5 the task after the cancellation", state !== "pending" && state !== "active", `task state after up to 20 s: ${state}`);
+  await client.ping();
+  say("S5 ping after the timeout", true, "answered");
+  const next = "TS SDK after the timeout";
+  const person = answerLater(port, next, "second answer", 300);
+  const result = await client.callTool({ name: "interactive_feedback", arguments: { message: next } }, undefined, { timeout: 30_000 });
+  await person;
+  say("S5 next call on the same connection", textOf(result).includes("second answer"), `text ${JSON.stringify(first(textOf(result), 80))}`);
+});
+
+// S6: three calls at once, answered in the opposite order. Each result must carry its own answer.
+await withClient("s6-parallel", basePort + 10, async (client, { port }) => {
+  const names = ["P1", "P2", "P3"];
+  const people = names.map((name, index) => answerLater(port, `TS SDK parallel ${name}`, `answer for ${name}`, 500 + (names.length - index) * 700));
+  const results = await Promise.all(
+    names.map((name) => client.callTool({ name: "interactive_feedback", arguments: { message: `TS SDK parallel ${name}` } }, undefined, { timeout: 60_000 })),
+  );
+  await Promise.all(people);
+  const right = results.every((result, index) => textOf(result).includes(`answer for ${names[index]}`));
+  say("S6 three parallel calls", right, results.map((result) => first(textOf(result), 40)).join(" / "));
+});
+
+console.log(`checks: ${checks}, failures: ${failures}`);
+process.exit(failures ? 1 : 0);

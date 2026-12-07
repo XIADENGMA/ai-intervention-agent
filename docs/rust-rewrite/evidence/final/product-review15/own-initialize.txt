@@ -1,0 +1,16 @@
+# Round 15: the protocol version of the classic initialize request (Muse C4)
+# Question: does the Rust server answer a version that it does not know the way the oracle does? 11 inputs, both programs.
+# Made by own-r15-initialize.py.txt.
+
+SAME '2099-01-01' -> 2025-11-25
+SAME '2026-07-28' -> 2025-11-25
+SAME '1999-01-01' -> 2025-11-25
+SAME '2025-11-25' -> 2025-11-25
+SAME '2025-06-18' -> 2025-06-18
+SAME '2025-03-26' -> 2025-03-26
+SAME '2024-11-05' -> 2024-11-05
+SAME '' -> 2025-11-25
+SAME 'x' -> 2025-11-25
+SAME 5 -> {"error": {"code": -32602, "message": "Invalid params: 1 validation error for InitializeRequest\nparams.protocolVersion\
+SAME None -> {"error": {"code": -32602, "message": "Invalid params: 1 validation error for InitializeRequest\nparams.protocolVersion\
+differences: 0

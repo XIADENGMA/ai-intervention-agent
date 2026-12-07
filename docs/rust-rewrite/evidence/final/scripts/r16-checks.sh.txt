@@ -1,0 +1,33 @@
+# original first line: #!/bin/bash
+# usage: r16-checks.sh <outdir>
+# Round 16, the checks of the answer to the review of the Bark fix, before the commit that holds it. The tree is not
+# clean on purpose here: bark.rs, the test file and five docs hold the edits. The round script (final-rerun16.sh) runs
+# on the committed tree afterwards.
+#   t1  the three tests of gap_notify_bark_failure_log
+#   t2  the mutation proof: the fix in, the fix switched off by one line, the fix in again (mutant-r16.py)
+#   t3  clippy over the workspace with -D warnings
+#   t4  the 35 notify test targets
+set -u
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 1
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$PATH"
+unset DYLD_FALLBACK_LIBRARY_PATH DYLD_LIBRARY_PATH
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100 CARGO_BUILD_JOBS=6 CARGO_TERM_COLOR=never NO_COLOR=1
+OUT=${1:?usage: r16-checks.sh <outdir>}
+mkdir -p "$OUT"
+: > "$OUT/progress.txt"
+run() {
+  local name=$1; shift
+  echo "== $name $(date +%T)" >> "$OUT/progress.txt"
+  "$@" > "$OUT/$name.log" 2>&1
+  echo "   exit $? at $(date +%T)" >> "$OUT/progress.txt"
+}
+git status --porcelain > "$OUT/state-before.txt"
+shasum -a 256 crates/ai-intervention-agent/src/notify/providers/bark.rs crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs > "$OUT/sha-before.txt"
+run t1-bark-tests cargo test -p ai-intervention-agent --test gap_notify_bark_failure_log
+run t2-mutant /usr/bin/python3 -B /private/tmp/k02/mutant-r16.py "$OUT/mutant-r16.log"
+run t3-clippy cargo clippy --workspace --all-targets -- -D warnings
+run t4-notify-tests cargo test -p ai-intervention-agent --test 'gap_notify_*' --test 'vectors_notify_*' --test mcp_notifier --test 'notify_*'
+shasum -a 256 crates/ai-intervention-agent/src/notify/providers/bark.rs crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs > "$OUT/sha-after.txt"
+git status --porcelain > "$OUT/state-after.txt"
+echo "all done $(date +%T)" >> "$OUT/progress.txt"

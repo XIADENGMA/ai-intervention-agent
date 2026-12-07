@@ -1,0 +1,81 @@
+# Round 15: GLM T2 said that the call `provider.retract("task-r1500", None)` in the withdrawal test is a no-op. Was it?
+# I took the call out and ran the five tests. The withdrawal test failed: `left: 1, right: 2`, the fake server saw one request
+# and not two. The withdrawal is not owed inline here, because the push returned before the task ended, so the explicit
+# retract is what sends the second request. The finding was wrong. I had first accepted it without a run, and the run
+# refuted it. The call is back in the file.
+# Part 1 is the failing test run. Part 2 is the first mutation run on that state (verdict WRONG: the withdrawal test failed even
+# with the fix in, which is how I saw the mistake).
+
+## Part 1: the five tests with the explicit retract removed
+Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+
+running 3 tests
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... FAILED
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+
+failures:
+
+---- a_failed_withdrawal_does_not_log_the_secrets_of_the_address stdout ----
+
+thread 'a_failed_withdrawal_does_not_log_the_secrets_of_the_address' (111082446) panicked at crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs:233:5:
+assertion `left == right` failed
+  left: 1
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_failed_withdrawal_does_not_log_the_secrets_of_the_address
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.03s
+
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_bark_failure_log`
+
+
+## Part 2: the first mutation run on that state
+file crates/ai-intervention-agent/src/notify/providers/bark.rs sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3
+
+== 1 the fix is in: exit 101
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... FAILED
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+failures:
+failures:
+    a_failed_withdrawal_does_not_log_the_secrets_of_the_address
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.03s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_bark_failure_log`
+
+-- bark.rs mutated: `let error = error.without_url();` -> `let error = error;`
+
+== 2 the fix is switched off: exit 101
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... FAILED
+test a_refused_push_does_not_log_the_secrets_of_the_address ... FAILED
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... FAILED
+failures:
+failures:
+    a_failed_withdrawal_does_not_log_the_secrets_of_the_address
+    a_push_that_times_out_does_not_log_the_secrets_of_the_address
+    a_refused_push_does_not_log_the_secrets_of_the_address
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.08s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.48s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_bark_failure_log`
+
+-- bark.rs restored, sha256 9e5cf4b2c7dcc271b68a9085f8f063bbe624190dba83cb174136db5f800ad8d3 (same as before)
+
+== 3 the fix is in again: exit 101
+test a_push_that_times_out_does_not_log_the_secrets_of_the_address ... ok
+test a_failed_withdrawal_does_not_log_the_secrets_of_the_address ... FAILED
+test a_refused_push_does_not_log_the_secrets_of_the_address ... ok
+failures:
+failures:
+    a_failed_withdrawal_does_not_log_the_secrets_of_the_address
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.03s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.50s
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/26f4cb6124bea6e2/out/gap_notify_bark_failure_log-26f4cb6124bea6e2)
+error: test failed, to rerun pass `-p ai-intervention-agent --test gap_notify_bark_failure_log`
+
+verdict: WRONG (exit codes 101, 101, 101)

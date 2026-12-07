@@ -1,0 +1,38 @@
+# original first line: #!/bin/bash
+# Which toolchain does `rustup toolchain install` (no arguments) install when it runs BEFORE `git clone` (README order),
+# and what does it do inside the clone? The experiment uses its own RUSTUP_HOME and CARGO_HOME, so it never touches
+# ~/.rustup or ~/.cargo.
+#
+# usage: rustup-order-experiment.sh <folder> <clone>
+set -u
+EXP="$1"
+CLONE="$2"
+export RUSTUP_HOME="$EXP/rustup-home"
+export CARGO_HOME="$EXP/cargo-home"
+export RUSTUP_INIT_SKIP_PATH_CHECK=yes
+mkdir -p "$RUSTUP_HOME" "$CARGO_HOME" "$EXP/empty"
+run() {
+  echo
+  echo "\$ (cd $(basename "$1") && ${*:2})"
+  (cd "$1" && "${@:2}") 2>&1
+  echo "[exit $?]"
+}
+echo "rustup: $(command -v rustup) $(rustup --version 2>/dev/null | head -n 1)"
+echo "# A fresh rustup: default profile minimal, default toolchain stable"
+run "$EXP/empty" rustup set profile minimal
+run "$EXP/empty" rustup default stable
+run "$EXP/empty" rustup toolchain list
+echo
+echo "# README step 1, run BEFORE git clone (an empty folder: no rust-toolchain.toml in it or above it)"
+run "$EXP/empty" rustup toolchain install --no-self-update
+run "$EXP/empty" rustup toolchain list
+echo
+echo "# Then inside the clone (the folder that has rust-toolchain.toml), before any install"
+run "$CLONE" rustup show active-toolchain
+run "$CLONE" rustup which cargo
+echo
+echo "# README step 1, run INSIDE the clone"
+run "$CLONE" rustup toolchain install --no-self-update
+run "$CLONE" rustup show active-toolchain
+run "$CLONE" rustup target list --installed
+run "$CLONE" rustup toolchain list

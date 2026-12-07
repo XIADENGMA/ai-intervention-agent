@@ -1,0 +1,18 @@
+ok   S1 initialize: server "AI Intervention Agent MCP", capabilities ["logging","prompts","resources","tools"]
+ok   S1 tools/list: interactive_feedback, 22 parameters, required []
+ok   S1 resources: ["aiia://server/info"], keys ["build","error_stats","fastmcp","interactive_feedback","middleware","name"]
+ok   S1 ping: answered
+ok   S1 prompts: 0 prompts
+ok   S2 empty message: error -32602: MCP error -32602: Invalid params: Invalid argument: message is empty (a blank message counts as empt
+ok   S2 no message: error -32602: MCP error -32602: Invalid params: Invalid argument: message is required. Please ensure 'message' (or
+ok   S2 message is a number: error -32602: MCP error -32602: Invalid params: 1 validation error for call[interactive_feedback] message Input sh
+ok   S2 unknown tool: error -32001: MCP error -32001: Not found: Unknown tool: 'nope'
+ok   S2 ping after the errors: answered
+ok   S3 answered call: answer status 200, isError=false, text "用户输入: typed in the page 你好 🎉 请积极调用 interactive_feedback 工具"
+ok   S4 slow call with progress: survived >= 50 s, >= 2 progress messages, shape ["Waiting for human feedback (N s)"], has total field false
+ok   S5 the client times out: error -32001: MCP error -32001: Request timed out
+ok   S5 the task after the cancellation: task state after up to 20 s: gone
+ok   S5 ping after the timeout: answered
+ok   S5 next call on the same connection: text "用户输入: second answer 请积极调用 interactive_feedback 工具"
+ok   S6 three parallel calls: 用户输入: answer for P1 请积极调用 interactive_fe / 用户输入: answer for P2 请积极调用 interactive_fe / 用户输入: answer for P3 请积极调用 interactive_fe
+checks: 17, failures: 0

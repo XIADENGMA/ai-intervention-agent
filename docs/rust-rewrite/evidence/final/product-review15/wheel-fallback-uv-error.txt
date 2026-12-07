@@ -1,0 +1,20 @@
+# Round 15: GLM R15-2a, what does uv say when an older Python meets a platform without a wheel?
+# The sentence in docs/release-recovery.md named pip and uv together and quoted the words of pip only. This is the whole text of
+# uv for Python 3.10 on Linux with musl. The index is the folder of metadata-only wheels of wheel-fallback.py.txt (1.9.2 with
+# Requires-Python >= 3.11, and 2.0.0 for the five platforms of release.yml).
+# Command: printf 'ai-intervention-agent\n' | uv pip compile - --no-index --find-links <index> --python-platform x86_64-unknown-linux-musl
+#          --python-version 3.10 --no-header --no-annotate --no-cache
+# uv 0.13.13 (Homebrew 2026-12-04 aarch64-apple-darwin)
+
+exit 1
+error: No solution found when resolving dependencies
+  cause: Because ai-intervention-agent==1.9.2 requires Python >=3.11 and only the following versions of ai-intervention-agent are available:
+             ai-intervention-agent==1.9.2
+             ai-intervention-agent==2.0.0
+         we can conclude that all of:
+             ai-intervention-agent<2.0.0
+             ai-intervention-agent>2.0.0
+          cannot be used.
+         And because ai-intervention-agent==2.0.0 has no wheels with a matching platform tag (e.g., `musllinux_1_2_x86_64`) and you require ai-intervention-agent, we can conclude that your requirements are unsatisfiable.
+
+hint: Wheels are available for `ai-intervention-agent` (v2.0.0) on the following platforms: `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `win_amd64`

@@ -1,0 +1,103 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15, answer to GLM T3 and Muse R15-2: does the fallback to the earlier Python release 1.9.2 depend on the Python in use?
+
+The index is a folder with the wheels that PyPI would hold after the first Rust release, named as PyPI names them:
+  ai_intervention_agent-1.9.2-py3-none-any.whl            the Python release; Requires-Python >=3.11 (as the root pyproject.toml of the tag says)
+  ai_intervention_agent-2.0.0-py3-none-<platform>.whl     the Rust release, one wheel per platform of release.yml; Requires-Python >=3.8
+                                                          (as packaging/pypi/pyproject.toml says)
+The files hold metadata only. Nothing is installed: `uv pip compile` and `pip download --no-deps` read them.
+
+usage: wheel-fallback-python.py <work folder>
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+work = Path(sys.argv[1])
+index = work / "index"
+index.mkdir(parents=True, exist_ok=True)
+
+PLATFORM_TAGS = [
+    "manylinux_2_28_x86_64",
+    "manylinux_2_28_aarch64",
+    "macosx_11_0_arm64",
+    "macosx_10_12_x86_64",
+    "win_amd64",
+]
+
+
+def make_wheel(version: str, tag: str, requires_python: str) -> None:
+    name = f"ai_intervention_agent-{version}-{tag}.whl"
+    dist = f"ai_intervention_agent-{version}.dist-info"
+    metadata = f"Metadata-Version: 2.1\nName: ai-intervention-agent\nVersion: {version}\nRequires-Python: {requires_python}\n"
+    wheel = f"Wheel-Version: 1.0\nGenerator: probe\nRoot-Is-Purelib: {'true' if tag.endswith('any') else 'false'}\nTag: {tag}\n"
+    with zipfile.ZipFile(index / name, "w") as zf:
+        zf.writestr(f"{dist}/METADATA", metadata)
+        zf.writestr(f"{dist}/WHEEL", wheel)
+        zf.writestr(f"{dist}/RECORD", "")
+
+
+make_wheel("1.9.2", "py3-none-any", ">=3.11")
+for tag in PLATFORM_TAGS:
+    make_wheel("2.0.0", f"py3-none-{tag}", ">=3.8")
+
+
+def last(text: str) -> str:
+    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]
+    return lines[-1] if lines else ""
+
+
+def uv_resolve(platform: str, python: str) -> str:
+    cmd = [
+        "uv", "pip", "compile", "-", "--no-index", "--find-links", str(index),
+        "--python-platform", platform, "--python-version", python, "--no-header", "--no-annotate", "-q", "--no-cache",
+    ]
+    done = subprocess.run(cmd, input="ai-intervention-agent\n", capture_output=True, text=True, timeout=120)
+    if done.returncode == 0:
+        return "installs " + done.stdout.strip().replace("\n", " | ")
+    reason = [line.strip() for line in done.stderr.splitlines() if "Requires-Python" in line or "requires Python" in line or "No solution" in line or "not found" in line.lower()]
+    return "ERROR  " + (reason[0] if reason else last(done.stderr))[:150]
+
+
+def pip_resolve(platform_tag: str, python: str) -> str:
+    out = work / "pip-out"
+    out.mkdir(exist_ok=True)
+    for old in out.iterdir():
+        old.unlink()
+    major_minor = python.replace(".", "")
+    cmd = [
+        "/usr/bin/python3", "-B", "-m", "pip", "download", "ai-intervention-agent", "--no-deps", "--no-index", "--find-links", str(index),
+        "--only-binary=:all:", "--platform", platform_tag, "--python-version", major_minor, "--implementation", "cp",
+        "--abi", f"cp{major_minor}", "-d", str(out), "--disable-pip-version-check", "-q",
+    ]
+    done = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    got = sorted(path.name for path in out.iterdir())
+    if done.returncode == 0 and got:
+        return "installs " + got[0]
+    text = (done.stdout + done.stderr)
+    ignored = [line.strip() for line in text.splitlines() if "Ignored the following versions" in line]
+    return "ERROR  " + (ignored[0] if ignored else last(text))[:170]
+
+
+print("uv", subprocess.run(["uv", "--version"], capture_output=True, text=True).stdout.strip())
+print(subprocess.run(["/usr/bin/python3", "-m", "pip", "--version"], capture_output=True, text=True).stdout.strip().split(" from ")[0])
+rows_uv = [
+    ("x86_64-manylinux_2_28", "Linux x86_64, glibc 2.28 or newer (has a wheel)"),
+    ("x86_64-unknown-linux-musl", "Linux x86_64 with musl, for example Alpine (no wheel)"),
+    ("aarch64-pc-windows-msvc", "Windows on ARM64 (no wheel)"),
+]
+rows_pip = [
+    ("manylinux_2_28_x86_64", "Linux x86_64, glibc 2.28 or newer (has a wheel)"),
+    ("musllinux_1_2_x86_64", "Linux x86_64 with musl, for example Alpine (no wheel)"),
+    ("win_arm64", "Windows on ARM64 (no wheel)"),
+]
+for python in ("3.12", "3.11", "3.10", "3.8"):
+    print(f"\n== Python {python}")
+    for (platform, label), (pip_tag, _) in zip(rows_uv, rows_pip, strict=True):
+        print(f"  {label}")
+        print(f"      uv  : {uv_resolve(platform, python)}")
+        print(f"      pip : {pip_resolve(pip_tag, python)}")

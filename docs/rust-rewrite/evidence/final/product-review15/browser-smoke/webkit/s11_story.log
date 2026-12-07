@@ -1,0 +1,83 @@
+[webkit] story-1 pass  the page shows the waiting text and no task
+[webkit] story-1 pass  the waiting text names the title of the locale  ("Waiting for your AI\n\nA new question shows up here as soon as it arrives.\n\nStop service")
+[webkit] story-1 pass  the tab bar is hidden  ([])
+[webkit] story-1 pass  the page has read the list of tasks, and sent no POST  (GET /api/config 200, GET /api/get-feedback-prompts 200, GET /api/get-feedback-prompts, GET /api/tasks, GET /api/get-feedback-prompts 200)
+[webkit] story-1 pass  the server holds no task
+[webkit] story-1 pass  ?lang=zh-CN: the waiting card shows the title of that locale  ({"lang":"zh-CN","text":"等待 AI 提问\n\nAI 有新提问时，会马上显示在这里。\n\n关闭服务"})
+[webkit] story-1 pass  ?lang=zh-CN: the console holds no error and no warning besides the ones of the harness
+[webkit] story-1 pass  ?lang=zh-TW: the waiting card shows the title of that locale  ({"lang":"zh-TW","text":"等待 AI 提問\n\nAI 有新提問時，會馬上顯示在這裡。\n\n關閉服務"})
+[webkit] story-1 pass  ?lang=zh-TW: the console holds no error and no warning besides the ones of the harness
+[webkit] story-1 pass  ?lang=en: the waiting card shows the title of that locale  ({"lang":"en","text":"Waiting for your AI\n\nA new question shows up here as soon as it arrives.\n\nStop service"})
+[webkit] story-1 pass  ?lang=en: the console holds no error and no warning besides the ones of the harness
+[webkit] story-2 pass  the server accepts the task  (200 {"success":true,"task_id":"story-one"}
+)
+[webkit] story-2 pass  the page shows the task, its three boxes, its picture and one tab
+[webkit] story-2 pass  the waiting card is replaced within 2 s of the task, with no reload  (345 ms)
+[webkit] story-2 pass  the text of the task is drawn
+[webkit] story-2 pass  the picture comes from the server
+[webkit] story-2 pass  the boxes are in the order of the task and the default is ticked
+[webkit] story-2 pass  the one tab is the task, active
+[webkit] story-2 pass  the waiting text is gone and the box is empty
+[webkit] story-2 pass  the page asked the server for the task  (GET /api/tasks 200, GET /api/tasks/story-one 200)
+[webkit] story-2 pass  the server holds the task as active
+[webkit] story-3 pass  the picture is attached and counted
+[webkit] story-3 pass  the second box is ticked beside the default
+[webkit] story-3 pass  the page sent the answer of the task  (POST /api/tasks/story-one/submit)
+[webkit] story-3 pass  the request holds the text
+[webkit] story-3 pass  the request holds the two ticked options
+[webkit] story-3 pass  the request holds the picture as a file part  ({"file":"dot.png","type":"image/png","size":0})
+[webkit] story-3 pass  the server accepted the answer
+[webkit] story-3 pass  the server holds the task as completed
+[webkit] story-3 pass  the server holds the text and the options of the answer
+[webkit] story-3 pass  the server holds one picture
+[webkit] story-3 pass  the page goes back to waiting and hides the tab bar
+[webkit] story-3 pass  the box and the pictures are empty again
+[webkit] story-3 pass  after a reload the waiting card is there again, as the server holds no open task
+[webkit] story-4 pass  the bar shows three tabs and the page shows a task
+[webkit] story-4 pass  the tabs are in the order of arrival
+[webkit] story-4 pass  the first task is shown and active
+[webkit] story-4 pass  the others are not active
+[webkit] story-4 pass  the countdown task has a ring that counts seconds  (ring 44)
+[webkit] story-4 pass  a long countdown shows its seconds  (ring 3599)
+[webkit] story-5 pass  the second tab shows its own task and an empty box
+[webkit] story-5 pass  the boxes are the ones of the second task, none ticked
+[webkit] story-5 pass  the second tab is the active one
+[webkit] story-5 pass  the page told the server of the switch  (POST /api/tasks/story-three/activate 200, GET /api/tasks/story-three 200)
+[webkit] story-5 pass  back in the first tab the first draft is there
+[webkit] story-5 pass  the box that was ticked is still ticked
+[webkit] story-5 pass  in the second tab the second draft is there
+[webkit] story-5 pass  the box of the second task is ticked
+[webkit] story-5 pass  the server holds the last switch
+[webkit] story-5 pass  no answer was sent for the two tasks while the person switched  (POST /api/tasks/story-three/activate 200, GET /api/tasks/story-three 200, GET /api/tasks 200, GET /api/tasks/story-three 200, POST /api/tasks/story-two/activate 200, GET /api/tasks/story-two 200, GET /api/tasks 200, GET /api/tasks/story-two 200, POST /api/tasks/story-three/activate, GET /api/tasks/story-three)
+[webkit] story-6 pass  the page answered the countdown task by itself  (GET /api/tasks 200, GET /api/tasks/story-two 200, GET /api/events 200, GET /api/tasks 200, GET /api/tasks/story-two 200, POST /api/tasks/story-three/activate 200, GET /api/tasks/story-three 200, GET /api/tasks 200, GET /api/tasks/story-three 200, POST /api/tasks/story-two/activate 200, GET /api/tasks/story-two 200, GET /api/tasks 200, GET /api/tasks/story-two 200, POST /api/tasks/story-three/activate 200, GET /api/tasks/story-three 200, GET /api/tasks 200, GET /api/tasks/story-three 200, GET /api/tasks 200, GET /api/tasks/story-three 200, GET /api/get-feedback-prompts 200, POST /api/tasks/story-count/submit 200, GET /api/tasks 200, GET /api/tasks/story-three)
+[webkit] story-6 pass  the request holds the configured reply and says it is automatic
+[webkit] story-6 pass  the server accepted the answer
+[webkit] story-6 pass  the server holds the task as completed with the reply
+[webkit] story-6 pass  its tab is gone and the others stay
+[webkit] story-6 pass  the person stays on the second task with its draft
+[webkit] story-7 pass  the settings open
+[webkit] story-7 pass  the page follows the language: the document and the Send button
+[webkit] story-7 pass  the browser keeps the language
+[webkit] story-7 pass  the page told the server of the language
+[webkit] story-7 pass  the server answers with the language
+[webkit] story-7 pass  the tasks and the draft are untouched by the language
+[webkit] story-7 pass  the settings close
+[webkit] story-7 pass  the page follows the theme: the attribute and the browser's copy  ({"before":"light","now":"dark","stored":"dark"})
+[webkit] story-7 pass  the settings answered neither of the two tasks  (GET /api/get-notification-config 200, GET /api/get-feedback-prompts 200, GET /api/system/open-config-file/info 200, GET /api/system/network-base-url-status 200, POST /api/update-language 200)
+[webkit] story-7 pass  after a reload the page starts again
+[webkit] story-7 pass  the theme is on the document at DOMContentLoaded, as chosen
+[webkit] story-7 pass  the language is the chosen one at DOMContentLoaded and on the page
+[webkit] story-7 pass  the two tasks and the draft of the active one are back
+[webkit] story-8 pass  the new task has a tab
+[webkit] story-8 pass  the other client's answer is accepted
+[webkit] story-8 pass  its tab goes
+[webkit] story-8 pass  the person stays where they were
+[webkit] story-8 pass  the server holds the answer of the other client
+[webkit] story-8 pass  the page sent no answer for it  (GET /api/tasks 200, GET /api/tasks/story-three 200)
+[webkit] story-console pass  the console holds no error and no warning besides the ones of the harness
+[webkit] story-console pass  the page threw no error and no request failed besides the ones that a reload cut off
+
+77 of 77 checks pass. Report: /private/tmp/browser-r15/work-webkit/webkit/s11_story/report.json
+K-02 allowed x6 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x4 (no gesture has unlocked audio in a headless page, and the old page prints the same line): warning: Audio context not initialized; trying fallback
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 10 lines allowed; 4 Rust pages

@@ -1,0 +1,79 @@
+# Round 15: `rustup toolchain install` before and inside the clone
+# Question: the quick start named the toolchain before it cloned the repository. Which toolchain does a stranger get?
+# Made by the kept script rustup-order-experiment.sh.txt, with its own RUSTUP_HOME and CARGO_HOME.
+
+rustup: /opt/homebrew/bin/rustup rustup 1.29.3 (2026-11-02)
+# A fresh rustup: default profile minimal, default toolchain stable
+
+$ (cd empty && rustup set profile minimal)
+info: profile set to minimal
+[exit 0]
+
+$ (cd empty && rustup default stable)
+info: using existing install for stable-aarch64-apple-darwin
+info: default toolchain set to stable-aarch64-apple-darwin
+
+  stable-aarch64-apple-darwin unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+
+[exit 0]
+
+$ (cd empty && rustup toolchain list)
+stable-aarch64-apple-darwin (active, default)
+[exit 0]
+
+# README step 1, run BEFORE git clone (an empty folder: no rust-toolchain.toml in it or above it)
+
+$ (cd empty && rustup toolchain install --no-self-update)
+info: using existing install for stable-aarch64-apple-darwin
+info: the active toolchain `stable-aarch64-apple-darwin` has been installed
+info: it's active because: it's the default toolchain
+info: self-update is disabled for this build of rustup
+info: any updates to rustup will need to be fetched with your system package manager
+[exit 0]
+
+$ (cd empty && rustup toolchain list)
+stable-aarch64-apple-darwin (active, default)
+[exit 0]
+
+# Then inside the clone (the folder that has rust-toolchain.toml), before any install
+
+$ (cd ai-intervention-agent && rustup show active-toolchain)
+info: syncing channel updates for 1.100.1-aarch64-apple-darwin
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 6 components
+warn: the missing active toolchain `1.100.1-aarch64-apple-darwin` has been auto-installed
+warn: auto-installation is deprecated for most `rustup` commands
+warn: scripts relying on this behavior in `rustup` may stop working in the future
+warn: to install the active toolchain, use `rustup install` instead
+warn: see <https://github.com/rust-lang/rustup/issues/4836> for more info
+1.100.1-aarch64-apple-darwin (overridden by '/private/tmp/readme-replay2/ai-intervention-agent/rust-toolchain.toml')
+[exit 0]
+
+$ (cd ai-intervention-agent && rustup which cargo)
+/private/tmp/rr-exp/rustup-home/toolchains/1.100.1-aarch64-apple-darwin/bin/cargo
+[exit 0]
+
+# README step 1, run INSIDE the clone
+
+$ (cd ai-intervention-agent && rustup toolchain install --no-self-update)
+info: using existing install for 1.100.1-aarch64-apple-darwin
+info: the active toolchain `1.100.1-aarch64-apple-darwin` has been installed
+info: it's active because: overridden by '/private/tmp/readme-replay2/ai-intervention-agent/rust-toolchain.toml'
+info: self-update is disabled for this build of rustup
+info: any updates to rustup will need to be fetched with your system package manager
+[exit 0]
+
+$ (cd ai-intervention-agent && rustup show active-toolchain)
+1.100.1-aarch64-apple-darwin (overridden by '/private/tmp/readme-replay2/ai-intervention-agent/rust-toolchain.toml')
+[exit 0]
+
+$ (cd ai-intervention-agent && rustup target list --installed)
+aarch64-apple-darwin
+wasm32-unknown-unknown
+[exit 0]
+
+$ (cd ai-intervention-agent && rustup toolchain list)
+stable-aarch64-apple-darwin (default)
+1.100.1-aarch64-apple-darwin (active)
+[exit 0]
+script exit 0

@@ -1,0 +1,16 @@
+# Round 15: the strip step of rustc 1.100.1 on macOS (rust-objcopy, upstream rust-lang/rust#164063)
+# Question: when does the build print `stripping debug info with rust-objcopy failed: signal: 6 (SIGABRT)` and leave the
+# binary unstripped? Five builds of one tiny crate, the toolchain first on PATH, each in its own target folder.
+# Made by the kept script strip-probe.py.txt, run with DYLD_FALLBACK_LIBRARY_PATH and DYLD_LIBRARY_PATH removed from the
+# environment. A first run inherited the variable from my own shell session and printed no warning in row A; it proved
+# nothing and is not kept. Row B is the fix of section 26 of docs/troubleshooting.md.
+
+rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+A strip = true (as the repo has it), toolchain first on PATH exit=0 size=490616 warns=True runs=True nm-lines=881
+    first stderr line: warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+B same, DYLD_FALLBACK_LIBRARY_PATH=<sysroot>/lib           exit=0 size=359984 warns=False runs=True nm-lines=72
+C strip = false                                            exit=0 size=490616 warns=False runs=True nm-lines=881
+D strip = "debuginfo"                                      exit=0 size=490616 warns=True runs=True nm-lines=881
+    first stderr line: warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+E strip = "symbols"                                        exit=0 size=490616 warns=True runs=True nm-lines=881
+    first stderr line: warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)

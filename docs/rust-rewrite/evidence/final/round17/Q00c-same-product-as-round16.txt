@@ -1,0 +1,12 @@
+ .../tests/gap_notify_bark_failure_log.rs           | 46 ++++++++++++----------
+ docs/release-checklist.md                          |  2 +-
+ docs/release-recovery.md                           |  2 +-
+ docs/release-recovery.zh-CN.md                     |  2 +-
+ 4 files changed, 29 insertions(+), 23 deletions(-)
+--- product source, lock files, xtask, packaging, contract, tools since a9967801 (must list no file):
+files: 0  (expected 0)
+--- all files changed since a9967801:
+crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs
+docs/release-checklist.md
+docs/release-recovery.md
+docs/release-recovery.zh-CN.md

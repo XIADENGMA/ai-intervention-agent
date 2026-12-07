@@ -1,0 +1,48 @@
+   Compiling aws-lc-sys v0.47.0
+   Compiling aws-lc-rs v1.19.0
+   Compiling rustls v0.23.46
+   Compiling rustls-webpki v0.103.17
+   Compiling tokio-rustls v0.26.6
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+   Compiling aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+   Compiling xtask v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/xtask)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.85s
+     Running `/private/tmp/aiia-target-lead-1100/debug/xtask build`
+==> check the tools
+  wasm-bindgen 0.2.130 (matches Cargo.lock)
+  wasm-opt version 134
+==> cargo build (release-wasm)
+    Finished `release-wasm` profile [optimized] target(s) in 0.39s
+  4620646 bytes
+==> wasm-bindgen --target web
+  app_bg.wasm 1433946 bytes, app.js 137195 bytes
+==> wasm-opt -Oz
+  app_bg.wasm 1291202 bytes
+==> write the files
+  /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent/assets/wasm
+  version ceb98b2e588b
+
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137195       20183       16606
+app_bg.wasm     1291202      505840      402458
+total           1430095      526929      419765
+budget 430 KB = 430000 bytes brotli: ok
+run `cargo xtask size-gate` to enforce the budget
+==> size gate
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137195       20183       16606
+app_bg.wasm     1291202      505840      402458
+total           1430095      526929      419765
+budget 430 KB = 430000 bytes brotli: ok
+==> cargo build --release
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `release` profile [optimized] target(s) in 1m 35s
+/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent  20378816 bytes
+build exit: 0
+-rwxr-xr-x  1 xiadengma  wheel  20378816 Dec  7 03:47 /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+fad63e5639aec52bbfc6b370675c7763fc484eace5a9ddd2755f3827bbf9ef5c  /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+symbols:      255

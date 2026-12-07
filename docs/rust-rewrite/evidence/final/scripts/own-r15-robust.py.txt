@@ -1,0 +1,277 @@
+# original first line: #!/usr/bin/env python3
+"""Round 15, own probes: big input, slow input and many connections, on the Rust server and on the oracle.
+
+usage: own-r15-robust.py <new work folder> <port base>
+
+Both programs start through pair.Pair (own HOME, own config, loopback only). Every probe sends the same input to both,
+then checks that the server still answers /api/health. The resident size (RSS) and the number of open files of each server
+are read before and after. Nothing here leaves loopback. Probe pacing stays far below the rate limit (60 per minute).
+"""
+
+from __future__ import annotations
+
+import os
+import resource
+import signal
+import socket
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/private/tmp/k02")
+import pair  # noqa: E402
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+WORK = sys.argv[1]
+BASE = int(sys.argv[2])
+HOST = "127.0.0.1"
+MIB = 1 << 20
+BLOCK = os.urandom(MIB)
+
+
+def rss_kib(server: pair.Server) -> int:
+    out = subprocess.run(["ps", "-o", "rss=", "-p", str(server.proc.pid)], capture_output=True, text=True, timeout=10).stdout.strip()
+    return int(out) if out.isdigit() else -1
+
+
+def open_files(server: pair.Server) -> int:
+    out = subprocess.run(["lsof", "-nP", "-p", str(server.proc.pid)], capture_output=True, text=True, timeout=30).stdout
+    return max(0, len(out.splitlines()) - 1)
+
+
+def health(server: pair.Server) -> str:
+    reply = server.request("GET", "/api/health", timeout=5)
+    return str(reply.status) if reply.status is not None else f"ERR {reply.error}"
+
+
+def body_blocks(total: int, prefix: bytes = b"", suffix: bytes = b""):
+    """Yield prefix, then random blocks that make `total` bytes in all with prefix and suffix, then the suffix."""
+    yield prefix
+    remaining = total - len(prefix) - len(suffix)
+    while remaining > 0:
+        take = min(remaining, MIB)
+        yield BLOCK[:take]
+        remaining -= take
+    yield suffix
+
+
+def stream_post(port: int, path: str, headers: dict[str, str], total: int | None, blocks, *, chunked: bool = False, read_seconds: float = 30.0) -> dict:
+    """Send a POST through a raw socket and read the reply in a second thread, so that a 413 before the end of the body is seen."""
+    result = {"status": None, "head": "", "sent": 0, "note": "", "seconds": 0.0}
+    sock = socket.create_connection((HOST, port), timeout=10)
+    sock.settimeout(read_seconds)
+    received = bytearray()
+    stop = threading.Event()
+
+    def reader() -> None:
+        try:
+            while not stop.is_set():
+                chunk = sock.recv(65536)
+                if not chunk:
+                    break
+                received.extend(chunk)
+                if len(received) > 1 << 16:
+                    break
+        except (TimeoutError, socket.timeout):
+            result["note"] += "[read timeout]"
+        except OSError as exc:
+            result["note"] += f"[read {type(exc).__name__}]"
+
+    thread = threading.Thread(target=reader, daemon=True)
+    thread.start()
+    start = time.monotonic()
+    head = f"POST {path} HTTP/1.1\r\nHost: {HOST}:{port}\r\n" + "".join(f"{k}: {v}\r\n" for k, v in headers.items())
+    head += "Transfer-Encoding: chunked\r\n" if chunked else f"Content-Length: {total}\r\n"
+    head += "Connection: close\r\n\r\n"
+    try:
+        sock.sendall(head.encode())
+        for block in blocks:
+            if not block:
+                continue
+            if chunked:
+                sock.sendall(f"{len(block):x}\r\n".encode() + block + b"\r\n")
+            else:
+                sock.sendall(block)
+            result["sent"] += len(block)
+        if chunked:
+            sock.sendall(b"0\r\n\r\n")
+    except OSError as exc:
+        result["note"] += f"[send {type(exc).__name__} after {result['sent']} bytes]"
+    thread.join(timeout=read_seconds)
+    stop.set()
+    result["seconds"] = round(time.monotonic() - start, 2)
+    text = bytes(received).decode("latin-1", "replace")
+    first = text.split("\r\n", 1)[0] if text else ""
+    result["status"] = first
+    body = text.split("\r\n\r\n", 1)[1] if "\r\n\r\n" in text else ""
+    result["head"] = body[:160].replace("\r\n", " ").replace("\n", " ")
+    try:
+        sock.close()
+    except OSError:
+        pass
+    return result
+
+
+def multipart_parts(file_bytes: int, boundary: str):
+    pre = (
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\nhello\r\n"
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n[]\r\n"
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"image_0\"; filename=\"big.png\"\r\nContent-Type: image/png\r\n\r\n"
+    ).encode()
+    post = f"\r\n--{boundary}--\r\n".encode()
+    total = len(pre) + file_bytes + len(post)
+    return total, body_blocks(total, pre, post)
+
+
+def line(*cells) -> None:
+    print(" | ".join(str(c) for c in cells), flush=True)
+
+
+def run() -> None:
+    print("# Round 15 own probes: big input, slow input, many connections")
+    print(f"# date {time.strftime('%Y-%m-%d %H:%M:%S %z')}, work {WORK}")
+    with pair.Pair(work=f"{WORK}/p1", repo=REPO, port_base=BASE) as p:
+        servers = {"rust": p.rust, "oracle": p.oracle}
+        print("\n## Upload size (POST /api/submit, multipart with one file part image_0)")
+        line("probe", "program", "reply", "sent bytes", "seconds", "note", "health after", "rss KiB before->after", "open files before->after")
+        cases = [
+            ("A1 101 MiB file (over the cap)", 101 * MIB, False),
+            ("A2 60 MiB file (under the cap, not an image)", 60 * MIB, False),
+        ]
+        for name, size, chunked in cases:
+            for kind, server in servers.items():
+                before_rss, before_fd = rss_kib(server), open_files(server)
+                boundary = "----aiia15boundary"
+                total, blocks = multipart_parts(size, boundary)
+                res = stream_post(server.port, "/api/submit", {"Content-Type": f"multipart/form-data; boundary={boundary}"}, total, blocks, chunked=chunked)
+                time.sleep(1.0)
+                line(name, kind, f"{res['status']} {res['head'][:90]}", res["sent"], res["seconds"], res["note"], health(server), f"{before_rss}->{rss_kib(server)}", f"{before_fd}->{open_files(server)}")
+                time.sleep(0.5)
+        # Content-Length of 100 GB and no body.
+        for kind, server in servers.items():
+            res = stream_post(server.port, "/api/submit", {"Content-Type": "application/json"}, 104857600000, iter([b"{}"]), read_seconds=8.0)
+            line("A3 Content-Length 100 GB, 2 bytes sent", kind, f"{res['status']} {res['head'][:90]}", res["sent"], res["seconds"], res["note"], health(server), "", "")
+            time.sleep(0.5)
+        # Chunked, 101 MiB, JSON content type (no Content-Length to check up front).
+        for kind, server in servers.items():
+            before_rss = rss_kib(server)
+            res = stream_post(server.port, "/api/update-language", {"Content-Type": "application/json"}, None, body_blocks(101 * MIB, b'{"language":"', b'"}'), chunked=True)
+            time.sleep(1.0)
+            line("A4 chunked 101 MiB JSON to /api/update-language", kind, f"{res['status']} {res['head'][:90]}", res["sent"], res["seconds"], res["note"], health(server), f"{before_rss}->{rss_kib(server)}", "")
+            time.sleep(0.5)
+        # JSON body of 2 MiB.
+        for kind, server in servers.items():
+            res = stream_post(server.port, "/api/update-language", {"Content-Type": "application/json"}, 2 * MIB + 16, body_blocks(2 * MIB + 16, b'{"language":"', b'"}'))
+            line("A5 JSON 2 MiB to /api/update-language", kind, f"{res['status']} {res['head'][:90]}", res["sent"], res["seconds"], res["note"], health(server), "", "")
+            time.sleep(0.5)
+
+        print("\n## Connections held open")
+        line("probe", "program", "result")
+        for kind, server in servers.items():
+            before_fd = open_files(server)
+            socks = []
+            opened = 0
+            try:
+                for _ in range(300):
+                    s = socket.create_connection((HOST, server.port), timeout=5)
+                    socks.append(s)
+                    opened += 1
+            except OSError as exc:
+                note = f"stopped at {opened}: {type(exc).__name__}"
+            else:
+                note = "300 opened"
+            time.sleep(2.0)
+            during = health(server)
+            fd_during = open_files(server)
+            for s in socks:
+                s.close()
+            time.sleep(3.0)
+            line("B1 300 idle connections", kind, f"{note}; health while open {during}; open files {before_fd}->{fd_during}->{open_files(server)} after close; health after {health(server)}")
+        # Slow headers: send a partial request line and wait; see whether the server hangs up, and when.
+        for kind, server in servers.items():
+            socks = []
+            for _ in range(20):
+                s = socket.create_connection((HOST, server.port), timeout=5)
+                s.sendall(b"GET /api/health HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Slow: ")
+                s.settimeout(0.2)
+                socks.append(s)
+            start = time.monotonic()
+            closed_at: list[float] = []
+            while time.monotonic() - start < 40 and len(closed_at) < len(socks):
+                for s in socks:
+                    if s is None:
+                        continue
+                    try:
+                        data = s.recv(1)
+                    except (TimeoutError, socket.timeout):
+                        continue
+                    except OSError:
+                        data = b""
+                    if data == b"":
+                        closed_at.append(round(time.monotonic() - start, 1))
+                        socks[socks.index(s)] = None  # type: ignore[call-overload]
+                time.sleep(0.5)
+            still = sum(1 for s in socks if s is not None)
+            for s in socks:
+                if s is not None:
+                    s.close()
+            line("B2 20 connections with half a header, watched 40 s", kind, f"closed by the server: {len(closed_at)} of 20 (at {sorted(set(closed_at))[:4]} s); health after {health(server)}; still open at the end {still}")
+
+    print("\n## File descriptor limit (the server starts with a soft limit of 40 open files)")
+    line("probe", "program", "result")
+    for kind in ("rust", "oracle"):
+        port = pair.free_port(BASE + 50, set())
+        work = Path(f"{WORK}/p2")
+        server = pair.Server(kind, work, REPO, port)
+        argv, cwd = server.command([])
+        server.config_path.write_text(pair.base_config(REPO), encoding="utf-8")
+
+        def limit() -> None:
+            resource.setrlimit(resource.RLIMIT_NOFILE, (40, 40))
+            os.setsid()
+
+        log = open(server.state / "server.log", "wb")  # noqa: SIM115
+        server.proc = subprocess.Popen(argv, cwd=cwd, env=server.env(), stdin=subprocess.DEVNULL, stdout=log, stderr=log, preexec_fn=limit)  # noqa: PLW1509
+        try:
+            deadline = time.monotonic() + 40
+            up = False
+            while time.monotonic() < deadline:
+                if server.request("GET", "/api/health", timeout=2).status == 200:
+                    up = True
+                    break
+                time.sleep(0.3)
+            if not up:
+                line("C1 fd limit 40", kind, f"did not start; log: {server.log_tail(5)}")
+                continue
+            socks = []
+            opened = 0
+            for _ in range(120):
+                try:
+                    s = socket.create_connection((HOST, port), timeout=3)
+                    socks.append(s)
+                    opened += 1
+                except OSError:
+                    break
+            time.sleep(2.0)
+            during = server.request("GET", "/api/health", timeout=4)
+            for s in socks:
+                s.close()
+            socks.clear()
+            recovered = "no"
+            for _ in range(40):
+                time.sleep(0.5)
+                if server.request("GET", "/api/health", timeout=2).status == 200:
+                    recovered = "yes"
+                    break
+            alive = server.alive()
+            log_text = server.log_tail(400)
+            line("C1 120 connections against a limit of 40 files", kind, f"opened {opened}; health while full: {during.status if during.status is not None else 'no answer'}; healthy after close: {recovered}; process alive: {alive}; 'Too many open files' in log: {'Too many open files' in log_text or 'os error 24' in log_text}")
+        finally:
+            server.stop()
+    print("\n# done")
+
+
+if __name__ == "__main__":
+    run()

@@ -1,0 +1,26 @@
+# Round 15: a new Rust MCP process meets an older Python Web UI, and a Python MCP process meets a Rust Web UI (GLM C4 and C6)
+# Question: does the upgrade path work when the old Web UI is idle (it is replaced), busy (it is kept and the user is told)?
+# The older Python release is simulated by a sitecustomize shim that reports 1.9.1. Made by own-r15-crossversion.py.txt.
+
+== X1 idle Python Web UI of 1.9.1, Rust MCP process asks (port 18980)
+  old Web UI says version 1.9.1 pid 49485
+  after 1.1 s: Web UI says 1.9.2, old process alive: False, tasks [('active', 'X1 questio')]
+  answer HTTP 200 -> MCP result: 用户输入: X1 answer
+请积极调用 interactive_feedback 工具
+  X1 OK
+== X2 busy Python Web UI of 1.9.1 (a task is open), Rust MCP process asks (port 18984)
+  created an open task on the old Web UI: HTTP 200 ; Web UI says version 1.9.1
+  Web UI says 1.9.1 (the old one stays), old process alive: True, tasks [('old-open', 'active', 'an open task'), ('ai-inter', 'pending', 'X2 question')]
+  answers HTTP 200 200 -> MCP result: 用户输入: X2 answer
+请积极调用 interactive_feedback 工具
+  mcp log: 2026-12-06T19:09:52.648029Z  WARN ai_intervention_agent::service_manager: 端口 18984 上已有的 Web UI 是 1.9.1 版，本 MCP 服务是 1.9.2 版；它是另一个 MCP 进程（或升级前的进程）启动的，它还有任务没处理完，先继续复用它，空闲之后本 MCP 服务会把它换成当前版本，新版本带来的功能可能还没生效。要换成当前版本：先停掉旧的 Web UI 进程（lsof
+  X2 OK
+== X3 Rust Web UI of 1.9.2, Python MCP process asks (port 18988)
+  Rust Web UI says version 1.9.2
+  tasks [('active', 'X3 questio')]
+  answer HTTP 200 -> MCP result: 用户输入: X3 answer
+请积极调用 interactive_feedback 工具
+  mcp log: 2026-12-07 03:09:54,466 - __main__ - WARNING - event=server.boot version=1.9.2 transport=stdio mcp_name='AI Intervention Agent MCP' python=3.13.15 middleware=ErrorHandlingMiddleware,RateLimitingMiddleware,ToolCallCounterMiddleware
+  X3 OK
+ALL OK [True, True, True]
+exit 0

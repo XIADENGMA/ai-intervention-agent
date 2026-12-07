@@ -1,0 +1,155 @@
+# Round 15: clippy and the docs tests before commit B (a9967801, the folder r16-checks) and before commit B2 (4efde898, r17-checks)
+# Commands (r16-checks.sh.txt and r17-checks.sh.txt): cargo clippy --workspace --all-targets -- -D warnings (exit 0, no warning line);
+# pytest -q -n 4 --dist=loadfile over the 70 docs test files that Part 3 lists. The five tests and the notify targets are in
+# bark-log-tests.txt and notify-tests.txt. The partial Mac rounds 16 and 17 ran clippy again (their Q04 only says Finished, because
+# these runs had linted the same tree a few minutes earlier).
+
+## clippy before commit B (a9967801)
+    Checking aws-lc-sys v0.47.0
+    Checking mac-notification-sys v0.6.15
+    Checking notify-rust v4.19.0
+    Checking aws-lc-rs v1.19.0
+    Checking rustls-webpki v0.103.17
+    Checking rustls v0.23.46
+    Checking tokio-rustls v0.26.6
+    Checking rustls-platform-verifier v0.7.1
+    Checking hyper-rustls v0.27.10
+    Checking reqwest v0.13.5
+    Checking aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+    Checking ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Checking aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+    Checking aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-render)
+    Checking aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Checking aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+    Checking xtask v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/xtask)
+    Checking aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+    Checking aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.29s
+
+## clippy before commit B2 (4efde898)
+    Checking aws-lc-sys v0.47.0
+    Checking mac-notification-sys v0.6.15
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Checking notify-rust v4.19.0
+    Checking aws-lc-rs v1.19.0
+    Checking rustls-webpki v0.103.17
+    Checking rustls v0.23.46
+    Checking tokio-rustls v0.26.6
+    Checking rustls-platform-verifier v0.7.1
+    Checking hyper-rustls v0.27.10
+    Checking reqwest v0.13.5
+    Checking aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+    Checking aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Checking aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+    Checking aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-render)
+    Checking aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+    Checking aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+    Checking aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+    Checking xtask v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/xtask)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.34s
+
+## docs tests before commit B2: the result
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........uuuuuuu.uuuuuuu..uuuuuuuuuu........uu..uuuuuu.uuuuuu..uuuuuu.uuu [ 85%]
+uuu......................................uuu..uuuu......uu.u.uuuu....... [ 88%]
+........................................................................ [ 91%]
+..............uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.....u [ 92%]
+uuuuu.uu.uu..uuuuu.uuu.uu.uu..................................uu.uuuu... [ 95%]
+..............uuuuuuuuuu..............uu.uu........uuuuuuuuuuuuuuuu..uuu [ 97%]
+u......uuuu.uuu.uu.uu.uu.uu.uuuu.uu.....uu.uu..uu.uu.uuuuuuuuuuuu.uu.uu. [ 98%]
+......uu...uuuuuuuuuuuuuuuuuu.....................                       [100%]
+1967 passed, 243 subtests passed in 19.35s
+
+## docs tests before commit B2: the 70 files
+tests/test_a_refused_request_does_not_freeze_the_page.py
+tests/test_an_older_web_ui_that_nobody_uses_is_replaced.py
+tests/test_auto_submit_untouched_recommendation_r924.py
+tests/test_bark_ignores_proxy_environment_r833.py
+tests/test_bark_options_panel_r1098.py
+tests/test_bind_interface_defaults_to_loopback_r918.py
+tests/test_browser_scripts_firefox.py
+tests/test_browser_scripts_frame_rate.py
+tests/test_bug_report_form_names_a_working_version_command_r1080.py
+tests/test_bump_version_dry_run_previews_the_real_bump_r881.py
+tests/test_citation_release_date_follows_changelog_r874.py
+tests/test_code_highlight_languages.py
+tests/test_code_highlight_limits.py
+tests/test_countdown_sends_the_tasks_own_images_r936.py
+tests/test_dependabot_review_before_merge_r839.py
+tests/test_docs_links_no_rot.py
+tests/test_docs_name_what_the_repo_has_r1076.py
+tests/test_docs_say_what_the_code_does.py
+tests/test_documented_commands_and_endpoints_exist_r872.py
+tests/test_extension_on_open_vsx_only_r840.py
+tests/test_feat_configuration_docs_bilingual_parity_r394.py
+tests/test_feat_contributor_guide_bilingual_parity_r400.py
+tests/test_feat_readme_agent_glass_mode_section_r288.py
+tests/test_feat_readme_architecture_overview_r300.py
+tests/test_feat_readme_bilingual_parity_r340.py
+tests/test_feat_readme_failure_recovery_sequence_r311.py
+tests/test_feat_troubleshooting_bilingual_parity_r303.py
+tests/test_feat_troubleshooting_bilingual_parity_r335.py
+tests/test_feat_vscode_readme_bilingual_parity_r346.py
+tests/test_grafana_dashboard_invariant_r220.py
+tests/test_grafana_dashboard_notif_providers_invariant_r224.py
+tests/test_header_label_said_as_a_tab_name_r998.py
+tests/test_links_into_the_repo_resolve_r1091.py
+tests/test_listen_address_guidance_r855.py
+tests/test_long_message_shows_as_plain_text.py
+tests/test_loop_cr30_followups.py
+tests/test_markdown_anchor_links_resolve_r910.py
+tests/test_markdown_pages_keep_a_clean_heading_outline.py
+tests/test_markdown_renders_as_written_r908.py
+tests/test_mdns_follows_the_network.py
+tests/test_names_in_comments_resolve_r1089.py
+tests/test_notification_troubleshooting_names_the_controls_r965.py
+tests/test_open_in_ide_troubleshooting_matches_r969.py
+tests/test_openapi_success_answers_match_the_routes_r868.py
+tests/test_outward_text_uses_american_spelling.py
+tests/test_pathological_markdown_cannot_freeze_the_renderer_r1061.py
+tests/test_pre_push_hook_install_r209.py
+tests/test_prompt_switching_panel_r1101.py
+tests/test_published_pages_use_absolute_links.py
+tests/test_r185_docs_sync.py
+tests/test_readme_quick_start_consistency_r728.py
+tests/test_readme_related_projects_invariant_r222.py
+tests/test_references_into_the_code_resolve_r1088.py
+tests/test_release_commands_keep_the_lock_r1121.py
+tests/test_release_recovery_pre_tag_checklist_r206.py
+tests/test_rs_source_scan.py
+tests/test_runtime_texts_say_what_the_code_does.py
+tests/test_rust_rewrite_evidence_is_tracked.py
+tests/test_scripts_readme_is_the_index_r1087.py
+tests/test_star_counts_freshness_invariant_r239.py
+tests/test_texts_in_the_code_say_what_the_code_does.py
+tests/test_troubleshooting_startup_sections_match_r970.py
+tests/test_typing_hold_said_as_it_works_r997.py
+tests/test_vscode_host_translations_zh_tw_r1073.py
+tests/test_vscode_readme_matches_the_extension_r966.py
+tests/test_vscode_readme_names_the_notifier_r967.py
+tests/test_vscode_readme_says_when_the_extension_runs_r1078.py
+tests/test_wildcard_base_url_is_not_reachable_r964.py
+tests/test_workflow_paths_ignore_r181.py
+tests/test_zhtw_generator_merge_r738.py

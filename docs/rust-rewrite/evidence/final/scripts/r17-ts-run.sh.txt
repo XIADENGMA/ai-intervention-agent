@@ -1,0 +1,31 @@
+# original first line: #!/bin/bash
+# usage: r17-ts-run.sh <outdir>
+# Round 17, the TypeScript SDK client (own-r17-ts-client.mjs) against the Rust release binary and then against the Python
+# oracle, one after the other (each run takes about four minutes: three slow calls). Each scenario of a run starts its
+# own server in its own room under <outdir>/work. The outputs are diffed at the end.
+set -u
+OUT=${1:?usage: r17-ts-run.sh <outdir>}
+mkdir -p "$OUT/work"
+export PATH="$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export AIIA_REPO=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+export AIIA_RUST_BIN=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=$AIIA_REPO/.venv/bin/python
+{
+  echo "date: $(date)"
+  echo "node: $(node -v)"
+  echo "sdk: $(node -e 'console.log(JSON.parse(require("fs").readFileSync("/private/tmp/aiia-mcp-ts/node_modules/@modelcontextprotocol/sdk/package.json")).version)')"
+  echo "rust binary: $(shasum -a 256 "$AIIA_RUST_BIN" | cut -c1-64)"
+  echo "oracle: $(git -C "$AIIA_ORACLE_ROOT" rev-parse HEAD)"
+} > "$OUT/header.txt"
+echo "== rust $(date +%T)" > "$OUT/progress.txt"
+node /private/tmp/k02/own-r17-ts-client.mjs rust "$OUT/work" 21000 > "$OUT/rust.txt" 2> "$OUT/rust.err"
+echo $? > "$OUT/rust.exit"
+echo "   exit $(cat "$OUT/rust.exit") at $(date +%T)" >> "$OUT/progress.txt"
+echo "== oracle $(date +%T)" >> "$OUT/progress.txt"
+node /private/tmp/k02/own-r17-ts-client.mjs oracle "$OUT/work" 22000 > "$OUT/oracle.txt" 2> "$OUT/oracle.err"
+echo $? > "$OUT/oracle.exit"
+echo "   exit $(cat "$OUT/oracle.exit") at $(date +%T)" >> "$OUT/progress.txt"
+diff "$OUT/rust.txt" "$OUT/oracle.txt" > "$OUT/diff.txt"
+echo "diff exit $? (0 means the two outputs are identical)" >> "$OUT/progress.txt"
+echo "all done $(date +%T)" >> "$OUT/progress.txt"
