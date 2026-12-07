@@ -1,0 +1,71 @@
+name: RustSec Audit
+
+# 用 RustSec 的公告库检查 Cargo.lock。公告库每天都在变：一份昨天还干净的锁文件，今天可能就有漏洞
+# （2026-12-06 公布了两条 serde_json 1.0.154 的漏洞，见 docs/security/dependency-audit.md）。
+# release.yml 的 build 任务在发布前会跑同一条命令，所以带漏洞的锁文件发布不出去；这个工作流让问题在发布之前就露出来：
+#   - 每天跑一次（schedule）；
+#   - 改了 Cargo.lock 或 .cargo/audit.toml 的 PR 与 main 上的提交也跑一次（只有这两个文件影响结果）；
+#   - 也可以手动触发。
+# GitHub 只在默认分支上启动定时运行，公开仓库 60 天内没有任何活动时还会停用它；其余的触发方式不受这两条影响。
+# 只有漏洞会让它失败；已读过并记录的「不再维护」提示写在 .cargo/audit.toml 里，每条带理由。
+
+on:
+  schedule:
+    # 每天 03:17 UTC ≈ 11:17 Asia/Shanghai，避开整点，与 dependabot、codeql、scorecard 错峰
+    - cron: "17 3 * * *"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - Cargo.lock
+      - .cargo/audit.toml
+      - .github/workflows/rustsec-audit.yml
+  push:
+    branches:
+      - main
+    paths:
+      - Cargo.lock
+      - .cargo/audit.toml
+      - .github/workflows/rustsec-audit.yml
+  workflow_dispatch:
+
+# 同一分支（或同一 PR）只保留最新一次运行
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: RustSec audit (Cargo.lock)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      # 审计模式下 harden-runner 仅记录 egress，不 block；样本够了再切 block
+      - name: Harden runner（audit）
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: 检出代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # 固定版本，与 release.yml 里的那一步相同（该版本在这个 install-action 的清单里，下载带校验和）。
+      # 升级时两处一起改，并在本机跑一次 `cargo-audit audit`。
+      - name: 安装 cargo-audit
+        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        with:
+          tool: cargo-audit@0.23.0
+
+      # 直接调 cargo-audit，不走 `cargo audit`：后者会先去找 rust-toolchain.toml 里的工具链，这个任务没装它。
+      # 工具自己会在仓库根目录跑一次 `cargo -V`（查「已撤回」时要用它给 crates.io 的索引目录起名）。
+      # `RUSTUP_TOOLCHAIN` 让这一次调用用 runner 自带的 stable，不下载固定的工具链。
+      - name: 依赖安全审计（cargo-audit，Cargo.lock）
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: cargo-audit audit

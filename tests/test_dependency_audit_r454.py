@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import pytest
@@ -144,24 +145,82 @@ def test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_p
     pinned = re.search(r"^\s+tool: (cargo-audit@[\w.]+)\s*$", workflow, re.MULTILINE)
     assert pinned, "release.yml installs cargo-audit with a fixed version"
     assert f"`{pinned.group(1)}`" in page
+    # The Rust section names every place that runs the tool.
+    rust = page.split("## Rust crates", 1)[1].split("\n## ", 1)[0]
+    for place in (
+        "`make dependency-audit`",
+        "`release.yml`",
+        "`.github/workflows/rustsec-audit.yml`",
+    ):
+        assert place in rust, place
+    assert "Three places run it:" in rust
 
 
-def test_the_audit_step_keeps_rustup_from_fetching_the_pinned_toolchain() -> None:
+AUDIT_WORKFLOWS = ("release.yml", "rustsec-audit.yml")
+
+
+def _workflow_text(name: str) -> str:
+    root = Path(dependency_audit.__file__).resolve().parents[1]
+    return (root / ".github" / "workflows" / name).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("name", AUDIT_WORKFLOWS)
+def test_the_audit_step_keeps_rustup_from_fetching_the_pinned_toolchain(
+    name: str,
+) -> None:
     # cargo-audit runs `cargo -V` in the working directory, to name the index directory of its yanked
     # check. Next to rust-toolchain.toml the rustup proxy installs the pinned toolchain for that call.
     # In a container that took 34 s against 14 s, and the toolchain was on disk afterwards. The variable
     # points the call at the stable toolchain that the runner image has.
-    root = Path(dependency_audit.__file__).resolve().parents[1]
-    workflow = yaml.safe_load(
-        (root / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-    )
+    workflow = yaml.safe_load(_workflow_text(name))
     steps = [
         step
-        for step in workflow["jobs"]["build"]["steps"]
+        for job in workflow["jobs"].values()
+        for step in job.get("steps", [])
         if "cargo-audit audit" in step.get("run", "")
     ]
     assert len(steps) == 1
     assert steps[0].get("env", {}).get("RUSTUP_TOOLCHAIN") == "stable"
+
+
+def _the_step_that_installs_cargo_audit(name: str) -> dict[str, Any]:
+    workflow = yaml.safe_load(_workflow_text(name))
+    steps = [
+        step
+        for job in workflow["jobs"].values()
+        for step in job.get("steps", [])
+        if str(step.get("with", {}).get("tool", "")).startswith("cargo-audit@")
+    ]
+    assert len(steps) == 1, name
+    return steps[0]
+
+
+def test_both_workflows_install_the_same_cargo_audit() -> None:
+    # The daily workflow must not drift from the release gate: a newer tool in one of them would make the
+    # same lock pass in one place and fail in the other.
+    steps = {
+        name: _the_step_that_installs_cargo_audit(name) for name in AUDIT_WORKFLOWS
+    }
+    assert len({step["with"]["tool"] for step in steps.values()}) == 1, steps
+    assert len({step["uses"] for step in steps.values()}) == 1, steps
+
+
+def test_the_audit_workflow_starts_every_day_and_when_the_lock_changes() -> None:
+    # A lock that was clean yesterday can fail today (RUSTSEC-2026-0649 and RUSTSEC-2026-0650 for
+    # serde_json 1.0.154, published on 2026-12-06), and no other workflow audits a pull request or the
+    # branch between two releases.
+    data = yaml.safe_load(_workflow_text("rustsec-audit.yml"))
+    triggers = data.get("on", data.get(True))  # PyYAML reads the key `on` as True
+    schedule = triggers["schedule"]
+    assert len(schedule) == 1
+    _minute, _hour, day_of_month, month, day_of_week = schedule[0]["cron"].split()
+    assert (day_of_month, month, day_of_week) == ("*", "*", "*")
+    for event in ("pull_request", "push"):
+        assert triggers[event]["branches"] == ["main"], event
+        assert {"Cargo.lock", ".cargo/audit.toml"} <= set(triggers[event]["paths"]), (
+            event
+        )
+    assert "workflow_dispatch" in triggers
 
 
 def test_the_gate_starts_no_python_audit() -> None:
