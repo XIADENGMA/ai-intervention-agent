@@ -221,7 +221,7 @@ Recommendation. Use `comrak` with the page rules. The price is about 106 KB brot
 
 Recommendation. Keep Prism as a lazy third-party script. Rust calls `Prism.highlightElement` through a small extern. The token class names stay, so `prism.css` stays. The `syntect` build costs about 80 times the Prism core in brotli bytes (602,073 against 7,302), before any Prism language file.
 
-Cost note for any Rust regex. `regex` 1.13.2 adds 565,277 opt (172,595 br). `fancy-regex` 0.14 adds 916,166 (232,601 br). `serde_json` 1.0.154 adds 48,830 (21,924 br). Avoid `regex` in the page. Scan strings by hand or use `js_sys::RegExp`.
+Cost note for any Rust regex. `regex` 1.13.2 adds 565,277 opt (172,595 br). `fancy-regex` 0.14 adds 916,166 (232,601 br). `serde_json` 1.0.154 adds 48,830 (21,924 br; that was the version in the lock when this was measured, and the lock has 1.0.157 since round 27, which I did not measure again). Avoid `regex` in the page. Scan strings by hand or use `js_sys::RegExp`.
 
 ### 7.3 Math
 
@@ -380,7 +380,7 @@ All throwaway. Paths are under `/private/tmp/aiia-frontend-research/wexp/` unles
 | E14 | `safari_state`: what `web-sys` returns for the Safari-only audio state `interrupted` (`h/run_safari.js`, Chromium with a patched getter) | `__Invalid`, equal to neither `Running` nor `Suspended` (`risks.md`, R-04) |
 | E15 | `wasm-opt` version 133 on `leptos_real` and `safari_state` with no feature flags | identical bytes (186,182 and 15,113) |
 
-Crate versions. `leptos` 0.8.23, `reactive_graph` 0.2.16, `tachys` 0.2.19, `comrak` 1.2.0, `pulldown-cmark` 0.13.6, `markdown` 1.0.0, `syntect` 5.3.0, `latex2mathml` 0.2.3, `pulldown-latex` 0.7.1, `velato` 0.12.0, `dotlottie-rs` 0.1.61, `icu_plurals` and `icu_decimal` 2.4.0, `serde_json` 1.0.154, `regex` 1.13.2, `fancy-regex` 0.14.0, `wasm-bindgen` 0.2.130, `web-sys` 0.3.107.
+Crate versions. `leptos` 0.8.23, `reactive_graph` 0.2.16, `tachys` 0.2.19, `comrak` 1.2.0, `pulldown-cmark` 0.13.6, `markdown` 1.0.0, `syntect` 5.3.0, `latex2mathml` 0.2.3, `pulldown-latex` 0.7.1, `velato` 0.12.0, `dotlottie-rs` 0.1.61, `icu_plurals` and `icu_decimal` 2.4.0, `serde_json` 1.0.154 (the version of the lock at the time; 1.0.157 since round 27), `regex` 1.13.2, `fancy-regex` 0.14.0, `wasm-bindgen` 0.2.130, `web-sys` 0.3.107.
 
 ## 14. Open questions
 

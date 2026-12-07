@@ -364,6 +364,7 @@ class TestTheContributorAndExtensionTextsThatTheCodeDidNotBack:
         audit_paths = _triggers("rustsec-audit.yml")["pull_request"]["paths"]
         assert "Cargo.lock" in audit_paths
         assert ".cargo/audit.toml" in audit_paths
+        assert ".github/workflows/rustsec-audit.yml" in audit_paths
 
         names = {
             "tests": _workflow("test.yml")["name"],
@@ -396,7 +397,8 @@ class TestTheContributorAndExtensionTextsThatTheCodeDidNotBack:
         ) in en
         assert "- `Workflow Lint`: when you change `.github/workflows/`\n" in en
         assert (
-            f"- `{names['rustsec']}`: when you change `Cargo.lock` or `.cargo/audit.toml`\n"
+            f"- `{names['rustsec']}`: when you change `Cargo.lock`, `.cargo/audit.toml`"
+            " or `.github/workflows/rustsec-audit.yml`\n"
         ) in en
         zh = _read(REPO_ROOT / ".github" / "CONTRIBUTING.zh-CN.md")
         assert "`OSSF Scorecard` 只在 `main` 上跑，不在 PR 上跑。" in zh
@@ -412,7 +414,8 @@ class TestTheContributorAndExtensionTextsThatTheCodeDidNotBack:
         ) in zh
         assert "- `Workflow Lint`：你改了 `.github/workflows/` 时才跑\n" in zh
         assert (
-            f"- `{names['rustsec']}`：你改了 `Cargo.lock` 或 `.cargo/audit.toml` 时才跑\n"
+            f"- `{names['rustsec']}`：你改了 `Cargo.lock`、`.cargo/audit.toml`"
+            " 或 `.github/workflows/rustsec-audit.yml` 时才跑\n"
         ) in zh
 
     def test_the_retain_context_setting_is_read_at_start_up_and_the_texts_say_so(
