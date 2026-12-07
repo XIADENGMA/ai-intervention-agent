@@ -340,7 +340,7 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 
 **症状**：调用约 120 秒（Cursor IDE）或约 60 秒（CLI agent）后失败。提问可能仍在页面上。
 
-**原因**：客户端有空闲超时。如果客户端调用时带了 progress token，服务器每 20 秒发一次 progress（`Waiting for human feedback (N s)`）。1.9.0 之前的版本不发 progress。CLI agent 忽略 progress，固定 60 秒就结束。后端等待的下限和 `frontend_countdown` 见 [`configuration.zh-CN.md`](configuration.zh-CN.md#feedback反馈超时)。
+**原因**：客户端有空闲超时。如果客户端调用时带了 progress token，服务器每 20 秒发一次 progress（`Waiting for human feedback (N s)`）。1.9.0 之前的版本不发 progress。CLI agent 忽略 progress，固定 60 秒就结束。它也忽略 `mcp.json` 里服务条目的 `timeout` 字段（用 Cursor SDK 1.5.2 的 agent 运行时和 `timeout: 600` 验证过：调用仍在 60 秒后结束）。后端等待的下限和 `frontend_countdown` 见 [`configuration.zh-CN.md`](configuration.zh-CN.md#feedback反馈超时)。
 
 **修复**：尽快回答；面板打开时降低 `frontend_countdown`；客户端允许的话，调大客户端超时。日志行 `等待任务完成:` 显示服务端的上限（默认倒计时 240 秒时是 `超时: 280秒`）。如果调用在约 120 秒时失败，而服务端上限更大，就是客户端超时造成的。
 

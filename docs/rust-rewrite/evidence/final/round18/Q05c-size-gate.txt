@@ -1,0 +1,36 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running `/private/tmp/aiia-target-lead-1100/debug/xtask size-gate`
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137195       20183       16606
+app_bg.wasm     1291202      505840      402458
+total           1430095      526929      419765
+budget 430 KB = 430000 bytes brotli: ok
+{
+  "version": "ceb98b2e588b",
+  "crate_version": "1.9.2",
+  "tools": {
+    "wasm_bindgen": "0.2.130",
+    "wasm_opt": "134"
+  },
+  "files": {
+    "app.js": {
+      "bytes": 137195,
+      "sha256": "ac530750fb6fcd94a8cee48b6382aadd5e6574cde4f625ee8f7c2e1c19f5a183",
+      "gzip": 20183,
+      "brotli": 16606
+    },
+    "app_bg.wasm": {
+      "bytes": 1291202,
+      "sha256": "10bcf13d250f64461ea14d7f6228b65b3126cc3e81965aaf83bf9180367db262",
+      "gzip": 505840,
+      "brotli": 402458
+    },
+    "boot.js": {
+      "bytes": 1698,
+      "sha256": "a63f8b6e3507e3424a65526aa5ae52c398e78f49cdda9a07f2e6f028349bdf4f",
+      "gzip": 906,
+      "brotli": 701
+    }
+  }
+}

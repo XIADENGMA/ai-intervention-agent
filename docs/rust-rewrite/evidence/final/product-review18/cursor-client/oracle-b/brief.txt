@@ -1,0 +1,17 @@
+You are a test client for an MCP server. Nobody is present, so do not ask questions.
+
+Call the tool `interactive_feedback` of the MCP server `aiia-oracle` exactly once, with these arguments (JSON):
+
+{
+  "message": "R18-B probe slow answer"
+}
+
+The call waits for a person to answer in a Web page. It can take a while: do not give up, do not call it a second time, and do not call any other tool. Do not read or write files.
+
+When the call returns, print only this:
+
+BEGIN
+- Every text block of the tool result, copied exactly as the tool gave it, one block after the other.
+END
+
+If the call fails or ends with an error, print `CALL FAILED` on one line and then the error text exactly as you received it.

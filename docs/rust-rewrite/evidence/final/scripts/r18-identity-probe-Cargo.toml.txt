@@ -1,0 +1,10 @@
+[package]
+name = "r18-identity-probe"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+notify-rust = "4"
+
+[profile.release]
+strip = "none"

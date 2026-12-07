@@ -1,0 +1,7 @@
+source: window 2026-12-07 13:43:49 .. 2026-12-07 13:44:05
+sender: com.apple.Terminal
+kept 3 lines
+
+2026-12-07 13:43:51.601991  deliver  usernoted: [com.apple.unc:application] Delivering <NotificationRecord app:"com.apple.Terminal" ident:"1DB2-FE90" req:"1C06096B-196C-4CF3-A41D-74D3B462CE84" uuid:"B7949EF9" source:"B74F9128" alertStyle:"banner" staticCategory:"<LEGACY options=(legacyBehavior, hiddenPreviewShowsTitle)>"> to [ .alert .lockScreen .notificationCenter ]: askBefo
+2026-12-07 13:43:51.602014  present  usernoted: [com.apple.unc:application] Presenting <NotificationRecord app:"com.apple.Terminal" ident:"1DB2-FE90" req:"1C06096B-196C-4CF3-A41D-74D3B462CE84" uuid:"B7949EF9" source:"B74F9128" alertStyle:"banner" staticCategory:"<LEGACY options=(legacyBehavior, hiddenPreviewShowsTitle)>"> as banner (["badge", "sound", "alert"])
+2026-12-07 13:43:51.605384  sound    NotificationCenter: [com.apple.unc:dnd] Not playing sound for <NotificationRecord app:"com.apple.Terminal" ident:"1DB2-FE90" req:"1C06096B-196C-4CF3-A41D-74D3B462CE84" uuid:"B7949EF9" source:"B74F9128" alertStyle:"banner" staticCategory:"<LEGACY options=(legacyBehavior, hiddenPreviewShowsTitle)>">: consoleConnected: true, isMuted: false, hasSound:

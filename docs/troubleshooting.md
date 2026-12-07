@@ -362,7 +362,7 @@ See also [`deployment.md`](deployment.md).
 
 **Symptom**: The call fails after about 120 seconds (Cursor IDE) or about 60 seconds (CLI agent). The question may still be on the page.
 
-**Cause**: The client has an idle timeout. If the client sends a progress token with the call, the server sends a progress message every 20 seconds (`Waiting for human feedback (N s)`). Releases before 1.9.0 send no progress messages. A CLI agent ignores progress and always stops after 60 seconds. [`configuration.md`](configuration.md#feedback) explains the lower limit of the backend wait and `frontend_countdown`.
+**Cause**: The client has an idle timeout. If the client sends a progress token with the call, the server sends a progress message every 20 seconds (`Waiting for human feedback (N s)`). Releases before 1.9.0 send no progress messages. A CLI agent ignores progress and always stops after 60 seconds. It also ignores the `timeout` field of the server entry in `mcp.json` (checked with the agent runtime of Cursor SDK 1.5.2 and `timeout: 600`: the call ended after 60 seconds). [`configuration.md`](configuration.md#feedback) explains the lower limit of the backend wait and `frontend_countdown`.
 
 **Fix**: Answer sooner, lower `frontend_countdown` while the panel is open, or raise the client timeout if the client allows it. The log line `等待任务完成:` ("waiting for the task to finish:") shows the limit of the server (`超时: 280秒`, "timeout: 280 seconds", with the default countdown of 240 seconds). If the call fails at 120 seconds and the server limit is higher, the client timeout caused the failure.
 

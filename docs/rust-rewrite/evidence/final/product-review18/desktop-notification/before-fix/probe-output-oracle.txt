@@ -1,0 +1,9 @@
+kind oracle, started 2026-12-07T03:28:50.899Z
+self-test at 2026-12-07T03:28:51.924Z: HTTP 200, success=true, providers_dispatched=["system"], event_id set=true
+health.checks.notification: {"delivery_success_rate":null,"enabled":true,"events_finalized":0,"events_in_flight":1,"ok":true,"per_provider":{"bark":null,"sound":null,"system":{"attempts":2,"avg_latency_ms":null,"failure":2,"failure_streak":2,"last_error_class":"not_registered","last_error_present":true,"last_failure_age_seconds":0.68,"last_success_age_seconds":null,"success":0,"success_rate":0,"success_streak":0},"web":null},"providers_count":0,"queue_size":1}
+call returned, isError=false, answer status 200
+server log: 6 lines, 4 about notifications
+  | 2026-12-07 11:28:51,246 - ai_intervention_agent.notification_manager - DEBUG - 通知管理器初始化完成（调试模式）
+  | 2026-12-07 11:28:51,394 - ai_intervention_agent.notification_providers - WARNING - system_enabled=true，但当前环境无法发送系统通知（需要 plyer；macOS 还需要 pyobjus），该渠道会被跳过；安装缺少的依赖或将 system_enabled 设为 false 可消除此提示
+  | 2026-12-07 11:28:51,658 - ai_intervention_agent.notification_manager - DEBUG - 已从配置文件刷新通知配置
+  | 2026-12-07 11:28:51,659 - ai_intervention_agent.notification_manager - DEBUG - 没有可用的通知渠道，跳过发送

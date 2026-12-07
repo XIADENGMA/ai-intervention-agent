@@ -1,0 +1,6 @@
+{"kind": "rust", "case": "a", "variant": "plain", "relay_exit": 0, "seconds": 24.1, "task_seen_s": 16.9, "answered_s": 20.9, "answer_status": 200, "has_begin_end": true, "call_failed": false, "leftover_processes": []}
+{"kind": "rust", "case": "b", "variant": "plain", "relay_exit": 0, "seconds": 88.8, "has_begin_end": false, "call_failed": true, "leftover_processes": []}
+{"kind": "rust", "case": "b", "variant": "doc", "relay_exit": 0, "seconds": 87.9, "has_begin_end": false, "call_failed": true, "leftover_processes": []}
+{"kind": "oracle", "case": "a", "variant": "plain", "relay_exit": 0, "seconds": 25.4, "task_seen_s": 17.3, "answered_s": 21.4, "answer_status": 200, "has_begin_end": true, "call_failed": false, "leftover_processes": []}
+{"kind": "oracle", "case": "b", "variant": "plain", "relay_exit": 0, "seconds": 90.2, "has_begin_end": false, "call_failed": true, "leftover_processes": []}
+{"kind": "oracle", "case": "b", "variant": "doc", "relay_exit": 0, "seconds": 86.4, "has_begin_end": false, "call_failed": true, "leftover_processes": []}

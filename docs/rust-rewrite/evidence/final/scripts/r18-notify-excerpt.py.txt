@@ -1,0 +1,80 @@
+# original first line: #!/usr/bin/env python3
+"""Round 18: keep the lines of the macOS notification daemons that tell what happened to one banner.
+
+usage: r18-notify-excerpt.py <out file> <source> <sender>
+
+<source> is a file that holds the output of `log show` for usernoted and NotificationCenter, or a window of local times
+written as "YYYY-MM-DD HH:MM:SS..YYYY-MM-DD HH:MM:SS" (the script then asks the unified log itself). Read the log within a
+few minutes: macOS keeps the lines of the level Info in memory only, and it drops them as newer lines come in.
+
+<sender> is the bundle identifier that the product names as the sender of its banners (com.apple.Terminal after the fix,
+com.apple.finder before it).
+
+The script keeps the lines that mark a step of one banner:
+
+  connect    "Added legacy connection for <sender> pid: N"        the daemon takes the program as a client
+  deny       "Legacy client ... connecting to modern client" and   the daemon turns the program down
+             "Denying message N from connection <LegacyConnection ...>"
+  request    "Added request <NotificationRecord app:<sender> ..."  the daemon holds the banner
+  deliver    "Delivering <NotificationRecord ..."                  the daemon hands it on
+  present    "Presenting <NotificationRecord ... as banner"        the banner goes on the screen
+  sound      "Not playing sound for ..."                           the sound step ran
+  response   "Received response ... <response action: contents"    someone clicked the banner
+
+A line is cut at 330 characters. The daemons log the title and the text of a banner as hashes, so a line holds neither.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+
+OUT, SOURCE, SENDER = sys.argv[1:4]
+
+if os.path.isfile(SOURCE):
+    with open(SOURCE, encoding="utf-8") as handle:
+        shown = handle.read()
+    where = f"file {os.path.basename(SOURCE)}"
+else:
+    start, end = SOURCE.split("..")
+    predicate = '(process == "usernoted" OR process == "NotificationCenter") AND eventMessage CONTAINS "' + SENDER.split(".")[-1] + '"'
+    shown = subprocess.run(
+        ["/usr/bin/log", "show", "--start", start, "--end", end, "--info", "--debug", "--predicate", predicate],
+        capture_output=True,
+        text=True,
+        timeout=240,
+        check=False,
+    ).stdout
+    where = f"window {start} .. {end}"
+
+sender = re.escape(SENDER)
+STEPS = [
+    ("connect", re.compile(r"Added legacy connection for " + sender)),
+    ("deny", re.compile(r"Legacy client .*connecting to modern client|Denying message")),
+    ("request", re.compile(r"Added request <NotificationRecord app:\"" + sender)),
+    ("deliver", re.compile(r"Delivering <NotificationRecord app:\"" + sender)),
+    ("present", re.compile(r"Presenting <NotificationRecord app:\"" + sender)),
+    ("sound", re.compile(r"Not playing sound for <NotificationRecord app:\"" + sender)),
+    ("response", re.compile(r"Received response <NotificationRecord app:\"" + sender)),
+]
+
+kept = []
+for line in shown.splitlines():
+    for name, pattern in STEPS:
+        if pattern.search(line):
+            stamp = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+)", line)
+            process = re.search(r"\s(usernoted|NotificationCenter):", line)
+            text = line.split(process.group(0), 1)[1].strip() if process else line
+            kept.append(f"{stamp.group(1) if stamp else '?'}  {name:8s} {process.group(1) if process else '?'}: {text[:330]}")
+            break
+
+with open(OUT, "w", encoding="utf-8") as handle:
+    handle.write(f"source: {where}\nsender: {SENDER}\nkept {len(kept)} lines\n\n")
+    for line in kept:
+        handle.write(line + "\n")
+counts: dict[str, int] = {}
+for line in kept:
+    counts[line.split()[2]] = counts.get(line.split()[2], 0) + 1
+print(f"kept {len(kept)} lines in {OUT}: {counts}")

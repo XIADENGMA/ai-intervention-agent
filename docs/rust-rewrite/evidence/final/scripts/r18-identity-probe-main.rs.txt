@@ -1,0 +1,29 @@
+//! Round 18 probe: send one desktop notification the way the product does (notify-rust, show then drop),
+//! optionally after naming the macOS application that the notification comes from.
+//!
+//! usage: r18-identity-probe <default|bundle id> <text>
+use std::time::{Duration, Instant};
+
+fn main() {
+    let mut args = std::env::args().skip(1);
+    let identity = args.next().unwrap_or_else(|| "default".to_owned());
+    let text = args.next().unwrap_or_else(|| "R18 identity probe".to_owned());
+    #[cfg(target_os = "macos")]
+    if identity != "default" {
+        match notify_rust::set_application(&identity) {
+            Ok(()) => println!("set_application({identity}) ok"),
+            Err(error) => println!("set_application({identity}) failed: {error}"),
+        }
+    }
+    let started = Instant::now();
+    let shown = notify_rust::Notification::new()
+        .summary("R18 identity probe")
+        .body(&text)
+        .appname("AI Intervention Agent")
+        .timeout(notify_rust::Timeout::Milliseconds(10_000))
+        .show()
+        .map(drop)
+        .map_err(|error| error.to_string());
+    println!("pid {} identity {identity}: show() -> {shown:?} after {:?}", std::process::id(), started.elapsed());
+    std::thread::sleep(Duration::from_millis(500));
+}

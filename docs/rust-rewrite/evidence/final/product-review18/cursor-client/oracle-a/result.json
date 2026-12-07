@@ -1,0 +1,13 @@
+{
+  "kind": "oracle",
+  "case": "a",
+  "variant": "plain",
+  "relay_exit": 0,
+  "seconds": 25.4,
+  "task_seen_s": 17.3,
+  "answered_s": 21.4,
+  "answer_status": 200,
+  "has_begin_end": true,
+  "call_failed": false,
+  "leftover_processes": []
+}

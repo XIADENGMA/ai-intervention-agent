@@ -1,0 +1,92 @@
+# original first line: #!/usr/bin/env python3
+"""Round 18: copy the evidence of the round into the worktree.
+
+usage: copy-evidence-r18.py <worktree>
+
+It makes two folders under docs/rust-rewrite/evidence/final/ and refuses to run when one of them exists:
+
+  round18/            the 26 stage logs and the summary of the full verification on commit 7373a174 (copied by copy-mac-logs.py.txt, so the
+                      lines "test <name> ... ok" of Q06-test.txt are cut, as in the rounds before)
+  product-review18/   the records of the real client and of the desktop banner (the README of the folder is made by
+                      build-readme-r18.py afterwards)
+
+What it copies, and from where (all folders are in /private/tmp, outside the repository):
+
+  /private/tmp/review-out/r18-final/       the stage logs
+  /private/tmp/r18-stage/cursor-client/    the six rooms of the client run (made by copy-client-evidence-r18.py)
+  /private/tmp/r18-notify5/                the banner before the fix
+  /private/tmp/r18-notify2/                the oracle with the desktop channel on
+  /private/tmp/r18-un/out/                 the identity probe
+  /private/tmp/r18-notify6/, r18-notify7/  the banner after the fix, two runs
+
+The watcher output of the run before the fix lists the command lines of programs of the owner, so it is summed up by
+r18-watch-summary.py and not copied. The excerpts of the daemon log are made by r18-notify-excerpt.py. Nothing in the copy holds a
+key, a token or the text of a banner (the daemons log the text as a hash). The probe outputs and the daemon logs name paths
+under /private/tmp, as the logs of the earlier rounds do.
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL = ROOT / "docs" / "rust-rewrite" / "evidence" / "final"
+ROUND = FINAL / "round18"
+REVIEW = FINAL / "product-review18"
+K02 = Path("/private/tmp/k02")
+PY = "/usr/bin/python3"
+
+assert not ROUND.exists() and not REVIEW.exists(), "the folders of round 18 exist already"
+
+# The kept helper of the earlier Mac rounds drops the lines "test <name> ... ok" of Q06-test.txt, trims trailing spaces and ends each file with one newline.
+subprocess.run(
+    [PY, "-B", str(FINAL / "scripts" / "copy-mac-logs.py.txt"), "/private/tmp/review-out/r18-final", str(ROUND)],
+    check=True,
+    capture_output=True,
+    text=True,
+)
+
+DESK = REVIEW / "desktop-notification"
+for folder in ("before-fix", "identity-probe", "after-fix-run1", "after-fix-run2"):
+    (DESK / folder).mkdir(parents=True)
+shutil.copytree("/private/tmp/r18-stage/cursor-client", REVIEW / "cursor-client")
+
+
+def run(args: list[str], out: Path) -> None:
+    result = subprocess.run(args, capture_output=True, text=True, check=True, cwd=K02)
+    out.write_text(result.stdout, encoding="utf-8")
+
+
+run([PY, "-B", "r18-compare-a.py", "/private/tmp/r18-stage/cursor-client"], REVIEW / "cursor-client-compare-a.txt")
+
+# before the fix
+shutil.copy2("/private/tmp/r18-notify5/rust.txt", DESK / "before-fix" / "probe-output-rust.txt")
+shutil.copy2("/private/tmp/r18-notify2/oracle.txt", DESK / "before-fix" / "probe-output-oracle.txt")
+run(
+    [PY, "-B", "r18-notify-excerpt.py", str(DESK / "before-fix" / "daemon-excerpt.txt"), "/private/tmp/r18-notify5/window.txt", "com.apple.finder"],
+    DESK / "before-fix" / "daemon-excerpt-run.txt",
+)
+shutil.copy2("/private/tmp/r18-notify5/window.txt", DESK / "before-fix" / "daemon-window-raw.txt")
+run(
+    [PY, "-B", "r18-watch-summary.py", "/private/tmp/r18-notify5/spawn.txt", "/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent"],
+    DESK / "before-fix" / "process-watch-summary.txt",
+)
+
+# the identity probe
+for name in ("default.txt", "com.apple.Terminal.txt"):
+    shutil.copy2(Path("/private/tmp/r18-un/out") / name, DESK / "identity-probe" / name)
+
+# after the fix
+shutil.copy2("/private/tmp/r18-notify6/rust.txt", DESK / "after-fix-run1" / "probe-output-rust.txt")
+shutil.copy2("/private/tmp/r18-notify6/rust-usernoted.txt", DESK / "after-fix-run1" / "daemon-blocks-at-run-time.txt")
+shutil.copy2("/private/tmp/r18-notify6/window-terminal.txt", DESK / "after-fix-run1" / "daemon-window-13-05-to-13-41.txt")
+shutil.copy2("/private/tmp/r18-notify6/excerpt.txt", DESK / "after-fix-run1" / "daemon-excerpt.txt")
+shutil.copy2("/private/tmp/r18-notify7/rust.txt", DESK / "after-fix-run2" / "probe-output-rust.txt")
+shutil.copy2("/private/tmp/r18-notify7/rust-usernoted.txt", DESK / "after-fix-run2" / "daemon-blocks-at-run-time.txt")
+shutil.copy2("/private/tmp/r18-notify7/excerpt.txt", DESK / "after-fix-run2" / "daemon-excerpt.txt")
+
+count = sum(1 for path in (ROUND, REVIEW) for item in path.rglob("*") if item.is_file())
+print(f"copied {count} files under {FINAL}")

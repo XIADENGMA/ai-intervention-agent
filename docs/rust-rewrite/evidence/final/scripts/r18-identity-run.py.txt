@@ -1,0 +1,64 @@
+# Round 18: try several macOS application identities with the desktop notification probe and
+# read what the notification daemon (usernoted) says about each one.
+#
+# For each identity the script runs the probe once, then reads the unified log of the window and keeps the
+# lines of usernoted and NotificationCenter that name the pid of the probe or the identity. Nothing else of
+# the log is kept or printed.
+#
+# usage: r18-identity-run.py <probe binary> <output dir> <identity> [<identity> ...]
+import os
+import re
+import subprocess
+import sys
+import time
+
+probe, out_dir, *identities = sys.argv[1:]
+os.makedirs(out_dir, exist_ok=True)
+for identity in identities:
+    started = time.time()
+    start_text = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(started - 1))
+    result = subprocess.run(
+        [probe, identity, f"identity {identity}"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    pid_match = re.search(r"pid (\d+)", result.stdout)
+    pid = pid_match.group(1) if pid_match else "?"
+    time.sleep(3)
+    end_text = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() + 1))
+    log = subprocess.run(
+        [
+            "/usr/bin/log",
+            "show",
+            "--start",
+            start_text,
+            "--end",
+            end_text,
+            "--info",
+            "--debug",
+            "--predicate",
+            'process == "usernoted" OR process == "NotificationCenter"',
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    ).stdout
+    keep = []
+    for block in re.split(r"(?m)^(?=\d{4}-\d\d-\d\d )", log):
+        if f"pid: {pid}" in block or f"[{pid}]" in block or f"peer[{pid}]" in block or identity in block:
+            keep.append(block.strip())
+    safe = identity.replace("/", "_")
+    with open(os.path.join(out_dir, f"{safe}.txt"), "w", encoding="utf-8") as handle:
+        handle.write(f"identity: {identity}\n")
+        handle.write(f"probe stdout: {result.stdout.strip()}\n")
+        handle.write(f"probe exit code: {result.returncode}\n")
+        handle.write(f"window: {start_text} .. {end_text}\n")
+        handle.write(f"kept {len(keep)} log blocks that name pid {pid} or the identity\n\n")
+        for block in keep:
+            handle.write(block[:900] + "\n")
+    print(f"== {identity}: {result.stdout.strip()} | kept {len(keep)} blocks")
+    for block in keep[:6]:
+        print("   ", block[:420].replace("\n", " "))

@@ -1,0 +1,10 @@
+{
+  "kind": "oracle",
+  "case": "b",
+  "variant": "doc",
+  "relay_exit": 0,
+  "seconds": 86.4,
+  "has_begin_end": false,
+  "call_failed": true,
+  "leftover_processes": []
+}

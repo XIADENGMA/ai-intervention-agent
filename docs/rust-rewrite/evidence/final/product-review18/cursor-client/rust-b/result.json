@@ -1,0 +1,10 @@
+{
+  "kind": "rust",
+  "case": "b",
+  "variant": "plain",
+  "relay_exit": 0,
+  "seconds": 88.8,
+  "has_begin_end": false,
+  "call_failed": true,
+  "leftover_processes": []
+}

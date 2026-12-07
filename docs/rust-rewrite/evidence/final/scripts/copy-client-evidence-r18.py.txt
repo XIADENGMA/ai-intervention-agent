@@ -1,0 +1,70 @@
+# original first line: #!/usr/bin/env python3
+"""Round 18: copy the records of the real client probe (the Cursor SDK agent runtime) into the evidence folder.
+
+usage: copy-client-evidence-r18.py <destination folder>
+
+The source is the third matrix of the probe: two runners (Rust and the Python oracle), each with three rooms (case a:
+a normal answer of 4 seconds; case b: an answer after 100 seconds; case b with the install snippet fields "timeout" and
+"autoApprove"). One room holds the files below. The copy is plain text: the Markdown files of a room become .txt files,
+so that the Markdown tests of the repository do not read a prompt as a page, trailing spaces are removed, and a line of
+the protocol trace longer than 1,600 characters is cut where it is (the tool list and the icon of the server are the long
+ones) with a note of how much was cut. Nothing else is changed. The empty home and temp folders of the rooms and the
+Web UI logs (empty at the default level) are not copied.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+DEST = sys.argv[1]
+RUNNERS = {
+    "rust": "/private/tmp/r18-cursor3/rust-runner",
+    "oracle": "/private/tmp/r18-cursor3/oracle-runner",
+}
+ROOMS = ["a", "b", "b-doc"]
+CUT = 1600
+
+
+def clean(text: str, cut: int | None = None) -> str:
+    lines = []
+    for line in text.splitlines():
+        if cut is not None and len(line) > cut:
+            line = f"{line[:cut]} ...[cut here, {len(line) - cut:,} more characters]"
+        lines.append(line.rstrip())
+    return "\n".join(lines).rstrip("\n") + "\n"
+
+
+def copy(src: str, dst: str, cut: int | None = None) -> None:
+    with open(src, encoding="utf-8") as handle:
+        text = handle.read()
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with open(dst, "w", encoding="utf-8") as handle:
+        handle.write(clean(text, cut))
+
+
+summary_lines = []
+for kind, root in RUNNERS.items():
+    with open(os.path.join(root, "summary.jsonl"), encoding="utf-8") as handle:
+        summary_lines.extend(line.strip() for line in handle if line.strip())
+    for room in ROOMS:
+        folder = os.path.join(root, f"{kind}-{room}")
+        target = os.path.join(DEST, f"{kind}-{room}")
+        for name, out_name, cut in [
+            ("brief.md", "brief.txt", None),
+            ("command.txt", "command.txt", None),
+            ("out.md", "out.txt", None),
+            ("person.txt", "person.txt", None),
+            ("result.json", "result.json", None),
+            ("log.txt", "log.txt", None),
+            ("trace-summary.json", "trace-summary.json", None),
+            ("trace.log", "trace.txt", CUT),
+            (os.path.join("cwd", ".cursor", "mcp.json"), "mcp.json", None),
+        ]:
+            copy(os.path.join(folder, name), os.path.join(target, out_name), cut)
+with open(os.path.join(DEST, "summary.jsonl"), "w", encoding="utf-8") as handle:
+    for line in summary_lines:
+        json.loads(line)
+        handle.write(line + "\n")
+print(f"copied {len(RUNNERS) * len(ROOMS)} rooms to {DEST}")

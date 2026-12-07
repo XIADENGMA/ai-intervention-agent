@@ -1,0 +1,4 @@
+blocks: rust 2, oracle 2
+block 1: type image, 240 characters, equal: True
+block 2: type text, 128 characters, equal: True
+all content blocks equal: True

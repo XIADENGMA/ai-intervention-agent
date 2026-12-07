@@ -1,0 +1,8 @@
+identity: default
+probe stdout: pid 44784 identity default: show() -> Ok(()) after 2.152868416s
+probe exit code: 0
+window: 2026-12-07 13:04:49 .. 2026-12-07 13:04:57
+kept 2 log blocks that name pid 44784 or the identity
+
+2026-12-07 13:04:50.786074+0800 0x6acdc4e  Default     0x0                  973    0    usernoted: (libxpc.dylib) [com.apple.xpc:connection] [0x76eeba4140] activating connection: mach=false listener=false peer=true name=com.apple.usernoted.client.peer[44784].0x76eeba4140
+2026-12-07 13:04:50.786142+0800 0x6acdc4e  Error       0x0                  973    0    usernoted: [com.apple.unc:application] Legacy client com.apple.finder connecting to modern client. You can't mix modern clients with legacy clients. <ClientConnect: 0x00000076eec9f700 identifier: com.apple.Finder pid: 44784 type: NCCenterType(rawValue: 1)>

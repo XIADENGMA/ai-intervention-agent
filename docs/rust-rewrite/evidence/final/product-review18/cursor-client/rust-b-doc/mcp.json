@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "aiia-rust": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "-B",
+        "/private/tmp/k02/r18-tee-proxy.py",
+        "/private/tmp/r18-cursor3/rust-runner/rust-b-doc/trace.log",
+        "--",
+        "/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent"
+      ],
+      "env": {
+        "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+        "HOME": "/private/tmp/r18-cursor3/rust-runner/rust-b-doc/home",
+        "TMPDIR": "/private/tmp/r18-cursor3/rust-runner/rust-b-doc/tmp",
+        "LANG": "en_US.UTF-8",
+        "NO_COLOR": "1",
+        "AI_INTERVENTION_AGENT_CONFIG_FILE": "/private/tmp/r18-cursor3/rust-runner/rust-b-doc/config.toml"
+      },
+      "timeout": 600,
+      "autoApprove": [
+        "interactive_feedback"
+      ]
+    }
+  }
+}

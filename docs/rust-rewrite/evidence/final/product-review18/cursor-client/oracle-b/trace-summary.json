@@ -1,0 +1,41 @@
+{
+  "lines": 13,
+  "client_methods": [
+    "initialize",
+    "notifications/initialized",
+    "tools/list",
+    "resources/list",
+    "prompts/list",
+    "tools/call",
+    "notifications/cancelled"
+  ],
+  "progress_from_server_s": [],
+  "cancelled": {
+    "at_s": 66.0,
+    "params": {
+      "requestId": 4,
+      "reason": "McpError: MCP error -32001: Request timed out"
+    }
+  },
+  "call": {
+    "at_s": 5.999,
+    "tool": "interactive_feedback",
+    "argument_keys": [
+      "message"
+    ],
+    "meta": null
+  },
+  "result": null,
+  "client_info": {
+    "name": "Cursor",
+    "version": "1.0.0"
+  },
+  "client_protocol_version": "2025-11-25",
+  "client_capabilities": [
+    "elicitation",
+    "extensions"
+  ],
+  "server_protocol_version": null,
+  "server_info": null,
+  "server_capabilities": []
+}

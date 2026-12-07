@@ -1,0 +1,42 @@
+# Watch the process table for short-lived osascript processes and the processes of the product.
+#
+# This is a probe for the desktop notification check. It does not touch anything. It runs
+# `ps` in a loop for a number of seconds and records every line that holds "osascript",
+# "ai-intervention-agent" (the Rust binary) or "ai_intervention_agent.server" (the Python
+# oracle), with the time, the process id and the parent process id. A short-lived child is
+# caught when the loop is faster than the life of the child. A line is written once per
+# (pid, ppid, command) triple.
+#
+# usage: r18-spawn-watch.py <seconds> <output file>
+import subprocess
+import sys
+import time
+
+seconds = float(sys.argv[1])
+out_path = sys.argv[2]
+seen = set()
+end = time.monotonic() + seconds
+needles = ("osascript", "ai-intervention-agent", "ai_intervention_agent.server")
+with open(out_path, "w", encoding="utf-8") as out:
+    while time.monotonic() < end:
+        listing = subprocess.run(
+            ["/bin/ps", "-axo", "pid=,ppid=,command="],
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout
+        stamp = time.strftime("%H:%M:%S") + f".{int(time.time() * 1000) % 1000:03d}"
+        for line in listing.splitlines():
+            if not any(needle in line for needle in needles):
+                continue
+            if "r18-spawn-watch" in line or "own-r18" in line or " rg " in line:
+                continue
+            parts = line.split(None, 2)
+            if len(parts) < 3:
+                continue
+            key = (parts[0], parts[1], parts[2][:200])
+            if key in seen:
+                continue
+            seen.add(key)
+            out.write(f"{stamp} pid={parts[0]} ppid={parts[1]} {parts[2][:200]}\n")
+            out.flush()

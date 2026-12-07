@@ -1,0 +1,1 @@
+/Users/xiadengma/.cursor/tools/model-relay/model-relay --model claude-sonnet-5-5 --effort low --cwd /private/tmp/r18-cursor3/oracle-runner/oracle-b/cwd --setting-sources project --no-subagents --timeout-min 9 --label r18-oracle-b-plain --prompt-file /private/tmp/r18-cursor3/oracle-runner/oracle-b/brief.md

@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "aiia-oracle": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "-B",
+        "/private/tmp/k02/r18-tee-proxy.py",
+        "/private/tmp/r18-cursor3/oracle-runner/oracle-a/trace.log",
+        "--",
+        "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python",
+        "-m",
+        "ai_intervention_agent.server"
+      ],
+      "env": {
+        "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+        "HOME": "/private/tmp/r18-cursor3/oracle-runner/oracle-a/home",
+        "TMPDIR": "/private/tmp/r18-cursor3/oracle-runner/oracle-a/tmp",
+        "LANG": "en_US.UTF-8",
+        "NO_COLOR": "1",
+        "AI_INTERVENTION_AGENT_CONFIG_FILE": "/private/tmp/r18-cursor3/oracle-runner/oracle-a/config.toml",
+        "PYTHONPATH": "/private/tmp/aiia-oracle/src",
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    }
+  }
+}
