@@ -37,6 +37,10 @@ const DISPLAY_DURATION: Duration = Duration::from_secs(10);
 #[cfg(target_os = "macos")]
 pub const MACOS_SENDER: &str = "com.apple.Terminal";
 
+/// The answer of the first call of [`name_the_macos_sender`]. It is empty until that call.
+#[cfg(target_os = "macos")]
+static NAMED: OnceLock<Result<(), String>> = OnceLock::new();
+
 /// Name [`MACOS_SENDER`] as the sender, once for the process. The crate takes one name, and it
 /// must come before the first banner. The result of the first call is the result of every call.
 ///
@@ -45,7 +49,6 @@ pub const MACOS_SENDER: &str = "com.apple.Terminal";
 /// The reason in words, when macOS has no application with that name.
 #[cfg(target_os = "macos")]
 pub fn name_the_macos_sender() -> Result<(), String> {
-    static NAMED: OnceLock<Result<(), String>> = OnceLock::new();
     NAMED
         .get_or_init(|| {
             notify_rust::set_application(MACOS_SENDER).map_err(|error| {
@@ -53,6 +56,13 @@ pub fn name_the_macos_sender() -> Result<(), String> {
             })
         })
         .clone()
+}
+
+/// Whether a call has tried to name the sender in this process, with or without success. A test
+/// uses it to see that a send names the sender before it hands the banner on.
+#[cfg(target_os = "macos")]
+pub fn macos_sender_was_tried() -> bool {
+    NAMED.get().is_some()
 }
 
 /// Shows one notification. A fake one stands in for the system in tests.
@@ -71,6 +81,39 @@ pub trait DesktopNotifier: Send + Sync {
 #[derive(Debug, Default)]
 pub struct OsNotifier;
 
+impl OsNotifier {
+    /// Build the notification and give it to `send`. On macOS the sender is named first, so the
+    /// first banner of the process never goes out as Finder. [`DesktopNotifier::show`] passes the
+    /// call that really sends. A test passes a call that sends nothing and checks what it gets
+    /// and when.
+    ///
+    /// # Errors
+    ///
+    /// The reason in words: the sender that macOS did not take, or the error of `send`.
+    pub fn show_through<F>(
+        &self,
+        title: &str,
+        message: &str,
+        app_name: &str,
+        timeout: Duration,
+        send: F,
+    ) -> Result<(), String>
+    where
+        F: FnOnce(notify_rust::Notification) -> Result<(), String>,
+    {
+        #[cfg(target_os = "macos")]
+        name_the_macos_sender()?;
+        let millis = u32::try_from(timeout.as_millis()).unwrap_or(u32::MAX);
+        let mut notification = notify_rust::Notification::new();
+        notification
+            .summary(title)
+            .body(message)
+            .appname(app_name)
+            .timeout(notify_rust::Timeout::Milliseconds(millis));
+        send(notification)
+    }
+}
+
 impl DesktopNotifier for OsNotifier {
     fn show(
         &self,
@@ -79,17 +122,12 @@ impl DesktopNotifier for OsNotifier {
         app_name: &str,
         timeout: Duration,
     ) -> Result<(), String> {
-        #[cfg(target_os = "macos")]
-        name_the_macos_sender()?;
-        let millis = u32::try_from(timeout.as_millis()).unwrap_or(u32::MAX);
-        notify_rust::Notification::new()
-            .summary(title)
-            .body(message)
-            .appname(app_name)
-            .timeout(notify_rust::Timeout::Milliseconds(millis))
-            .show()
-            .map(drop)
-            .map_err(|error| error.to_string())
+        self.show_through(title, message, app_name, timeout, |notification| {
+            notification
+                .show()
+                .map(drop)
+                .map_err(|error| error.to_string())
+        })
     }
 }
 
