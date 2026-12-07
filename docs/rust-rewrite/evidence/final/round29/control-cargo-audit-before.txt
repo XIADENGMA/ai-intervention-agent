@@ -1,0 +1,19 @@
+      Loaded 1627 security advisories (from /private/tmp/aiia-advisory-db-r27)
+    Scanning /private/tmp/k02/Cargo.lock.before-e9 for vulnerabilities (452 crate dependencies)
+Crate:     serde_json
+Version:   1.0.154
+Title:     Parsing Value from untrusted input can overflow stack
+Date:      2026-12-06
+ID:        RUSTSEC-2026-0650
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0650
+Solution:  Upgrade to >=1.0.157 (patched)
+
+Crate:     serde_json
+Version:   1.0.154
+Title:     Deserializing RawValue from Map skips JSON validation
+Date:      2026-12-06
+ID:        RUSTSEC-2026-0649
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0649
+Solution:  Upgrade to >=1.0.157 (patched)
+
+error: 2 vulnerabilities found!

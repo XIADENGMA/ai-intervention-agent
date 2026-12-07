@@ -1,0 +1,65 @@
+# original first line: #!/usr/bin/env python3
+"""Round 29: copy the logs and the scripts of the full verification of round 29 into the evidence folders of the repository.
+
+usage: collect-r29.py <repo root>
+
+The logs were written outside the tree, in /private/tmp. The hooks of the repository take blank space off the end of every line and
+off the end of every file, so each copy has that done to it first (the words and numbers are the raw ones). The script stops if a
+source is missing or a target exists already. What it copies:
+
+  evidence/final/round29/              the stages of final-rerun29.sh (Q06-test.txt without its `... ok` lines, as in the rounds before),
+                                       summary.txt (one line per stage with the recorded exit code, the expected one, and ok or UNEXPECTED,
+                                       and a last line that counts the unexpected ones) and control-cargo-audit-before.txt
+  evidence/final/product-review29/     selftest.txt and controls.txt (the test of the two functions of the script, and the controls of the
+                                       stages that count lines), from /private/tmp/final-rerun29-extra
+  evidence/final/scripts/              the scripts that the command line names, as .txt (a shebang line becomes a comment)
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL = ROOT / "docs/rust-rewrite/evidence/final"
+TMP = Path("/private/tmp")
+FULL = TMP / "final-rerun29-out"
+SCRIPTS = TMP / "final-rerun29"
+
+SCRIPT_NAMES = tuple(sys.argv[2:]) or ("final-rerun29.sh", "collect-r29.py")
+EXTRA = TMP / "final-rerun29-extra"
+
+
+def clean(text: str) -> str:
+    """The normal form that the hooks make: no blank space at the end of a line, one newline at the end of the file."""
+    lines = [line.rstrip(" \t") for line in text.split("\n")]
+    body = "\n".join(lines).rstrip("\n")
+    return body + "\n" if body else ""
+
+
+COPIES: list[tuple[Path, Path, str]] = []  # source, target, kind: plain | drop-ok | script
+for path in sorted(FULL.glob("*.txt")):
+    COPIES.append((path, FINAL / "round29" / path.name, "drop-ok" if path.name == "Q06-test.txt" else "plain"))
+for name in ("selftest.txt", "controls.txt"):
+    COPIES.append((EXTRA / name, FINAL / "product-review29" / name, "plain"))
+for name in SCRIPT_NAMES:
+    COPIES.append((SCRIPTS / name, FINAL / "scripts" / f"{name}.txt", "script"))
+
+for source, target, _ in COPIES:
+    if not source.is_file():
+        raise SystemExit(f"missing source: {source}")
+    if target.exists():
+        raise SystemExit(f"{target} exists already; stop")
+for source, target, kind in COPIES:
+    text = source.read_text(encoding="utf-8", errors="replace")
+    if kind == "drop-ok":
+        text = "\n".join(line for line in text.split("\n") if not re.match(r"^test .* \.\.\. ok$", line.rstrip()))
+    if kind == "script":
+        lines = text.split("\n")
+        if lines and lines[0].startswith("#!"):
+            lines[0] = f"# original first line: {lines[0]}"
+        text = "\n".join(lines)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(clean(text), encoding="utf-8")
+print(f"copied {len(COPIES)} files")

@@ -1,0 +1,12 @@
+.github/CONTRIBUTING.md
+.github/CONTRIBUTING.zh-CN.md
+.github/workflows/rustsec-audit.yml
+tests/test_cutover_inventory_decides_every_tracked_path.py
+tests/test_dependency_audit_r454.py
+tests/test_runtime_texts_say_what_the_code_does.py
+files outside docs/ that differ from 579b9547: 6  (expected 6: two contributor guides, the workflow, three Python tests)
+--- the workflows that differ:
+ .github/CONTRIBUTING.md             | 2 +-
+ .github/CONTRIBUTING.zh-CN.md       | 2 +-
+ .github/workflows/rustsec-audit.yml | 5 +++--
+ 3 files changed, 5 insertions(+), 4 deletions(-)

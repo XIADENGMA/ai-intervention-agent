@@ -1,0 +1,3 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+   Generated /private/tmp/aiia-target-lead-1100/wasm32-unknown-unknown/doc/aiia_lottie_probe/index.html and 6 other files
+rustdoc wasm32 exit: 0

@@ -1,0 +1,18 @@
+T1-plain-success                   must record exit 0 and ok         recorded exit 0 and ok         same
+T2-pipe-hides-failure              must record exit 1 and UNEXPECTED recorded exit 1 and UNEXPECTED same
+T3-stage-that-must-fail            must record exit 3 and ok         recorded exit 3 and ok         same
+T4-wrong-exit-code                 must record exit 3 and UNEXPECTED recorded exit 3 and UNEXPECTED same
+T5-verdict-matches                 must record exit 0 and ok         recorded exit 0 and ok         same
+T6-verdict-count-differs           must record exit 1 and UNEXPECTED recorded exit 1 and UNEXPECTED same
+T7-verdict-command-fails           must record exit 4 and UNEXPECTED recorded exit 4 and UNEXPECTED same
+T8-verdict-line-too-early          must record exit 1 and UNEXPECTED recorded exit 1 and UNEXPECTED same
+T9-semicolon-chain-ends-in-echo    must record exit 0 and ok         recorded exit 0 and ok         same
+T10-saved-code-is-kept             must record exit 1 and UNEXPECTED recorded exit 1 and UNEXPECTED same
+T11-verdict-regex-with-dollar      must record exit 0 and ok         recorded exit 0 and ok         same
+T12-verdict-no-output              must record exit 1 and UNEXPECTED recorded exit 1 and UNEXPECTED same
+--- the last line of the log of T6 (the verdict that the stage writes when the count differs):
+verdict: none of the last five lines matches: ^done 8$
+--- the last line of the log of T7:
+verdict: the command exited 4
+--- the stages with an unexpected exit code, counted by the script: 7 (7 expected: T2, T4, T6, T7, T8, T10 and T12)
+stages that recorded something else than they must: 0

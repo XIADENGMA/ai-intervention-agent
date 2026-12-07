@@ -1,0 +1,52 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running `/private/tmp/aiia-target-lead-1100/debug/xtask build`
+==> check the tools
+  wasm-bindgen 0.2.130 (matches Cargo.lock)
+  wasm-opt version 134
+==> cargo build (release-wasm)
+    Finished `release-wasm` profile [optimized] target(s) in 0.25s
+  4593914 bytes
+==> wasm-bindgen --target web
+  app_bg.wasm 1423475 bytes, app.js 136345 bytes
+==> wasm-opt -Oz
+  app_bg.wasm 1285584 bytes
+==> write the files
+  /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent/assets/wasm
+  version 28626affc49c
+
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           136345       20150       16588
+app_bg.wasm     1285584      504800      401514
+total           1423627      525856      418803
+budget 430 KB = 430000 bytes brotli: ok
+run `cargo xtask size-gate` to enforce the budget
+==> size gate
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           136345       20150       16588
+app_bg.wasm     1285584      504800      401514
+total           1423627      525856      418803
+budget 430 KB = 430000 bytes brotli: ok
+==> cargo build --release
+   Compiling aws-lc-sys v0.47.0
+   Compiling objc2 v0.6.5
+   Compiling mac-notification-sys v0.6.15
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+   Compiling block2 v0.6.2
+   Compiling objc2-core-foundation v0.3.2
+   Compiling objc2-foundation v0.3.2
+   Compiling notify-rust v4.19.0
+   Compiling aws-lc-rs v1.19.0
+   Compiling rustls v0.23.46
+   Compiling rustls-webpki v0.103.17
+   Compiling tokio-rustls v0.26.6
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+    Finished `release` profile [optimized] target(s) in 1m 36s
+/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent  20378832 bytes
+build exit: 0
+-rwxr-xr-x  1 xiadengma  wheel  20378832 Dec  8 04:40 /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+912a49dee28ab3df3dc1869aa4c0f6af31fce3fbe68c86d25fe31f70afdda2f6  /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+symbols:      255

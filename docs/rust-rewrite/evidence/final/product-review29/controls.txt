@@ -1,0 +1,43 @@
+--- the commits that the stages name exist:
+40812485 commit
+579b9547 commit
+0b1d5ed9 commit
+2f475b29 commit
+ed5d41d9 commit
+21960f85 commit
+same       commit 40812485 is a commit: commit
+same       commit 579b9547 is a commit: commit
+same       commit 0b1d5ed9 is a commit: commit
+same       commit 2f475b29 is a commit: commit
+same       commit ed5d41d9 is a commit: commit
+same       commit 21960f85 is a commit: commit
+--- Q00b and Q00d: the diff can print lines (all paths, not only the product paths), and the product paths hold none
+against 40812485: 269 paths differ in the whole tree, 0 in the product paths
+same       the diff against 40812485 prints lines when there are some
+same       product paths against 40812485: 0
+against 579b9547: 154 paths differ in the whole tree, 0 in the product paths
+same       the diff against 579b9547 prints lines when there are some
+same       product paths against 579b9547: 0
+--- Q00b and Q00d: a product path that does differ is counted (the control against the commit that the rewrite started from)
+same       commit 084c664f is a commit: commit
+same       the product paths against 084c664f: 2588 files differ, so the count can be above 0
+--- Q00c: the files outside docs/ that differ from 579b9547
+.github/CONTRIBUTING.md
+.github/CONTRIBUTING.zh-CN.md
+.github/workflows/rustsec-audit.yml
+tests/test_cutover_inventory_decides_every_tracked_path.py
+tests/test_dependency_audit_r454.py
+tests/test_runtime_texts_say_what_the_code_does.py
+same       files outside docs/ against 579b9547: 6
+--- Q02: the file list is not empty, and the same regular expression counts Python files where there are some
+same       the files under src and crates are listed (more than 100): yes
+same       Python files under tests (the control: more than 100): yes
+same       Python files under src and crates:
+--- Q21: the scan finds a warning line, a panic and a traceback in a file that holds them, and nothing in a clean file
+same       the scan finds the problem in Qa.txt (exit code of rg): 0
+same       the scan finds the problem in Qb.txt (exit code of rg): 0
+same       the scan finds the problem in Qc.txt (exit code of rg): 0
+same       the scan finds the problem in Qd.txt (exit code of rg): 0
+same       the scan finds nothing in Qe.txt (exit code of rg): 1
+the folder of the controls: /private/tmp/controls-r29.S2EDdE (move it to the Trash when the record is made)
+controls that gave another answer than they must: 0

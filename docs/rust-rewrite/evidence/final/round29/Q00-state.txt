@@ -1,0 +1,14 @@
+ed5d41d94ce63021b383019e6a0ddfc393dacc95
+2026-12-08T04:28:08+08:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+v24.22.1
+uv 0.13.13 (Homebrew 2026-12-04 aarch64-apple-darwin)
+Darwin Sigma 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031 arm64
+16
+ 4:38  up 10 days, 11:02, 2 users, load averages: 2.47 2.91 3.15
+--- the commits since the last full run (round 28, 579b9547):
+ed5d41d9 docs(rust-rewrite): record the review of round 28, GLM 5.3 and Muse Wonder 1.0 on 0b1d5ed9
+2f475b29 test: pin the daily audit and the inventory of the rewrite, after the review of round 28
+0b1d5ed9 docs(rust-rewrite): record round 28, the fresh verification at 579b9547 and the release binary across folders
+changed paths in the tree: 0  (expected 0)

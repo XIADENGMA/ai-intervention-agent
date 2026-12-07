@@ -1,0 +1,66 @@
+== Q00-state 04:38:20
+   exit 0, expected 0, ok, after 0 s
+== Q00b-product-since-round-27 04:38:20
+   exit 0, expected 0, ok, after 0 s
+== Q00d-product-since-round-28 04:38:20
+   exit 0, expected 0, ok, after 0 s
+== Q00c-nondocs-since-round-28 04:38:20
+   exit 0, expected 0, ok, after 0 s
+== Q01-main-untouched 04:38:20
+   exit 0, expected 0, ok, after 0 s
+== Q02-no-python-files 04:38:20
+   exit 0, expected 0, ok, after 0 s
+== Q03-fmt 04:38:20
+   exit 0, expected 0, ok, after 2 s
+== Q04-clippy 04:38:22
+   exit 0, expected 0, ok, after 8 s
+== Q04b-clippy-wasm32 04:38:30
+   exit 0, expected 0, ok, after 0 s
+== Q04c-rustdoc-host 04:38:30
+   exit 0, expected 0, ok, after 5 s
+== Q04d-rustdoc-wasm32 04:38:35
+   exit 0, expected 0, ok, after 0 s
+== Q05-build 04:38:35
+   exit 0, expected 0, ok, after 114 s
+== Q05b-lottie-scan 04:40:29
+   exit 0, expected 0, ok, after 0 s
+== Q05c-size-gate 04:40:29
+   exit 0, expected 0, ok, after 6 s
+== Q05d-page-hashes 04:40:35
+   exit 0, expected 0, ok, after 0 s
+== Q06-test 04:40:35
+   exit 0, expected 0, ok, after 510 s
+== Q07-contract-verify-release 04:49:05
+   exit 0, expected 0, ok, after 115 s
+== Q08-contract-coverage 04:51:00
+   exit 0, expected 0, ok, after 0 s
+== Q09-mcp-verify-release 04:51:00
+   exit 0, expected 0, ok, after 65 s
+== Q10-e2e 04:52:05
+   exit 0, expected 0, ok, after 59 s
+== Q10b-python-sdk-client 04:53:04
+   exit 0, expected 0, ok, after 1 s
+== Q10c-bark-key-matrix 04:53:05
+   exit 0, expected 0, ok, after 12 s
+== Q11-cargo-audit 04:53:17
+   exit 0, expected 0, ok, after 5 s
+== Q11b-yanked-live 04:53:22
+   exit 0, expected 0, ok, after 139 s
+== Q12-wheel-macos-arm64 04:55:41
+   exit 0, expected 0, ok, after 108 s
+== Q14-cutover-evidence 04:57:29
+   exit 0, expected 0, ok, after 13 s
+== Q15-ci-tools 04:57:42
+   exit 0, expected 0, ok, after 8 s
+== Q16-pytest 04:57:50
+   exit 0, expected 0, ok, after 44 s
+== Q17-pre-commit 04:58:34
+   exit 0, expected 0, ok, after 5 s
+== Q20-audit-links 04:58:39
+   exit 0, expected 0, ok, after 2 s
+== Q21-warning-scan 04:58:41
+   exit 0, expected 0, ok, after 0 s
+== Q22-state-after 04:58:41
+   exit 0, expected 0, ok, after 0 s
+== all stages ended 04:58:41
+stages with an unexpected exit code: 0  (32 stages)
