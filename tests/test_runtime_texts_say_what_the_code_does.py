@@ -361,6 +361,9 @@ class TestTheContributorAndExtensionTextsThatTheCodeDidNotBack:
         assert "paths" not in review
         assert "paths-ignore" not in review
         assert "pull_request" not in _triggers("scorecard.yml")
+        audit_paths = _triggers("rustsec-audit.yml")["pull_request"]["paths"]
+        assert "Cargo.lock" in audit_paths
+        assert ".cargo/audit.toml" in audit_paths
 
         names = {
             "tests": _workflow("test.yml")["name"],
@@ -369,6 +372,7 @@ class TestTheContributorAndExtensionTextsThatTheCodeDidNotBack:
             "vscode": _workflow("vscode.yml")["name"],
             "lint": _workflow("actionlint.yml")["name"],
             "scorecard": _workflow("scorecard.yml")["name"],
+            "rustsec": _workflow("rustsec-audit.yml")["name"],
         }
         for page in ("CONTRIBUTING.md", "CONTRIBUTING.zh-CN.md"):
             text = _read(REPO_ROOT / ".github" / page)
@@ -391,6 +395,9 @@ class TestTheContributorAndExtensionTextsThatTheCodeDidNotBack:
             " the two VS Code scripts in `scripts/`, `package.json` or `package-lock.json`\n"
         ) in en
         assert "- `Workflow Lint`: when you change `.github/workflows/`\n" in en
+        assert (
+            f"- `{names['rustsec']}`: when you change `Cargo.lock` or `.cargo/audit.toml`\n"
+        ) in en
         zh = _read(REPO_ROOT / ".github" / "CONTRIBUTING.zh-CN.md")
         assert "`OSSF Scorecard` 只在 `main` 上跑，不在 PR 上跑。" in zh
         assert "- `Dependency Review`：每个 PR 都跑\n" in zh
@@ -404,6 +411,9 @@ class TestTheContributorAndExtensionTextsThatTheCodeDidNotBack:
             "`package.json` 或 `package-lock.json` 时才跑\n"
         ) in zh
         assert "- `Workflow Lint`：你改了 `.github/workflows/` 时才跑\n" in zh
+        assert (
+            f"- `{names['rustsec']}`：你改了 `Cargo.lock` 或 `.cargo/audit.toml` 时才跑\n"
+        ) in zh
 
     def test_the_retain_context_setting_is_read_at_start_up_and_the_texts_say_so(
         self,
