@@ -1,0 +1,15 @@
+   Compiling serde_json v1.0.157
+    Checking gloo-utils v0.2.0
+    Checking codee v0.3.5
+    Checking aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+    Checking aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+    Checking aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+    Checking gloo-net v0.6.0
+    Checking server_fn v0.8.13
+    Checking aiia-lottie-probe v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/lottie-parity/probe)
+    Checking leptos_server v0.8.8
+    Checking aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+    Checking leptos v0.8.23
+    Checking aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.41s
+clippy wasm32 exit: 0

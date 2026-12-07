@@ -27,6 +27,7 @@ Fates are `remove` (the check goes away), `keep` (it stays as it is), `replace` 
 | `latest-deps.yml` | Weekly. `uv sync --upgrade`, runs pytest, and checks that the installed versions did not change during the run. | Python, uv | remove | none |
 | `scorecard.yml` | OSSF Scorecard on a weekly run, on push and on branch protection changes. | none | keep | none |
 | `actionlint.yml` | Lints the workflow files on push and pull request. | none | keep | none |
+| `rustsec-audit.yml` | Added on the Rust branch (commit `b189878f`). Runs `cargo-audit audit` on `Cargo.lock` every day at 03:17 UTC, on a pull request or a push to `main` that changes `Cargo.lock`, `.cargo/audit.toml` or the workflow, and by hand. Only a vulnerability fails it. | `cargo-audit` 0.23.0 through `taiki-e/install-action`, `RUSTUP_TOOLCHAIN=stable` | keep | none. It has not run on GitHub yet. A scheduled run starts only after a merge into the default branch. |
 
 `.github/dependabot.yml` is not a workflow. It watches `pip`, `npm` and `github-actions`. Add `cargo`.
 
@@ -115,7 +116,7 @@ Stage 22 splits after the cutover. The Rust jobs take the work of the `drop-with
 | `coverage` | `ci_gate.py --with-coverage` | remove | none |
 | `docs`, `docs-check` | `generate_docs.py` | remove | none |
 | `vscode-check` | `ci_gate.py --with-vscode` | replace | `npm run vscode:check` |
-| `dependency-audit` | `dependency_audit.py --gate local` | defer | `cargo audit` is not set up |
+| `dependency-audit` | `dependency_audit.py --gate local` | defer | `cargo audit` follows the script in the recipe (commit `f8b35c68`). `release.yml` and `rustsec-audit.yml` run it too (`docs/security/dependency-audit.md`). |
 | `pre-commit` | all hooks | keep | none |
 | `release-check`, `release-check-cve` | `check_tag_push_safety.py` | keep | none |
 | `clean` | removes Python build, coverage and lint caches | replace | add `cargo clean` |
@@ -144,7 +145,7 @@ The `tools` job cannot pass while two kept doc-guard tests read `docs/rust-rewri
 
 The release workflow stays as it is and is deferred.
 
-Not proposed, because nothing in the repository sets them up: `cargo audit`, `cargo deny`, a Rust coverage report and a Rust benchmark gate. They replace `dependency_audit.py`, `--with-coverage` and `perf_gate.py`.
+Not proposed, because nothing in the repository sets them up: `cargo deny`, a Rust coverage report and a Rust benchmark gate. They replace `dependency_audit.py`, `--with-coverage` and `perf_gate.py`. `cargo audit` was in this list, and it is set up now: `make dependency-audit` runs it after the script, `release.yml` runs it on a tag, and `rustsec-audit.yml` runs it every day (see `docs/security/dependency-audit.md`).
 
 ## How the commands were checked
 

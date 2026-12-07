@@ -1,0 +1,67 @@
+[firefox] -- start
+[firefox] S2-start pass  both pages show connected
+[firefox] S2-start pass  the Rust page starts without console noise  ({"noise":[],"failed":[],"refused":[]})
+[firefox] S2-start pass  the Rust page asks for the same API paths in the same order as the old page at the start  (rust ["config","get-feedback-prompts","get-feedback-prompts","get-feedback-prompts","tasks","tasks","events","tasks"] at [0,1,11,14,14,48,217,221] ms, old ["config","get-feedback-prompts","get-feedback-prompts","tasks","get-feedback-prompts","tasks","events","tasks"] at [0,6,9,10,10,46,206,227] ms, the config was answered after 12 ms and 3 ms)
+[firefox] H-08 pass  one stream request per page  (rust 1 old 1)
+[firefox] S2-start pass  the prompts answer fills the config path field and drops its translation key  ({"expected":"/private/tmp/review-out/r27/browser27/work-firefox/firefox/s2_live/oracle-state/config.toml","fresh":{"value":"/private/tmp/review-out/r27/browser27/work-firefox/firefox/s2_live/oracle-state/config.toml","key":null},"old":{"value":"/private/tmp/review-out/r27/browser27/work-firefox/firefox/s2_live/oracle-state/config.toml","key":null}})
+[firefox] A-03 pass  the config, prompts and list requests carry the same headers as the old page  ([{"route":"/api/config","fresh":{"accept":"*/*","accept-language":"en","cache-control":null,"pragma":null},"old":{"accept":"*/*","accept-language":"en","cache-control":null,"pragma":null}},{"route":"/api/get-feedback-prompts","fresh":{"accept":"*/*","accept-language":"en","cache-control":null,"pragma":null},"old":{"accept":"*/*","accept-language":"en","cache-control":null,"pragma":null}},{"route":"/api/tasks","fresh":{"accept":"*/*","accept-language":"en","cache-control":null,"pragma":null},"old":{"accept":"*/*","accept-language":"en","cache-control":null,"pragma":null}}])
+[firefox] -- events
+[firefox] H-07 pass  a task event makes one list read after about 80 ms  ({"fresh":{"first":100,"count":1},"old":{"first":99,"count":1}})
+[firefox] G-06 pass  no toast within 5 s of the own save  (rust 0 old 0)
+[firefox] G-06 pass  a change of another client shows the toast  ({"fresh":["The config file changed. Refresh the page to see the latest content."],"old":["The config file changed. Refresh the page to see the latest content."]})
+[firefox] H-07 pass  a config event shows the toast with the hint  ({"fresh":["The config file changed. Refresh the page to see the latest content."],"old":["The config file changed. Refresh the page to see the latest content."]})
+[firefox] -- gap
+[firefox] H-07 pass  a gap warning makes a full list read at once, as in the old page  ({"fresh":{"reads":2,"first":1},"old":{"reads":2,"first":1}})
+[firefox] -- tabs
+[firefox] H-08 pass  two tabs make one stream request, and both show connected  ({"fresh":1,"old":1,"pills":["connected","connected"]})
+[firefox] H-08 pass  closing the leader hands the stream to the other tab  (rust 310 ms, old 241 ms)
+[firefox] H-08 pass  a leader that vanishes without a word is replaced after the 5 s of silence  (rust 5392 ms, old 5319 ms)
+[firefox] H-09 pass  the channel carries the same message kinds  (rust ["hello","leader","leader_gone","open"] (13), old ["hello","leader","leader_gone","open"] (13))
+[firefox] -- heartbeat
+[firefox] F-040 pass  the leader hands the heartbeat to the other tab with the same data fields  ({"fresh":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30053]},"old":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30027]}})
+[firefox] F-040 pass  no list read follows the heartbeat and one stream stays open  ({"fresh":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30053]},"old":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30027]}})
+[firefox] F-042 pass  with a stream the list is read once more about 30 s after the last read, as in the old page  ({"fresh":[30053],"old":[30027]})
+[firefox] -- replay
+[firefox] F-040 pass  after the cut both pages are connected again
+[firefox] F-040 pass  every stream request after the cut names the id of the last task event  ({"fresh":["?last_event_id=5","?last_event_id=5"],"old":["?last_event_id=5","?last_event_id=5"]})
+[firefox] F-040 pass  the page takes the id of the replayed event, as the old page does  ({"before":{"fresh":5,"old":5},"after":{"fresh":6,"old":6}})
+[firefox] -- evicted
+[firefox] H-07 pass  a stream that asks after an evicted id gets the gap warning from the oracle  ({"events":144,"rounds":48,"warnings":2,"history":128,"asked":[8,8],"before":8})
+[firefox] H-07 pass  after the warning and the replay each page reads the list a few times, as the old page does  ({"fresh":1,"old":3})
+[firefox] F-040 pass  after a gap each page holds the id of the last event that the oracle replayed  ({"held":{"fresh":87,"old":87},"expected":87})
+[firefox] -- blocked
+[firefox] H-10 pass  with the stream refused the attempts come after 1 s, 2 s, 4 s and then every 5 s  ({"fresh":[1106,2009,4112,5040,5053],"old":[1004,2072,4026,5026]})
+[firefox] H-10 pass  with the stream refused the list is read at the same pace as the old page  ({"rust":8,"old":8,"rustAt":[3,1126,3118,5219,7228,7231,9242,11254,12270],"rustTries":[0,1106,3115,7227,12267,17320],"oldAt":[4,1006,3077,3079,5089,7103,7105,9191,11249,12131],"oldTries":[0,1004,3076,7102,12128]})
+[firefox] H-10 pass  with the stream refused the badge goes to reconnecting and then to disconnected  ({"rust":["connected","reconnecting","disconnected"],"old":["connected","reconnecting","disconnected"]})
+[firefox] -- seen
+[firefox] B-14 pass  the ids of new tasks are remembered as seen while the page is visible  ({"fresh":6,"old":6})
+[firefox] B-16 pass  a reload with tasks present keeps the seen ids and sets no recovery mark  ({"fresh":6,"old":6})
+[firefox] B-16 pass  after the recovery the unseen tasks are recorded and the mark is spent  ({"fresh":7,"old":7,"marks":[null,null]})
+[firefox] -- polling
+[firefox] H-10 pass  without a stream the list is read every 2 s  ({"fresh":[2031,2072,2050],"old":[2018,2073,2047]})
+[firefox] H-10 pass  a hidden tab does not poll  ({"fresh":0,"old":0})
+[firefox] H-10 pass  after failed reads the interval grows by 1.7 with a jitter of up to 10 percent  ({"fresh":[123,3532,6503,11745],"old":[67,3519,6159,10498]})
+[firefox] -- sign-in
+[firefox] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"settled":true,"created":200,"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":221,"old":413},"reads":{"fresh":[87,179,220],"old":[213,284,391]},"state":{"fresh":null,"old":null}})
+[firefox] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+[firefox] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+[firefox] -- restart
+[firefox] H-06 pass  both pages show connected before the restart
+[firefox] H-06 pass  both pages show connected again after the restart  (1918 ms after the start)
+[firefox] H-06 pass  the badge goes to reconnecting and then to connected  ({"rust":["reconnecting","disconnected","connected"],"old":["reconnecting","disconnected","connected"]})
+[firefox] H-06 pass  the delays between the attempts match the old page  ({"rust":[1165,2007,4098,5006],"old":[1056,2006,4074,5037]})
+[firefox] H-12 pass  a full list read follows the first open after the restart  ({"rust":2,"old":2})
+[firefox] -- offline
+[firefox] H-04 pass  the Rust page starts while the server is down and does not claim to be connected  (starts 2, pill reconnecting, errors 0)
+[firefox] H-04 pass  the Rust page connects the stream by itself when the server is back  (1967 ms after the start)
+[firefox] H-04 pass  a good list read follows the return of the server  (1950 ms after the start)
+[firefox] H-04 pass  a reload after the return of the server shows the task and connects
+
+45 of 45 checks pass.
+K-02 allowed x24 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x18 (Firefox logs this line when a section stops the server and the event stream ends): error: [JavaScript Error: "Firefox can’t establish a connection to the server at http://#.#.#.#:#/api/events."]
+K-02 allowed x6 (no gesture has unlocked audio in a headless page, and the old page prints the same line): warning: Audio context not initialized; trying fallback
+K-02 allowed x6 (Firefox logs this line when a section stops the server and the event stream ends): error: [JavaScript Error: "Firefox can’t establish a connection to the server at http://#.#.#.#:#/api/events?last_event_id=#."]
+K-02 allowed x1 (the page plays the sound of a new task, and Firefox warns when a page that nobody touched plays audio): warning: [JavaScript Warning: "Autoplay is only allowed when approved by the user, the site is activated by the user, or media is muted."]
+K-02 allowed x1 (a section answers the config route with an empty body, which is not the JSON that the page expects): warning: Config load failed: the answer is not the JSON that was expected: EOF while parsing a value at line # column #
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 56 lines allowed; 18 Rust pages

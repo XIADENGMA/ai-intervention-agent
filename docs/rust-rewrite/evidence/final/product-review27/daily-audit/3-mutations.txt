@@ -1,0 +1,19 @@
+baseline (no mutation): exit 0; 66 passed in 0.23s
+M1 the daily trigger is gone (the schedule block is removed): killed by 1 test(s): test_the_audit_workflow_starts_every_day_and_when_the_lock_changes  (1 failed, 65 passed in 0.25s)
+M2 the audit runs once a week, not every day: killed by 1 test(s): test_the_audit_workflow_starts_every_day_and_when_the_lock_changes  (1 failed, 65 passed in 0.26s)
+M3 a pull request that changes Cargo.lock does not start the audit: killed by 2 test(s): test_contributing_lists_the_checks_the_way_the_workflows_start_them, test_the_audit_workflow_starts_every_day_and_when_the_lock_changes  (2 failed, 64 passed in 0.23s)
+M4 a push to main that changes .cargo/audit.toml does not start the audit: killed by 1 test(s): test_the_audit_workflow_starts_every_day_and_when_the_lock_changes  (1 failed, 65 passed in 0.24s)
+M5 the push trigger watches another branch: killed by 1 test(s): test_the_audit_workflow_starts_every_day_and_when_the_lock_changes  (1 failed, 65 passed in 0.24s)
+M6 the manual trigger is gone: killed by 1 test(s): test_the_audit_workflow_starts_every_day_and_when_the_lock_changes  (1 failed, 65 passed in 0.24s)
+M7 the daily workflow installs another version of cargo-audit than the release workflow: killed by 1 test(s): test_both_workflows_install_the_same_cargo_audit  (1 failed, 65 passed in 0.24s)
+M8 the daily workflow installs the tool with another commit of the install action: killed by 1 test(s): test_both_workflows_install_the_same_cargo_audit  (1 failed, 65 passed in 0.25s)
+M9 the daily audit step lets rustup fetch the pinned toolchain (RUSTUP_TOOLCHAIN is gone): killed by 1 test(s): test_the_audit_step_keeps_rustup_from_fetching_the_pinned_toolchain[rustsec-audit.yml]  (1 failed, 65 passed in 0.26s)
+M10 the daily audit step runs `cargo audit` and not `cargo-audit audit`: killed by 1 test(s): test_the_audit_step_keeps_rustup_from_fetching_the_pinned_toolchain[rustsec-audit.yml]  (1 failed, 65 passed in 0.26s)
+M11 the release workflow installs another version of cargo-audit than the daily workflow: killed by 2 test(s): test_both_workflows_install_the_same_cargo_audit, test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin  (2 failed, 64 passed in 0.24s)
+M12 the English contributor guide forgets the audit check: killed by 1 test(s): test_contributing_lists_the_checks_the_way_the_workflows_start_them  (1 failed, 65 passed in 0.24s)
+M13 the Chinese contributor guide forgets the audit check: killed by 1 test(s): test_contributing_lists_the_checks_the_way_the_workflows_start_them  (1 failed, 65 passed in 0.26s)
+M14 the security page names two places that run cargo audit, not three: killed by 1 test(s): test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin  (1 failed, 65 passed in 0.25s)
+M15 the security page does not name the daily workflow: killed by 1 test(s): test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin  (1 failed, 65 passed in 0.24s)
+mutations: 15; survivors: 0
+tree after the run is the tree before it: True
+mutation script exit: 0  (0 expected)

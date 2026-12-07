@@ -1,0 +1,15 @@
+--- rustsec-audit.yml: name='RustSec Audit'
+triggers: ['pull_request', 'push', 'schedule', 'workflow_dispatch']
+schedule: [{'cron': '17 3 * * *'}]
+pull_request: branches=['main'] paths=['Cargo.lock', '.cargo/audit.toml', '.github/workflows/rustsec-audit.yml']
+push: branches=['main'] paths=['Cargo.lock', '.cargo/audit.toml', '.github/workflows/rustsec-audit.yml']
+permissions: {'contents': 'read'}
+concurrency: {'group': '${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': True}
+job audit: step '安装 cargo-audit': uses='taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a' with={'tool': 'cargo-audit@0.23.0'} env=None run=''
+job audit: step '依赖安全审计（cargo-audit，Cargo.lock）': uses='' with=None env={'RUSTUP_TOOLCHAIN': 'stable'} run='cargo-audit audit'
+--- release.yml: name='Release'
+triggers: ['push', 'workflow_dispatch']
+job ui: step '安装 wasm-bindgen CLI（预编译二进制）': uses='taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a' with={'tool': 'wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}'} env=None run=''
+job build: step '安装 cargo-audit': uses='taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a' with={'tool': 'cargo-audit@0.23.0'} env=None run=''
+job build: step '依赖安全审计（cargo-audit，Cargo.lock）': uses='' with=None env={'RUSTUP_TOOLCHAIN': 'stable'} run='cargo-audit audit'
+triggers script exit: 0

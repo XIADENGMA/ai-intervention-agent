@@ -1,0 +1,13 @@
+    Checking aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+    Checking aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+    Checking aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+ Documenting aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+ Documenting aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+ Documenting aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+ Documenting aiia-lottie-probe v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/lottie-parity/probe)
+    Checking aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+ Documenting aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+ Documenting aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.24s
+   Generated /private/tmp/aiia-target-lead-1100/wasm32-unknown-unknown/doc/aiia_lottie_probe/index.html and 6 other files
+rustdoc wasm32 exit: 0

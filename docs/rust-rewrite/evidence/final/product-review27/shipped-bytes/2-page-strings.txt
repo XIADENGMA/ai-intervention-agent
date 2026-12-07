@@ -1,0 +1,4 @@
+file: /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+0b84f4ac3e14e1ba8f3bc4a0a5ea8da952d8ae3a050021b8564e514ed636708b  /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+serde_json paths in the page (count, path):
+  11 serde_json-1.0.157

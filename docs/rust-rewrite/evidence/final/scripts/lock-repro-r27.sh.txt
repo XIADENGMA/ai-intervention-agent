@@ -1,0 +1,66 @@
+# original first line: #!/bin/bash
+# usage: lock-repro-r27.sh <outdir>
+# Round 27: is the lock the only cause of the change of the page? Same method as decision row 165 (pin-project-lite 0.2.19).
+# Commit 40812485 changes Cargo.lock and no other file, and the page changed (app_bg.wasm 1,291,202 bytes in round 24,
+# 1,285,584 bytes in stage Q05 of round 27). Three builds of the page, one after the other, in this tree:
+#   1. the page that stage Q05 of final-rerun27.sh left on disk (the new lock): hashes only, no build;
+#   2. `cargo xtask build-ui` with the lock of 21960f85 (serde_json 1.0.154): the page must have the hashes of round 24;
+#   3. `cargo xtask build-ui` with the lock of this commit again: the page must have the hashes of build 1 (a build is
+#      deterministic).
+# The script writes Cargo.lock for the length of build 2 and puts it back with `git checkout -- Cargo.lock`. The page files
+# are ignored by git. The tree must be clean at the start and is checked at the end. Run it when nothing else works in the tree.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+cd "$repo" || exit 1
+OUT=${1:?usage: lock-repro-r27.sh <outdir>}
+mkdir -p "$OUT"
+if [ -n "$(git status --porcelain)" ]; then echo "the tree is not clean" >&2; git status --porcelain >&2; exit 1; fi
+
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$TOOLCHAIN/lib:$HOME/lib:/usr/local/lib:/usr/lib"
+hash -r
+export CARGO_TARGET_DIR=${AIIA_TARGET:-/private/tmp/aiia-target-lead-1100}
+export CARGO_BUILD_JOBS=8
+export CARGO_TERM_COLOR=never NO_COLOR=1
+PAGE=crates/ai-intervention-agent/assets/wasm
+hashes() {
+  shasum -a 256 "$PAGE/app_bg.wasm" "$PAGE/app.js" "$PAGE/boot.js"
+  echo "app_bg.wasm bytes: $(wc -c < "$PAGE/app_bg.wasm" | tr -d ' ')"
+  echo "wasm-opt: $(wasm-opt --version)"
+  echo "serde_json in app_bg.wasm (strings): $(strings -a "$PAGE/app_bg.wasm" | rg -o 'serde_json-[0-9]+\.[0-9]+\.[0-9]+' | sort | uniq -c | tr -s ' ' | tr '\n' ';')"
+}
+
+{ git rev-parse HEAD; echo "lock of HEAD: serde_json $(rg -A1 '^name = "serde_json"' Cargo.lock | rg -o '[0-9]+\.[0-9]+\.[0-9]+')"; hashes; } > "$OUT/1-page-on-disk-new-lock.txt" 2>&1
+
+git show 21960f85:Cargo.lock > Cargo.lock
+{ echo "lock of 21960f85: serde_json $(rg -A1 '^name = "serde_json"' Cargo.lock | rg -o '[0-9]+\.[0-9]+\.[0-9]+')"; cargo xtask build-ui; echo "build exit: $?"; } > "$OUT/2-build-old-lock.txt" 2>&1
+hashes > "$OUT/2-page-old-lock.txt" 2>&1
+git checkout -- Cargo.lock
+
+{ echo "lock of HEAD again: serde_json $(rg -A1 '^name = "serde_json"' Cargo.lock | rg -o '[0-9]+\.[0-9]+\.[0-9]+')"; cargo xtask build-ui; echo "build exit: $?"; } > "$OUT/3-build-new-lock-again.txt" 2>&1
+hashes > "$OUT/3-page-new-lock-again.txt" 2>&1
+
+{
+  echo "expected: the page of build 2 has the hashes of round 24; the page of build 3 has the hashes of build 1"
+  echo "--- round 24 (evidence/final/round24/Q05d-page-hashes.txt, first four lines):"
+  head -n 4 docs/rust-rewrite/evidence/final/round24/Q05d-page-hashes.txt
+  echo "--- build 2, the old lock:"
+  head -n 4 "$OUT/2-page-old-lock.txt"
+  echo "--- build 1, the new lock, on disk after stage Q05:"
+  sed -n 3,6p "$OUT/1-page-on-disk-new-lock.txt"
+  echo "--- build 3, the new lock again:"
+  head -n 4 "$OUT/3-page-new-lock-again.txt"
+  r24=$(head -n 3 docs/rust-rewrite/evidence/final/round24/Q05d-page-hashes.txt | awk '{print $1}')
+  b2=$(head -n 3 "$OUT/2-page-old-lock.txt" | awk '{print $1}')
+  b1=$(sed -n 3,5p "$OUT/1-page-on-disk-new-lock.txt" | awk '{print $1}')
+  b3=$(head -n 3 "$OUT/3-page-new-lock-again.txt" | awk '{print $1}')
+  [ "$r24" = "$b2" ] && echo "verdict 1: the old lock gives the page of round 24, byte for byte (three hashes equal)" || echo "verdict 1: the old lock does NOT give the page of round 24"
+  [ "$b1" = "$b3" ] && echo "verdict 2: two builds with the new lock give the same page (three hashes equal)" || echo "verdict 2: two builds with the new lock differ"
+  [ "$b1" != "$b2" ] && echo "verdict 3: the old lock and the new lock give different pages" || echo "verdict 3: the pages of the two locks are the same"
+  echo "--- the version of serde_json that the page names in its strings (a build with the old lock must name 1.0.154):"
+  for f in 1-page-on-disk-new-lock 2-page-old-lock 3-page-new-lock-again; do echo "$f: $(rg 'serde_json in app_bg.wasm' "$OUT/$f.txt")"; done
+  echo "--- state after (git status --porcelain, empty means clean):"
+  git status --porcelain
+  echo "end of state"
+} > "$OUT/4-verdict.txt" 2>&1

@@ -1,0 +1,39 @@
+# original first line: #!/usr/bin/env python3
+"""Round 27: copy the hooks log and the whole-suite log of the records commit into the evidence folder.
+
+usage: collect-r27b.py <repo root>
+
+The two logs were made on the staged tree of the records commit, before these two files were added to it: hooks on the 116 staged files,
+and the whole Python suite. Each copy has blank space taken off the end of every line and off the end of the file, as the hooks do
+(the words and numbers are the raw ones). The script stops if a source is missing or a target exists already.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+TARGET = ROOT / "docs/rust-rewrite/evidence/final/product-review27/hooks-and-pytest"
+R27 = Path("/private/tmp/review-out/r27")
+
+COPIES = [
+    (R27 / "precommit-r27-records.txt", TARGET / "records-commit-hooks.txt"),
+    (R27 / "pytest-r27-records.txt", TARGET / "records-commit-pytest.txt"),
+]
+
+
+def clean(text: str) -> str:
+    lines = [line.rstrip(" \t") for line in text.split("\n")]
+    body = "\n".join(lines).rstrip("\n")
+    return body + "\n" if body else ""
+
+
+for source, target in COPIES:
+    if not source.is_file():
+        raise SystemExit(f"missing source: {source}")
+    if target.exists():
+        raise SystemExit(f"{target} exists already; stop")
+for source, target in COPIES:
+    target.write_text(clean(source.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
+    print("copied", target.relative_to(ROOT))

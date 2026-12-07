@@ -1,0 +1,2 @@
+s10_theme webkit 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 29 lines allowed; 26 Rust pages

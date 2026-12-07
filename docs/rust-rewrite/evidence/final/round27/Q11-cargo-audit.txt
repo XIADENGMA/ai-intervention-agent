@@ -1,0 +1,10 @@
+cargo-audit 0.23.0
+   0367bd110..b2728c957  gh-pages   -> origin/gh-pages
+Already up to date.
+advisory database at a34fddc1b, committed 2026-12-07T14:52:22+01:00
+--- Cargo.lock of this commit:
+      Loaded 1626 security advisories (from /private/tmp/aiia-advisory-db-r27)
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+exit: 0  (0 expected)
+The control, the lock from before the change, goes to control-cargo-audit-before.txt (it must fail).
+control exit: 1  (1 expected)

@@ -1,0 +1,38 @@
+# original first line: #!/bin/bash
+# usage: browser-r27.sh <outdir>
+# Round 27, the browser smoke on the page that this Mac builds from commit 40812485. That commit takes serde_json 1.0.157
+# (RUSTSEC-2026-0649 and RUSTSEC-2026-0650) and changes no other file, but serde_json is in the page (WASM), so the bytes
+# of app_bg.wasm change. The browser runs of rounds 8 to 15 never saw this build. This run is the same one as round 15
+# (browser-r15.sh): the seven scripts that boot the page and use it most (the loader, the server, the live stream, the
+# submit flow, the composer, the theme, the story), in each of the three engines, one after the other. It reads the page
+# from the release binary that stage Q05 of final-rerun27.sh built. It changes nothing in the tree: every output goes to
+# <outdir>, and the header records the state of the tree before and after.
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:$PATH
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+OUT=${1:?usage: browser-r27.sh <outdir>}
+mkdir -p "$OUT"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 2
+ONLY=s1_foundation,s1b_server,s2_live,s4_submit,s5_composer,s10_theme,s11_story
+{
+  echo "start $(date +%T)"
+  git rev-parse HEAD
+  echo "tree before: $(git status --porcelain | wc -l | tr -d ' ') changed paths (0 expected)"
+  uptime
+  wasm-opt --version
+  shasum -a 256 crates/ai-intervention-agent/assets/wasm/app_bg.wasm crates/ai-intervention-agent/assets/wasm/app.js crates/ai-intervention-agent/assets/wasm/boot.js
+  wc -c crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+  shasum -a 256 "$AIIA_RUST_BINARY"
+} > "$OUT/header.txt" 2>&1
+for engine in chromium webkit firefox; do
+  start=$SECONDS
+  if [ "$engine" = firefox ]; then
+    PLAYWRIGHT_BROWSERS_PATH=/private/tmp/aiia-pw-browsers tools/browser/run-all.sh --engines firefox --only "$ONLY" --work "$OUT/work-firefox" > "$OUT/firefox-summary.txt" 2>&1
+  else
+    tools/browser/run-all.sh --engines "$engine" --only "$ONLY" --work "$OUT/work-$engine" > "$OUT/$engine-summary.txt" 2>&1
+  fi
+  echo "$engine exit $? after $((SECONDS - start)) s at $(date +%T)" >> "$OUT/progress.txt"
+done
+echo "tree after: $(git status --porcelain | wc -l | tr -d ' ') changed paths (0 expected)" >> "$OUT/progress.txt"
+echo "all done $(date +%T)" >> "$OUT/progress.txt"

@@ -1,0 +1,4 @@
+4081248514445b9ff4b5cb5ed655c03c9826b8d5
+cargo-audit 0.23.0
+advisory database at a34fddc1b, committed 2026-12-07T14:52:22+01:00
+Mon Dec  7 21:58:24 CST 2026

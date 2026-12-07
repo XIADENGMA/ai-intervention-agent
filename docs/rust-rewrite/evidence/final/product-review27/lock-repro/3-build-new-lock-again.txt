@@ -1,0 +1,25 @@
+lock of HEAD again: serde_json 1.0.157
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running `/private/tmp/aiia-target-lead-1100/debug/xtask build-ui`
+==> check the tools
+  wasm-bindgen 0.2.130 (matches Cargo.lock)
+  wasm-opt version 134
+==> cargo build (release-wasm)
+    Finished `release-wasm` profile [optimized] target(s) in 0.10s
+  4593914 bytes
+==> wasm-bindgen --target web
+  app_bg.wasm 1423475 bytes, app.js 136345 bytes
+==> wasm-opt -Oz
+  app_bg.wasm 1285584 bytes
+==> write the files
+  /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent/assets/wasm
+  version 28626affc49c
+
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           136345       20150       16588
+app_bg.wasm     1285584      504800      401514
+total           1423627      525856      418803
+budget 430 KB = 430000 bytes brotli: ok
+run `cargo xtask size-gate` to enforce the budget
+build exit: 0

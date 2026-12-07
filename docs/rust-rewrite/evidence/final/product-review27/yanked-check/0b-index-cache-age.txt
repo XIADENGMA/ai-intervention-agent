@@ -1,0 +1,7 @@
+registry packages in the lock: 442; index files in the cache of the USTC mirror: 442; missing: 0; the locked version not in the file: 0
+oldest file: 2026-12-02 04:13:03 base64
+median file: 2026-12-02 10:24:06
+newest file: 2026-12-07 21:31:15 ctutils
+files written in the last 1 day(s): 10
+files written in the last 7 day(s): 442
+files written in the last 30 day(s): 442

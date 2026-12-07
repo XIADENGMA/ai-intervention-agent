@@ -1,0 +1,35 @@
+# original first line: #!/bin/bash
+# usage: npm-audit-r27.sh <tree> <outdir>
+# Round 27: the npm half of the dependency audit, run now. The advisory data of npm changes every day, as the data of RustSec does
+# (round 27 found two RustSec advisories against a lock that had not changed since round 9). The npm lock is the file of the original
+# project and this branch does not change it, but the audit reads the registry, so the answer of today is what counts.
+# Two runs, each into its own file:
+#   1-dependency-audit-gate-local.txt  `uv run python scripts/dependency_audit.py --gate local` (the script that `make dependency-audit` runs first)
+#   2-npm-audit-json-summary.txt       `npm audit --audit-level=moderate --json` (what that script runs), reduced to the counts and the names
+# The script changes nothing in the tree: npm audit reads package-lock.json and writes nothing.
+set -u
+TREE=${1:?usage: npm-audit-r27.sh <tree> <outdir>}
+OUT=${2:?usage: npm-audit-r27.sh <tree> <outdir>}
+mkdir -p "$OUT"
+cd "$TREE" || exit 1
+export PATH="$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:$PATH"
+export UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1
+{
+  date -u +"%Y-%m-%dT%H:%M:%SZ"
+  echo "node $(node -v), npm $(npm -v), tree $(git rev-parse HEAD)"
+  echo "package-lock.json sha256: $(shasum -a 256 package-lock.json | awk '{print $1}')"
+  env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH uv run python scripts/dependency_audit.py --gate local
+  echo "exit: $?"
+} > "$OUT/1-dependency-audit-gate-local.txt" 2>&1
+{
+  date -u +"%Y-%m-%dT%H:%M:%SZ"
+  npm audit --audit-level=moderate --json 2>&1 | /usr/bin/python3 -B -c '
+import json, sys
+data = json.load(sys.stdin)
+print("vulnerabilities by severity:", json.dumps(data["metadata"]["vulnerabilities"], sort_keys=True))
+print("dependencies counted:", json.dumps(data["metadata"].get("dependencies", {}), sort_keys=True))
+names = sorted(data.get("vulnerabilities", {}))
+print("packages with a finding:", len(names), names)
+'
+  echo "exit of the pipeline: $?"
+} > "$OUT/2-npm-audit-json-summary.txt" 2>&1

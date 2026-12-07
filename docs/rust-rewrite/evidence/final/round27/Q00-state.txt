@@ -1,0 +1,30 @@
+4081248514445b9ff4b5cb5ed655c03c9826b8d5
+2026-12-07T21:35:04+08:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+v24.22.1
+uv 0.13.13 (Homebrew 2026-12-04 aarch64-apple-darwin)
+Darwin Sigma 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031 arm64
+16
+21:38  up 10 days,  4:02, 2 users, load averages: 6.44 7.61 7.86
+--- the commits since the last full run (round 21, 4dbc9a21):
+40812485 build(deps): take serde_json 1.0.157 for RUSTSEC-2026-0649 and RUSTSEC-2026-0650
+21960f85 docs(rust-rewrite): round 26 records, the review of round 25
+851acb31 tests: pin the sentence of the wasm32 rustdoc command and the contributor guides
+ba758853 docs(rust-rewrite): round 25 records, the gates for wasm32 clippy and rustdoc
+2c982070 ci: lint and document the wasm32 code in CI and in make ci
+787d62bd docs(rust-rewrite): record round 24, the review of rounds 21 to 23
+993fd7aa docs(notify): the doc comment of name_the_macos_sender names both ways to check the call
+9c720ae3 docs(rust-rewrite): correct seven places of the records of round 23 before a reviewer reads them
+fb94333d docs(rust-rewrite): record round 23, the banner on the screen
+2c0f43b3 docs(rust-rewrite): record round 22, the last two rustdoc warnings
+f64096c5 fix(tools): the two rustdoc warnings of the Lottie parity probe
+69786a66 docs(rust-rewrite): record round 21, the re-read of the answer to round 19 and the answer to it
+--- files that differ from it and are not under docs/:
+.github/workflows/test.yml
+Cargo.lock
+Makefile
+crates/ai-intervention-agent/src/notify/providers/system.rs
+scripts/README.md
+tests/test_docs_say_what_the_code_does.py
+tools/lottie-parity/probe/src/lib.rs

@@ -1,0 +1,41 @@
+# original first line: #!/bin/bash
+# usage: shipped-bytes-r27.sh <outdir> <wheel> <release binary> <page directory>
+# Round 27: which version of serde_json is in the bytes that the product ships? `cargo audit` reads Cargo.lock, and this reads the
+# built files. Four views, each written to its own file in <outdir>:
+#   1-binary-strings.txt  the crate paths of the form serde_json-X.Y.Z in the release binary (the paths of panic messages name the crate)
+#   2-page-strings.txt    the same for app_bg.wasm, the page
+#   3-wheel.txt           the binary inside the wheel of stage Q12: its sha256 against the release binary, and the versions that the
+#                         CycloneDX file in the wheel (dist-info/sboms) names for serde_json, axum and syn
+# A build with the old lock must show 1.0.154 in the first two views: lock-repro-r27.sh prints the page of that build as the control.
+set -u
+OUT=${1:?usage: shipped-bytes-r27.sh <outdir> <wheel> <release binary> <page directory>}
+WHEEL=${2:?wheel}
+BIN=${3:?release binary}
+PAGE=${4:?page directory}
+mkdir -p "$OUT"
+export PATH="/usr/bin:/bin:/opt/homebrew/bin:$PATH"
+
+{ echo "file: $BIN"; shasum -a 256 "$BIN"; echo "serde_json paths in the binary (count, path):"; strings -a "$BIN" | rg -o 'serde_json-[0-9]+\.[0-9]+\.[0-9]+' | sort | uniq -c; } > "$OUT/1-binary-strings.txt" 2>&1
+{ echo "file: $PAGE/app_bg.wasm"; shasum -a 256 "$PAGE/app_bg.wasm"; echo "serde_json paths in the page (count, path):"; strings -a "$PAGE/app_bg.wasm" | rg -o 'serde_json-[0-9]+\.[0-9]+\.[0-9]+' | sort | uniq -c; } > "$OUT/2-page-strings.txt" 2>&1
+
+TMP=$(mktemp -d /private/tmp/wheel-shipped.XXXXXX)
+unzip -o -q "$WHEEL" -d "$TMP"
+{
+  echo "wheel: $WHEEL"
+  echo "wheel sha256: $(shasum -a 256 "$WHEEL" | awk '{print $1}')"
+  echo "binary in the wheel:"; shasum -a 256 "$TMP"/*.data/scripts/ai-intervention-agent
+  echo "release binary:";      shasum -a 256 "$BIN"
+  /usr/bin/python3 -B - "$TMP" <<'EOF'
+import glob
+import json
+import sys
+
+path = glob.glob(sys.argv[1] + "/*.dist-info/sboms/*.cyclonedx.json")[0]
+data = json.load(open(path))
+print("sbom components:", len(data["components"]))
+for component in data["components"]:
+    if component["name"] in ("serde_json", "axum", "syn"):
+        print("sbom:", component["name"], component["version"])
+EOF
+} > "$OUT/3-wheel.txt" 2>&1
+echo "the unpacked wheel is in $TMP (a scratch folder, to be moved to the Trash)" >> "$OUT/3-wheel.txt"

@@ -1,0 +1,25 @@
+   Compiling serde_json v1.0.157
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+   Compiling cssparser-macros v0.7.1
+    Checking cssparser v0.38.0
+    Checking selectors v0.41.0
+    Checking reqwest v0.13.5
+    Checking aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+    Checking axum v0.8.9
+    Checking aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+    Checking gloo-utils v0.2.0
+    Checking codee v0.3.5
+    Checking aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+    Checking gloo-net v0.6.0
+   Compiling rmcp-macros v3.12.1
+    Checking scraper v0.29.0
+    Checking server_fn v0.8.13
+    Checking rmcp v3.12.0
+    Checking leptos_server v0.8.8
+    Checking aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+    Checking aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+    Checking leptos v0.8.23
+    Checking aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Checking xtask v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/xtask)
+    Checking aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-render)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.19s
