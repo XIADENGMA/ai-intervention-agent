@@ -1,0 +1,266 @@
+# original first line: #!/usr/bin/env python3
+"""Round 28, after the review: the edits of the records that the findings of GLM 5.3 and Muse Wonder 1.0 asked for.
+
+usage: records-fix-r28.py <repo root>
+
+Every edit names the text that it replaces, and the script stops without writing when a text is not there exactly once.
+It runs once. The edits are in the README of product-review28 (the review section, the corrections and the notes), in
+audit.md (the paragraph of round 28, a paragraph for the review, the row of the evidence commits, items 15, 17 and the new
+item 18), in the README of product-review27 (the load average), in the README of the reviews (the eighth set), and in the
+README of the final evidence (two rows). The decision rows are written by decide-r28.py (part b), not here.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1]).resolve()
+RW = ROOT / "docs/rust-rewrite"
+
+
+def edit(path: Path, pairs: list[tuple[str, str]]) -> None:
+    text = path.read_text(encoding="utf-8")
+    for old, new in pairs:
+        n = text.count(old)
+        if n != 1:
+            raise SystemExit(f"{path.name}: the text to replace is there {n} times, not once: {old[:90]!r}")
+        text = text.replace(old, new)
+    path.write_text(text, encoding="utf-8")
+    print(f"edited {path.relative_to(ROOT)}: {len(pairs)} places")
+
+
+# ---------------------------------------------------------------- README of product-review28
+README = RW / "evidence/final/product-review28/README.md"
+
+REVIEW_SECTION = """## The review of this round
+
+Two models from other vendors read commit `0b1d5ed9`, which holds everything above: GLM 5.3 (Z.ai) and Muse Wonder 1.0 (Meta). The writer is Claude Sonnet 5.5 (Anthropic). Each job ran through `model-relay`, read only and isolated, without subagents, in a worktree at that commit, and ran nothing. Both jobs exited 0 (GLM 2,006 s with 182 tool calls, Muse 367 s with 115), and the first line of each log names the model (`review-jobs.txt`). The reports are `docs/rust-rewrite/evidence/reviews/round28-glm.md` and `round28-muse.md`, as the workers returned them. Gemini 3.1 Pro and DeepSeek V4.1 Flash were not asked, because their runs timed out or returned partial files in rounds 6, 7, 14 and 15. The brief (`make-brief-r28.py.txt` makes it) lists the changes of rounds 27 and 28, the decision rows 284 to 290 and eight questions, and asks for findings with a file and a line.
+
+Both would sign off `0b1d5ed9`. GLM has 8 findings and Muse has 8, all P3, and neither has a P1 or a P2. Four problems are in both reports (the code words, the exit codes, the tests of the workflow and the version of `serde_json`), so the 16 findings are 12 problems. Both confirm that the 8 problems of round 26 are closed, that the lock change of round 27 is minimal and matches the manifests of the registry, and that the workflow has the same pins as the release gate. I read each of the 12 problems against the files before I changed anything, and all 12 are true. In the table, M is Muse Wonder 1.0 and G is GLM 5.3.
+
+| # | What the review found | Who | What I did |
+| --- | --- | --- | --- |
+| 1 | The sentence that most differing code words are address operands is not what the table next to it shows (8,323 of the 15,430 words are in the class `other` on both sides) | M R28-01, G R28-02 | I classified the words again with eleven kinds of instruction (`text-diff-r28b.py.txt`). 4,057 words keep their kind and 11,373 do not. The three texts say now that the cause is not known (row 292) |
+| 2 | The code that a stage records is the one of its last command, so a stage that ends in `echo` or `cat` cannot fail | M R28-02, G R28-04 | I listed the recorded code and the verdict line of every stage (`after-review/inner-verdicts.txt`). Q14 had hidden `files-check`, which exits 1. A row in `files.tsv` and a test fix it (row 293) |
+| 3 | The test of the schedule of the daily audit threw the minute and the hour away, any extra path passed, and nothing looked at the permissions, the time limit or the clock time that the texts name | M R28-03, G R28-07 | 17 mutations. The first 9 all survive the tests of `0b1d5ed9`, and all 17 are killed by the new ones (row 294) |
+| 4 | Both contributor guides and the security page name two of the three paths that start the audit | M R28-04 | All three texts name `Cargo.lock`, `.cargo/audit.toml` and the workflow file, and the tests pin it (row 294) |
+| 5 | The sentence that the other triggers do not depend on the 60 days without activity is not what GitHub's page says | G R28-01 | The security page and the comment of the workflow say now what the page says, and that the rest is untested (row 295) |
+| 6 | The observation about the strings of the three binaries had no raw file | G R28-03 | `after-review/strings-A-B-B2.txt` (row 296) |
+| 7 | The listing of the flask folder had no raw file | M R28-05 | `after-review/Q10c-venv-listing.txt` (row 296) |
+| 8 | The README of round 27 puts the load average at 10 to 16, and the kept files do not show that | M R28-06 | It says now what the files show (row 297) |
+| 9 | `architecture.md` names `serde_json` 1.0.154 as if it were the version of today | G R28-05, M R28-07 | The two places say that it is the version at the time of the measurement (row 297) |
+| 10 | Item 15 of the owner list quotes the page sizes of rounds 15 to 17 | G R28-06 | It quotes the sizes of today as well (row 297) |
+| 11 | Row 282 says that the owner can change the choice not to run the daily audit with `--deny warnings`, and the list has no item for it | G R28-08 | Item 18. The recommendation is to leave it (row 297) |
+| 12 | The concurrency group of the daily audit is shared by a scheduled run and a push to `main`, and `cancel-in-progress` is true | M R28-08 | No change (row 299) |
+
+The changes of the tests, the texts and the inventory are commit `2f475b29`, and the commit that holds this README has the records. I checked the first one on its own (row 300 of `decisions.tsv`). Nobody but me has read either of them.
+
+What I wrote before the review and corrected after it:
+
+- The sentence that most differing instruction words are address operands (the bullet on 0.41% above, the paragraph of the audit, item 17 and row 290) is replaced by the counts of the second classification. Row 290 stays as it was, and row 298 corrects it.
+- The sentence that 30 of 31 stages exit 0 (this README, row 285 and the audit) counted recorded codes. 15 of the 31 recorded codes are not the exit code of a check, and the note on Q14 says what that hid.
+- Two statements of this README had no kept file, the listing of the flask folder and the strings of the three binaries. Both have one now.
+- The README of round 27 put the load average at 10 to 16. The files that it keeps show 6.01 to 10.97.
+- The security page and the comment of the workflow said that the other triggers do not depend on the 60 days without activity. They say now what the page of GitHub says.
+- Both contributor guides and the security page named two of the three paths that start the daily audit. They name three.
+- `architecture.md` and item 15 of the owner list named a version and sizes that the lock change of round 27 made old. They carry their dates now.
+
+"""
+
+Q14_BULLET = """- **Q14 recorded 0 for a check that fails.** The stage runs three commands joined by a semicolon (`check_evidence.py --all`, `run.py files-check` and `run.py stats`), and the summary holds the exit code of the last one. The log of the stage has no verdict line, and I did not look for one. The review made me run the three commands one by one (`after-review/Q14b-rerun-before-the-fix.txt`). `check_evidence.py` exits 0, `stats` exits 0, and `files-check` exits 1, with four lines that start with `unmatched:` and name the four files of the wheel packaging (`packaging/pypi/smoke_wheel.py` is the last of them). `files-check` fails when a tracked file has no row in `docs/rust-rewrite/cutover/files.tsv`, and the four files came in commit `4ba08ec1` on 2026-12-05 without one. The same four lines are in the Q14 logs of rounds 8, 9, 15, 16, 18, 19, 20, 21 and 27, so the check failed in every full verification that ran it since round 8, and no round noticed. The logs of rounds 1, 4, 5, 6 and 7 are from before that commit. Commit `2f475b29` adds the row and a test that runs `files-check` (`tests/test_cutover_inventory_decides_every_tracked_path.py`), so that every run of the suite looks at it. `files-check` exits 0 afterwards (`after-review/Q14c-rerun-after-the-fix.txt`). The scripts of the earlier rounds stay as they ran.
+"""
+
+PROCESS_NOTES = """- After the review I moved these 12 folders to `~/.Trash` and ran `git worktree prune`. They are the two clones, the three target folders of the cold builds (3.5 GB, 2.1 GB and 2.1 GB), the unpacked wheel, the wheels of Q12, the copies of the five binaries and the dumps of their strings, the worktree of the mutation run and the two worktrees of the reviews. Nothing was deleted. The target folder of the full verification (`/private/tmp/aiia-target-lead-1100`, 69 GB, from earlier rounds) and the folders with the raw logs of this round stay.
+- Two more mistakes of mine, both without harm. I waited once with `sleep 8` in a shell, and the rule is to wait with the tool that waits. I ran `uv run` once without `UV_FROZEN=1`, and uv rewrote `uv.lock` to the mirror of my configuration, so three hook tests failed; `git checkout -- uv.lock` restored it before the commit of the records (`git diff 579b9547 0b1d5ed9 -- uv.lock` is empty), and every later run used `UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv` with `UV_FROZEN=1`.
+- To show that the new test of `files-check` fails without its row, I put the row away with `git stash push` on that one file and brought it back with `git stash pop`, twice. The tree was the same afterwards (`git status` and the hash of `files.tsv`). The mutation runs used a temporary worktree, which is in the list above.
+"""
+
+FILES_ADD = """- `review-jobs.txt`: the two review jobs as their own files say (the first line of each log, the last lines, the exit code, the sha256 of each report and the proof that the copy in the tree is the same file). The reports are `docs/rust-rewrite/evidence/reviews/round28-glm.md` and `round28-muse.md`.
+- `after-review/`: what the review asked for, and what I made after it. `inner-verdicts.txt` (the recorded code and the verdict line of every stage), `Q14b-rerun-before-the-fix.txt` and `Q14c-rerun-after-the-fix.txt` (the three commands of Q14 one by one, before the row of `files.tsv` and after it), `Q10c-venv-listing.txt`, `strings-A-B-B2.txt`, `text-diff-A-vs-B2-r28b.txt` (the second reading of the code), `mutations-before-the-correction.txt` and `mutations-after-the-correction.txt` (the mutations of the daily audit, on `0b1d5ed9` and on `2f475b29`), `actionlint.txt`, `github-docs-disable-enable.txt` (what the page of GitHub says about disabled workflows) and `gate-commit-2f475b29-clean-checkout-pytest.txt` (the whole suite on a clean checkout of the commit that fixes the findings).
+"""
+
+edit(
+    README,
+    [
+        (
+            "that nobody but me had read (the last section).",
+            "that nobody but me had read (the section on the review below).",
+        ),
+        (
+            "Thirty stages exit 0 the first time. Stage Q10c exits 1, and the notes below say why. All numbers are in `evidence/final/round28/`.",
+            "Thirty stages record the exit code 0 the first time. Stage Q10c records 1, and the notes below say why. The code that a stage records is the exit code of the last command in its command string, and for 15 of the 31 stages that command is not the check. Two stages only print the state (Q00 and Q22). Twelve end in an `echo`, a `cat` or a pipe after the check and print its verdict in their log (Q00b, Q00c, Q02, Q04b, Q04c, Q04d, Q05, Q05c, Q05d, Q11, Q11b and Q21). Q14 joins three commands with a semicolon. `after-review/inner-verdicts.txt` lists the recorded code and the verdict line of every stage, and the notes below say what that showed for Q14. All numbers are in `evidence/final/round28/`.",
+        ),
+        (
+            "| Q14 to Q17 | The cutover tools, the CI tools (0 failed commands), the whole Python suite (6,468 passed, 3 skipped, 1,342 subtests passed), all hooks |",
+            "| Q14 to Q17 | The cutover tools (`check_evidence.py --all` exits 0, `files-check` exits 1 and `stats` exits 0, and the recorded code is the last one; see the notes), the CI tools (0 failed commands), the whole Python suite (6,468 passed, 3 skipped, 1,342 subtests passed), all hooks |",
+        ),
+        (
+            "every folder under it has the modification time 2026-12-08 00:01:42. The environment lost files at that moment.",
+            "every folder under it has the modification time 2026-12-08 00:01:42 (`after-review/Q10c-venv-listing.txt` is the listing; I made it by hand after the review asked for it, and the first version of this note had no file behind it). The environment lost files at that moment.",
+        ),
+        (
+            "- **The end-to-end stories (Q10) run on the debug binary.**",
+            Q14_BULLET + "- **The end-to-end stories (Q10) run on the debug binary.**",
+        ),
+        (
+            "and the two dumps of strings differ by 32 bytes in size, the difference of the two lengths. My reading is that everything behind the path moves by 32 bytes.",
+            "and the two dumps of strings differ by 32 bytes in size, the difference of the two lengths (`after-review/strings-A-B-B2.txt` has the commands and the result; the dumps of the run were made by hand and not kept, so the review made me make them again from the same three files, and they equal the first ones). My reading is that everything behind the path moves by 32 bytes.",
+        ),
+        (
+            "`cold-build-2/text-diff-A-vs-B2.txt` reads the code: 15,430 of 2,247,853 instruction words differ, and most of them are address operands (`adrp`, `add`) and branch offsets that move by a few words. Of the 251 branches that stay branches, 109 move by 2 words, and the first differing `bl` is `9403bca3` against `9403bca1`. That looks like a different layout of the code. It does not say why the layout depends on the path, and I did not look for the cause.",
+            "`cold-build-2/text-diff-A-vs-B2.txt` is the first reading of the code, and `after-review/text-diff-A-vs-B2-r28b.txt` is the second. The review showed that the first put 8,323 of the 15,430 words into the class `other` on both sides, so it could not show what I wrote about it (that most words are address operands). The second version knows eleven kinds of instruction and compares the kind in the two files. 15,430 of 2,247,853 instruction words differ. In 4,057 of them both files have the same kind of instruction (1,352 `ldr` or `str`, 1,033 `add` or `sub` with an immediate, 741 other, 331 `ldp` or `stp`, 224 `movz`, `movk` or `movn`, 189 `bl`, 69 `b.cond`, 62 `b`, 33 `cbz` or `cbnz`, 21 `adrp` and 2 `tbz` or `tbnz`). In 11,373 the word at that address is another kind of instruction in B2. Of the 251 branches that stay branches, 109 move by 2 words, and the first differing `bl` is `9403bca3` against `9403bca1`. The comparison goes by address, so it cannot tell a changed operand from a piece of code that moved. The words of another kind, and the 109 targets that move by exactly 2 words, fit a different layout of the code. I did not align the code of the two files, so I do not know how much of it is the same code in another place, and I did not look for the cause.",
+        ),
+        (
+            "and `text-diff-r28.py.txt` (it classifies the instruction words that differ).",
+            "and `text-diff-r28.py.txt` (it classifies the instruction words that differ; `text-diff-r28b.py.txt` is the second version, made after the review).",
+        ),
+        (
+            "- No other model has read this commit when I write these lines. The review by GLM 5.3 and Muse Wonder 1.0 follows, and its reports go in the next commit. Gemini 3.1 Pro and DeepSeek V4.1 Flash are not asked: their runs timed out or returned partial files in rounds 6, 7, 14 and 15. What I fix after the review is read by nobody else.",
+            "- GLM 5.3 and Muse Wonder 1.0 read commit `0b1d5ed9`, which holds everything above except the review. Nobody but me has read what I changed after that: commit `2f475b29` (tests, texts and one row of the inventory) and the commit that holds this README (the records of the review). Gemini 3.1 Pro and DeepSeek V4.1 Flash were not asked: their runs timed out or returned partial files in rounds 6, 7, 14 and 15.",
+        ),
+        (
+            "## What this does not show\n",
+            REVIEW_SECTION + "## What this does not show\n",
+        ),
+        (
+            "- The two clones, the three target folders (the largest is 3.5 GB), the unpacked wheels and the copies of the five binaries stay in `/private/tmp` while the review runs. I move them to `~/.Trash` afterwards, and the commit that records the review says what was moved.\n",
+            PROCESS_NOTES,
+        ),
+        (
+            "- `browser-smoke/`: `header.txt`, `progress.txt`, the three summaries, and the log of every script in each engine.\n",
+            "- `browser-smoke/`: `header.txt`, `progress.txt`, the three summaries, and the log of every script in each engine.\n" + FILES_ADD,
+        ),
+        (
+            "`decide-r28.py.txt` (it wrote the rows of the decision log) and `audit-r28-edit.py.txt` (it wrote the paragraph and item 17 of the audit).",
+            "`decide-r28.py.txt` (it wrote the rows 284 to 290 and, run with the argument `b`, the rows 291 to 301) and `audit-r28-edit.py.txt` (it wrote the paragraph and item 17 of the audit). After the review: `make-brief-r28.py.txt` (the brief of the reviewers), `review-collect-r28.py.txt` (it wrote `review-jobs.txt` and copied the reports), `inner-verdicts-r28.sh.txt`, `q14-rerun-r28.sh.txt`, `text-diff-r28b.py.txt`, `strings-compare-r28.sh.txt`, `mutate-audit-r28.py.txt`, `collect-r28b.py.txt` (it copied the files of `after-review/`) and `records-fix-r28.py.txt` (it made the edits of the records that this README names).",
+        ),
+        (
+            "- `docs/rust-rewrite/decisions.tsv`: the rows 284 to 290.",
+            "- `docs/rust-rewrite/decisions.tsv`: the rows 284 to 290 (before the review) and 291 to 301 (after it).",
+        ),
+    ],
+)
+
+# ---------------------------------------------------------------- audit.md
+AUDIT = RW / "audit.md"
+
+AUDIT_REVIEW_PARAGRAPH = (
+    "**第 28 轮的审阅与更正。** GLM 5.3（Z.ai）与 Muse Wonder 1.0（Meta）在各自只读、隔离、不带子代理的工作树里读了提交 `0b1d5ed9`（写的人是 Claude Sonnet 5.5）："
+    "两个任务退出码都是 0（GLM 2,006 秒，Muse 367 秒），都愿意给 `0b1d5ed9` 签字。两边各 8 条发现，全是 P3，没有 P1 和 P2；有 4 个问题两份报告都提了"
+    "（指令字的说法、阶段的退出码、工作流的测试、`serde_json` 的版本），所以 16 条发现是 12 个问题。我逐个对着文件读过，12 个都是真的。"
+    "没有问 Gemini 3.1 Pro 与 DeepSeek V4.1 Flash：它们的运行在第 6、7、14、15 轮超时或只回了残缺的文件。两位都确认：第 26 轮的 8 个问题已经关上，第 27 轮的锁改动最小、"
+    "与注册表的清单一致，每天的审计工作流与发布闸门用同样的固定版本。改了什么：（1）发布版二进制的差别：我写的「大多是地址操作数」没有被自己的表支持。重新用十一种指令分类"
+    "（`text-diff-r28b.py.txt`）：15,430 个不同的指令字里，4,057 个在两个文件里是同一种指令，11,373 个在同一地址上是另一种指令。按地址对比分不出「操作数变了」和「代码块移动了」，"
+    "后者与这个结果也相容；我没有把两个文件的代码对齐，原因仍然不知道。（2）阶段记下的退出码是它最后一条命令的退出码：31 个阶段里 16 个记下的是检查本身，2 个只打印状态，"
+    "12 个在检查之后还有一条 `echo`、`cat` 或管道，检查的结论在它们的日志里；`Q14` 是三条命令用分号连着，逐条重跑的结果是：`check_evidence.py --all` 退出码 0，`stats` 退出码 0，"
+    "`files-check` 退出码 1，日志里有四行 `unmatched:`，是 wheel 打包的四个文件（提交 `4ba08ec1`，2026-12-05）在 `files.tsv` 里没有行。同样的四行在第 8、9、15、16、18、19、20、21、27 轮的 `Q14` 日志里都有，"
+    "没有人读到。`2f475b29` 加了那一行，和一个让每次跑套件都检查 `files-check` 的测试。（3）每天审计的测试太松：我写了 17 个变异，前 9 个在 `0b1d5ed9` 的测试上全部存活，"
+    "新测试把 17 个全部杀死（`mutate-audit-r28.py.txt`）；两份贡献者指南与安全页只写了三个触发路径里的两个，现在写全三个。（4）安全页与工作流注释里关于「60 天没有活动」的一句，"
+    "写得比 GitHub 的文档多；现在只写文档说的，并写明其余没有试过。（5）两个说法补上了原始文件（flask 目录的清单、三个二进制的字符串）；第 27 轮 README 的负载「10 到 16」改成保留的读数；"
+    "`architecture.md` 的 `serde_json` 版本与第 15 项的页面大小标上了日期；第 18 项是新的。（6）每天审计的并发组由定时运行和对 `main` 的推送共用，不改。"
+    "我自己的两行也要更正：决定行 `decisions.tsv:285` 的「31 个阶段 30 个退出码 0」是记下的码，其中 15 个记下的不是检查的退出码；决定行 `decisions.tsv:290` 的「大多是地址操作数」不成立。"
+    "`2f475b29` 在干净检出上跑完整套 pytest：6,457 通过、18 跳过、1,342 个子测试，退出码 0；`actionlint` 1.7.12 对 9 个工作流退出码 0。`2f475b29` 与记录这些的提交，除我之外没有人读过。"
+    "（`evidence/final/product-review28/README.md` 的审阅一节，`evidence/reviews/round28-glm.md`，`evidence/reviews/round28-muse.md`，决定行 `decisions.tsv:291` 到 `decisions.tsv:301`。）"
+)
+
+ITEM_18 = (
+    "18. **每天的审计只在有漏洞时失败，要不要加 `--deny warnings`。** `.github/workflows/rustsec-audit.yml` 每天跑 `cargo-audit audit`，没有加 `--deny warnings`："
+    "公告库里的漏洞会让它失败，「不再维护」「不健全」「已撤回」这类提示只出现在日志里，而一次绿色的运行没有人去读日志。`.cargo/audit.toml` 里已经列了两条读过并记录的提示"
+    "（`chrono` 与 `paste`，各有理由）；新的、没有列出的提示在日志里是一条警告。发布工作流里的同一步也只让漏洞失败，所以这个选择让两处一致。决定行 `decisions.tsv:282` 把它写成"
+    "「弱点，所有者可以改」，第 28 轮的 GLM 指出它没有列进这个清单。选 `--deny warnings` 的代价：新的「不再维护」提示会让每天的审计变红，直到有人在 `.cargo/audit.toml` 里写下理由；"
+    "要让两处一致，发布工作流里的那一步也要改。推荐：不动。每天的审计要回答的问题是锁文件里有没有已公开的漏洞；提示要不要拦下一次发布，是另一个问题。"
+    "决定行 `decisions.tsv:282`、`decisions.tsv:297`。"
+)
+
+edit(
+    AUDIT,
+    [
+        (
+            "30 个第一次退出码 0；",
+            "30 个第一次记下的退出码是 0（记下的是每个阶段最后一条命令的退出码，31 个里有 15 个的最后一条命令不是检查本身，见下一段）；",
+        ),
+        (
+            "（0.41%，主要是代码里的地址操作数和跳转偏移，15,430 个指令字不同）",
+            "（0.41%，15,430 个指令字不同，其中 4,057 个在两个文件里是同一种指令，11,373 个在同一地址上是另一种指令，原因我不知道）",
+        ),
+        (
+            "这个提交里的记录，除我之外还没有人读过，审阅在这个提交之后做，结果记在下一个提交里。",
+            "这个提交里的记录，由 GLM 5.3 与 Muse Wonder 1.0 读过，结果见下一段。",
+        ),
+        (
+            "（`evidence/final/product-review28/README.md`、`evidence/final/round28/`，决定行 `decisions.tsv:284` 到 `decisions.tsv:290`。）\n",
+            "（`evidence/final/product-review28/README.md`、`evidence/final/round28/`，决定行 `decisions.tsv:284` 到 `decisions.tsv:290`。）\n\n"
+            + AUDIT_REVIEW_PARAGRAPH
+            + "\n",
+        ),
+        (
+            "所以两个计数不变。同一轮的记录提交只改 `docs/`，不计入。 |",
+            "所以两个计数不变。同一轮的记录提交只改 `docs/`，不计入。第 28 轮的审阅之后，`2f475b29` 改了三个 Python 测试、两份贡献者指南、工作流里的注释、安全页和清单里的一行，"
+            "没有改 Rust 文件，也不计入（`git diff --name-only 40812485 2f475b29 -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging tools` 列出 0 个文件）。 |",
+        ),
+        (
+            "第 15 到 17 轮在本机构建的页面用 134：页面的 WASM 文件是 1,291,202 字节（133 是 1,291,658），页面三个文件的 brotli 总量 419,765 字节（133 是 419,727，预算 430,000），",
+            "第 15 到 17 轮在本机构建的页面用 134：当时页面的 WASM 文件是 1,291,202 字节（133 是 1,291,658），页面三个文件的 brotli 总量 419,765 字节（133 是 419,727，预算 430,000；"
+            "第 27 轮把 `serde_json` 升到 1.0.157 之后，本机用 134 构建的页面是 1,285,584 字节和 418,803 字节，没有再用 133 量过），",
+        ),
+        (
+            "路径一样长、字符不同，84,136 字节不同（0.41%，主要是代码里的地址操作数与跳转偏移）；",
+            "路径一样长、字符不同，84,136 字节不同（0.41%；15,430 个指令字不同，其中 4,057 个在两个文件里是同一种指令，11,373 个在同一地址上是另一种指令，按地址对比分不出操作数变了还是代码块移动了，我没有把两个文件的代码对齐）；",
+        ),
+        (
+            "证据：`evidence/final/product-review28/README.md`，决定行 `decisions.tsv:289`、`decisions.tsv:290`。\n\n## 过程中的例外",
+            "证据：`evidence/final/product-review28/README.md`，决定行 `decisions.tsv:289`、`decisions.tsv:290`；决定行 `decisions.tsv:292` 更正了 290 里「大多是地址操作数」的说法。\n"
+            + ITEM_18
+            + "\n\n## 过程中的例外",
+        ),
+    ],
+)
+
+# ---------------------------------------------------------------- README of product-review27 (the load average)
+edit(
+    RW / "evidence/final/product-review27/README.md",
+    [
+        (
+            "The load average of the Mac was 10 to 16 around that time (the browser run is part of it).",
+            "The load average of the Mac was between 6.01 and 10.97 in the readings that this folder keeps (`browser-smoke/header.txt` at 22:00: 10.13 7.81 7.78; `webkit-s10-rerun/header.txt` at 23:01: 7.91 7.84 10.97; `webkit-s10-rerun/summary.txt` after the third run: 6.01 7.64 9.72), and the browser run is part of it. The first version of this sentence said 10 to 16, and no kept file has a 16.",
+        ),
+    ],
+)
+
+# ---------------------------------------------------------------- README of the reviews
+REVIEWS = RW / "evidence/reviews/README.md"
+EIGHTH = (
+    "The reports of round 28 are an eighth set in the series: `round28-glm.md` and `round28-muse.md`. They read commit `0b1d5ed9`: the lock change of round 27 (`40812485`), "
+    "the daily audit workflow (`b189878f`), the records of rounds 27 and 28 and the decision rows 284 to 290. The README of that review is "
+    "`docs/rust-rewrite/evidence/final/product-review28/README.md`. GLM and Muse were asked, and DeepSeek and Gemini were not. Both jobs finished with exit code 0 "
+    "(GLM 2,006 s, Muse 367 s). They ran read only and isolated, without subagents, in a worktree at that commit, and ran nothing. The first line of the log of each job names "
+    "the model: `GLM 5.3 Max` and `Muse Wonder Max`. Both would sign off. GLM has 8 findings and Muse has 8, all P3. The 16 findings are 12 problems, all true. The answers are in "
+    "commit `2f475b29` (tests, texts and one row of the inventory) and in the records of round 28. Both reports are as the workers returned them: the copy changed no pipe in a "
+    "table row, and no other byte (`review-jobs.txt` in the folder of the README compares each copy with the file of its job).\n\n"
+)
+edit(
+    REVIEWS,
+    [
+        (
+            "A report of the first round (Muse Wonder, area D), the partial report of DeepSeek on area C and\n",
+            EIGHTH + "A report of the first round (Muse Wonder, area D), the partial report of DeepSeek on area C and\n",
+        ),
+    ],
+)
+
+# ---------------------------------------------------------------- README of the final evidence
+FINAL = RW / "evidence/final/README.md"
+edit(
+    FINAL,
+    [
+        (
+            "31 stages, 30 with exit code 0 the first time.",
+            "31 stages, 30 with a recorded exit code 0 the first time (the recorded code is the one of the last command of a stage, and 15 of the 31 are not the exit code of a check; `product-review28/after-review/inner-verdicts.txt` lists them, and `Q14` hid a failing `files-check`, see `product-review28/README.md`).",
+        ),
+        (
+            "asked after the audit. `README.md` first. |",
+            "asked after the audit. The review of this round by GLM 5.3 and Muse Wonder 1.0 is in `review-jobs.txt`, and `after-review/` has the files that its findings asked for. `README.md` first. |",
+        ),
+    ],
+)

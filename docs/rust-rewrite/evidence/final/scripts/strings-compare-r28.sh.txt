@@ -1,0 +1,35 @@
+# original first line: #!/bin/bash
+# Round 28, after the review (finding R28-03 of GLM 5.3): the printable strings of the release binaries A, B and B2, and what differs between them.
+# The README of round 28 says that the strings of A and B differ in one line (the absolute path of the product crate, 87 characters in A and 55
+# in B), that the two dumps differ by 32 bytes in size, and that the strings of A and B2 differ in the same one line. The dumps of the run were
+# made by hand and were not kept; this script makes them again with `strings -a` and prints what the three claims need: the sizes, the number of
+# differing lines, the lines themselves, and the position of the path in its line. If the old dumps are still there, it checks that the new
+# ones equal them.
+# usage: strings-compare-r28.sh <binary A> <binary B> <binary B2> <folder for the dumps> [old dumps folder]   (the output is the evidence)
+a="$1"; b="$2"; b2="$3"; out="$4"; old="$5"
+mkdir -p "$out" || exit 2
+echo "binaries: A $(shasum -a 256 "$a" | cut -c1-8), B $(shasum -a 256 "$b" | cut -c1-8), B2 $(shasum -a 256 "$b2" | cut -c1-8)"
+for n in A B B2; do
+  case $n in A) f="$a";; B) f="$b";; B2) f="$b2";; esac
+  strings -a "$f" > "$out/$n.strings"
+  echo "$n.strings: $(wc -c < "$out/$n.strings" | tr -d ' ') bytes, $(wc -l < "$out/$n.strings" | tr -d ' ') lines"
+  if [ -n "$old" ] && [ -f "$old/$n.strings" ]; then
+    if cmp -s "$out/$n.strings" "$old/$n.strings"; then echo "  equals the dump that the run of round 28 made by hand"; else echo "  DIFFERS from the dump that the run made by hand"; fi
+  fi
+done
+echo "size of A.strings minus size of B.strings: $(( $(wc -c < "$out/A.strings") - $(wc -c < "$out/B.strings") )) bytes"
+echo "size of A.strings minus size of B2.strings: $(( $(wc -c < "$out/A.strings") - $(wc -c < "$out/B2.strings") )) bytes"
+for n in B B2; do
+  echo
+  echo "== diff A.strings $n.strings (changed lines: $(diff "$out/A.strings" "$out/$n.strings" | grep -c '^[<>]'))"
+  diff "$out/A.strings" "$out/$n.strings" | cut -c1-300
+done
+echo
+echo "== the path of the product crate in the differing line of each dump (the characters before it and after it)"
+for n in A B B2; do
+  line=$(grep -a -m1 'remaining_time/' "$out/$n.strings")
+  rest=${line#remaining_time}
+  path=${rest%%jsonrpcmethodroots*}
+  echo "$n: before the path: remaining_time | path ($(printf %s "$path" | wc -c | tr -d ' ') characters): $path | after the path: jsonrpcmethodroots/listok{"
+  echo "   lines of the dump that contain the path: $(grep -a -c -F "$path" "$out/$n.strings")"
+done

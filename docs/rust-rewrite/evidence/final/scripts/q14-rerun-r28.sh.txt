@@ -1,0 +1,20 @@
+# original first line: #!/bin/bash
+# Round 28, after the review: stage Q14 of final-rerun28.sh runs three commands joined by `;`, so the exit code in summary.txt is the one of the
+# last command (`stats`). This script runs the same three commands again, one after the other, and prints the exit code of each. It runs at the
+# commit of the records (0b1d5ed9) or on the work tree that becomes the commit after it; the commits differ from 579b9547 in docs/ only, and
+# these three tools read the tests and the records. The first line of the output says which tree it was.
+# usage: q14-rerun-r28.sh <repo root>   (the output goes to the terminal; the file in the evidence is that output)
+cd "$1" || exit 2
+export UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1
+echo "commit: $(git rev-parse --short HEAD); changed paths in the work tree: $(git status --short | wc -l | tr -d ' ')"
+echo "sha256 of cutover/files.tsv: $(shasum -a 256 docs/rust-rewrite/cutover/files.tsv | cut -c1-16)"
+uv run python tools/cutover/check_evidence.py --all > /private/tmp/q14-rerun-1.txt 2>&1
+rc1=$?
+echo "check_evidence.py --all: exit $rc1; last line: $(tail -n 1 /private/tmp/q14-rerun-1.txt)"
+uv run python tools/cutover/run.py files-check > /private/tmp/q14-rerun-2.txt 2>&1
+rc2=$?
+echo "run.py files-check: exit $rc2; last line: $(tail -n 1 /private/tmp/q14-rerun-2.txt)"
+uv run python tools/cutover/run.py stats > /private/tmp/q14-rerun-3.txt 2>&1
+rc3=$?
+echo "run.py stats: exit $rc3; last line: $(tail -n 1 /private/tmp/q14-rerun-3.txt)"
+echo "first line of the first command: $(head -n 1 /private/tmp/q14-rerun-1.txt)"

@@ -1,0 +1,21 @@
+commit: 2f475b29; changed tracked paths: 0; untracked paths: 3 (the review records of the next commit)
+baseline (no mutation): exit 0; 69 passed in 0.41s
+N1 the audit starts every hour, not every day (the hour is a star): killed by 2 test(s): test_the_audit_workflow_starts_every_day_and_when_the_lock_changes, test_the_clock_time_that_the_texts_name_is_the_time_of_the_cron  (2 failed, 67 passed in 0.42s)
+N2 the audit starts every minute (the minute and the hour are stars): killed by 2 test(s): test_the_audit_workflow_starts_every_day_and_when_the_lock_changes, test_the_clock_time_that_the_texts_name_is_the_time_of_the_cron  (2 failed, 67 passed in 0.70s)
+N3 a pull request that changes the workflow file does not start the audit: killed by 2 test(s): test_contributing_lists_the_checks_the_way_the_workflows_start_them, test_the_audit_workflow_starts_every_day_and_when_the_lock_changes  (2 failed, 67 passed in 0.40s)
+N4 a push to main that changes the workflow file does not start the audit: killed by 1 test(s): test_the_audit_workflow_starts_every_day_and_when_the_lock_changes  (1 failed, 68 passed in 0.42s)
+N5 a push to main starts the audit for a change of Cargo.toml too (a fourth path): killed by 1 test(s): test_the_audit_workflow_starts_every_day_and_when_the_lock_changes  (1 failed, 68 passed in 0.41s)
+N6 the workflow may write to the repository (permissions: contents: write): killed by 1 test(s): test_the_audit_workflow_only_reads_the_repository_and_has_a_time_limit  (1 failed, 68 passed in 0.41s)
+N7 the job replaces the permissions of the workflow with a wider block: killed by 1 test(s): test_the_audit_workflow_only_reads_the_repository_and_has_a_time_limit  (1 failed, 68 passed in 0.41s)
+N8 the job has no time limit: killed by 1 test(s): test_the_audit_workflow_only_reads_the_repository_and_has_a_time_limit  (1 failed, 68 passed in 0.41s)
+N9 the time limit is six hours: killed by 1 test(s): test_the_audit_workflow_only_reads_the_repository_and_has_a_time_limit  (1 failed, 68 passed in 0.42s)
+N10 the English contributor guide names two of the three paths again: killed by 1 test(s): test_contributing_lists_the_checks_the_way_the_workflows_start_them  (1 failed, 68 passed in 0.41s)
+N11 the Chinese contributor guide names two of the three paths again: killed by 1 test(s): test_contributing_lists_the_checks_the_way_the_workflows_start_them  (1 failed, 68 passed in 0.41s)
+N12 the security page names two of the three things that start the workflow again: killed by 1 test(s): test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin  (1 failed, 68 passed in 0.42s)
+N13 the audit starts at another hour than the texts say: killed by 1 test(s): test_the_clock_time_that_the_texts_name_is_the_time_of_the_cron  (1 failed, 68 passed in 0.42s)
+N14 the notes on the CI jobs name another time than the cron: killed by 1 test(s): test_the_clock_time_that_the_texts_name_is_the_time_of_the_cron  (1 failed, 68 passed in 0.43s)
+N15 the comment of the workflow names another local time than the cron: killed by 1 test(s): test_the_clock_time_that_the_texts_name_is_the_time_of_the_cron  (1 failed, 68 passed in 0.43s)
+N16 the inventory of the rewrite has no row for the files of the wheel packaging: killed by 1 test(s): test_files_check_finds_no_loose_end  (1 failed, 68 passed in 0.41s)
+N17 the security page says again that the other triggers do not depend on the 60 days: killed by 1 test(s): test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin  (1 failed, 68 passed in 0.42s)
+mutations: 17; survivors: 0
+tree after the run is the tree before it: True

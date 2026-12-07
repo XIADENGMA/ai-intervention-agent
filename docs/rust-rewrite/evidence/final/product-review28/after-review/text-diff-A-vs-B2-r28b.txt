@@ -1,0 +1,56 @@
+old: /private/tmp/r28-compare/binary-A
+new: /private/tmp/r28-compare/binary-B2
+__TEXT,__text: file offset 4096, size 8991412 bytes, 2247853 words
+words that differ: 15430 of 2247853
+1. the same kind of word in both files (only the operand differs): 4057
+     1352  ldr/str (unsigned offset)
+     1033  add/sub (immediate)
+      741  other
+      331  ldp/stp
+      224  movz/movk/movn
+      189  bl
+       69  b.cond
+       62  b
+       33  cbz/cbnz
+       21  adrp
+        2  tbz/tbnz
+2. another kind of word in the new file than in the old one: 11373
+      599  add/sub (immediate) -> other
+      472  other -> ldr/str (unsigned offset)
+      462  other -> add/sub (immediate)
+      449  ldr/str (unsigned offset) -> other
+      421  ldr/str (unsigned offset) -> add/sub (immediate)
+      351  add/sub (immediate) -> ldr/str (unsigned offset)
+      299  other -> bl
+      244  other -> movz/movk/movn
+      242  other -> b
+      240  bl -> other
+      236  other -> b.cond
+      231  ldp/stp -> add/sub (immediate)
+  ... and 96 more pairs, 7127 words
+how far the target of a branch (bl or b) that stays a branch moved, in words (count):
+        -2  109
+      -168  14
+  -2136599  8
+   +916731  7
+    -31736  4
+      -185  3
+        +2  3
+    +25270  2
+  +2010582  2
+  -2136668  2
+        -3  2
+  -1654018  2
+the first differing words:
+  address 0x100001eec  old 9136c021 (add/sub (immediate))  new 91370021 (add/sub (immediate))
+  address 0x100025240  old 9403bca3 (bl)  new 9403bca1 (bl)
+  address 0x10002df38  old 91024129 (add/sub (immediate))  new 91028129 (add/sub (immediate))
+  address 0x10002e14c  old 91024129 (add/sub (immediate))  new 91028129 (add/sub (immediate))
+  address 0x10002e390  old 94039137 (bl)  new 94039135 (bl)
+  address 0x10002e8f8  old 940396f5 (bl)  new 940396f3 (bl)
+  address 0x100036678  old 913c8108 (add/sub (immediate))  new 913cc108 (add/sub (immediate))
+  address 0x10003696c  old 913c8021 (add/sub (immediate))  new 913cc021 (add/sub (immediate))
+  address 0x10003e9f4  old 911c0129 (add/sub (immediate))  new 911c4129 (add/sub (immediate))
+  address 0x10003eca0  old 911c0129 (add/sub (immediate))  new 911c4129 (add/sub (immediate))
+  address 0x10003f50c  old 911c0129 (add/sub (immediate))  new 911c4129 (add/sub (immediate))
+  address 0x1000424fc  old 91330021 (add/sub (immediate))  new 91334021 (add/sub (immediate))

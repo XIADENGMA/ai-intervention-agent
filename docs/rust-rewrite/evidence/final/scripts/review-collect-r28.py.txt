@@ -1,0 +1,68 @@
+# original first line: #!/usr/bin/env python3
+"""Round 28: write the record of the two review jobs and copy the two reports into the tree.
+
+usage: review-collect-r28.py <repo root> <GLM job dir> <Muse job dir>
+
+A job dir is the folder that run.sh wrote to (brief.md, run.sh, log.txt, out.md, exit.txt). For each job the script checks that the three
+files exist, that exit.txt holds 0, that the first line of log.txt starts with `[model-relay] started:` and names the model that the job was
+meant to use, and that the log has a `done:` line. It writes docs/rust-rewrite/evidence/final/product-review28/review-jobs.txt (the format of
+product-review26/review-jobs.txt), copies out.md to docs/rust-rewrite/evidence/reviews/round28-glm.md and round28-muse.md, and checks that
+each copy equals its source byte for byte. It refuses to overwrite a file that exists.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+JOBS = (
+    ("glm", Path(sys.argv[2]), "GLM 5.3", "round28-glm.md"),
+    ("muse", Path(sys.argv[3]), "Muse Wonder", "round28-muse.md"),
+)
+RECORD = ROOT / "docs/rust-rewrite/evidence/final/product-review28/review-jobs.txt"
+REVIEWS = ROOT / "docs/rust-rewrite/evidence/reviews"
+WORKTREE = "/Users/xiadengma/Downloads/arch/aiia-workers/review28"
+
+lines = ["The jobs of the reviews, as their own files say (first line and done line of log.txt, exit.txt, out.md).", ""]
+for name, job, model, copy_name in JOBS:
+    log, out, exit_file = job / "log.txt", job / "out.md", job / "exit.txt"
+    for needed in (log, out, exit_file):
+        if not needed.is_file():
+            raise SystemExit(f"{name}: {needed} is missing")
+    exit_code = exit_file.read_text(encoding="utf-8").strip()
+    if exit_code != "0":
+        raise SystemExit(f"{name}: exit code {exit_code}")
+    text = log.read_text(encoding="utf-8").splitlines()
+    started = next((line for line in text if line.startswith("[model-relay] started:")), "")
+    done = next((line for line in text if line.startswith("[model-relay] done:")), "")
+    speed = next((line for line in text if line.startswith("[model-relay] speed:")), "")
+    if model not in started or WORKTREE not in started or "isolated" not in started:
+        raise SystemExit(f"{name}: the first line does not name {model} in {WORKTREE}: {started}")
+    if not done or not speed:
+        raise SystemExit(f"{name}: no done line or speed line")
+    calls = sum(1 for line in text if line.startswith("[model-relay] tool:"))
+    data = out.read_bytes()
+    copy = REVIEWS / copy_name
+    if copy.exists():
+        raise SystemExit(f"{copy} exists")
+    copy.write_bytes(data)
+    if copy.read_bytes() != data:
+        raise SystemExit(f"{copy} differs from its source")
+    # The request id is the id of the run at the provider. It is not a secret, and the line is kept as the log has it.
+    lines += [
+        name,
+        "  " + re.sub(r"\s+$", "", started),
+        "  " + done,
+        "  " + speed,
+        f"  tool calls in the log: {calls}",
+        f"  exit code {exit_code}; out.md {len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}",
+        f"  the copy in the tree, docs/rust-rewrite/evidence/reviews/{copy_name}: {len(copy.read_bytes())} bytes, the same file, byte for byte",
+        "",
+    ]
+if RECORD.exists():
+    raise SystemExit(f"{RECORD} exists")
+RECORD.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
+print(f"wrote {RECORD} and two copies in {REVIEWS}")

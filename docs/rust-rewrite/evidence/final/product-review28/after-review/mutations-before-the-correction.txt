@@ -1,0 +1,13 @@
+commit: 0b1d5ed9 (a detached worktree of it; clean); N1 to N9 only, because the other mutations name texts that this commit does not have
+baseline (no mutation): exit 0; 66 passed in 0.23s
+N1 the audit starts every hour, not every day (the hour is a star): SURVIVES (66 passed in 0.23s)
+N2 the audit starts every minute (the minute and the hour are stars): SURVIVES (66 passed in 0.23s)
+N3 a pull request that changes the workflow file does not start the audit: SURVIVES (66 passed in 0.23s)
+N4 a push to main that changes the workflow file does not start the audit: SURVIVES (66 passed in 0.22s)
+N5 a push to main starts the audit for a change of Cargo.toml too (a fourth path): SURVIVES (66 passed in 0.23s)
+N6 the workflow may write to the repository (permissions: contents: write): SURVIVES (66 passed in 0.23s)
+N7 the job replaces the permissions of the workflow with a wider block: SURVIVES (66 passed in 0.22s)
+N8 the job has no time limit: SURVIVES (66 passed in 0.23s)
+N9 the time limit is six hours: SURVIVES (66 passed in 0.23s)
+mutations: 9; survivors: 9
+tree after the run is the tree before it: True

@@ -1,0 +1,6 @@
+commit: 0b1d5ed9; changed paths in the work tree: 8
+sha256 of cutover/files.tsv: 0b1b8e2945314e08
+check_evidence.py --all: exit 0; last line: 530 covered rows checked, 0 dangling names, 0 rows with no evidence
+run.py files-check: exit 1; last line: unmatched: packaging/pypi/smoke_wheel.py
+run.py stats: exit 0; last line: rewrite	141	3300
+first line of the first command: 530 covered rows checked, 0 dangling names, 0 rows with no evidence

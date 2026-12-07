@@ -1,0 +1,17 @@
+The jobs of the reviews, as their own files say (first line and done line of log.txt, exit.txt, out.md).
+
+glm
+  [model-relay] started: GLM 5.3 Max, cwd=/Users/xiadengma/Downloads/arch/aiia-workers/review28, isolated, request db541998-8f16-4b5b-9cf4-285447a260c0
+  [model-relay] done: finished in 2006s, 8281351 tokens (in 8231965, out 49386, cache read 8160000)
+  [model-relay] speed: first token 13s, 109 model calls, 58 tok/s while streaming, longest silence 1.2s, 1 connection loss, HTTP/1.1
+  tool calls in the log: 182
+  exit code 0; out.md 22444 bytes, sha256 2caa9df0760e5b744c4a556651c3ea380a3c78f29df6a540051c485355152b31
+  the copy in the tree, docs/rust-rewrite/evidence/reviews/round28-glm.md: 22444 bytes, the same file, byte for byte
+
+muse
+  [model-relay] started: Muse Wonder Max, cwd=/Users/xiadengma/Downloads/arch/aiia-workers/review28, isolated, request d1775004-deb3-4471-8ee9-475edb7382ad
+  [model-relay] done: finished in 367s, 5379112 tokens (in 5353471, out 25641, cache read 5159340)
+  [model-relay] speed: first token 13s, 39 model calls, 186 tok/s while streaming, longest silence 1.7s, HTTP/1.1
+  tool calls in the log: 115
+  exit code 0; out.md 16285 bytes, sha256 cee40ff66ff5de0cdf50b95fc927c0a6d35fa3d921a7a6f9c84c98ad79b68fd0
+  the copy in the tree, docs/rust-rewrite/evidence/reviews/round28-muse.md: 16285 bytes, the same file, byte for byte
