@@ -1,8 +1,8 @@
 //! The WebAssembly side of the pixel parity tool.
 //!
 //! The tool draws one frame with lottie-web and the same frame with this module, on canvases of
-//! the same size, and compares the pixels. [`Probe`] is the player on a canvas that the test page
-//! made. [`Mounted`] is the player that the page ships, mounted on `#hourglass-lottie`, for the
+//! the same size, and compares the pixels. `Probe` is the player on a canvas that the test page
+//! made. `Mounted` is the player that the page ships, mounted on `#hourglass-lottie`, for the
 //! smoke test of the browser glue.
 //!
 //! The crate is empty on the host: it exists for `wasm32-unknown-unknown`.
