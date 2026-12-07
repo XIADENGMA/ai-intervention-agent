@@ -1,0 +1,20 @@
+1. items behind an operating system gate (an attribute of an item, not of a statement)
+   crates/ai-intervention-agent/src/notify/providers/system.rs:47  cfg(target_os = "macos")  const MACOS_SENDER
+   crates/ai-intervention-agent/src/notify/providers/system.rs:51  cfg(target_os = "macos")  static NAMED
+   crates/ai-intervention-agent/src/notify/providers/system.rs:63  cfg(target_os = "macos")  fn name_the_macos_sender
+   crates/ai-intervention-agent/src/notify/providers/system.rs:80  cfg(target_os = "macos")  fn name_the_macos_sender_through
+   crates/ai-intervention-agent/src/notify/providers/system.rs:95  cfg(target_os = "macos")  fn macos_sender_was_tried
+   crates/ai-intervention-agent/tests/e2e_support/mod.rs:154  cfg(target_os = "linux")  fn is_zombie
+   crates/ai-intervention-agent/tests/open_b_process_block.rs:232  cfg(target_os = "linux")  mod linux
+
+2. doc lines that link to one of those names
+   crates/ai-intervention-agent/src/notify/providers/system.rs:50  links [`name_the_macos_sender`]  -> the item has a gate
+   crates/ai-intervention-agent/src/notify/providers/system.rs:54  links [`MACOS_SENDER`]  -> the item has a gate
+   crates/ai-intervention-agent/src/notify/providers/system.rs:56  links [`name_the_macos_sender_through`]  -> the item has a gate
+   crates/ai-intervention-agent/src/notify/providers/system.rs:70  links [`MACOS_SENDER`]  -> the item has a gate
+   crates/ai-intervention-agent/src/notify/providers/system.rs:71  links [`name_the_macos_sender`]  -> the item has a gate
+
+3. intra-doc links that start with the name of an external crate
+   crates/aiia-ui/src/app_ctx.rs:145  [`leptos::reactive::owner::Owner`]
+
+verdict: 5 link(s) to a gated name, 0 of them from an item without the gate; 1 link(s) into an external crate, listed above to be read (a link into another crate is not a fault by itself)

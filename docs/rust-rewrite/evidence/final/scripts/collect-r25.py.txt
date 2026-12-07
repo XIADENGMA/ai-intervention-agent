@@ -1,0 +1,48 @@
+# original first line: #!/usr/bin/env python3
+"""Round 25: copy the logs of the checks into the evidence folder of the round.
+
+usage: collect-r25.py <repo root>
+
+Each log is a copy of the raw output of a command. The hooks of the repository take blank space off the end of every line and off the
+end of every file, so the copy does the same, and the hooks then change nothing. Nothing else is changed. The script stops if a
+source is missing or a target exists already.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+TARGET = ROOT / "docs/rust-rewrite/evidence/final/product-review25"
+R24 = Path("/private/tmp/review-out/r24")
+R25 = Path("/private/tmp/review-out/r25")
+
+COPIES: list[tuple[Path, str]] = []
+for name in ("summary.txt", "G1-clippy-wasm32.txt", "G2-rustdoc-host.txt", "G3-rustdoc-wasm32.txt"):
+    COPIES.append((R25 / "gate-cold" / name, f"cold-run/{name}"))
+for source in sorted((R25 / "gate-control").glob("*.txt")):
+    COPIES.append((source, f"controls/{source.name}"))
+COPIES += [
+    (R24 / "try-wasm32-clippy-all-targets.txt", "first-tries/clippy-all-targets-two-excludes.txt"),
+    (R24 / "try-wasm32-clippy-all-targets2.txt", "first-tries/clippy-all-targets-three-excludes.txt"),
+    (R24 / "try-wasm32-clippy-lib.txt", "first-tries/clippy-lib-three-excludes.txt"),
+    (R24 / "try-wasm32-doc.txt", "first-tries/rustdoc-wasm32-three-excludes.txt"),
+    (R25 / "mutate-gate-tests.txt", "mutation-of-the-gate-tests.txt"),
+    (R25 / "small/actionlint.txt", "actionlint.txt"),
+    (R25 / "small/make-n-ci.txt", "make-n-ci.txt"),
+    (R25 / "linux-doc-read.txt", "linux-doc-read.txt"),
+]
+
+for source, relative in COPIES:
+    if not source.is_file():
+        raise SystemExit(f"missing source: {source}")
+    if (TARGET / relative).exists():
+        raise SystemExit(f"the target exists already: {TARGET / relative}")
+for source, relative in COPIES:
+    text = source.read_text(encoding="utf-8")
+    cleaned = "\n".join(line.rstrip() for line in text.splitlines()).rstrip("\n") + "\n"
+    target = TARGET / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(cleaned, encoding="utf-8")
+print(f"copied {len(COPIES)} files into {TARGET.relative_to(ROOT)}")

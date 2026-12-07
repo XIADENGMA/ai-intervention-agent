@@ -1,0 +1,29 @@
+    Checking aiia-lottie-probe v1.9.2 (/private/tmp/aiia-gate-control/tools/lottie-parity/probe)
+error: returning the result of a `let` binding from a block
+   --> tools/lottie-parity/probe/src/lib.rs:131:5
+    |
+130 |     let value = 1 + 0;
+    |     ------------------ unnecessary `let` binding
+131 |     value
+    |     ^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#let_and_return
+    = note: `-D clippy::let-and-return` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::let_and_return)]`
+help: return the expression directly
+    |
+130 ~
+131 ~     1 + 0
+    |
+
+error: this operation has no effect
+   --> tools/lottie-parity/probe/src/lib.rs:130:17
+    |
+130 |     let value = 1 + 0;
+    |                 ^^^^^ help: consider reducing it to: `1`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#identity_op
+    = note: `-D clippy::identity-op` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::identity_op)]`
+
+error: could not compile `aiia-lottie-probe` (lib) due to 2 previous errors

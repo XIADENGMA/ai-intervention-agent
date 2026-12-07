@@ -1,0 +1,12 @@
+head 2c9820709d7b8842a976be9dbd30e99674fc9f40
+1.7.12
+installed by downloading from release page
+built with go1.26.1 compiler for darwin/arm64
+.github/workflows/actionlint.yml: actionlint exit 0
+.github/workflows/bump_version.yml: actionlint exit 0
+.github/workflows/codeql.yml: actionlint exit 0
+.github/workflows/dependency-review.yml: actionlint exit 0
+.github/workflows/release.yml: actionlint exit 0
+.github/workflows/scorecard.yml: actionlint exit 0
+.github/workflows/test.yml: actionlint exit 0
+.github/workflows/vscode.yml: actionlint exit 0

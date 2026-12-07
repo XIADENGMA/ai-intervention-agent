@@ -31,7 +31,7 @@ The raw module is the file that `tools/lottie-parity/run.mjs` builds first. The 
 
 The hooks and `make lint` lint the host. CI and `make ci` lint the host and the Windows target. None of them runs rustdoc, and none of them runs clippy for `wasm32-unknown-unknown`. CI and `make ci` do build the page for wasm32 (`cargo xtask build-ui`), but without `-D warnings`, so a warning in that code prints and fails nothing. None of them builds the probe. So no gate lints or documents the code behind `cfg(target_arch = "wasm32")`: the module `web` of `aiia-ui-lottie`, parts of `aiia-ui`, and the whole probe. So I ran clippy with warnings denied, and rustdoc, for `wasm32-unknown-unknown` on the four crates that have such code (`aiia-ui`, `aiia-ui-web`, `aiia-ui-lottie` and `aiia-lottie-probe`) at `69786a66`, before the edit. Both are clean (`wasm32-clippy-at-69786a66.txt`, `wasm32-doc-at-69786a66.txt`). The probe was the only place with a warning.
 
-No gate runs these two commands. This round does not add one: a change to the CI jobs needs its own review.
+No gate runs these two commands. This round does not add one: a change to the CI jobs needs its own review. Round 25 added them to CI and to `make ci` (`evidence/final/product-review25/README.md`).
 
 ## Why this verification is short
 

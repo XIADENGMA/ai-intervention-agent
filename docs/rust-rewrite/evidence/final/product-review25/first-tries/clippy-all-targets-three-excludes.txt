@@ -1,0 +1,100 @@
+    Checking aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+    Checking leptos_dom v0.8.8
+    Checking leptos_server v0.8.8
+error[E0432]: unresolved import `reqwest::blocking`
+   --> crates/aiia-contract/src/exec.rs:12:14
+    |
+ 12 | use reqwest::blocking::{Client, multipart};
+    |              ^^^^^^^^ could not find `blocking` in `reqwest`
+    |
+note: found an item that was configured out
+   --> /Users/xiadengma/.cargo/registry/src/mirrors.ustc.edu.cn-38d0e5eb5da2abae/reqwest-0.13.5/src/lib.rs:374:13
+    |
+274 |         #[cfg(not(all(target_arch = "wasm32", any(target_os = "unknown", target_os = "none"))))]
+    |                  ----------------------------------------------------------------------------- the item is gated here
+...
+374 |     pub mod blocking;
+    |             ^^^^^^^^
+
+error[E0433]: cannot find `redirect` in `reqwest`
+   --> crates/aiia-contract/src/exec.rs:136:32
+    |
+136 |             .redirect(reqwest::redirect::Policy::none())
+    |                                ^^^^^^^^ could not find `redirect` in `reqwest`
+    |
+note: found an item that was configured out
+   --> /Users/xiadengma/.cargo/registry/src/mirrors.ustc.edu.cn-38d0e5eb5da2abae/reqwest-0.13.5/src/lib.rs:380:13
+    |
+274 |         #[cfg(not(all(target_arch = "wasm32", any(target_os = "unknown", target_os = "none"))))]
+    |                  ----------------------------------------------------------------------------- the item is gated here
+...
+380 |     pub mod redirect;
+    |             ^^^^^^^^
+
+error[E0433]: cannot find `redirect` in `reqwest`
+   --> crates/aiia-contract/src/exec.rs:459:32
+    |
+459 |             .redirect(reqwest::redirect::Policy::none())
+    |                                ^^^^^^^^ could not find `redirect` in `reqwest`
+    |
+note: found an item that was configured out
+   --> /Users/xiadengma/.cargo/registry/src/mirrors.ustc.edu.cn-38d0e5eb5da2abae/reqwest-0.13.5/src/lib.rs:380:13
+    |
+274 |         #[cfg(not(all(target_arch = "wasm32", any(target_os = "unknown", target_os = "none"))))]
+    |                  ----------------------------------------------------------------------------- the item is gated here
+...
+380 |     pub mod redirect;
+    |             ^^^^^^^^
+
+error[E0433]: cannot find `blocking` in `reqwest`
+   --> crates/aiia-contract/src/exec.rs:605:23
+    |
+605 | fn send(req: reqwest::blocking::RequestBuilder) -> Result<Reply> {
+    |                       ^^^^^^^^ could not find `blocking` in `reqwest`
+    |
+note: found an item that was configured out
+   --> /Users/xiadengma/.cargo/registry/src/mirrors.ustc.edu.cn-38d0e5eb5da2abae/reqwest-0.13.5/src/lib.rs:374:13
+    |
+274 |         #[cfg(not(all(target_arch = "wasm32", any(target_os = "unknown", target_os = "none"))))]
+    |                  ----------------------------------------------------------------------------- the item is gated here
+...
+374 |     pub mod blocking;
+    |             ^^^^^^^^
+
+error[E0433]: cannot find `blocking` in `reqwest`
+   --> crates/aiia-contract/src/exec.rs:749:35
+    |
+749 | fn read_events(response: reqwest::blocking::Response, sink: &Arc<Mutex<Vec<SseEvent>>>) {
+    |                                   ^^^^^^^^ could not find `blocking` in `reqwest`
+    |
+note: found an item that was configured out
+   --> /Users/xiadengma/.cargo/registry/src/mirrors.ustc.edu.cn-38d0e5eb5da2abae/reqwest-0.13.5/src/lib.rs:374:13
+    |
+274 |         #[cfg(not(all(target_arch = "wasm32", any(target_os = "unknown", target_os = "none"))))]
+    |                  ----------------------------------------------------------------------------- the item is gated here
+...
+374 |     pub mod blocking;
+    |             ^^^^^^^^
+
+error[E0433]: cannot find `blocking` in `reqwest`
+   --> crates/aiia-contract/src/server.rs:230:30
+    |
+230 |         let probe = reqwest::blocking::Client::builder()
+    |                              ^^^^^^^^ could not find `blocking` in `reqwest`
+    |
+note: found an item that was configured out
+   --> /Users/xiadengma/.cargo/registry/src/mirrors.ustc.edu.cn-38d0e5eb5da2abae/reqwest-0.13.5/src/lib.rs:374:13
+    |
+274 |         #[cfg(not(all(target_arch = "wasm32", any(target_os = "unknown", target_os = "none"))))]
+    |                  ----------------------------------------------------------------------------- the item is gated here
+...
+374 |     pub mod blocking;
+    |             ^^^^^^^^
+
+    Checking leptos v0.8.23
+    Checking aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+Some errors have detailed explanations: E0432, E0433.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `aiia-contract` (lib) due to 6 previous errors
+warning: build failed, waiting for other jobs to finish...
+env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH cargo clippy  --exclud  3.22s user 0.34s system 121% cpu 2.919 total

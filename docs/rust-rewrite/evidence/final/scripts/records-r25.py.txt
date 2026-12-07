@@ -1,0 +1,63 @@
+# original first line: #!/usr/bin/env python3
+"""Round 25: the edits of the records that are not new files (the index of the raw logs, and two pointers in earlier READMEs).
+
+usage: records-r25.py <repo root>
+
+The README of the review, the logs and the scripts were put in the tree directly (the logs through collect-r25.py). This script makes
+three edits. Each is an exact text, found once. If a text is not there exactly once, the script stops before it writes anything, and
+it refuses to run twice.
+
+1. The row of the round in the index of the raw logs (`evidence/final/README.md`), after the row of round 24.
+2. A pointer in the README of round 22, which says that no gate runs rustdoc or wasm32 clippy and that round 22 adds none.
+3. A pointer in the README of round 24, where both reviewers said that no hook, make target or CI job runs them.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL = ROOT / "docs/rust-rewrite/evidence/final"
+
+ROW_ROUND24 = (
+    "| `product-review24/` | `993fd7aa` | Round 24: the review of rounds 21 to 23 by GLM 5.3 and Muse Wonder 1.0, what was true and what changed, "
+    "the job files of the reviews, the file times of the outputs of round 23, and the byte-by-byte comparison of two release binaries. `README.md` first. |"
+)
+ROW_ROUND25 = (
+    "| `product-review25/` | `2c982070` | Round 25: the gates that lint and document the wasm32 code. The three new commands of the clippy job and of `make ci`, "
+    "a cold run of them, one fault for each gate, the mutation of the tests that keep the job, the recipe and the docs in step, actionlint, "
+    "and a reading of the sources for what rustdoc sees on Linux. `README.md` first. |"
+)
+
+EDITS = [
+    ("README.md", ROW_ROUND24, ROW_ROUND24 + "\n" + ROW_ROUND25, "index row of round 25"),
+    (
+        "product-review22/README.md",
+        "No gate runs these two commands. This round does not add one: a change to the CI jobs needs its own review.",
+        "No gate runs these two commands. This round does not add one: a change to the CI jobs needs its own review. "
+        "Round 25 added them to CI and to `make ci` (`evidence/final/product-review25/README.md`).",
+        "pointer in the README of round 22",
+    ),
+    (
+        "product-review24/README.md",
+        "- No hook, make target or CI job runs rustdoc, and none runs clippy for wasm32. Both looked for a counterexample and found none.",
+        "- No hook, make target or CI job runs rustdoc, and none runs clippy for wasm32. Both looked for a counterexample and found none. "
+        "Round 25 added both to CI and to `make ci` (`evidence/final/product-review25/README.md`).",
+        "pointer in the README of round 24",
+    ),
+]
+
+if "| `product-review25/` |" in (FINAL / "README.md").read_text(encoding="utf-8"):
+    raise SystemExit("the row of round 25 is in the index already")
+texts = {}
+for name, old, _new, what in EDITS:
+    text = texts.setdefault(name, (FINAL / name).read_text(encoding="utf-8"))
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to find occurs {count} times, not once")
+for name, old, new, _what in EDITS:
+    texts[name] = texts[name].replace(old, new)
+for name, text in texts.items():
+    (FINAL / name).write_text(text, encoding="utf-8")
+    print("edited", (FINAL / name).relative_to(ROOT))

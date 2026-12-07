@@ -1,0 +1,29 @@
+== 1. targets of each crate (cargo metadata --no-deps --locked --offline)
+ai-intervention-agent: bin x1, custom-build x1, lib x1, test x309 (excluded from the wasm32 commands)
+aiia-contract: lib x1 (excluded from the wasm32 commands)
+aiia-lottie-probe: cdylib x1 (checked for wasm32)
+  library targets that --lib selects: ['cdylib']; test targets (they run on the host): 0
+aiia-types: lib x1, test x2 (checked for wasm32)
+  library targets that --lib selects: ['lib']; test targets (they run on the host): 2
+aiia-ui: cdylib+rlib x1, test x16 (checked for wasm32)
+  library targets that --lib selects: ['cdylib+rlib']; test targets (they run on the host): 16
+aiia-ui-core: lib x1, test x55 (checked for wasm32)
+  library targets that --lib selects: ['lib']; test targets (they run on the host): 55
+aiia-ui-lottie: lib x1, test x4 (checked for wasm32)
+  library targets that --lib selects: ['lib']; test targets (they run on the host): 4
+aiia-ui-render: lib x1, test x6 (checked for wasm32)
+  library targets that --lib selects: ['lib']; test targets (they run on the host): 6
+aiia-ui-web: lib x1 (checked for wasm32)
+  library targets that --lib selects: ['lib']; test targets (they run on the host): 0
+xtask: bin x1 (excluded from the wasm32 commands)
+
+== 2. wasm_bindgen_test in the Rust sources of crates, tools and xtask
+no match
+
+== 3. test items in the sources that only a wasm32 build compiles
+crates/aiia-ui-lottie/src/web.rs: 1 file(s), 0 test items
+crates/aiia-ui/src/description/web: 12 file(s), 0 test items
+tools/lottie-parity/probe/src/lib.rs: 1 file(s), 0 test items
+crates/aiia-ui/src/animations.rs: block `mod web {` is lines 78 to 177, with 0 test items; `mod tests {` is on line 180, outside the block
+
+verdict: nothing that --lib leaves out, and no test for wasm32 only

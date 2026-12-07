@@ -16,7 +16,7 @@ The goal of the branch is a pure Rust AI Intervention Agent that behaves as the 
 - The comments of `4dbc9a21` are comments only, and they match the sources of `notify-rust` and `mac-notification-sys` that both read. The two System rows say the same in English and in Chinese, and each claim holds against the records.
 - The two runs of round 23: Muse checked 16 claims and GLM checked a list of its own against the raw files (times, pids, hashes, row counts). All hold, except the one in problem 12 below.
 - The split between the MCP process, which sends the banner, and the Web UI process, which has no desktop channel, is the same in the original. Both read the files of the original for it (`service_manager.py`, `notification_providers.py`, `server_feedback.py` and the route of the self-test).
-- No hook, make target or CI job runs rustdoc, and none runs clippy for wasm32. Both looked for a counterexample and found none.
+- No hook, make target or CI job runs rustdoc, and none runs clippy for wasm32. Both looked for a counterexample and found none. Round 25 added both to CI and to `make ci` (`evidence/final/product-review25/README.md`).
 
 ## What they found
 

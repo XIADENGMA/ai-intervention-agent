@@ -1,0 +1,52 @@
+# original first line: #!/bin/bash
+# Round 25: run the three commands of the new lint and doc gates on a fresh target folder, so that no cached result of an earlier
+# run can hide a warning. Cargo replays the warnings of a cached crate, but a fresh folder removes any doubt.
+#
+# usage: gate-cold-r25.sh <out dir>
+#
+# The commands are the ones that the new steps of the clippy job of test.yml and the new lines of the ci recipe of the Makefile run:
+#   G1  clippy for wasm32 over the workspace without the three crates that only build on the host
+#   G2  rustdoc for the host over the workspace, warnings denied, private items included
+#   G3  rustdoc for wasm32 over the same crates as G1, warnings denied, private items included
+# Each stage writes its own log into <out dir> and the file summary.txt gets one line for the start and one for the exit code.
+set -u
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 2
+OUT=${1:?usage: gate-cold-r25.sh <out dir>}
+mkdir -p "$OUT"
+export PATH="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH"
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-gate25
+unset DYLD_FALLBACK_LIBRARY_PATH DYLD_LIBRARY_PATH
+
+{
+  echo "start $(date +%T)"
+  echo "head $(git rev-parse HEAD)"
+  echo "status lines $(git status --short | wc -l | tr -d ' ')"
+  echo "target folder $CARGO_TARGET_DIR exists before the run: $([ -e "$CARGO_TARGET_DIR" ] && echo yes || echo no)"
+  rustc --version
+  cargo --version
+} > "$OUT/summary.txt" 2>&1
+
+stage() {
+  name=$1
+  shift
+  echo "== $name $(date +%T)" >> "$OUT/summary.txt"
+  begin=$(date +%s)
+  "$@" > "$OUT/$name.txt" 2>&1
+  code=$?
+  echo "   exit $code after $(( $(date +%s) - begin )) s" >> "$OUT/summary.txt"
+}
+
+stage G1-clippy-wasm32 cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask \
+  --target wasm32-unknown-unknown --lib -- -D warnings
+stage G2-rustdoc-host env RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items
+stage G3-rustdoc-wasm32 env RUSTDOCFLAGS="-D warnings" cargo doc --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask \
+  --target wasm32-unknown-unknown --no-deps --document-private-items
+
+{
+  echo "== warning scan $(date +%T)"
+  # A line that starts with warning: or error: (with an optional code in brackets), as cargo and rustc print them. A plain word
+  # search would match crate names such as thiserror.
+  (cd "$OUT" && rg -n -e '^\s*(warning|error)(\[[A-Za-z0-9_]+\])?:' -e 'panicked at' G*.txt; echo "   matches: exit $? of rg (1 means none)")
+  echo "status lines at the end $(git status --short | wc -l | tr -d ' ')"
+  echo "end $(date +%T)"
+} >> "$OUT/summary.txt" 2>&1

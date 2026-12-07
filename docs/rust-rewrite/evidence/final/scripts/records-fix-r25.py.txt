@@ -1,0 +1,74 @@
+# original first line: #!/usr/bin/env python3
+"""Round 25: add the check of what `--lib` leaves out to the README of round 25 and to the audit.
+
+usage: records-fix-r25.py <repo root>
+
+The README said "A test that exists for wasm32 only would not be linted" as a limit. targets-r25.py shows that today nothing is left
+out: the seven crates have only library targets, no test exists for wasm32 only. Each edit replaces one exact text that must occur
+once. The script stops before it writes anything if a text is not there exactly once, and it refuses to run twice.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+README = ROOT / "docs/rust-rewrite/evidence/final/product-review25/README.md"
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+
+README_EDITS = [
+    (
+        "| Hooks on the staged files, and the whole Python suite on the tree of the commit |",
+        "| The targets of the seven crates, and the tests that only a wasm32 build compiles | only library targets (the probe builds as `cdylib`, `aiia-ui` as `cdylib` and `rlib`); no `wasm_bindgen_test`; "
+        "0 test items in the sources that only wasm32 compiles; so `--lib` leaves nothing out | `targets-and-tests.txt` |\n"
+        "| Hooks on the staged files, and the whole Python suite on the tree of the commit |",
+    ),
+    (
+        "- Clippy for wasm32 lints the libraries only. A test that exists for wasm32 only would not be linted. The tests of the page crates run on the host, and the clippy of the host lints them.",
+        "- Clippy for wasm32 lints the libraries only (`--lib`). Today that leaves nothing out: the seven crates have no bin, no example and no bench, "
+        "and no test exists for wasm32 only (`targets-and-tests.txt`). A test for wasm32 only that someone adds later would not be linted by this step. "
+        "The tests of the page crates run on the host, and the clippy of the host lints them.",
+    ),
+    (
+        "`make-n-ci.txt` and `linux-doc-read.txt`: the output of the scripts below.",
+        "`make-n-ci.txt`, `linux-doc-read.txt` and `targets-and-tests.txt`: the output of the scripts below.",
+    ),
+    (
+        "`linux-doc-read-r25.py.txt`, `collect-r25.py.txt`, `records-r25.py.txt`, `decide-r25.py.txt` and `audit-r25-edit.py.txt`.",
+        "`linux-doc-read-r25.py.txt`, `targets-r25.py.txt`, `collect-r25.py.txt`, `records-r25.py.txt`, `decide-r25.py.txt`, `audit-r25-edit.py.txt` and `records-fix-r25.py.txt`.",
+    ),
+]
+
+AUDIT_EDITS = [
+    (
+        "指向它们的 5 条文档链接都在带同样门的项目上；这是读出来的，不是跑出来的。",
+        "指向它们的 5 条文档链接都在带同样门的项目上；这是读出来的，不是跑出来的。"
+        "我还核对了 `--lib` 有没有漏掉东西：七个 crate 只有库目标（探针和 `aiia-ui` 编成 `cdylib`），没有 bin、example 或 bench，没有 `wasm_bindgen_test`，"
+        "只有 wasm32 才编译的源码里没有测试项，所以今天 `--lib` 什么也没漏；以后有人加只为 wasm32 存在的测试，这一步不会 lint 它。",
+    ),
+]
+
+
+def check(text: str, edits: list[tuple[str, str]], what: str) -> None:
+    for old, _new in edits:
+        count = text.count(old)
+        if count != 1:
+            raise SystemExit(f"{what}: a text to replace occurs {count} times, not once: {old[:60]!r}")
+
+
+def apply(text: str, edits: list[tuple[str, str]]) -> str:
+    for old, new in edits:
+        text = text.replace(old, new)
+    return text
+
+
+readme_text = README.read_text(encoding="utf-8")
+audit_text = AUDIT.read_text(encoding="utf-8")
+if "targets-and-tests.txt" in readme_text:
+    raise SystemExit("the README of round 25 has these edits already")
+check(readme_text, README_EDITS, "README of round 25")
+check(audit_text, AUDIT_EDITS, "audit")
+README.write_text(apply(readme_text, README_EDITS), encoding="utf-8")
+AUDIT.write_text(apply(audit_text, AUDIT_EDITS), encoding="utf-8")
+print("edited", README.relative_to(ROOT), "and", AUDIT.relative_to(ROOT))

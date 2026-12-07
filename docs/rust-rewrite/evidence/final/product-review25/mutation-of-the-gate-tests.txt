@@ -1,0 +1,11 @@
+baseline (no mutation): exit 0; 14 passed, 173 deselected in 0.13s
+M1 the ci recipe loses the wasm32 clippy line: killed by 2 test(s): test_the_ci_recipe_runs_the_commands_of_the_job_in_the_same_order, test_the_ci_row_lists_every_cargo_command_in_the_order_of_the_recipe  (2 failed, 12 passed, 173 deselected in 0.17s)
+M2 the host cargo doc line of the ci recipe loses RUSTDOCFLAGS: killed by 2 test(s): test_the_ci_recipe_runs_the_commands_of_the_job_in_the_same_order, test_the_ci_row_lists_every_cargo_command_in_the_order_of_the_recipe  (2 failed, 12 passed, 173 deselected in 0.16s)
+M3 the host doc step of the job loses its env: killed by 1 test(s): test_the_job_lints_and_documents_the_wasm32_crates  (1 failed, 13 passed, 173 deselected in 0.16s)
+M4 the wasm32 clippy step of the job loses --lib: killed by 2 test(s): test_the_ci_recipe_runs_the_commands_of_the_job_in_the_same_order, test_the_job_lints_and_documents_the_wasm32_crates  (2 failed, 12 passed, 173 deselected in 0.18s)
+M5 the wasm32 clippy step of the job drops one exclude: killed by 2 test(s): test_the_ci_recipe_runs_the_commands_of_the_job_in_the_same_order, test_the_job_lints_and_documents_the_wasm32_crates  (2 failed, 12 passed, 173 deselected in 0.18s)
+M6 the Chinese workflow doc loses the wasm32 clippy command: killed by 1 test(s): test_the_workflow_doc_lists_the_commands[workflow.zh-CN.md]  (1 failed, 13 passed, 173 deselected in 0.16s)
+M7 the English workflow doc loses the host rustdoc command: killed by 1 test(s): test_the_workflow_doc_lists_the_commands[workflow.md]  (1 failed, 13 passed, 173 deselected in 0.16s)
+M8 the Chinese release recovery doc forgets rustdoc: killed by 1 test(s): test_the_release_docs_name_rustdoc_among_the_checks[release-recovery.zh-CN.md-rustdoc\uff08\u672c\u673a\u76ee\u6807\u548c  (1 failed, 13 passed, 173 deselected in 0.16s)
+M9 the scripts README row forgets the wasm32 rustdoc command: killed by 1 test(s): test_the_ci_row_lists_every_cargo_command_in_the_order_of_the_recipe  (1 failed, 13 passed, 173 deselected in 0.16s)
+survivors: 0

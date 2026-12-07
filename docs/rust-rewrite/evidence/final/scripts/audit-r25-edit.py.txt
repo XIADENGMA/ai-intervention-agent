@@ -1,0 +1,67 @@
+# original first line: #!/usr/bin/env python3
+"""Edit docs/rust-rewrite/audit.md for round 25 (the gates that lint and document the wasm32 code).
+
+usage: audit-r25-edit.py <worktree>
+
+Each edit replaces one exact text and checks that the text occurs once. The script refuses to run twice (it looks for the paragraph of
+round 25). The decision rows are 272 and 273.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+AUDIT = ROOT / "docs" / "rust-rewrite" / "audit.md"
+
+PARAGRAPH = (
+    "**第 25 轮：给 wasm32 的代码和 rustdoc 加了闸门。** 第 22 和第 24 轮发现：主机构建读不到 `cfg(target_arch = \"wasm32\")` 后面的代码"
+    "（探针在主机上整个是空的，页面 crate 只为 wasm32 编译），没有任何门为它们跑 clippy，也没有任何门跑 rustdoc；探针那两条 rustdoc 警告就是这样躲过所有门的。"
+    "提交 `2c982070`（没有改 Rust 文件）在 `test.yml` 的 clippy 任务和 `Makefile` 的 `ci` 配方里加了三条命令，位置在主机的 clippy 之后、Windows 的 clippy 之前："
+    "为 wasm32 跑 clippy（工作区，排除 `ai-intervention-agent`、`aiia-contract`、`xtask`，只检查库，警告即失败）；为主机跑 `cargo doc`（警告即失败，含私有项）；为 wasm32 跑同样的 `cargo doc`。"
+    "用排除表而不用包含表：新增一个只能在主机上编译的 crate 会让门响亮地失败，新增一个页面 crate 会自动被检查。"
+    "用 `--lib`：六个 crate 把 `aiia-contract` 列为开发依赖，它不为 wasm32 编译，`--all-targets` 会失败（我最先的两次尝试都失败了，各有 6 个错误）。"
+    "`make lint` 与 pre-push 钩子不变，仍只检查主机，和 Windows 那一条的放法一致。"
+    "文档在两种语言里同步改了（`scripts/README.md`、`docs/workflow.md` 与中文版、`docs/release-recovery.md` 与中文版、`docs/release-checklist.md`、两种语言的贡献指南），"
+    "`tests/test_docs_say_what_the_code_does.py` 新增 7 个用例，让任务、配方与文档保持同步。"
+    "检查（`evidence/final/product-review25/`）：在全新的 target 目录上冷跑三条命令，退出码都是 0（32、45、6 秒，16 核），没有 warning 或 error 行；"
+    "在草稿工作树里给每道门各放一个故障：clippy 的 lint 只让 wasm32 的 clippy 失败（101），探针里的坏文档链接只让 wasm32 的 rustdoc 失败，服务器里的坏链接只让主机的 rustdoc 失败，每道门对另外两个故障都通过；"
+    "对「任务、配方、文档必须同步」的 9 处做变异，新测试全部杀掉；actionlint 1.7.12 对 8 个工作流退出码都是 0；整套 Python 6,456 passed、3 skipped、1,342 subtests，没有 warning 或 error 行。"
+    "没有证明的：这三步没有在 GitHub 的 runner 上跑过，也没有在 Linux 上跑过 rustdoc（OrbStack 是关的，我没有启动它）。"
+    "我读了源码：macOS 与 Linux 的 rustdoc 只在 `system.rs` 里 `cfg(target_os = \"macos\")` 后面的 5 个项目上不同，指向它们的 5 条文档链接都在带同样门的项目上；这是读出来的，不是跑出来的。"
+    "这一轮还没有请审阅者读 `2c982070`。"
+    "（`evidence/final/product-review25/README.md`，决定行 `decisions.tsv:272` 到 `decisions.tsv:273`。）"
+)
+
+
+def replace_once(text: str, old: str, new: str, what: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to replace occurs {count} times, not once")
+    return text.replace(old, new)
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    if "第 25 轮：给 wasm32 的代码和 rustdoc 加了闸门" in text:
+        raise SystemExit("the edits of round 25 are in audit.md already")
+
+    # 1. The row of the evidence commits: round 25 changes no Rust file and is no full run.
+    text = replace_once(
+        text,
+        "只跑了短验证（`evidence/final/round24/`），同样不计入。 |",
+        "只跑了短验证（`evidence/final/round24/`），同样不计入。"
+        "第 25 轮只改了 CI 配置、`Makefile`、文档和一个 Python 测试（提交 `2c982070`），没有改 Rust 文件，同样不计入。 |",
+        "evidence commits, round 25",
+    )
+
+    # 2. The paragraph of round 25, after the paragraph of round 24.
+    marker = "<!-- round4-blocks:begin -->"
+    text = replace_once(text, "\n\n" + marker, "\n\n" + PARAGRAPH + "\n\n" + marker, "paragraph of round 25")
+    AUDIT.write_text(text, encoding="utf-8")
+    print("edited", AUDIT)
+
+
+if __name__ == "__main__":
+    main()

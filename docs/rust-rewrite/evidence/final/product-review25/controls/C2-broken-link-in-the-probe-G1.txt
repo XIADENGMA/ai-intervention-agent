@@ -1,0 +1,2 @@
+    Checking aiia-lottie-probe v1.9.2 (/private/tmp/aiia-gate-control/tools/lottie-parity/probe)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
