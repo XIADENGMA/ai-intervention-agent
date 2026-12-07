@@ -6,7 +6,7 @@
 
 `release.yml` 的 job，以及各自等待的前置 job：
 
-1. **Tests (test.yml)**：不等任何 job。它调用整个 `Tests` workflow：fmt、clippy（本机目标和 Windows 目标）、test、contract、ui、tools。
+1. **Tests (test.yml)**：不等任何 job。它调用整个 `Tests` workflow：fmt、clippy（本机目标、wasm32 目标和 Windows 目标）、rustdoc（本机目标和 wasm32 目标）、test、contract、ui、tools。
 2. **ui**：不等任何 job。它不用缓存重新构建页面（`cargo xtask build-ui`、`size-gate`、`lottie-scan`），上传为 `release-page`。wheel 用这份页面，不用 `Tests` 那次运行里的。
 3. **Wheel (linux-x86_64, linux-aarch64, macos-arm64, macos-x86_64, windows-x86_64)**：五格，每格等 `ui`。每格构建一个 wheel（Linux 两格在 `manylinux_2_28` 容器里，所以二进制只要求 glibc 2.28），装进新的虚拟环境，再跑 `packaging/pypi/smoke_wheel.py`：`--version`、`--print-config`、页面和它的 WebAssembly 文件，Windows 以外还有一个真实的 MCP 客户端。上传 `wheel-<平台>`。
 4. **Build (wheels + VSIX)**：依赖 `Tests (test.yml)` 和全部五格。依次跑 `scripts/bump_version.py --check`、检查 `dist` 里恰好是这个包的五个 wheel 且版本等于 tag、`twine check`、`npm ci`、`cargo-audit audit`、`scripts/dependency_audit.py --gate release`，以及 `npm run vscode:check`（测试与 VSIX，在 `xvfb-run` 下）。上传 `dist` 与 `vsix`。

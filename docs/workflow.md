@@ -16,6 +16,8 @@ Development and release steps for this repo. Reusable notes live here because `T
 - Rust, one check at a time:
   - `cargo fmt --all` (`--check` to verify)
   - `cargo clippy --workspace --all-targets -- -D warnings`
+  - `cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --lib -- -D warnings` for the page crates, whose code the host build does not read
+  - `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items`, and the same command with `--exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown` added, for the page crates
   - `cargo test --workspace`
 - Contract replay (the recorded HTTP and MCP behavior; see [`contributor-guide-invariant-tests.md`](contributor-guide-invariant-tests.md)):
   - `cargo xtask contract verify` builds the binary, replays every scenario in `contract/scenarios/` and compares the answers with `contract/golden/`

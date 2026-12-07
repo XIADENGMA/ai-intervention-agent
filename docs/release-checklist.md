@@ -32,7 +32,7 @@ cargo xtask contract mcp-verify --slow
 make dependency-audit
 ```
 
-`make ci` runs the jobs of `test.yml` (fmt, clippy for the host and the Windows target, the page build and its size gate, `cargo test`, the contract replay, and the Python tools with the whole pytest suite). It needs the wasm tools and mingw-w64: `make help` names them. The second command adds the MCP scenarios that take many seconds, which CI runs on `main`. `make dependency-audit` runs the npm audit and `cargo audit` (install it with `cargo install cargo-audit --locked`).
+`make ci` runs the jobs of `test.yml` (fmt, clippy for the host, wasm32 and the Windows target, rustdoc for the host and wasm32, the page build and its size gate, `cargo test`, the contract replay, and the Python tools with the whole pytest suite). It needs the wasm tools and mingw-w64: `make help` names them. The second command adds the MCP scenarios that take many seconds, which CI runs on `main`. `make dependency-audit` runs the npm audit and `cargo audit` (install it with `cargo install cargo-audit --locked`).
 
 0 failures and 0 errors, and no warning in the output. Skips are fine only if they predate this release.
 

@@ -6,7 +6,7 @@ What to do when pushing `v*.*.*` starts `.github/workflows/release.yml` and a jo
 
 `release.yml` jobs and the job each one waits for:
 
-1. **Tests (test.yml)**: waits for nothing. It calls the whole `Tests` workflow: fmt, clippy (for the host and for the Windows target), test, contract, ui and tools.
+1. **Tests (test.yml)**: waits for nothing. It calls the whole `Tests` workflow: fmt, clippy (for the host, for wasm32 and for the Windows target), rustdoc (for the host and for wasm32), test, contract, ui and tools.
 2. **ui**: waits for nothing. It builds the page again with no cache (`cargo xtask build-ui`, `size-gate`, `lottie-scan`) and uploads it as `release-page`. The wheels take this page, not the one of the `Tests` run.
 3. **Wheel (linux-x86_64, linux-aarch64, macos-arm64, macos-x86_64, windows-x86_64)**: five legs, each waits for `ui`. A leg builds one wheel (the Linux legs in a `manylinux_2_28` container, so the binary needs glibc 2.28), installs it into a new virtual environment and runs `packaging/pypi/smoke_wheel.py`: `--version`, `--print-config`, the page and its WebAssembly file, and, except on Windows, a real MCP client. It uploads `wheel-<platform>`.
 4. **Build (wheels + VSIX)**: needs `Tests (test.yml)` and all five legs. In this order, `scripts/bump_version.py --check`, a check that `dist` holds exactly the five wheels of this package and that their version is the tag, `twine check`, `npm ci`, `cargo-audit audit`, `scripts/dependency_audit.py --gate release`, and `npm run vscode:check` (tests and VSIX, under `xvfb-run`). Uploads `dist` and `vsix`.

@@ -81,14 +81,22 @@ test:
 # CI also runs `cargo xtask contract mcp-verify --slow` on `main`; run it by hand when needed.
 # `build-ui` needs the wasm32 target, a `wasm-bindgen` CLI of the version in `Cargo.lock`
 # and `wasm-opt` on the PATH.
-# The second clippy line checks the Windows target. It compiles and lints, and runs nothing. It
+# The clippy line and the `cargo doc` line with `--target wasm32-unknown-unknown` check the page
+# crates: the host build reads none of the code behind `cfg(target_arch = "wasm32")` (the Lottie
+# probe is empty on the host). `aiia-contract`, `ai-intervention-agent` and `xtask` do not build for
+# wasm32, so those two lines exclude them, and `--lib` leaves out the tests, whose dev-dependencies
+# do not build for wasm32 either. Both `cargo doc` lines deny warnings and include private items.
+# The last clippy line checks the Windows target. It compiles and lints, and runs nothing. It
 # needs the target (`rustup target add x86_64-pc-windows-gnu`) and a mingw-w64 C compiler on the
 # PATH for the C part of `aws-lc` (Debian: `gcc-mingw-w64-x86-64`, macOS: `brew install mingw-w64`).
 ci:
 	@echo "==> fmt"
 	cargo fmt --all --check
-	@echo "==> clippy"
+	@echo "==> clippy and rustdoc"
 	cargo clippy --workspace --all-targets -- -D warnings
+	cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --lib -- -D warnings
+	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items
+	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --no-deps --document-private-items
 	cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
 	@echo "==> ui"
 	cargo xtask build-ui
