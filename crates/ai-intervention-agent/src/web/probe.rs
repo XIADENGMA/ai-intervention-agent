@@ -3,7 +3,7 @@
 //! Flask runs its hooks in a fixed order, and the order needs the route before any hook runs: the
 //! default rate limit counts a request that the access list then refuses, and it needs the
 //! rate-limit policy of the route. axum cannot list its routes, so the pipeline asks the router.
-//! It sends an `OPTIONS` request that carries a [`Probe`] with the decoded path. A route made
+//! It sends an `OPTIONS` request that carries a `Probe` with the decoded path. A route made
 //! with [`limited`](super::limiter::limited) answers with its policy and the list of its
 //! methods, and runs no handler.
 //!
@@ -11,7 +11,7 @@
 //! starts with a slash, a capture takes an empty segment, and no capture checks a converter such
 //! as `<int:index>`. A route made with [`limited_if`](super::limiter::limited_if) therefore asks
 //! its [`Accepts`] function whether Flask's URL map would take the path. When it would not, the
-//! route answers like the fallback of the router: [`NotMatched`], which the pipeline turns into
+//! route answers like the fallback of the router: `NotMatched`, which the pipeline turns into
 //! the 404 of a path without a route, or into the retry on the merged slashes.
 
 use axum::http::StatusCode;

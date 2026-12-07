@@ -3,7 +3,9 @@
 //!
 //! Before this file, nothing tested what `show` does with its four values, because the only way to
 //! see it was to send a real banner. `show_through` takes the call that sends, so these tests pass
-//! a call that sends nothing. On macOS the sender is named first, which sends nothing either.
+//! a call that sends nothing. On macOS the call also names the sender first, once for the
+//! process. That sends no banner and asks for no permission, but it does ask macOS (LaunchServices)
+//! for Terminal, which every Mac has, and the answer holds for the whole process.
 
 use std::time::Duration;
 

@@ -33,7 +33,7 @@ pub const BARK_TTL_MAX: i64 = 31_536_000;
 /// The longest `subtitle` or `group`, in characters. Each one takes one line in the alert.
 pub const BARK_LINE_MAX: usize = 100;
 pub const BARK_IMAGE_MAX: usize = 2048;
-/// Byte budget for the request body, measured by [`payload_size`]. APNs allows 4096. The `aps`
+/// Byte budget for the request body, measured by `payload_size`. APNs allows 4096. The `aps`
 /// wrapper that the server adds takes about 150 bytes. The rest is left for later fields.
 pub const BARK_PAYLOAD_BUDGET: usize = 3500;
 /// The most characters of full text that the MCP process hands to the Bark channel for

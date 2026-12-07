@@ -48,6 +48,10 @@ const PASSWORD_SECRET: &str = "pw9Zk2Lq7Xm4Tn6Rb8Vc";
 /// them. If an upgrade rewords one of them, change the constant.
 const REFUSED: &str = "tcp connect error";
 const TIMED_OUT: &str = "operation timed out";
+/// The words that a cut connection leaves in the text of a failure, in the line of the push and in
+/// the line of the withdrawal that follows it (hyper writes them). If an upgrade rewords them,
+/// change the constant.
+const CUT: &str = "connection closed before message completed";
 
 /// Every line that the code under test logs, at every level, with the text of every field.
 #[derive(Clone, Default)]
@@ -209,7 +213,8 @@ async fn a_refused_push_does_not_log_the_secrets_of_the_address() {
 
 /// The password form. This test was green before the fix, and it stays green when the fix is
 /// switched off: the provider moves the user info into an Authorization header and sends reqwest
-/// the address without it, so reqwest never names the password. The test records that second line
+/// the address without it (`basic_authorization` and `connect_url` in `notify/httpx_url.rs`), so
+/// reqwest never names the password. The test records that second line
 /// of defence. It turns red only when the provider sends the address as typed and the failure
 /// text still holds the address.
 #[tokio::test]
@@ -294,13 +299,19 @@ async fn a_failed_withdrawal_does_not_log_the_secrets_of_the_address() {
     // Both requests reached the server: the push and the withdrawal.
     assert_eq!(server.wait_for(2, Duration::from_secs(5)).len(), 2);
     let lines = lines.all();
+    // Both lines say that the connection was cut. The withdrawal line is the one that nothing
+    // else reads, so its reason is checked on its own.
     for wanted in [
         "Bark push could not be sent",
         "withdrawing a Bark push failed",
     ] {
+        let line = lines
+            .iter()
+            .find(|line| line.contains(wanted))
+            .unwrap_or_else(|| panic!("no line says {wanted:?}: {lines:?}"));
         assert!(
-            lines.iter().any(|line| line.contains(wanted)),
-            "no line says {wanted:?}: {lines:?}"
+            line.contains(CUT),
+            "the line that says {wanted:?} does not say {CUT:?}, the reason was cut away: {line}"
         );
     }
     for line in &lines {
@@ -364,5 +375,25 @@ async fn the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_
             text.contains(REFUSED),
             "{place}: the line does not say {REFUSED:?}, the reason was cut away: {text}"
         );
+        // Every failure line says why, the line of the withdrawal too: a refused push says
+        // `REFUSED`, the cut push and the cut withdrawal say `CUT`.
+        let failure_lines: Vec<&str> = text
+            .lines()
+            .filter(|line| {
+                line.contains("Bark push could not be sent")
+                    || line.contains("withdrawing a Bark push failed")
+            })
+            .collect();
+        assert_eq!(
+            failure_lines.len(),
+            3,
+            "{place}: the refused push, the cut push and the cut withdrawal each log one line: {text}"
+        );
+        for line in failure_lines {
+            assert!(
+                line.contains(REFUSED) || line.contains(CUT),
+                "{place}: a failure line does not say why, the reason was cut away: {line}"
+            );
+        }
     }
 }

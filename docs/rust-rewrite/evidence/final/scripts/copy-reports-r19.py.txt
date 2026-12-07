@@ -1,0 +1,49 @@
+# original first line: #!/usr/bin/env python3
+"""Copy the two reviewer reports of round 19 (part 4) into the records folder, byte for byte except for pipes in table cells.
+
+usage: copy-reports-r19.py <destination folder>
+
+A pipe inside a code span of a table row ends the cell in GitHub Markdown. A test of this repository
+(tests/test_markdown_renders_as_written_r908.py) refuses such a table. The copy writes the pipe as `\\|`
+inside the code spans of table rows, and says how many it changed. Nothing else changes.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+DEST = Path(sys.argv[1])
+SOURCES = {
+    "round19-glm.md": Path("/tmp/mr-job.wrxFvW/out.md"),
+    "round19-muse.md": Path("/tmp/mr-job.6UJEEH/out.md"),
+}
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+SPAN = re.compile(r"(`+)(.+?)\1")
+DEST.mkdir(parents=True, exist_ok=True)
+for name, source in SOURCES.items():
+    text = source.read_text(encoding="utf-8")
+    out_lines = []
+    changed = 0
+    in_fence = False
+    for line in text.split("\n"):
+        if FENCE.match(line):
+            in_fence = not in_fence
+        if not in_fence and line.lstrip().startswith("|"):
+
+            def fix(match: re.Match[str]) -> str:
+                global changed
+                body = match.group(2)
+                new = re.sub(r"(?<!\\)\|", r"\\|", body)
+                if new != body:
+                    changed += body.count("|") - body.count("\\|")
+                return f"{match.group(1)}{new}{match.group(1)}"
+
+            line = SPAN.sub(fix, line)
+        out_lines.append(line)
+    result = "\n".join(out_lines)
+    if not result.endswith("\n"):
+        result += "\n"
+    (DEST / name).write_text(result, encoding="utf-8")
+    print(f"{name}: {len(result)} bytes, {changed} pipes written as \\| in code spans of table rows")

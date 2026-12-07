@@ -1,0 +1,22 @@
+# original first line: #!/bin/bash
+# usage: rustdoc-before-r20.sh <outdir>
+# The state of the doc comments at 7667138e (the commit that the reviewers of round 19 read), from the review worktree.
+# Two runs of cargo doc, with warnings printed and not denied: the public docs of every crate of the workspace, and the
+# stricter run that the gate of round 20 uses (private items too, without the probe under tools/). The review of round 19
+# (GLM F5) said that the counts of the README of round 19 had no raw log. These are the logs.
+set -u
+OUT=${1:?usage: rustdoc-before-r20.sh <outdir>}
+mkdir -p "$OUT"
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$PATH"
+unset DYLD_FALLBACK_LIBRARY_PATH DYLD_LIBRARY_PATH
+export CARGO_TARGET_DIR=${AIIA_TARGET:-/private/tmp/aiia-target-lead-1100}
+export CARGO_TERM_COLOR=never NO_COLOR=1
+cd /Users/xiadengma/Downloads/arch/aiia-workers/review19 || exit 1
+git rev-parse HEAD > "$OUT/commit.txt"
+git status --porcelain > "$OUT/tree.txt"
+cargo doc --workspace --no-deps > "$OUT/rustdoc-public-before.txt" 2>&1
+echo "exit $?" >> "$OUT/rustdoc-public-before.txt"
+cargo doc --workspace --exclude aiia-lottie-probe --no-deps --document-private-items > "$OUT/rustdoc-private-before.txt" 2>&1
+echo "exit $?" >> "$OUT/rustdoc-private-before.txt"
+echo done > "$OUT/done.txt"

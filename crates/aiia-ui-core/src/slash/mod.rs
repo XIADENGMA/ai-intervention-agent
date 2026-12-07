@@ -252,7 +252,7 @@ pub fn is_subsequence(needle: &str, haystack: &str) -> bool {
     is_subsequence_units(&needle, &haystack)
 }
 
-/// See [`boundary_index_units`]. The result counts code units.
+/// See `boundary_index_units`. The result counts code units.
 pub fn boundary_index(haystack: &str, needle: &str) -> Option<usize> {
     let needle: Vec<u16> = needle.encode_utf16().collect();
     let haystack: Vec<u16> = haystack.encode_utf16().collect();

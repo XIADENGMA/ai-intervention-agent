@@ -1,0 +1,215 @@
+    Checking aws-lc-sys v0.47.0
+    Checking aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-types)
+    Checking mac-notification-sys v0.6.15
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/ai-intervention-agent)
+    Checking aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-ui-render)
+    Checking aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-ui-web)
+    Checking aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-ui-lottie)
+ Documenting aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-ui-render)
+ Documenting aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-ui-web)
+ Documenting aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-ui-lottie)
+ Documenting aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-types)
+ Documenting aiia-lottie-probe v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/tools/lottie-parity/probe)
+    Checking notify-rust v4.19.0
+warning: unresolved link to `Probe`
+ --> tools/lottie-parity/probe/src/lib.rs:4:47
+  |
+4 | //! the same size, and compares the pixels. [`Probe`] is the player on a canvas that the test page
+  |                                               ^^^^^ no item named `Probe` in scope
+  |
+  = help: to escape `[` and `]` characters, add '\' before them like `\[` or `\]`
+  = note: `#[warn(rustdoc::broken_intra_doc_links)]` on by default
+
+warning: unresolved link to `Mounted`
+ --> tools/lottie-parity/probe/src/lib.rs:5:13
+  |
+5 | //! made. [`Mounted`] is the player that the page ships, mounted on `#hourglass-lottie`, for the
+  |             ^^^^^^^ no item named `Mounted` in scope
+  |
+  = help: to escape `[` and `]` characters, add '\' before them like `\[` or `\]`
+
+    Checking aws-lc-rs v1.19.0
+    Checking aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-ui-core)
+ Documenting aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-ui-core)
+    Checking rustls-webpki v0.103.17
+    Checking rustls v0.23.46
+warning: unresolved link to `jscompat::math_round`
+  --> crates/aiia-ui-core/src/options_dock.rs:13:43
+   |
+13 | //! `Math.round`, and so does this one ([`jscompat::math_round`]).
+   |                                           ^^^^^^^^^^^^^^^^^^^^ no item named `jscompat` in scope
+   |
+   = note: `#[warn(rustdoc::broken_intra_doc_links)]` on by default
+
+warning: public documentation for `boundary_index` links to private item `boundary_index_units`
+   --> crates/aiia-ui-core/src/slash/mod.rs:255:11
+    |
+255 | /// See [`boundary_index_units`]. The result counts code units.
+    |           ^^^^^^^^^^^^^^^^^^^^ this item is private
+    |
+    = note: this link will resolve properly if you pass `--document-private-items`
+    = note: `#[warn(rustdoc::private_intra_doc_links)]` on by default
+
+warning: `aiia-lottie-probe` (lib doc) generated 2 warnings
+ Documenting aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-ui)
+    Checking tokio-rustls v0.26.6
+    Checking rustls-platform-verifier v0.7.1
+    Checking hyper-rustls v0.27.10
+    Checking reqwest v0.13.5
+warning: unresolved link to `Animations`
+ --> crates/aiia-ui/src/animations.rs:5:53
+  |
+5 | //! and gives the other slices the three calls of [`Animations`]. The start that `initializeApp`
+  |                                                     ^^^^^^^^^^ no item named `Animations` in scope
+  |
+  = help: to escape `[` and `]` characters, add '\' before them like `\[` or `\]`
+  = note: `#[warn(rustdoc::broken_intra_doc_links)]` on by default
+
+warning: unresolved link to `Animations`
+  --> crates/aiia-ui/src/animations.rs:48:31
+   |
+48 | /// Run one of the calls of [`Animations`] by name on the page that is running. The browser test
+   |                               ^^^^^^^^^^ no item named `Animations` in scope
+   |
+   = help: to escape `[` and `]` characters, add '\' before them like `\[` or `\]`
+
+warning: public documentation for `manager` links to private item `Manager::start`
+  --> crates/aiia-ui/src/settings/manager.rs:10:55
+   |
+10 | //! a request goes out in the click that caused it. [`Manager::start`] keeps that: it polls the
+   |                                                       ^^^^^^^^^^^^^^ this item is private
+   |
+   = note: this link will resolve properly if you pass `--document-private-items`
+   = note: `#[warn(rustdoc::private_intra_doc_links)]` on by default
+
+warning: `view` is both a module and a macro
+ --> crates/aiia-ui/src/tabs/mod.rs:6:75
+  |
+6 | //! `aiia_ui_core::switch_lock` (when the live updates may read again). [`view`] draws, [`switch`]
+  |                                                                           ^^^^ ambiguous link
+  |
+help: to link to the module, prefix with `mod@`
+  |
+6 | //! `aiia_ui_core::switch_lock` (when the live updates may read again). [`mod@view`] draws, [`switch`]
+  |                                                                           ++++
+help: to link to the macro, add an exclamation mark
+  |
+6 | //! `aiia_ui_core::switch_lock` (when the live updates may read again). [`view!`] draws, [`switch`]
+  |                                                                               +
+
+    Checking aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-contract)
+ Documenting aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/aiia-contract)
+ Documenting ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/crates/ai-intervention-agent)
+ Documenting xtask v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-workers/review19/xtask)
+warning: public documentation for `BARK_PAYLOAD_BUDGET` links to private item `payload_size`
+  --> crates/ai-intervention-agent/src/notify/bark_options.rs:36:53
+   |
+36 | /// Byte budget for the request body, measured by [`payload_size`]. APNs allows 4096. The `aps`
+   |                                                     ^^^^^^^^^^^^ this item is private
+   |
+   = note: this link will resolve properly if you pass `--document-private-items`
+   = note: `#[warn(rustdoc::private_intra_doc_links)]` on by default
+
+warning: public documentation for `skills` links to private item `frontmatter`
+  --> crates/ai-intervention-agent/src/skills/mod.rs:15:35
+   |
+15 | //! The parts, from the bottom: [`frontmatter`] reads the YAML subset, [`entry`] turns a file into
+   |                                   ^^^^^^^^^^^ this item is private
+   |
+   = note: this link will resolve properly if you pass `--document-private-items`
+
+warning: public documentation for `skills` links to private item `entry`
+  --> crates/ai-intervention-agent/src/skills/mod.rs:15:74
+   |
+15 | //! The parts, from the bottom: [`frontmatter`] reads the YAML subset, [`entry`] turns a file into
+   |                                                                          ^^^^^ this item is private
+   |
+   = note: this link will resolve properly if you pass `--document-private-items`
+
+warning: public documentation for `skills` links to private item `roots`
+  --> crates/ai-intervention-agent/src/skills/mod.rs:16:43
+   |
+16 | //! a picker row and chooses the token, [`roots`] turns the setting into directories, [`scan`] walks
+   |                                           ^^^^^ this item is private
+   |
+   = note: this link will resolve properly if you pass `--document-private-items`
+
+warning: public documentation for `skills` links to private item `scan`
+  --> crates/ai-intervention-agent/src/skills/mod.rs:16:89
+   |
+16 | //! a picker row and chooses the token, [`roots`] turns the setting into directories, [`scan`] walks
+   |                                                                                         ^^^^ this item is private
+   |
+   = note: this link will resolve properly if you pass `--document-private-items`
+
+warning: public documentation for `skills` links to private item `cache`
+  --> crates/ai-intervention-agent/src/skills/mod.rs:17:17
+   |
+17 | //! them, and [`cache`] keeps the answer for 30 seconds. The walk reads the clock in the same
+   |                 ^^^^^ this item is private
+   |
+   = note: this link will resolve properly if you pass `--document-private-items`
+
+warning: public documentation for `probe` links to private item `Probe`
+ --> crates/ai-intervention-agent/src/web/probe.rs:6:52
+  |
+6 | //! It sends an `OPTIONS` request that carries a [`Probe`] with the decoded path. A route made
+  |                                                    ^^^^^ this item is private
+  |
+  = note: this link will resolve properly if you pass `--document-private-items`
+
+warning: public documentation for `probe` links to private item `NotMatched`
+  --> crates/ai-intervention-agent/src/web/probe.rs:14:54
+   |
+14 | //! route answers like the fallback of the router: [`NotMatched`], which the pipeline turns into
+   |                                                      ^^^^^^^^^^ this item is private
+   |
+   = note: this link will resolve properly if you pass `--document-private-items`
+
+warning: public documentation for `per_provider` links to private item `PROVIDER_KEYS`
+   --> crates/ai-intervention-agent/src/web/system_health.rs:214:45
+    |
+214 |     /// The four channels in the order of [`PROVIDER_KEYS`]. A channel that has not sent is `None`.
+    |                                             ^^^^^^^^^^^^^ this item is private
+    |
+    = note: this link will resolve properly if you pass `--document-private-items`
+
+warning: redundant explicit link target
+ --> crates/ai-intervention-agent/src/web/limiter.rs:9:65
+  |
+9 | //! asking the router, without running a handler (see [`probe`](super::probe)): the layer that
+  |                                                        -------  ^^^^^^^^^^^^ explicit target is redundant
+  |                                                        |
+  |                                                        because label contains path that resolves to same destination
+  |
+  = note: when a link's destination is not specified,
+          the label is used to resolve intra-doc links
+  = note: `#[warn(rustdoc::redundant_explicit_links)]` on by default
+help: remove explicit link target
+  |
+9 - //! asking the router, without running a handler (see [`probe`](super::probe)): the layer that
+9 + //! asking the router, without running a handler (see [`probe`]): the layer that
+  |
+
+warning: `format` is both a module and a macro
+ --> crates/ai-intervention-agent/src/web/sse/mod.rs:9:9
+  |
+9 | //! * [`format`] writes the text of payloads and frames.
+  |         ^^^^^^ ambiguous link
+  |
+  = note: `#[warn(rustdoc::broken_intra_doc_links)]` on by default
+help: to link to the module, prefix with `mod@`
+  |
+9 | //! * [`mod@format`] writes the text of payloads and frames.
+  |         ++++
+help: to link to the macro, add an exclamation mark
+  |
+9 | //! * [`format!`] writes the text of payloads and frames.
+  |               +
+
+warning: `aiia-ui-core` (lib doc) generated 2 warnings
+warning: `aiia-ui` (lib doc) generated 4 warnings
+warning: `ai-intervention-agent` (lib doc) generated 11 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.45s
+   Generated /private/tmp/aiia-target-lead-1100/doc/ai_intervention_agent/index.html and 9 other files
+exit 0

@@ -211,7 +211,7 @@ pub struct NotificationSummary {
     pub delivery_success_rate: Option<f64>,
     pub events_finalized: i64,
     pub events_in_flight: i64,
-    /// The four channels in the order of [`PROVIDER_KEYS`]. A channel that has not sent is `None`.
+    /// The four channels in the order of `PROVIDER_KEYS`. A channel that has not sent is `None`.
     pub per_provider: Vec<(&'static str, Option<ProviderHealth>)>,
 }
 

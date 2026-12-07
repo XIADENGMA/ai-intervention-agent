@@ -3,7 +3,7 @@
 //! This is slice S3 of the page: `renderTaskTabs`, `createTaskTab`, `switchTask`, the copy of an
 //! id or a link, the in-page hint for new tasks and the toast of a Bark test. The decisions are
 //! in `aiia_ui_core::task_diff` (which tabs to make, keep or remove) and
-//! `aiia_ui_core::switch_lock` (when the live updates may read again). [`view`] draws, [`switch`]
+//! `aiia_ui_core::switch_lock` (when the live updates may read again). [`mod@view`] draws, [`switch`]
 //! runs the timers and requests of a switch, [`copy`] copies, [`hint`] shows the card,
 //! [`hooks`] answers the board of the live updates, and [`init`] binds all of it to the page.
 

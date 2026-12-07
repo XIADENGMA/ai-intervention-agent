@@ -1,0 +1,103 @@
+# original first line: #!/usr/bin/env python3
+"""Round 20: correct five sentences of earlier records after the review of round 19 (part 4).
+
+usage: records-fix-r20.py <worktree>
+
+Each correction is one exact replacement. The script checks that the old text is there exactly once in every file
+before it writes any file, and it refuses to run twice (the old text is gone after the first run).
+
+1. product-review18/README.md, the permission bullet: Muse Wonder F03 (cited the identity-probe file, which ends at
+   13:05:02, and read the lines of 13:04:57 as the change). The change is in the window file after it. The sentence now
+   cites both files and the times.
+2. product-review18/README.md, the cost of 2 seconds: Muse Wonder F10 (the identity probe has no run loop of its own;
+   the library runs the run loop of the main thread while it waits).
+3. product-review18/README.md and decisions.tsv row 246, the idle time: GLM F4 (the three samples were not kept).
+4. audit.md, the exceptions of rounds 18 and 19: GLM F3 (the sentences said that a banner popped up on the screen; the
+   record is the log of the notification daemons).
+5. product-review19/README.md, the paragraph "Not mutated": Muse Wonder F06 (too absolute), and the paragraph "Found on
+   the side": GLM F5 (no raw log was kept).
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL = ROOT / "docs/rust-rewrite/evidence/final"
+
+EDITS: dict[Path, list[tuple[str, str]]] = {
+    FINAL / "product-review18/README.md": [
+        (
+            "- **The permission.** At 13:04:57 the identity probe made macOS show the permission request for Terminal. "
+            "The log shows that the setting of Terminal changed at 13:05:02 (`Settings changed for source identifiers`), "
+            "and the held banner was put back into the history with the alert style. I did not answer the request.",
+            "- **The permission.** At 13:04:57 the identity probe made macOS show the permission request for Terminal "
+            "(`desktop-notification/identity-probe/com.apple.Terminal.txt`). That file has two lines `Settings changed for source identifiers` "
+            "(13:04:57.699 and 13:04:57.708). They come with the request, and the held banner has the style none after both of them: "
+            "macOS files it without a banner. The file ends at 13:05:02 and does not hold the change that allowed Terminal. "
+            "The window after it does (lines 3 to 6 of `desktop-notification/after-fix-run1/daemon-window-13-05-to-13-41.txt`): "
+            "`Settings changed for source identifiers` at 13:05:02.985, and 0.1 s later the held banner is added again to the history "
+            "with the visibility history, alert, lockscreen and allowsScreenWake. I did not answer the request.",
+        ),
+        (
+            "The same program with a main run loop (the identity probe) returns in 0.12 s.",
+            "The identity probe sends from the main thread, and there the library runs the run loop of that thread while it waits, "
+            "so the same call returns in 0.12 s.",
+        ),
+        (
+            "The idle time of the keyboard and mouse was 0.0 s to 0.2 s in the three samples that I took between 13:40 and 13:44, "
+            "so someone was working at the Mac. I do not know who clicked.",
+            "I took three samples of the idle time of the keyboard and mouse between 13:40 and 13:44, and each read 0.0 s to 0.2 s. "
+            "I did not keep them, so that is my word and no record (the review of round 19 found this). It would mean that someone was working at the Mac. "
+            "I do not know who clicked.",
+        ),
+    ],
+    ROOT / "docs/rust-rewrite/decisions.tsv": [
+        (
+            "the idle time of the keyboard was 0.0 to 0.2 s in three samples, so someone was at the Mac. "
+            "The setting of Terminal changed at 13:05:02, after the identity probe.",
+            "the idle time of the keyboard was 0.0 to 0.2 s in three samples that I did not keep (no record), which would mean that someone was at the Mac. "
+            "The setting of Terminal changed at 13:05:02.985 (line 3 of after-fix-run1/daemon-window-13-05-to-13-41.txt), after the identity probe.",
+        ),
+    ],
+    ROOT / "docs/rust-rewrite/audit.md": [
+        (
+            "探针在用户的 Mac 上弹出了系统的权限请求和最多三条横幅，Terminal 的通知设置现在是「允许」",
+            "探针让通知服务在用户的 Mac 上放出了系统的权限请求和最多三条横幅（依据是通知服务的日志，没有人看过屏幕），Terminal 的通知设置现在是「允许」",
+        ),
+        (
+            "探针又在用户的 Mac 上弹出了一条横幅（第三次运行，没有点击）",
+            "探针又让通知服务在用户的 Mac 上放出了一条横幅（第三次运行，没有点击；依据是通知服务的日志，没有人看过屏幕）",
+        ),
+    ],
+    FINAL / "product-review19/README.md": [
+        (
+            "A failure cannot be made on a Mac that has Terminal.",
+            "On a Mac that has Terminal the naming does not fail in this program, so a test with the real library cannot show that mutation. "
+            "Muse Wonder found that the sentence said more than that (F06 in `evidence/reviews/round19-muse.md`): the library also refuses "
+            "when it cannot install its hook, and it refuses a second name. Neither can happen here, because the program names the sender "
+            "before it sends anything. Round 20 moved the refusal into a seam that a test can reach. The mutation of `show_through` "
+            "stays unproved.",
+        ),
+        (
+            "I did not change them in this round.",
+            "I did not change them in this round. The numbers had no raw log (F5 of GLM in `evidence/reviews/round19-glm.md`). "
+            "Round 20 ran `cargo doc` on the tree of that commit and kept the logs in this folder (`rustdoc-public-at-7667138e.txt`: "
+            "2 + 2 + 4 + 11 = 19 warnings; `rustdoc-private-at-7667138e.txt`: the stricter run, which adds private items and leaves out the probe, "
+            "4 + 2 + 12 = 18 warnings). Round 20 fixed the warnings in the 3 crates of the product, which clears both runs. "
+            "The 2 in the probe under tools/ stay.",
+        ),
+    ],
+}
+
+new_texts: dict[Path, str] = {}
+for path, edits in EDITS.items():
+    text = path.read_text(encoding="utf-8")
+    for old, new in edits:
+        assert text.count(old) == 1, f"{path.name}: the old text is not there exactly once: {old[:80]!r}"
+        text = text.replace(old, new, 1)
+    new_texts[path] = text
+for path, text in new_texts.items():
+    path.write_text(text, encoding="utf-8")
+    print(f"{path.relative_to(ROOT)}: {len(EDITS[path])} replacement(s)")

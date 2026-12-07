@@ -21,19 +21,25 @@ use futures_util::future::BoxFuture;
 use super::{Delivery, NotificationProvider, ProviderError};
 use crate::notify::models::{NotificationEvent, NotificationType};
 
-/// The name that the system shows with the notification.
+/// The name that a Linux desktop shows with the notification. macOS ignores it and shows the
+/// sender that `MACOS_SENDER` names. Windows ignores it too: its toast carries the application
+/// id of PowerShell (notify-rust 4.19.0).
 const APP_NAME: &str = "AI Intervention Agent";
-/// How long the notification stays on the screen.
+/// How long the notification stays on the screen, on the systems that let a program say so
+/// (Linux and Windows). macOS ignores it, and the user's settings decide there.
 const DISPLAY_DURATION: Duration = Duration::from_secs(10);
 
 /// The application that macOS names as the sender of a banner.
 ///
-/// A program that is not an application bundle has no name of its own for the notification
-/// service. `notify-rust` then sends the banner as Finder, and `usernoted` turns it down:
-/// "Legacy client com.apple.finder connecting to modern client. You can't mix modern clients with
-/// legacy clients." (macOS 27.2.1, 2026-12-07). Nothing shows, and `show` still returns `Ok`.
-/// Terminal is accepted as a legacy sender. The first banner of a process makes macOS ask once
-/// whether Terminal may send notifications, and the user answers in System Settings.
+/// When the program names none, `notify-rust` asks macOS for the identifier of an application
+/// called `use_default`, finds none, and sends the banner as Finder (`ensure_application_set`
+/// and `get_bundle_identifier_or_default` in mac-notification-sys 0.6.15). `usernoted` turns
+/// that down: "Legacy client com.apple.finder connecting to modern client. You can't mix modern
+/// clients with legacy clients." (macOS 27.2.1, 2026-12-07). Nothing shows, and `show` still
+/// returns `Ok`. Terminal is accepted as a legacy sender. The first banner that anything sends as
+/// Terminal on a Mac makes macOS ask once, for the user and not for the process, whether Terminal
+/// may send notifications, and the user answers in System Settings. On macOS 27.2.1 that first
+/// banner did not appear on the screen: macOS filed it in the history of the notification center.
 #[cfg(target_os = "macos")]
 pub const MACOS_SENDER: &str = "com.apple.Terminal";
 
@@ -50,12 +56,31 @@ static NAMED: OnceLock<Result<(), String>> = OnceLock::new();
 #[cfg(target_os = "macos")]
 pub fn name_the_macos_sender() -> Result<(), String> {
     NAMED
-        .get_or_init(|| {
-            notify_rust::set_application(MACOS_SENDER).map_err(|error| {
-                format!("macOS did not take {MACOS_SENDER} as the sender of the banner: {error}")
-            })
-        })
+        .get_or_init(|| name_the_macos_sender_through(notify_rust::set_application))
         .clone()
+}
+
+/// Give [`MACOS_SENDER`] to `set_application` and turn a refusal into words.
+/// [`name_the_macos_sender`] passes the call of the library. A test passes a call of its own, to
+/// see the name that the library would get and the words of a refusal, which a Mac that has
+/// Terminal never gives.
+///
+/// # Errors
+///
+/// The reason in words: the sender that macOS did not take, and what the library said. The
+/// library's own text ends with a default that this program does not use, so its words come last
+/// and are marked as the library's.
+#[cfg(target_os = "macos")]
+pub fn name_the_macos_sender_through<F>(set_application: F) -> Result<(), String>
+where
+    F: FnOnce(&str) -> Result<(), notify_rust::error::MacOsError>,
+{
+    set_application(MACOS_SENDER).map_err(|error| {
+        format!(
+            "macOS did not take {MACOS_SENDER} as the sender of the banner, so no banner is sent. \
+             The library says: {error}"
+        )
+    })
 }
 
 /// Whether a call has tried to name the sender in this process, with or without success. A test

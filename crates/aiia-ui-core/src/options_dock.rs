@@ -10,7 +10,7 @@
 //! `ui_options_dock.json` runs the real file and this code on the same steps.
 //!
 //! Every height is a number of pixels as a double, as in the old file. The old file rounds with
-//! `Math.round`, and so does this one ([`jscompat::math_round`]).
+//! `Math.round`, and so does this one (`jscompat::math_round`).
 
 use std::cell::Cell;
 

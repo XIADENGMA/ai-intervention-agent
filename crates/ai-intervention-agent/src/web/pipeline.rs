@@ -8,7 +8,7 @@
 //! and ends in an error answer at the place where Flask raises the routing error.
 //!
 //! The order above needs to know the route before any hook runs, and axum cannot list its routes.
-//! So the pipeline asks the router first, with a probe (see [`probe`](super::probe)).
+//! So the pipeline asks the router first, with a probe (see [`probe`]).
 
 use std::net::{IpAddr, SocketAddr};
 use std::panic::AssertUnwindSafe;

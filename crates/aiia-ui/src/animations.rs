@@ -2,7 +2,7 @@
 //!
 //! The player holds the rules of `app.js:153-603`: when to play, pause, rebuild after a theme
 //! change and fall back to the inline SVG. This file starts it, fetches the animation file for it
-//! and gives the other slices the three calls of [`Animations`]. The start that `initializeApp`
+//! and gives the other slices the three calls of `Animations`. The start that `initializeApp`
 //! made is [`init`].
 //!
 //! Only `sprout.json` is in this tree. The unfinished work of the owner adds five more files and a
@@ -45,7 +45,7 @@ pub async fn fetch_text(http: &dyn Http, url: &str) -> Result<String, FetchError
     }
 }
 
-/// Run one of the calls of [`Animations`] by name on the page that is running. The browser test
+/// Run one of the calls of `Animations` by name on the page that is running. The browser test
 /// uses it to run each call alone. Of the three, only `sync_playback` has a caller in the page
 /// before the closed state lands: the `page_switched` hook of S2. Gives `false` when no page is
 /// running or the name is not one of `sync_playback`, `retire` and `reactivate`.
