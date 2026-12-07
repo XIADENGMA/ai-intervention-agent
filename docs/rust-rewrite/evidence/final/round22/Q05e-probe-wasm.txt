@@ -1,0 +1,14 @@
+== after-f64096c5 18:24:44
+HEAD f64096c5
+lib.rs sha256 1472932e4fa7afd5f32311490c3095186c55a7d0dd264a0785b9995ab80b3241
+    Finished `release-wasm` profile [optimized] target(s) in 0.15s
+build exit 0
+-rwxr-xr-x  1 xiadengma  wheel  991534 Dec  7 18:20 /private/tmp/aiia-target-lead-1100/wasm32-unknown-unknown/release-wasm/aiia_lottie_probe.wasm
+8162b1512b98c7f330410433c137a35ed95d84eafa3b5a196914bd97941ccb50  /private/tmp/aiia-target-lead-1100/wasm32-unknown-unknown/release-wasm/aiia_lottie_probe.wasm
+== end 18:24:45
+before: 8162b1512b98c7f330410433c137a35ed95d84eafa3b5a196914bd97941ccb50
+after:  8162b1512b98c7f330410433c137a35ed95d84eafa3b5a196914bd97941ccb50
+verdict: the raw module is byte for byte the same
+the file that the build before read: lib.rs sha256 0bbd0fa90e5381e9bd64eac5186d0b8f5653842eab3c2207083edd0aad86c135
+the file at 69786a66:               lib.rs sha256 0bbd0fa90e5381e9bd64eac5186d0b8f5653842eab3c2207083edd0aad86c135
+the file at HEAD:                  lib.rs sha256 1472932e4fa7afd5f32311490c3095186c55a7d0dd264a0785b9995ab80b3241

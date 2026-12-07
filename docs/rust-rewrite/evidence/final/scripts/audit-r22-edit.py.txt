@@ -1,0 +1,87 @@
+# original first line: #!/usr/bin/env python3
+"""Edit docs/rust-rewrite/audit.md for round 22 (the last two rustdoc warnings).
+
+usage: audit-r22-edit.py <worktree>
+
+Each edit replaces one exact text and checks that the text occurs once. The script refuses to run twice (it looks for the
+paragraph of round 22). The decision rows are 263 and 264.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+AUDIT = ROOT / "docs" / "rust-rewrite" / "audit.md"
+
+PARAGRAPH = (
+    "**第 22 轮：清掉了最后两条 rustdoc 警告。** 用户要求代码与测试结果里没有 warning 和 error。第 21 轮之后，`cargo doc --workspace` 还会打印 2 条警告，"
+    "都来自 `tools/lottie-parity/probe/src/lib.rs`：它的模块文档链接到 `Probe` 和 `Mounted`，而这个 crate 在宿主机上是空的"
+    "（`#![cfg(target_arch = \"wasm32\")]`），rustdoc 找不到这两个名字。第 20、21 轮我把它们留着，理由是「`tools/` 不改」。"
+    "这条规矩的用处是让浏览器脚本的 51 份日志保持有效，探针不在其中：`tools/lottie-parity/` 之外没有任何文件提到它，只有对照工具为它唯一有代码的那个目标构建它。"
+    "用户的要求比我自己定的规矩重，所以改了。提交 `f64096c5` 把那两个链接改成代码样式，两行文档，没有行移动"
+    "（`Q00e`：去掉注释行之后，前后都是 97 行，相同）。证明编译结果没变：对照工具 `tools/lottie-parity/run.mjs` 构建的原始模块，改前改后 sha256 相同"
+    "（`8162b1512b98`…，991,534 字节）。`cargo doc --workspace --no-deps --document-private-items` 加 `-D warnings`，不再排除探针，通过。"
+    "宿主机上的 gate（钩子、`make lint`、CI）从不读 `cfg(target_arch = \"wasm32\")` 后面的代码（`aiia-ui-lottie` 的 `web` 模块、`aiia-ui` 的几处、整个探针），"
+    "也没有任何一处运行 rustdoc，所以我对 wasm32 目标单独跑了 clippy（`-D warnings`）和 rustdoc：改前就是干净的，探针是唯一的警告。"
+    "我没有给 CI 加这两条命令，那要另外审阅。验证是短的：14 个阶段都是退出码 0，用了 15 秒（`evidence/final/round22/`）；没有重跑 29 个阶段，"
+    "因为没有产品源码、锁文件、xtask、打包、契约或工具链文件改动，测试、契约、MCP、端到端、wheel 与浏览器脚本都不构建这个探针。"
+    "Python 整套与钩子在记录提交的树上跑。其中 `Q04b` 到 `Q04d` 与 `Q05e` 在已提交的树上是回放（cargo 认出提交前那几次运行的产物仍然新鲜），"
+    "真正编译的日志是提交前的那几次，README 里分开写了。没有请审阅者读这个提交。现在 `git diff --name-only 5402a2f0 HEAD -- tools` 打印一个文件"
+    "（探针的 `lib.rs`），不再是空的；第 20、21 轮的 README 与第 20 轮那一段里「探针的 2 条警告留着」各加了一句指向本轮"
+    "（`evidence/final/product-review22/README.md`，决定行 `decisions.tsv:263` 与 `decisions.tsv:264`）。"
+)
+
+TAIL = (
+    "- 第 22 轮：我在没有设 `CARGO_TARGET_DIR` 的 shell 里跑了第一次 `cargo doc`，它把产物写进工作树里已被 git 忽略的 target 目录"
+    "（那个目录 12 月 2 日就在，没有进任何提交）；之后的构建都放在 /private/tmp 下的目标目录。"
+    "`records-r22.py.txt` 的第一次运行把一个来源路径写错了（探针的宿主 rustdoc 日志在另一个目录里），复制到一半就停了；"
+    "我把已经写出的两个目录移到废纸篓，改了路径后重跑，留下的是第二版。"
+    "第 20、21 轮我把用户要的「没有 warning」让给了自己定的「`tools/` 不改」，这一轮纠正。"
+    "这一轮没有升级版本号，没有 `git push`，没有碰 `main` 的目录。"
+)
+
+
+def replace_once(text: str, old: str, new: str, what: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to replace occurs {count} times, not once")
+    return text.replace(old, new)
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    if "第 22 轮：清掉了最后两条 rustdoc 警告" in text:
+        raise SystemExit("the edits of round 22 are in audit.md already")
+
+    # 1. The row of the evidence commits: the short verification is not one of the seven full runs.
+    text = replace_once(
+        text,
+        "`evidence/final/round20/` 与 `evidence/final/round21/`。 |",
+        "`evidence/final/round20/` 与 `evidence/final/round21/`。第 22 轮（`f64096c5`）只改了探针的两行文档，只跑了短验证（`evidence/final/round22/`），不计入这七遍。 |",
+        "evidence commits, round 22",
+    )
+
+    # 2. The paragraph of round 22, after the paragraph of round 21.
+    marker = "<!-- round4-blocks:begin -->"
+    text = replace_once(text, "\n\n" + marker, "\n\n" + PARAGRAPH + "\n\n" + marker, "paragraph of round 22")
+
+    # 3. The sentence of round 20 that says the two warnings stay.
+    text = replace_once(
+        text,
+        "（探针的 2 条警告留着，因为 `tools/` 不改）。",
+        "（探针的 2 条警告留着，因为 `tools/` 不改；第 22 轮清掉了它们，见第 22 轮那一段）。",
+        "round 20, the two warnings",
+    )
+
+    # 4. The list at the end.
+    if not text.endswith("\n"):
+        text += "\n"
+    text += TAIL + "\n"
+    AUDIT.write_text(text, encoding="utf-8")
+    print("edited", AUDIT)
+
+
+if __name__ == "__main__":
+    main()

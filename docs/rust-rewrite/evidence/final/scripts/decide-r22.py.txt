@@ -1,0 +1,57 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 22 (the last two rustdoc warnings, and the short verification).
+
+usage: decide-r22.py <worktree>
+
+The script appends two rows through tools/decide.sh and refuses to run twice (it looks for the first row).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+
+FIRST = "Close the last two rustdoc warnings: two doc lines of the Lottie parity probe (commit f64096c5)"
+assert FIRST not in LOG.read_text(encoding="utf-8"), "the rows of round 22 are in the log already"
+
+ROWS = [
+    (
+        "fix",
+        FIRST,
+        "The owner asked that code and test results show no warning and no error. cargo doc --workspace still printed 2 warnings, both for the probe under tools/, "
+        "and rounds 20 and 21 left them because nothing under tools/ changes. "
+        "Options: (a) leave them and say so, as in rounds 20 and 21; (b) change the two doc lines and show that the compiled module does not change; "
+        "(c) keep the probe out of the doc build with a setting. I took (b). The rule that tools/ does not change keeps the 51 logs of the browser scripts valid, "
+        "and no browser script names the probe. Option (c) would hide the warning from one command and keep it in the source.",
+        "evidence/final/product-review22/README.md; evidence/final/product-review22/rustdoc-probe-host-at-69786a66.txt; "
+        "evidence/final/product-review22/probe-wasm-before-at-69786a66.txt; evidence/final/product-review22/probe-wasm-after-before-commit.txt; "
+        "evidence/final/round22/Q05e-probe-wasm.txt; evidence/final/scripts/probe-wasm-hash.sh.txt",
+        "Two doc lines changed and no line moved. Stage Q00e finds the same 97 lines that are not comment lines before and after. "
+        "The raw module that tools/lottie-parity/run.mjs builds has the same sha256 before and after (8162b1512b98 for the first 12 characters, 991,534 bytes). "
+        "rustdoc with warnings denied and private items included is clean for all 10 members, with no --exclude. "
+        "The wasm32 code, which no host gate reads, was already clean: clippy and rustdoc for aiia-ui, aiia-ui-web, aiia-ui-lottie and aiia-lottie-probe print no warning. "
+        "git diff --name-only 5402a2f0 HEAD -- tools now prints one file, the probe. No CI job, hook or make target runs clippy or rustdoc for wasm32, and I did not add one. "
+        "Nobody but me has read the change.",
+    ),
+    (
+        "final verification",
+        "Short Mac verification of round 22 on f64096c5",
+        "The commit changes two doc lines of a crate under tools/ that is empty on the host. The rule is one full verification after every change of product source, and this is not product source. "
+        "Stages Q00b and Q00c show that nothing but 64 files of docs and this file changed since the full verification of round 21 (4dbc9a21).",
+        "evidence/final/round22/ (14 stage logs, Q05e-build.txt and summary.txt); evidence/final/scripts/final-rerun22.sh.txt",
+        "14 of 14 stages ended with exit code 0 in 15 s. Format, clippy for the host with warnings denied, rustdoc for the host and for wasm32 with warnings denied, "
+        "clippy for wasm32 with warnings denied, the raw module of the probe (same sha256), the check that only comment lines differ, the check that main is untouched and the scan for warnings and errors. "
+        "The logs of stages Q04b to Q04d and Q05e are replays: cargo found the artifacts of the runs before the commit fresh. The runs that compiled are in the folder of the README. "
+        "Not run: the tests of the workspace, the contract, MCP and end-to-end checks, the wheel, the browser scripts and the page build, because none of them builds the probe for wasm32. "
+        "The Python suite and the hooks run on the staged tree of the records commit. Not run: Linux and Windows.",
+    ),
+]
+
+for row in ROWS:
+    subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True, cwd=ROOT)
+lines = LOG.read_text(encoding="utf-8").splitlines()
+print(f"appended {len(ROWS)} rows; the log has {len(lines)} lines; the rows are lines {len(lines) - len(ROWS) + 1} to {len(lines)}")

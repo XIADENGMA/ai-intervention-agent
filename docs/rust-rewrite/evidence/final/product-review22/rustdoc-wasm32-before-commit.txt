@@ -1,0 +1,7 @@
+ Documenting aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+ Documenting aiia-lottie-probe v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/lottie-parity/probe)
+ Documenting aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+ Documenting aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.33s
+   Generated /private/tmp/aiia-target-lead-1100/wasm32-unknown-unknown/doc/aiia_lottie_probe/index.html and 3 other files
+rustdoc wasm32 exit: 0

@@ -1,0 +1,12 @@
+f64096c54e7115ff5b9ffd12be69abe54c7f9948
+2026-12-07T18:22:31+08:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Darwin Sigma 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031 arm64
+16
+18:24  up 10 days, 48 mins, 2 users, load averages: 5.36 6.95 7.46
+--- the commits after the last full verification (4dbc9a21, round 21):
+f64096c5 fix(tools): the two rustdoc warnings of the Lottie parity probe
+69786a66 docs(rust-rewrite): record round 21, the re-read of the answer to round 19 and the answer to it
+--- files that differ from 4dbc9a21 and are not under docs/:
+tools/lottie-parity/probe/src/lib.rs

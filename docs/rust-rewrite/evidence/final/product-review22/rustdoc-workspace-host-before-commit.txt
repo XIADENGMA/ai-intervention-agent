@@ -1,0 +1,5 @@
+ Documenting aiia-lottie-probe v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/lottie-parity/probe)
+ Documenting ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.85s
+   Generated /private/tmp/aiia-target-lead-1100/doc/ai_intervention_agent/index.html and 9 other files
+rustdoc workspace host exit: 0

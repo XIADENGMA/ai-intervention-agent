@@ -1,0 +1,13 @@
+# original first line: #!/bin/bash
+# Lint the wasm32-only code that the host gates never see. Read only: nothing in the tree changes.
+export PATH="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH"
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100
+export CARGO_TERM_COLOR=never
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 9
+OUT=/private/tmp/review-out/r22
+echo "start $(date '+%T')" > $OUT/wasm-lint-summary.txt
+cargo clippy --target wasm32-unknown-unknown -p aiia-ui -p aiia-ui-web -p aiia-ui-lottie -p aiia-lottie-probe --lib -- -D warnings > $OUT/wasm-clippy.txt 2>&1
+echo "clippy exit $? $(date '+%T')" >> $OUT/wasm-lint-summary.txt
+RUSTDOCFLAGS="" cargo doc --target wasm32-unknown-unknown -p aiia-ui -p aiia-ui-web -p aiia-ui-lottie -p aiia-lottie-probe --no-deps --document-private-items > $OUT/wasm-doc.txt 2>&1
+echo "doc exit $? $(date '+%T')" >> $OUT/wasm-lint-summary.txt
+echo "end $(date '+%T')" >> $OUT/wasm-lint-summary.txt

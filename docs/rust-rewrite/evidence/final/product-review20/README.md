@@ -108,7 +108,7 @@ The full verification ran on `d08ab105` (`round20/`, 27 stages, the script is `f
 - **The call that `name_the_macos_sender` hands to the seam.** No test sees which call that is. A closure that names Finder to the library, in place of the call of the library, keeps all 13 tests green (mutation L of round 21, `evidence/final/product-review21/mutation-proof-r21.txt`). GLM found it in round 21, and the doc comment of `name_the_macos_sender` says so now.
 - **Linux and Windows.** The container was off, and this Mac has no compiler for the C code of the TLS crate on the Windows target. The changes of this round that those systems compile are comments. The new code and its tests are macOS only. That is a reading, not a run.
 - **The same limits as rounds 18 and 19:** other macOS versions, the Cursor IDE and Claude Desktop, GitHub Actions, macOS on Intel, a real Bark server.
-- **The probe under `tools/`.** `cargo doc` still prints 2 warnings for it (`rustdoc-public-after.txt`), because nothing under `tools/` changes. No CI job runs `cargo doc`; stage Q04b of the verification does.
+- **The probe under `tools/`.** `cargo doc` still prints 2 warnings for it (`rustdoc-public-after.txt`), because nothing under `tools/` changes. No CI job runs `cargo doc`; stage Q04b of the verification does. Round 22 closed this (commit `f64096c5`, `evidence/final/product-review22/README.md`).
 - **A reading of this round.** When this README was written, another vendor had not read commit `d08ab105` or these records. GLM and Muse read them in round 21 (`evidence/final/product-review21/README.md`), and both would sign off.
 
 ## Corrections of earlier records
