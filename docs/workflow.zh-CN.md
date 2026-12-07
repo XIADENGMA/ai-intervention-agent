@@ -16,6 +16,8 @@
 - Rust，逐项检查：
   - `cargo fmt --all`（`--check` 只查）
   - `cargo clippy --workspace --all-targets -- -D warnings`
+  - `cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --lib -- -D warnings`：检查页面 crate，主机构建读不到它们的代码
+  - `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items`；页面 crate 再加上 `--exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown`，同样跑一遍
   - `cargo test --workspace`
 - 契约回放（录制下来的 HTTP 与 MCP 行为；见 [`contributor-guide-invariant-tests.zh-CN.md`](contributor-guide-invariant-tests.zh-CN.md)）：
   - `cargo xtask contract verify` 会构建二进制，回放 `contract/scenarios/` 里的每个场景，并把应答与 `contract/golden/` 对比

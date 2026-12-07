@@ -214,7 +214,9 @@ def test_no_rule_transitions_the_ring_offset() -> None:
    `uv run pytest -q`。
 6. 故意破坏规则一次，确认报错能指导修改；信息含糊就先改文案再合并。
 7. 改了 Rust 代码，还要跑 `cargo fmt --all --check` 与
-   `cargo clippy --workspace --all-targets -- -D warnings`。CI 两个都跑。
+   `cargo clippy --workspace --all-targets -- -D warnings`。CI 两个都跑。CI 还会为 wasm32 检查
+   页面 crate，并以“警告即失败”构建本机目标和 wasm32 目标的文档。`make ci` 也跑这三条命令，命令
+   列在 [`workflow.zh-CN.md`](workflow.zh-CN.md)。
 8. 与所保护的功能一同合并；若对用户可见，在 `CHANGELOG.md` 中简述。
 
 ## 6. 不变量测试地图

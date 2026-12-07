@@ -238,7 +238,9 @@ After you add or change a locale key, regenerate the pseudo locale:
 6. Break the rule on purpose once and confirm the message tells a contributor what to edit. Rewrite
    weak messages before you merge.
 7. For Rust code, run `cargo fmt --all --check` and
-   `cargo clippy --workspace --all-targets -- -D warnings`. CI runs both.
+   `cargo clippy --workspace --all-targets -- -D warnings`. CI runs both. CI also lints the page
+   crates for wasm32 and builds the docs of the host and of wasm32 with warnings denied. `make ci`
+   runs those three commands too, and [`workflow.md`](workflow.md) lists them.
 8. Land the guard with the feature it protects and note the behavior in `CHANGELOG.md` if
    user-visible.
 

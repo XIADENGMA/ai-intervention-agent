@@ -1041,8 +1041,18 @@ class TestTheMakefileEquivalents:
     def test_the_ci_row_lists_every_cargo_command_in_the_order_of_the_recipe(
         self,
     ) -> None:
-        cargo = [line for line in self._recipe("ci") if line.startswith("cargo ")]
+        cargo = [
+            line
+            for line in self._recipe("ci")
+            if re.match(r'(?:RUSTDOCFLAGS="-D warnings" )?cargo ', line)
+        ]
         assert any("--target x86_64-pc-windows-gnu" in line for line in cargo)
+        assert any(
+            line.startswith("cargo clippy")
+            and "--target wasm32-unknown-unknown" in line
+            for line in cargo
+        )
+        assert sum("cargo doc " in line for line in cargo) == 2
         readme = _read(REPO_ROOT / "scripts" / "README.md")
         row = next(
             line for line in readme.splitlines() if line.startswith("| `make ci` |")
@@ -1057,6 +1067,80 @@ class TestTheMakefileEquivalents:
     ) -> None:
         readme = _read(REPO_ROOT / "scripts" / "README.md")
         assert "`x86_64-pc-windows-gnu` target and a mingw-w64 C compiler" in readme
+
+
+class TestTheClippyJobChecksTheWasm32CodeAndTheDocs:
+    """The host build reads none of the code behind ``cfg(target_arch = "wasm32")``.
+
+    The Lottie probe is empty on the host, and the page crates only build for wasm32. So the clippy job
+    of test.yml and the ``ci`` recipe of the Makefile lint those crates with a wasm32 target, and run
+    rustdoc with warnings denied, for the host and for wasm32. The tests below keep the job, the recipe
+    and the docs in step.
+    """
+
+    EXCLUDES = "--exclude ai-intervention-agent --exclude aiia-contract --exclude xtask"
+    DOC_FLAGS = 'RUSTDOCFLAGS="-D warnings" '
+    WASM32_CLIPPY = (
+        f"cargo clippy --workspace {EXCLUDES} --target wasm32-unknown-unknown "
+        "--lib -- -D warnings"
+    )
+    HOST_DOC = "cargo doc --workspace --no-deps --document-private-items"
+    WASM32_DOC = (
+        f"cargo doc --workspace {EXCLUDES} --target wasm32-unknown-unknown "
+        "--no-deps --document-private-items"
+    )
+
+    @staticmethod
+    def _steps() -> list[dict]:
+        text = _read(WORKFLOWS / "test.yml")
+        return yaml.safe_load(text)["jobs"]["clippy"]["steps"]
+
+    def test_the_job_lints_and_documents_the_wasm32_crates(self) -> None:
+        by_command = {step["run"]: step for step in self._steps() if "run" in step}
+        assert self.WASM32_CLIPPY in by_command
+        for command in (self.HOST_DOC, self.WASM32_DOC):
+            assert command in by_command, command
+            env = by_command[command].get("env", {})
+            assert env.get("RUSTDOCFLAGS") == "-D warnings", command
+
+    def test_the_ci_recipe_runs_the_commands_of_the_job_in_the_same_order(
+        self,
+    ) -> None:
+        recipe = TestTheMakefileEquivalents._recipe("ci")
+        in_recipe = [
+            line
+            for line in recipe
+            if re.match(rf"(?:{re.escape(self.DOC_FLAGS)})?cargo (clippy|doc) ", line)
+        ]
+        for line in in_recipe:
+            if "cargo doc " in line:
+                assert line.startswith(self.DOC_FLAGS), line
+        in_job = [
+            step["run"]
+            for step in self._steps()
+            if step.get("run", "").startswith(("cargo clippy", "cargo doc"))
+        ]
+        assert [line.removeprefix(self.DOC_FLAGS) for line in in_recipe] == in_job
+
+    @pytest.mark.parametrize("name", ["workflow.md", "workflow.zh-CN.md"])
+    def test_the_workflow_doc_lists_the_commands(self, name: str) -> None:
+        doc = _read(DOCS / name)
+        assert f"`{self.WASM32_CLIPPY}`" in doc
+        assert f"`{self.DOC_FLAGS}{self.HOST_DOC}`" in doc
+        assert f"`{self.EXCLUDES} --target wasm32-unknown-unknown`" in doc
+
+    @pytest.mark.parametrize(
+        ("name", "phrase"),
+        [
+            ("release-recovery.md", "rustdoc (for the host and for wasm32)"),
+            ("release-recovery.zh-CN.md", "rustdoc（本机目标和 wasm32 目标）"),
+            ("release-checklist.md", "rustdoc for the host and wasm32"),
+        ],
+    )
+    def test_the_release_docs_name_rustdoc_among_the_checks(
+        self, name: str, phrase: str
+    ) -> None:
+        assert phrase in _read(DOCS / name)
 
 
 class TestWhenTheChangelogFreshnessCheckFails:

@@ -67,8 +67,9 @@ jobs:
   clippy:
     name: cargo clippy
     runs-on: ubuntu-latest
-    # 本机冷编译 5 分 1 秒（2026-12-03，4 个并行编译任务）。
-    # 30 分钟给 6 倍余量；缓存命中后只剩增量检查。
+    # 本机冷编译 5 分 1 秒（2026-12-03，4 个并行编译任务）。wasm32 的 clippy 和两次 rustdoc
+    # 在空目录上共 83 秒（2026-12-07，本机 16 个核，不是 runner 的核数）。
+    # 30 分钟远大于这两个数之和；缓存命中后只剩增量检查。
     timeout-minutes: 30
 
     steps:
@@ -90,6 +91,26 @@ jobs:
 
       - name: 静态检查（cargo clippy，警告即失败）
         run: cargo clippy --workspace --all-targets -- -D warnings
+
+      # 页面 crate（aiia-ui、aiia-ui-web、Lottie 探针）只为 wasm32 编译：上一步在主机上看不到
+      # 它们的代码，探针在主机上整个是空的。这一步为 wasm32 目标检查它们。
+      # aiia-contract 用 reqwest::blocking，ai-intervention-agent 用 tokio 的网络，xtask 只在
+      # 主机上跑，三者不为 wasm32 编译，所以排除。新增一个只在主机上编译的 crate 会让这一步失败，
+      # 那时再加一个 --exclude。只检查库（--lib）：测试的开发依赖（aiia-contract）不为 wasm32 编译。
+      - name: 静态检查 wasm32 目标（cargo clippy --target wasm32-unknown-unknown）
+        run: cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --lib -- -D warnings
+
+      # 文档里的坏链接和坏标记只有 rustdoc 看得见。--document-private-items 让私有项也被检查。
+      # 主机和 wasm32 各跑一次：探针和页面 crate 的文档只在 wasm32 下有内容。
+      - name: 文档检查（cargo doc，警告即失败）
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+        run: cargo doc --workspace --no-deps --document-private-items
+
+      - name: 文档检查 wasm32 目标（cargo doc --target wasm32-unknown-unknown）
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+        run: cargo doc --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --no-deps --document-private-items
 
       # Windows 一次也没跑过（见 test 任务），但编译和静态检查可以在 Linux 上做：
       # 目标 x86_64-pc-windows-gnu，C 依赖（aws-lc）由 mingw-w64 编译。这一步只检查，
