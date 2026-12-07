@@ -1,0 +1,6 @@
+baseline (no mutation): exit 0; 16 passed, 173 deselected in 0.15s
+M10 the English workflow doc says 'a command' where it says 'the same command' for the wasm32 rustdoc: killed by 1 test(s): test_the_workflow_doc_lists_the_commands[workflow.md-`{host}`,  (1 failed, 15 passed, 173 deselected in 0.18s)
+M11 the Chinese workflow doc drops 'run it the same way' after the wasm32 rustdoc arguments: killed by 1 test(s): test_the_workflow_doc_lists_the_commands[workflow.zh-CN.md-`{host}`\uff1b\u9875\u9762  (1 failed, 15 passed, 173 deselected in 0.18s)
+M12 the English contributor guide stops saying that CI builds the docs of the host and of wasm32 with warnings denied: killed by 1 test(s): test_the_contributor_guides_say_that_ci_lints_and_documents_the_wasm32_code[contributor-guide-invariant-tests.md-phrases0]  (1 failed, 15 passed, 173 deselected in 0.19s)
+M13 the Chinese contributor guide stops saying that CI builds the docs with warnings denied: killed by 1 test(s): test_the_contributor_guides_say_that_ci_lints_and_documents_the_wasm32_code[contributor-guide-invariant-tests.zh-CN.md-phrases1]  (1 failed, 15 passed, 173 deselected in 0.22s)
+survivors: 0

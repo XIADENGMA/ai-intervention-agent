@@ -1,0 +1,118 @@
+# original first line: #!/usr/bin/env python3
+"""Edit docs/rust-rewrite/audit.md for round 26 (the review of round 25).
+
+usage: audit-r26-edit.py <worktree>
+
+Each edit replaces one exact text and checks that the text occurs once. If one does not, the script stops before it writes anything.
+The script refuses to run twice (it looks for the paragraph of round 26). The decision rows are 274 to 277.
+
+1. The row of the evidence commits: round 26 changes no Rust file and is no full run.
+2. The paragraph of round 22: a pointer to round 25 after "I did not add these commands to CI".
+3. The paragraph of round 25: three sentences that said more than the evidence shows, and the sentence that no reviewer had read the commit.
+4. The paragraph of round 26, after the paragraph of round 25.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+AUDIT = ROOT / "docs" / "rust-rewrite" / "audit.md"
+
+PARAGRAPH = (
+    "**第 26 轮：两位审阅者读了第 25 轮的闸门与记录。** GLM 5.3（Z.ai）与 Muse Wonder 1.0（Meta）在各自只读、隔离、不带子代理的工作树里读了提交 `ba758853`："
+    "三条新命令（`2c982070`）、第 24 轮的一行文档注释（`993fd7aa`）、第 24 与 25 轮的记录；两位都没有运行任何东西。"
+    "两个任务退出码都是 0（GLM 2,208 秒，Muse 864 秒）。两位都说可以签收。"
+    "共 10 条发现（GLM 5 条，Muse 5 条），全是 P3，合并是 8 个问题，全部属实，没有闸门或产品的缺陷："
+    "第 25 轮的 README 与本文件说七个 crate「只有库目标」，而其中五个有在主机上跑的测试目标；"
+    "第 25 轮的 README 说 macOS 与 Linux 的 rustdoc「只」在 5 个项目上不同、「只有一条」文档链接指向外部 crate（本文件与决定行 273 也说了前一半），比那份脚本读到的多"
+    "（它只匹配单行的两种门和一种链接写法；GLM 认为这一段成立，也指出了同样的盲区）；"
+    "工作流文档的测试对 wasm32 的 rustdoc 命令只检查了一个 clippy 命令里也有的片段，贡献指南里的句子没有测试（两位）；"
+    "决定行 272 说提交改了 11 个文件，列出的却只有 10 个，「两种语言的 6 份文档」漏了 `docs/release-checklist.md`（两位）；"
+    "本文件第 25 轮那一段把只有一个版本的文件也算进「两种语言」（Muse）；"
+    "本文件第 22 轮那一段仍写着「我没有给 CI 加这两条命令」而没有指向第 25 轮（GLM）；"
+    "`docs/rust-rewrite/cutover/ci.md` 里的 `clippy` 任务还是任务建成之前的计划（GLM，低）；"
+    "第 25 轮的钩子与整套 pytest 数字只有提交信息一个来源（GLM，低）。"
+    "提交 `851acb31` 只改了 `tests/test_docs_say_what_the_code_does.py`：工作流文档的测试现在在两种语言里检查描述两条命令的整句，新测试检查两份贡献指南里的句子；"
+    "新增 4 次变异全部被杀，第 25 轮的 9 次在新测试上重跑也全部被杀（13 对 13，幸存 0）。"
+    "其余都是记录的更正（`evidence/final/scripts/records-r26.py.txt`、`evidence/final/scripts/audit-r26-edit.py.txt`），"
+    "决定行 274 到 277，行 277 更正了行 272 的文件数与行 273 的「只」。"
+    "整套 Python 6,459 passed、3 skipped、1,342 subtests，钩子通过，没有 warning 或 error 行。"
+    "我另外做了几件审阅者只能读的事（`evidence/final/product-review26/`）：第二次读 Linux 的问题，读了文档化源码里全部 296 条 `cfg` 属性，"
+    "7 条在 macOS 与 Linux 上取值不同，全在 `system.rs`（6 个项目加函数体里的 1 条语句），5 条文档链接仍然都在带同样门的项目上；"
+    "在没有 `--document-private-items` 的写法下跑了两条 rustdoc（主机 46 秒，wasm32 34 秒，退出码 0，没有 warning 或 error 行）；"
+    "核对了本机工具链的组件（有 `rustdoc`，没有 `rust-docs`，与 `rust-toolchain.toml` 要求的 `minimal` 档加两个组件一致）；"
+    "把三个提交的钩子与整套 pytest 日志放进了仓库。"
+    "没有证明的：三条新命令仍然没有在 GitHub 的 runner 上跑过；Linux 上的 rustdoc 仍然只是读出来的"
+    "（OrbStack 是关的，本机没有 Linux 目标的标准库和 C 编译器，而依赖树里的 `aws-lc-sys` 要用 C 编译器，我没有试着构建）；"
+    "没有请审阅者读 `851acb31` 与本轮的记录。"
+    "（`evidence/final/product-review26/README.md`，决定行 `decisions.tsv:274` 到 `decisions.tsv:277`。）"
+)
+
+EDITS = [
+    # 1. The row of the evidence commits.
+    (
+        "第 25 轮只改了 CI 配置、`Makefile`、文档和一个 Python 测试（提交 `2c982070`），没有改 Rust 文件，同样不计入。 |",
+        "第 25 轮只改了 CI 配置、`Makefile`、文档和一个 Python 测试（提交 `2c982070`），没有改 Rust 文件，同样不计入。"
+        "第 26 轮只改了一个 Python 测试（提交 `851acb31`）和记录，也没有改 Rust 文件，同样不计入。 |",
+        "evidence commits, round 26",
+    ),
+    # 2. The paragraph of round 22.
+    (
+        "我没有给 CI 加这两条命令，那要另外审阅。",
+        "我没有给 CI 加这两条命令，那要另外审阅（第 25 轮加了，见第 25 轮那一段）。",
+        "paragraph of round 22",
+    ),
+    # 3. The paragraph of round 25.
+    (
+        "文档在两种语言里同步改了（`scripts/README.md`、`docs/workflow.md` 与中文版、`docs/release-recovery.md` 与中文版、`docs/release-checklist.md`、两种语言的贡献指南），",
+        "文档改了：`docs/workflow.md`、`docs/release-recovery.md` 和贡献指南各有英文与中文两版，两版一起改；`docs/release-checklist.md` 与 `scripts/README.md` 只有一个版本，",
+        "paragraph of round 25, the docs",
+    ),
+    (
+        "我读了源码：macOS 与 Linux 的 rustdoc 只在 `system.rs` 里 `cfg(target_os = \"macos\")` 后面的 5 个项目上不同，指向它们的 5 条文档链接都在带同样门的项目上；这是读出来的，不是跑出来的。",
+        "我读了源码。第一次读（`evidence/final/scripts/linux-doc-read-r25.py.txt`）只看单行的 `target_os` 与 `windows` 门，写成了「只在 5 个项目上不同」，这比它读到的多。"
+        "第 26 轮的第二次读（`evidence/final/scripts/linux-doc-read-r26.py.txt`）读了文档化源码里全部 296 条 `cfg` 属性，按 macOS 与 Linux 各自的取值求值："
+        "7 条取值不同，全在 `system.rs`（6 个项目和函数体里的 1 条语句）；指向它们的 5 条文档链接仍然都在带同样门的项目上；这是读出来的，不是跑出来的。",
+        "paragraph of round 25, the Linux reading",
+    ),
+    (
+        "七个 crate 只有库目标（探针和 `aiia-ui` 编成 `cdylib`），没有 bin、example 或 bench，没有 `wasm_bindgen_test`，只有 wasm32 才编译的源码里没有测试项，所以今天 `--lib` 什么也没漏；"
+        "以后有人加只为 wasm32 存在的测试，这一步不会 lint 它。",
+        "七个 crate 没有 bin、example 或 bench（探针编成 `cdylib`，`aiia-ui` 编成 `cdylib` 加 `rlib`）；其中五个有在主机上跑的测试目标"
+        "（`aiia-types` 2、`aiia-ui` 16、`aiia-ui-core` 55、`aiia-ui-lottie` 4、`aiia-ui-render` 6），主机的 clippy 会 lint 它们；"
+        "没有 `wasm_bindgen_test`，只有 wasm32 才编译的源码里没有测试项，所以今天 `--lib` 漏掉的只有主机已经 lint 的测试目标；"
+        "以后有人加只为 wasm32 存在的测试，这一步不会 lint 它。",
+        "paragraph of round 25, --lib",
+    ),
+    (
+        "这一轮还没有请审阅者读 `2c982070`。",
+        "第 26 轮请 GLM 5.3 与 Muse Wonder 1.0 读了 `2c982070`（包含在 `ba758853` 里）：两位都说可以签收，共 10 条发现，是 8 个问题，全是 P3，没有一个是闸门的缺陷（见第 26 轮那一段）。",
+        "paragraph of round 25, readers",
+    ),
+]
+
+MARKER = "<!-- round4-blocks:begin -->"
+
+
+def replace_once(text: str, old: str, new: str, what: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to replace occurs {count} times, not once")
+    return text.replace(old, new)
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    if "第 26 轮：两位审阅者读了第 25 轮的闸门与记录" in text:
+        raise SystemExit("the edits of round 26 are in audit.md already")
+    for old, new, what in EDITS:
+        text = replace_once(text, old, new, what)
+    text = replace_once(text, "\n\n" + MARKER, "\n\n" + PARAGRAPH + "\n\n" + MARKER, "paragraph of round 26")
+    AUDIT.write_text(text, encoding="utf-8")
+    print("edited", AUDIT)
+
+
+if __name__ == "__main__":
+    main()

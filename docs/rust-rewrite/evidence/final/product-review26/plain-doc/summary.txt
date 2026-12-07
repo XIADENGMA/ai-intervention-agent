@@ -1,0 +1,5 @@
+tree before:        1 changed lines
+plain-doc-host: exit 0, 46 s, 0 lines that start with warning or error
+plain-doc-wasm32: exit 0, 34 s, 0 lines that start with warning or error
+tree after:        1 changed lines
+plain-doc exit 0

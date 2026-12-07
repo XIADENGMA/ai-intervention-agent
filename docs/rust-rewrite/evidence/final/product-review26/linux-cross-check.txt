@@ -1,0 +1,25 @@
+== 1. the targets that are installed for the pinned toolchain (rustup target list --installed)
+aarch64-apple-darwin
+wasm32-unknown-unknown
+x86_64-pc-windows-gnu
+
+== 2. a C compiler for the Linux target (command -v prints a path, or nothing)
+x86_64-unknown-linux-gnu-gcc: not found
+x86_64-linux-gnu-gcc: not found
+x86_64-unknown-linux-gnu-clang: not found
+zig: not found
+cargo-zigbuild: not found
+
+== 3. the dependency tree for the Linux target (cargo tree -i aws-lc-sys, the first lines)
+aws-lc-sys v0.47.0
+└── aws-lc-rs v1.19.0
+    ├── rustls v0.23.46
+    │   ├── hyper-rustls v0.27.10
+    │   │   └── reqwest v0.13.5
+    │   │       ├── ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+
+== 4. how aws-lc-sys builds (the lines of its Cargo.toml in the cargo registry)
+18:build = "builder/main.rs"
+19:links = "aws_lc_0_47_0"
+108:[build-dependencies.cc]
+112:[build-dependencies.cmake]

@@ -1,0 +1,33 @@
+# original first line: #!/bin/bash
+# Round 26. The two rustdoc commands of the gates, without --document-private-items (what a contributor types: cargo doc --workspace --no-deps).
+# The gates of CI document private items. This checks that the public docs of the Rust code are clean in the plain form too.
+#
+# usage: plain-doc-r26.sh <repo root> <output folder>
+#
+# The output folder gets one log for each command. The script uses a fresh target folder, so it measures a cold run, and it prints
+# the exit code, the time, the number of lines that start with `warning` or `error`, and the state of the git tree before and after.
+set -u
+REPO="$1"
+OUT="$2"
+TARGET=/private/tmp/aiia-target-plain-doc26
+mkdir -p "$OUT"
+cd "$REPO" || exit 2
+export PATH="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH"
+export CARGO_TARGET_DIR="$TARGET"
+export RUSTDOCFLAGS="-D warnings"
+ANCHOR='^\s*(warning|error)(\[[A-Za-z0-9_]+\])?:'
+
+echo "tree before: $(git status --short | wc -l) changed lines"
+run() {
+  local name="$1"
+  shift
+  local start end code
+  start=$(date +%s)
+  env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH "$@" > "$OUT/$name.txt" 2>&1
+  code=$?
+  end=$(date +%s)
+  echo "$name: exit $code, $((end - start)) s, $(grep -cE "$ANCHOR" "$OUT/$name.txt") lines that start with warning or error"
+}
+run plain-doc-host cargo doc --locked --workspace --no-deps
+run plain-doc-wasm32 cargo doc --locked --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --no-deps
+echo "tree after: $(git status --short | wc -l) changed lines"

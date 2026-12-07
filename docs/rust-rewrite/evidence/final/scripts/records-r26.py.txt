@@ -1,0 +1,144 @@
+# original first line: #!/usr/bin/env python3
+"""Round 26: the edits of the records that are not new files.
+
+usage: records-r26.py <repo root>
+
+The README of the review, the logs and the scripts were put in the tree directly (most logs through collect-r26.py and collect-r26b.py).
+This script makes the other edits. Each edit is an exact text that must occur exactly once in its file. If one does not, the script stops
+before it writes anything, and it refuses to run twice.
+
+1. The index of the raw logs (evidence/final/README.md): the row of round 26, after the row of round 25.
+2. The README of round 25: seven places where it said more than it showed or lacked a pointer (problems 1, 2 and 8 of the README of
+   round 26, and the pointers to round 26).
+3. The README of the reviews (evidence/reviews/README.md): the paragraph about the reports of round 25.
+4. The cutover plan of CI (cutover/ci.md): one sentence in item 2 (problem 7).
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+BASE = ROOT / "docs/rust-rewrite"
+
+ROW_ROUND25 = (
+    "| `product-review25/` | `2c982070` | Round 25: the gates that lint and document the wasm32 code. The three new commands of the clippy job and of `make ci`, "
+    "a cold run of them, one fault for each gate, the mutation of the tests that keep the job, the recipe and the docs in step, actionlint, "
+    "and a reading of the sources for what rustdoc sees on Linux. `README.md` first. |"
+)
+ROW_ROUND26 = (
+    "| `product-review26/` | `851acb31` | Round 26: the review of round 25 by GLM 5.3 and Muse Wonder 1.0, what was true and what changed, "
+    "the job files of the reviews, a second reading of the Linux question, the plain form of rustdoc, the components of the toolchain, "
+    "13 mutations of the tests that keep the gates in step, and the hooks and whole-suite logs of three commits. `README.md` first. |"
+)
+
+REVIEWS_ANCHOR = "\n\nA report of the first round (Muse Wonder, area D)"
+REVIEWS_PARAGRAPH = (
+    "The reports of round 25 are a seventh set in the series: `round25-glm.md` and `round25-muse.md`. They read commit `ba758853`: "
+    "the three new commands of the clippy job (`2c982070`), the doc line of round 24 (`993fd7aa`) and the records of rounds 24 and 25. "
+    "The README of that review is `docs/rust-rewrite/evidence/final/product-review26/README.md`. "
+    "GLM and Muse were asked, and DeepSeek and Gemini were not. Both jobs finished with exit code 0 (GLM 2,208 s, Muse 864 s). "
+    "They ran read only and isolated, without subagents, in a worktree at that commit, and ran nothing. "
+    "The first line of the log of each job names the model: `GLM 5.3 Max` and `Muse Wonder Max`. Both would sign off. "
+    "GLM has 5 findings and Muse has 5, all P3. The 10 findings are 8 problems, all true. "
+    "The answers are in commit `851acb31` (one test file) and in the records of round 26. "
+    "Both reports are as the workers returned them: the copy changed no pipe in a table row, and no other byte "
+    "(`review-jobs.txt` in the folder of the README compares each copy with the file of its job)."
+)
+
+# (file relative to docs/rust-rewrite, old text, new text, what)
+EDITS = [
+    ("evidence/final/README.md", ROW_ROUND25, ROW_ROUND25 + "\n" + ROW_ROUND26, "index row of round 26"),
+    (
+        "evidence/reviews/README.md",
+        REVIEWS_ANCHOR,
+        "\n\n" + REVIEWS_PARAGRAPH + REVIEWS_ANCHOR,
+        "paragraph about the reports of round 25",
+    ),
+    (
+        "cutover/ci.md",
+        "2. `clippy` runs `cargo clippy --workspace --all-targets -- -D warnings`. PLAN section 3 item 2 names it.",
+        "2. `clippy` runs `cargo clippy --workspace --all-targets -- -D warnings`. PLAN section 3 item 2 names it. "
+        "This is the plan from before the jobs existed. `.github/workflows/test.yml` is what runs. Its `clippy` job also runs clippy for the wasm32 target, "
+        "rustdoc for the host and for wasm32 with warnings denied, and clippy for the Windows target (`evidence/final/product-review25/README.md`).",
+        "item 2 of the cutover plan of CI",
+    ),
+    (
+        "evidence/final/product-review25/README.md",
+        "| The targets of the seven crates, and the tests that only a wasm32 build compiles | only library targets (the probe builds as `cdylib`, `aiia-ui` as `cdylib` and `rlib`); "
+        "no `wasm_bindgen_test`; 0 test items in the sources that only wasm32 compiles; so `--lib` leaves nothing out | `targets-and-tests.txt` |",
+        "| The targets of the seven crates, and the tests that only a wasm32 build compiles | no bin, no example and no bench (the probe builds as `cdylib`, `aiia-ui` as `cdylib` and `rlib`); "
+        "five crates have test targets that run on the host (`aiia-types` 2, `aiia-ui` 16, `aiia-ui-core` 55, `aiia-ui-lottie` 4, `aiia-ui-render` 6), and `aiia-ui-web` and the probe have none; "
+        "no `wasm_bindgen_test`; 0 test items in the sources that only wasm32 compiles; so `--lib` leaves out the test targets, which the clippy of the host lints, "
+        "and nothing that only wasm32 compiles | `targets-and-tests.txt` |",
+        "README of round 25, row of the targets",
+    ),
+    (
+        "evidence/final/product-review25/README.md",
+        '| The sources, read for what rustdoc on Linux sees differently | 5 links to items behind `cfg(target_os = "macos")`, all on items with the same gate | `linux-doc-read.txt` |',
+        '| The sources, read for what rustdoc on Linux sees differently (the first reading; round 26 made a wider one) | 5 links to items behind `cfg(target_os = "macos")`, '
+        "all on items with the same gate | `linux-doc-read.txt` |",
+        "README of round 25, row of the Linux reading",
+    ),
+    (
+        "evidence/final/product-review25/README.md",
+        "| hooks pass; 6,456 passed, 3 skipped, 1,342 subtests passed, no warning or error line | the message of commit `2c982070` |",
+        "| hooks pass; 6,456 passed, 3 skipped, 1,342 subtests passed, no warning or error line | the message of commit `2c982070`, "
+        "and the logs in `evidence/final/product-review26/hooks-and-pytest/` (added in round 26) |",
+        "README of round 25, row of the hooks and pytest",
+    ),
+    (
+        "evidence/final/product-review25/README.md",
+        "I ran it on macOS only. OrbStack is off, and I did not start it. For rustdoc the two systems differ in the items that sit behind `cfg(target_os = \"macos\")`. "
+        "There are five of them, all in `system.rs`. `linux-doc-read-r25.py.txt` read the sources. Five doc lines link to those items, "
+        "and each of the five sits on an item that has the same gate, so on Linux the link and its target are gone together. "
+        "The `cfg(unix)` gates are true on both systems. Only one doc comment links into an external crate (`leptos::reactive::owner::Owner`, in the page crate). "
+        "The wasm32 rustdoc resolves it, and it has no operating system gate. This is a reading and not a run.",
+        "I ran it on macOS only. OrbStack is off, and I did not start it. I read the sources to see what rustdoc on Linux would see differently. "
+        "`linux-doc-read-r25.py.txt` made the first reading. It matched gates of one line that name `target_os` or `windows`, one form of link, and a fixed list of crate names, "
+        "so it could not carry a word like \"only\". It found five items behind `cfg(target_os = \"macos\")`, all in `system.rs`. "
+        "Five doc lines link to those items, and each of the five sits on an item that has the same gate, so on Linux the link and its target are gone together. "
+        "The `cfg(unix)` gates are true on both systems. One doc comment links into a crate outside the workspace (`leptos::reactive::owner::Owner`, in the page crate). "
+        "The wasm32 rustdoc resolves it, and it has no operating system gate. "
+        "Round 26 made a second reading that covers every `cfg` attribute (`evidence/final/product-review26/README.md`). "
+        "It found a sixth item and a statement that also differ, and the same five links. This is a reading and not a run.",
+        "README of round 25, paragraph of the Linux question",
+    ),
+    (
+        "evidence/final/product-review25/README.md",
+        "- Clippy for wasm32 lints the libraries only (`--lib`). Today that leaves nothing out: the seven crates have no bin, no example and no bench, "
+        "and no test exists for wasm32 only (`targets-and-tests.txt`). A test for wasm32 only that someone adds later would not be linted by this step. "
+        "The tests of the page crates run on the host, and the clippy of the host lints them.",
+        "- Clippy for wasm32 lints the libraries only (`--lib`). Today that leaves out the test targets of five crates, which run on the host and which the clippy of the host lints. "
+        "The seven crates have no bin, no example and no bench, and no test exists for wasm32 only (`targets-and-tests.txt`). "
+        "A test for wasm32 only that someone adds later would not be linted by this step.",
+        "README of round 25, limit about --lib",
+    ),
+    (
+        "evidence/final/product-review25/README.md",
+        "- Nobody but me has read commit `2c982070` yet.",
+        "- Two reviewers have read commit `2c982070` since. Round 26 reports it (`evidence/final/product-review26/README.md`).",
+        "README of round 25, limit about readers",
+    ),
+    (
+        "evidence/final/product-review25/README.md",
+        "- The decision rows are 272 and 273 of `decisions.tsv`.",
+        "- The decision rows are 272 and 273 of `decisions.tsv`. Row 277 corrects the file count of row 272 and the word \"only\" of row 273.",
+        "README of round 25, decision rows",
+    ),
+]
+
+if "| `product-review26/` |" in (BASE / "evidence/final/README.md").read_text(encoding="utf-8"):
+    raise SystemExit("the row of round 26 is in the index already")
+texts: dict[str, str] = {}
+for name, old, _new, what in EDITS:
+    text = texts.setdefault(name, (BASE / name).read_text(encoding="utf-8"))
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to find occurs {count} times, not once")
+for name, old, new, _what in EDITS:
+    texts[name] = texts[name].replace(old, new)
+for name, text in texts.items():
+    (BASE / name).write_text(text, encoding="utf-8")
+    print("edited", (BASE / name).relative_to(ROOT))

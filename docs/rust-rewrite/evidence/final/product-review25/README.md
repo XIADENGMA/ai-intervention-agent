@@ -39,9 +39,9 @@ Why these choices:
 | Nine mutations of the places that must stay in step | the new tests kill all nine | `mutation-of-the-gate-tests.txt` |
 | actionlint 1.7.12 on the 8 workflow files | exit 0 on all | `actionlint.txt` |
 | `make -n ci` | the five lint and doc lines come in the order of the job | `make-n-ci.txt` |
-| The sources, read for what rustdoc on Linux sees differently | 5 links to items behind `cfg(target_os = "macos")`, all on items with the same gate | `linux-doc-read.txt` |
-| The targets of the seven crates, and the tests that only a wasm32 build compiles | only library targets (the probe builds as `cdylib`, `aiia-ui` as `cdylib` and `rlib`); no `wasm_bindgen_test`; 0 test items in the sources that only wasm32 compiles; so `--lib` leaves nothing out | `targets-and-tests.txt` |
-| Hooks on the staged files, and the whole Python suite on the tree of the commit | hooks pass; 6,456 passed, 3 skipped, 1,342 subtests passed, no warning or error line | the message of commit `2c982070` |
+| The sources, read for what rustdoc on Linux sees differently (the first reading; round 26 made a wider one) | 5 links to items behind `cfg(target_os = "macos")`, all on items with the same gate | `linux-doc-read.txt` |
+| The targets of the seven crates, and the tests that only a wasm32 build compiles | no bin, no example and no bench (the probe builds as `cdylib`, `aiia-ui` as `cdylib` and `rlib`); five crates have test targets that run on the host (`aiia-types` 2, `aiia-ui` 16, `aiia-ui-core` 55, `aiia-ui-lottie` 4, `aiia-ui-render` 6), and `aiia-ui-web` and the probe have none; no `wasm_bindgen_test`; 0 test items in the sources that only wasm32 compiles; so `--lib` leaves out the test targets, which the clippy of the host lints, and nothing that only wasm32 compiles | `targets-and-tests.txt` |
+| Hooks on the staged files, and the whole Python suite on the tree of the commit | hooks pass; 6,456 passed, 3 skipped, 1,342 subtests passed, no warning or error line | the message of commit `2c982070`, and the logs in `evidence/final/product-review26/hooks-and-pytest/` (added in round 26) |
 
 The faults and the exit codes (0 passes, 101 fails):
 
@@ -70,19 +70,19 @@ The nine mutations, and the number of tests that fail for each:
 
 ## The Linux question
 
-The new rustdoc step runs on a Linux runner, and I ran it on macOS only. OrbStack is off, and I did not start it. For rustdoc the two systems differ in the items that sit behind `cfg(target_os = "macos")`. There are five of them, all in `system.rs`. `linux-doc-read-r25.py.txt` read the sources. Five doc lines link to those items, and each of the five sits on an item that has the same gate, so on Linux the link and its target are gone together. The `cfg(unix)` gates are true on both systems. Only one doc comment links into an external crate (`leptos::reactive::owner::Owner`, in the page crate). The wasm32 rustdoc resolves it, and it has no operating system gate. This is a reading and not a run.
+The new rustdoc step runs on a Linux runner, and I ran it on macOS only. OrbStack is off, and I did not start it. I read the sources to see what rustdoc on Linux would see differently. `linux-doc-read-r25.py.txt` made the first reading. It matched gates of one line that name `target_os` or `windows`, one form of link, and a fixed list of crate names, so it could not carry a word like "only". It found five items behind `cfg(target_os = "macos")`, all in `system.rs`. Five doc lines link to those items, and each of the five sits on an item that has the same gate, so on Linux the link and its target are gone together. The `cfg(unix)` gates are true on both systems. One doc comment links into a crate outside the workspace (`leptos::reactive::owner::Owner`, in the page crate). The wasm32 rustdoc resolves it, and it has no operating system gate. Round 26 made a second reading that covers every `cfg` attribute (`evidence/final/product-review26/README.md`). It found a sixth item and a statement that also differ, and the same five links. This is a reading and not a run.
 
 ## What this does not show
 
 - No GitHub runner has run the three steps. The first run after a push is the first run on the runner image, with its own rust-cache.
 - The 83 seconds of the three commands (32, 45 and 6) are from a Mac with 16 cores, and a runner has fewer. The comment of the job says so. The timeout of 30 minutes is far above this and the 5 minutes of the cold build of 2026-12-03 added together.
-- Clippy for wasm32 lints the libraries only (`--lib`). Today that leaves nothing out: the seven crates have no bin, no example and no bench, and no test exists for wasm32 only (`targets-and-tests.txt`). A test for wasm32 only that someone adds later would not be linted by this step. The tests of the page crates run on the host, and the clippy of the host lints them.
+- Clippy for wasm32 lints the libraries only (`--lib`). Today that leaves out the test targets of five crates, which run on the host and which the clippy of the host lints. The seven crates have no bin, no example and no bench, and no test exists for wasm32 only (`targets-and-tests.txt`). A test for wasm32 only that someone adds later would not be linted by this step.
 - Rustdoc for the Windows target does not run.
-- Nobody but me has read commit `2c982070` yet.
+- Two reviewers have read commit `2c982070` since. Round 26 reports it (`evidence/final/product-review26/README.md`).
 
 ## Files
 
 - `cold-run/`, `controls/` and `first-tries/`: the logs. The logs of `first-tries/` are the output of commands that I typed by hand in round 24, and no script made them. Each log is a copy of the raw output with blank space taken off the end of every line and of the file, as the hooks of the repository do.
 - `mutation-of-the-gate-tests.txt`, `actionlint.txt`, `make-n-ci.txt`, `linux-doc-read.txt` and `targets-and-tests.txt`: the output of the scripts below.
 - Scripts, all kept as they ran, in `evidence/final/scripts/`: `gate-cold-r25.sh.txt`, `gate-control-r25.sh.txt`, `mutate-gate-tests-r25.py.txt`, `small-checks-r25.sh.txt`, `linux-doc-read-r25.py.txt`, `targets-r25.py.txt`, `collect-r25.py.txt`, `records-r25.py.txt`, `decide-r25.py.txt`, `audit-r25-edit.py.txt` and `records-fix-r25.py.txt`.
-- The decision rows are 272 and 273 of `decisions.tsv`.
+- The decision rows are 272 and 273 of `decisions.tsv`. Row 277 corrects the file count of row 272 and the word "only" of row 273.

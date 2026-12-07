@@ -1,0 +1,54 @@
+# original first line: #!/usr/bin/env python3
+"""Round 26: copy the logs of the checks of round 26 into the tree (docs/rust-rewrite/evidence/final/product-review26/).
+
+usage: collect-r26.py <repo root>
+
+The logs of the checks were written outside the tree, in /private/tmp/review-out. The hooks of the repository take blank space off the end of
+every line and of every file, so each copy has that done to it first (the words and numbers are the raw ones). The script refuses to
+overwrite a file. The files are:
+  plain-doc/             the two rustdoc commands without --document-private-items, and their summary
+  linux-doc-read-b.txt   the second reading of the Linux question (every cfg attribute, evaluated for both systems)
+  mutation-of-the-new-tests.txt   the four mutations of the places that the two new tests pin
+  hooks-and-pytest/      the hooks and the whole Python suite for three commits: the gate commit (2c982070), the records
+                         commit of round 25 (ba758853) and the test fix of round 26 (851acb31)
+The report copies and review-jobs.txt are made by other commands (cp, and review-jobs-r21.py.txt).
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+OUT = ROOT / "docs/rust-rewrite/evidence/final/product-review26"
+R25 = Path("/private/tmp/review-out/r25")
+R26 = Path("/private/tmp/review-out/r26")
+
+COPIES = [
+    (R26 / "plain-doc/summary.txt", "plain-doc/summary.txt"),
+    (R26 / "plain-doc/plain-doc-host.txt", "plain-doc/plain-doc-host.txt"),
+    (R26 / "plain-doc/plain-doc-wasm32.txt", "plain-doc/plain-doc-wasm32.txt"),
+    (R26 / "linux-doc-read-b.txt", "linux-doc-read-b.txt"),
+    (R26 / "mutation-of-the-new-tests.txt", "mutation-of-the-new-tests.txt"),
+    (R25 / "precommit-e7.txt", "hooks-and-pytest/gate-commit-2c982070-hooks.txt"),
+    (R25 / "pytest-e7.txt", "hooks-and-pytest/gate-commit-2c982070-pytest.txt"),
+    (R25 / "precommit-l2b.txt", "hooks-and-pytest/records-round25-ba758853-hooks.txt"),
+    (R25 / "pytest-l2b.txt", "hooks-and-pytest/records-round25-ba758853-pytest.txt"),
+    (R26 / "precommit-e8.txt", "hooks-and-pytest/test-fix-851acb31-hooks.txt"),
+    (R26 / "pytest-e8.txt", "hooks-and-pytest/test-fix-851acb31-pytest.txt"),
+]
+
+for source, name in COPIES:
+    target = OUT / name
+    if target.exists():
+        raise SystemExit(f"{target} exists already; stop")
+    if not source.is_file():
+        raise SystemExit(f"{source} is missing; stop")
+for source, name in COPIES:
+    target = OUT / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    lines = [line.rstrip() for line in source.read_text(encoding="utf-8").splitlines()]
+    while lines and not lines[-1]:
+        lines.pop()
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"copied {name} ({len(lines)} lines)")

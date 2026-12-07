@@ -1,0 +1,324 @@
+# original first line: #!/usr/bin/env python3
+"""Round 26, second reading of the Linux question: every `cfg` of the Rust sources that is true on macOS and false on Linux, or the other way round.
+
+usage: linux-doc-read-r26.py <repo root>
+
+The first reading (linux-doc-read-r25.py, round 25) matched single-line gates of the forms `target_os = "..."` and `windows` only. Muse Wonder 1.0
+(finding R25-02) pointed out what it cannot see: a gate that spans lines, `all(...)`, `any(...)` and `not(...)`, `unix`, `target_vendor`, and
+the claim "only one link into an external crate". This script reads all `cfg` attributes of the sources, evaluates each
+predicate for the two systems, and lists the ones that differ. It does not build anything.
+
+The two systems:
+- macOS: the output of `rustc --print cfg` for the host (aarch64-apple-darwin).
+- Linux: the output of `rustc --print cfg --target x86_64-unknown-linux-gnu` (the target of a GitHub runner). rustc has the
+  description of this target built in, so the command needs no installed target.
+Both get `doc` (rustdoc sets it) and `debug_assertions` (the dev profile). `test` is false on both (cargo doc builds no tests).
+`feature = "..."` is false on both: a feature does not depend on the system.
+
+What it prints:
+1. Every cfg attribute that evaluates differently, with the item that follows it, in the sources that `cargo doc` documents
+   (`src/` of each crate, and `tools/`). An item at the top level or in an impl is "an item" (rustdoc documents it); a statement
+   inside a body is not documented.
+2. The same list for the test targets, which `cargo doc` does not document.
+3. Every doc line of the documented sources that links to the name of a differing item, and whether the doc block belongs to
+   an item with the same gate, or sits in a file that only that gate compiles.
+4. Every intra-doc link in the documented sources that starts with the name of a crate that is not a workspace crate (the
+   dependencies named in the manifests, plus std, core and alloc), and every doc line that names `std::os`.
+Exit code 1 if a doc line without the gate links to a name behind a gate.
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+
+
+def print_cfg(*extra: str) -> set:
+    out = subprocess.check_output(["rustc", "--print", "cfg", *extra], text=True)
+    cfg: set = set()
+    for line in out.splitlines():
+        key, _, value = line.partition("=")
+        cfg.add((key, value.strip('"')) if value else key)
+    cfg |= {"doc", "debug_assertions"}
+    return cfg
+
+
+MACOS = print_cfg()
+LINUX = print_cfg("--target", "x86_64-unknown-linux-gnu")
+assert ("target_os", "macos") in MACOS and ("target_os", "linux") in LINUX
+
+TOKEN = re.compile(r'\s*(?:(?P<str>"(?:[^"\\]|\\.)*")|(?P<id>[A-Za-z_][A-Za-z0-9_]*)|(?P<p>[(),=]))')
+
+
+def evaluate(predicate: str, cfg: set) -> bool:
+    tokens = [m.lastgroup and (m.lastgroup, m.group(m.lastgroup)) for m in TOKEN.finditer(predicate)]
+    position = 0
+
+    def parse() -> bool:
+        nonlocal position
+        kind, text = tokens[position]
+        position += 1
+        if kind == "id" and text in ("all", "any", "not") and tokens[position][1] == "(":
+            position += 1
+            values = []
+            while tokens[position][1] != ")":
+                values.append(parse())
+                if tokens[position][1] == ",":
+                    position += 1
+            position += 1
+            return {"all": all, "any": any, "not": lambda v: not next(iter(v))}[text](values)
+        if position < len(tokens) and tokens[position][1] == "=":
+            position += 1
+            value = tokens[position][1].strip('"')
+            position += 1
+            return False if text == "feature" else (text, value) in cfg
+        return text in cfg
+
+    return parse()
+
+
+ATTRIBUTE = re.compile(r"#!?\[\s*(cfg|cfg_attr)\s*\(")
+ITEM_WORDS = r"(?:fn|mod|struct|enum|trait|type|static|const|use|impl|union|extern|unsafe|async|macro_rules!)"
+ITEM_HEAD = re.compile(rf"^(?:pub(?:\([^)]*\))?\s+)?{ITEM_WORDS}\b")
+NAME = re.compile(r"\b(?:fn|mod|struct|enum|trait|type|static|const|union)\s+(?:mut\s+)?([A-Za-z_]\w*)")
+IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:]+(?:<[^>]*>)?\s+for\s+)?([A-Za-z_]\w*)")
+
+
+def balanced(text: str, start: int) -> int:
+    """Index of the parenthesis that closes the one before `start`."""
+    depth, index, in_string = 1, start, False
+    while depth:
+        char = text[index]
+        if in_string:
+            if char == "\\":
+                index += 1
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+        index += 1
+    return index - 1
+
+
+def attributes(path: Path):
+    """Yield (line number, kind, predicate, inner, item head, item name, indent) for every cfg attribute in the file."""
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    line_starts = [0]
+    for line in lines:
+        line_starts.append(line_starts[-1] + len(line) + 1)
+    for match in ATTRIBUTE.finditer(text):
+        line_no = text.count("\n", 0, match.start())
+        line = lines[line_no]
+        if not line.lstrip().startswith("#"):
+            continue  # a string or a comment that holds the text of an attribute
+        end = balanced(text, match.end())
+        predicate = text[match.end() : end]
+        close = text.index("]", end)
+        inner = text[match.start() : match.start() + 3] == "#!["
+        rest = text[close + 1 : text.index("\n", close)].strip() if "\n" in text[close:] else ""
+        if rest.startswith("//"):
+            rest = ""  # a comment after the attribute: the item is on a later line
+        head, name = rest, None
+        if not rest:
+            probe = text.count("\n", 0, close) + 1
+            while probe < len(lines) and (not lines[probe].strip() or lines[probe].lstrip().startswith(("#", "//"))):
+                probe += 1
+            head = lines[probe].strip() if probe < len(lines) else ""
+        found = IMPL.match(head) if head.startswith("impl") else NAME.search(head)
+        name = found.group(1) if found else None
+        if head.startswith("use "):
+            name = "(use)"
+        yield line_no + 1, match.group(1), predicate, inner, head, name, len(line) - len(line.lstrip())
+
+
+def sources(kind: str) -> list[Path]:
+    """The documented sources ('doc') or the test targets ('test'): crates/*/src, xtask/src, tools/**/src, or crates/*/tests."""
+    paths = []
+    for base in ("crates", "tools", "xtask"):
+        for path in sorted((ROOT / base).rglob("*.rs")):
+            if "target" in path.parts:
+                continue
+            crate = path.parent
+            while not (crate / "Cargo.toml").exists() and crate != ROOT:
+                crate = crate.parent
+            inside = path.relative_to(crate).parts
+            is_test = inside[0] in ("tests", "examples", "benches") or path.name == "build.rs"
+            if (kind == "test") == is_test:
+                paths.append(path)
+    return paths
+
+
+def rel(path: Path) -> str:
+    return str(path.relative_to(ROOT))
+
+
+differing: list[tuple] = []  # (path, line, kind, predicate, mac, linux, head, name, indent, inner)
+for kind in ("doc", "test"):
+    print(f"== {'1' if kind == 'doc' else '2'}. cfg attributes that differ between macOS and Linux, in the {'documented sources' if kind == 'doc' else 'test targets and build scripts (not documented by cargo doc)'}")
+    count = 0
+    total = 0
+    for path in sources(kind):
+        for line_no, attr_kind, predicate, inner, head, name, indent in attributes(path):
+            if attr_kind != "cfg":
+                continue
+            total += 1
+            mac, linux = evaluate(predicate, MACOS), evaluate(predicate, LINUX)
+            if mac == linux:
+                continue
+            count += 1
+            is_item = bool(ITEM_HEAD.match(head)) and indent <= 4
+            what = "whole file or module (inner attribute)" if inner else ("item" if is_item else "statement or expression in a body, not documented")
+            print(f"   {rel(path)}:{line_no}  cfg({predicate})  macOS={mac} Linux={linux}  {what}: {head[:70]}")
+            if kind == "doc":
+                differing.append((path, line_no, attr_kind, predicate, mac, linux, head, name, indent, inner, is_item))
+    print(f"   {count} of {total} cfg attributes differ")
+    print()
+
+# cfg_attr is listed for reading (the attribute that it adds is what matters).
+print("== cfg_attr in the documented sources (listed for reading)")
+cfg_attrs = 0
+for path in sources("doc"):
+    for line_no, attr_kind, predicate, _inner, head, _name, _indent in attributes(path):
+        if attr_kind == "cfg_attr":
+            cfg_attrs += 1
+            print(f"   {rel(path)}:{line_no}  cfg_attr({predicate[:80]})  macOS={evaluate(predicate.split(',')[0], MACOS)} Linux={evaluate(predicate.split(',')[0], LINUX)}")
+print(f"   {cfg_attrs} cfg_attr attribute(s)")
+print()
+
+# Files that only one system compiles: a differing `mod name;` and everything under the file or the folder of the module.
+gated_files: dict[Path, str] = {}
+for path, line_no, _k, predicate, mac, linux, head, name, indent, inner, is_item in differing:
+    if inner and path.name in ("lib.rs", "main.rs"):
+        gated_files[path] = f"cfg({predicate})"
+    elif head.startswith(("mod ", "pub mod ", "pub(crate) mod ")) and head.rstrip().endswith(";") and name:
+        directory = path.parent if path.name in ("lib.rs", "main.rs", "mod.rs") else path.parent / path.stem
+        for candidate in (directory / f"{name}.rs", directory / name / "mod.rs"):
+            if candidate.exists():
+                gated_files[candidate] = f"cfg({predicate}) on `mod {name};` at {rel(path)}:{line_no}"
+        if (directory / name).is_dir():
+            for inside in (directory / name).rglob("*.rs"):
+                gated_files[inside] = f"cfg({predicate}) on `mod {name};` at {rel(path)}:{line_no}"
+print("== files that only one system compiles")
+for file, why in sorted(gated_files.items()):
+    print(f"   {rel(file)}  ({why})")
+if not gated_files:
+    print("   none")
+print()
+
+# Names of the differing items, and the doc lines that link to them.
+names: dict[str, list[tuple]] = {}
+for path, line_no, _k, predicate, mac, linux, head, name, indent, inner, is_item in differing:
+    if is_item and name and name != "(use)":
+        names.setdefault(name, []).append((path, line_no, mac, linux))
+for path, line_no, _k, predicate, mac, linux, head, name, indent, inner, is_item in differing:
+    if is_item and name == "(use)":
+        print(f"   note: a differing `use` at {rel(path)}:{line_no}: {head[:80]} (a doc link can resolve through it)")
+
+print("== 3. doc lines that link to the name of an item that sits behind a differing gate")
+unguarded = 0
+linked = 0
+for path in sources("doc"):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if not stripped.startswith(("///", "//!")):
+            continue
+        for name, places in names.items():
+            escaped = re.escape(name)
+            forms = (
+                rf"\[[^\]]*\b{escaped}\b[^\]]*\]",  # [`name`], [text], [`path::name`]
+                rf"\]\([^)]*\b{escaped}\b[^)]*\)",  # [text](path::name)
+                rf"^(?:///|//!)\s*\[[^\]]+\]:\s*\S*\b{escaped}\b",  # [text]: path::name
+            )
+            if not any(re.search(form, stripped) for form in forms):
+                continue
+            linked += 1
+            if path in gated_files:
+                verdict = f"in a file that one system compiles ({gated_files[path]})"
+            elif stripped.startswith("//!"):
+                verdict = "MODULE DOC WITHOUT THE GATE"
+                unguarded += 1
+            else:
+                end = index
+                while end + 1 < len(lines) and lines[end + 1].strip().startswith("///"):
+                    end += 1
+                probe = end + 1
+                run = []
+                while probe < len(lines) and lines[probe].lstrip().startswith("#["):
+                    run.append(lines[probe])
+                    probe += 1
+                wanted = {(mac, linux) for (_p, _l, mac, linux) in places}
+                guarded = False
+                for attribute in run:
+                    match = ATTRIBUTE.search(attribute)
+                    if match and match.group(1) == "cfg":
+                        predicate = attribute[match.end() : balanced(attribute, match.end())]
+                        guarded |= (evaluate(predicate, MACOS), evaluate(predicate, LINUX)) in wanted
+                verdict = "the item has the same kind of gate" if guarded else "THE ITEM HAS NO GATE"
+                unguarded += 0 if guarded else 1
+            print(f"   {rel(path)}:{index + 1}  links `{name}` (gated at {rel(places[0][0])}:{places[0][1]})  -> {verdict}")
+if not linked:
+    print("   none")
+print()
+
+print("== 4. intra-doc links that start with the name of a crate outside the workspace, and doc lines that name std::os")
+workspace = set()
+dependencies: set[str] = set()
+for manifest in sorted(ROOT.rglob("Cargo.toml")):
+    if "target" in manifest.parts:
+        continue
+    data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+    if "package" in data:
+        workspace.add(data["package"]["name"].replace("-", "_"))
+    for table in ("dependencies", "dev-dependencies", "build-dependencies"):
+        dependencies |= {name.replace("-", "_") for name in data.get(table, {})}
+    for target_table in data.get("target", {}).values():
+        for table in ("dependencies", "dev-dependencies", "build-dependencies"):
+            dependencies |= {name.replace("-", "_") for name in target_table.get(table, {})}
+    dependencies |= {name.replace("-", "_") for name in data.get("workspace", {}).get("dependencies", {})}
+outside = (dependencies - workspace) | {"std", "core", "alloc"}
+link = re.compile(r"\[(?:`)?((?:" + "|".join(sorted(map(re.escape, outside), key=len, reverse=True)) + r")::[A-Za-z0-9_:<>]+)(?:`)?\]")
+explicit = re.compile(r"\]\(((?:" + "|".join(sorted(map(re.escape, outside), key=len, reverse=True)) + r")::[A-Za-z0-9_:]+)\)")
+external = 0
+for path in sources("doc"):
+    for index, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
+        stripped = line.strip()
+        if not stripped.startswith(("///", "//!")):
+            continue
+        for found in list(link.finditer(stripped)) + list(explicit.finditer(stripped)):
+            external += 1
+            print(f"   {rel(path)}:{index + 1}  {found.group(1)}")
+        if "std::os" in stripped:
+            external += 1
+            print(f"   {rel(path)}:{index + 1}  names std::os: {stripped[:90]}")
+if not external:
+    print("   none")
+print(f"   (crates outside the workspace that the manifests name: {len(outside)})")
+print()
+
+print("== 5. doc forms that this scan does not read: block docs (/** and /*!) and the attribute #[doc ...]")
+other_forms = 0
+for path in sources("doc"):
+    for index, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
+        if re.search(r"/\*\*|/\*!|#!?\[doc\b", line):
+            other_forms += 1
+            print(f"   {rel(path)}:{index + 1}  {line.strip()[:90]}")
+if not other_forms:
+    print("   none")
+print()
+print(
+    f"verdict: {len(differing)} differing cfg attribute(s) in the documented sources, {len(names)} differing item name(s), "
+    f"{linked} doc line(s) that link to such a name, {unguarded} of them without the gate; {external} external link(s) listed above for reading; "
+    f"{other_forms} doc line(s) in a form that this scan does not read"
+)
+sys.exit(1 if unguarded else 0)
