@@ -1,0 +1,8 @@
+579b9547c0908a0bc16fc8eeab0ed66e300d463f
+2026-12-07T23:30:29+08:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+ 1:57  up 10 days,  8:20, 2 users, load averages: 10.58 10.86 10.43
+--- the binary of the full verification, kept before anything else runs:
+-rwxr-xr-x  1 xiadengma  wheel  20378832 Dec  8 01:54 /private/tmp/r28-compare/binary-A
+ced9d3e802de30376fd8f029bb1233626a5905260a0b31815f1525e667b00ede  /private/tmp/r28-compare/binary-A

@@ -1,0 +1,23 @@
+== C0-state 01:57:12
+   exit 0 after 0 s
+== C1-clone 01:57:12
+   exit 0 after 2 s
+== C2-build 01:57:14
+   exit 0 after 293 s
+== C3-page-hashes 02:02:07
+   exit 0 after 0 s
+== C4-size-gate 02:02:07
+   exit 0 after 8 s
+== C5-binary-compare 02:02:15
+   exit 0 after 3 s
+== C6-clippy-wasm32 02:02:18
+   exit 0 after 47 s
+== C7-rustdoc-host 02:03:05
+   exit 0 after 88 s
+== C8-rustdoc-wasm32 02:04:33
+   exit 0 after 7 s
+== C9-state-after 02:04:40
+   exit 0 after 0 s
+== C10-warning-scan 02:04:40
+   exit 0 after 0 s
+== all stages ended 02:04:40

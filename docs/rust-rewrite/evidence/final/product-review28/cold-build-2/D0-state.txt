@@ -1,0 +1,8 @@
+the worktree path: /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+length of the worktree path: 58
+second clone: /private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+length of the second clone path: 58
+579b9547c0908a0bc16fc8eeab0ed66e300d463f
+ 2:06  up 10 days,  8:30, 2 users, load averages: 9.79 12.78 11.79
+ced9d3e802de30376fd8f029bb1233626a5905260a0b31815f1525e667b00ede  /private/tmp/r28-compare/binary-A
+477ba33ef7b01218152dfb393f36ec5c9a7cc75182103a1e0beff76acfcb9090  /private/tmp/r28-compare/binary-B

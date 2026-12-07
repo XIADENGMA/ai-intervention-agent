@@ -1,0 +1,12 @@
+wheel: /private/tmp/aiia-wheels-r28-1796664872/ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+wheel sha256: fd5718f6c0d8bc332251741f96a1b61f028a72a046c84ce0b572c8ead25024cc
+binary in the wheel:
+ced9d3e802de30376fd8f029bb1233626a5905260a0b31815f1525e667b00ede  /private/tmp/wheel-shipped.5BEpmT/ai_intervention_agent-1.9.2.data/scripts/ai-intervention-agent
+release binary:
+ced9d3e802de30376fd8f029bb1233626a5905260a0b31815f1525e667b00ede  /private/tmp/r28-compare/binary-A
+sbom components: 306
+sbom: axum 0.8.9
+sbom: serde_json 1.0.157
+sbom: syn 2.0.119
+sbom: syn 3.0.10
+the unpacked wheel is in /private/tmp/wheel-shipped.5BEpmT (a scratch folder, to be moved to the Trash)

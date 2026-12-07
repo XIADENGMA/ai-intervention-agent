@@ -1,0 +1,10 @@
+cargo-audit 0.23.0
+Already up to date.
+advisory database at 3fb8d8a3c, committed 2026-12-07T14:59:19+01:00
+Tue Dec  8 01:50:08 CST 2026
+--- Cargo.lock of this commit:
+      Loaded 1627 security advisories (from /private/tmp/aiia-advisory-db-r27)
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+exit: 0  (0 expected)
+The control, the lock from before round 27, goes to control-cargo-audit-before.txt (it must fail).
+control exit: 1  (1 expected)

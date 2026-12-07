@@ -1,0 +1,43 @@
+A (full verification):  20378832 bytes  sha256 ced9d3e802de30376fd8f029bb1233626a5905260a0b31815f1525e667b00ede
+X (new target folder, the source folder of A):  20378832 bytes  sha256 16c57cac6c430655eb91ada8419ad123c703521eb8837e9b0f6e1ac12a43246d
+old: /private/tmp/r28-compare/binary-A  20378832 bytes  sha256 ced9d3e802de30376fd8f029bb1233626a5905260a0b31815f1525e667b00ede
+new: /private/tmp/r28-compare/binary-X  20378832 bytes  sha256 16c57cac6c430655eb91ada8419ad123c703521eb8837e9b0f6e1ac12a43246d
+differing bytes: 139
+ranges (each is the first and the last differing offset, within 64 bytes of each other): 13
+LC_UUID: offsets 3224 to 3239
+code signature: offset 20220704, 158128 bytes
+CodeDirectory: 4937 code slots of 32 bytes (hash type 2), page 4096 bytes, code limit 20220704, first code slot at offset 20220848
+
+LC_UUID: 1 ranges, 15 differing bytes
+  3224..3239
+code-signature hash slots: 2 ranges, 64 differing bytes
+  20220848..20220879  slot 0, the hash of the page at file offsets 0 to 4095
+  20375056..20375087  slot 4819, the hash of the page at file offsets 19738624 to 19742719
+embedded file times: 0 ranges, 0 differing bytes
+unexplained: 10 ranges, 60 differing bytes
+  19738800..19738818
+  19738904..19738922
+  19739008..19739026
+  19739112..19739130
+  19739216..19739234
+  19739320..19739338
+  19739424..19739442
+  19739528..19739546
+  19739632..19739650
+  19739736..19739754
+
+pages of the file that hold a difference outside the signature: [0]
+slots of the signature that differ: [0, 4819]
+THE SLOTS THAT DIFFER ARE NOT THE SLOTS OF THE PAGES THAT HOLD A DIFFERENCE
+page 0: sha256 of the page in the new file equals the slot of the new signature
+
+verdict: 10 ranges (190 bytes) are NOT explained
+
+old: /private/tmp/r28-compare/binary-A  20378832 bytes
+new: /private/tmp/r28-compare/binary-X  20378832 bytes
+differing bytes: 139
+
+where                                                                  size     differ   share
+__LINKEDIT (outside every section: padding or load commands)              -         64       -
+__DATA_CONST,__const                                                 598136         60    0.0%
+__TEXT (outside every section: padding or load commands)                  -         15       -

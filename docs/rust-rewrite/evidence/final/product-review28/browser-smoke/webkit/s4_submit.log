@@ -1,0 +1,177 @@
+[webkit] D-22 pass  mac: the hints of the shortcut list and the mode select start the same
+[webkit] D-22 pass  mac: the hints name the platform key  (["Cmd+Enter","Option+C","Cmd+V","Cmd+U","Delete"])
+[webkit] S4-start pass  mac: no page error on the Rust page  ([])
+[webkit] D-22 pass  win: the hints of the shortcut list and the mode select start the same
+[webkit] D-22 pass  win: the hints name the platform key  (["Ctrl+Enter","Alt+C","Ctrl+V","Ctrl+U","Delete"])
+[webkit] S4-start pass  win: no page error on the Rust page  ([])
+[webkit] D-22 pass  mac: T outside a field flips the theme
+[webkit] D-22 pass  mac: T outside a field flips the theme, the Rust page did what the table says  ({"seen":{"theme":"flipped","settings":0,"upload":0,"help":false,"box":""},"expected":{"theme":"flipped","settings":0,"upload":0,"help":false,"box":""}})
+[webkit] D-22 pass  mac: the platform key plus comma clicks the settings button
+[webkit] D-22 pass  mac: the platform key plus comma clicks the settings button, the Rust page did what the table says  ({"seen":{"theme":"same","settings":1,"upload":0,"help":false,"box":""},"expected":{"theme":"same","settings":1,"upload":0,"help":false,"box":""}})
+[webkit] D-22 pass  mac: the other key plus comma does nothing
+[webkit] D-22 pass  mac: the other key plus comma does nothing, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":false,"box":""},"expected":{"theme":"same","settings":0,"upload":0,"help":false,"box":""}})
+[webkit] D-22 pass  mac: the platform key plus slash opens the help
+[webkit] D-22 pass  mac: the platform key plus slash opens the help, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":true,"box":""},"expected":{"theme":"same","settings":0,"upload":0,"help":true,"box":""}})
+[webkit] D-22 pass  mac: a question mark opens the help
+[webkit] D-22 pass  mac: a question mark opens the help, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":true,"box":""},"expected":{"theme":"same","settings":0,"upload":0,"help":true,"box":""}})
+[webkit] D-22 pass  mac: the square brackets switch no tab when there are none
+[webkit] D-22 pass  mac: the square brackets switch no tab when there are none, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":false,"box":""},"expected":{"theme":"same","settings":0,"upload":0,"help":false,"box":""}})
+[webkit] D-23 pass  mac: the platform key plus U clicks the upload button
+[webkit] D-23 pass  mac: the platform key plus U clicks the upload button, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":1,"help":false,"box":""},"expected":{"theme":"same","settings":0,"upload":1,"help":false,"box":""}})
+[webkit] D-22 pass  mac: T inside the box types a letter and flips nothing
+[webkit] D-22 pass  mac: T inside the box types a letter and flips nothing, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":false,"box":"t"},"expected":{"theme":"same","settings":0,"upload":0,"help":false,"box":"t"}})
+[webkit] D-22 pass  mac: the platform key plus comma inside the box does nothing
+[webkit] D-22 pass  mac: the platform key plus comma inside the box does nothing, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":false,"box":""},"expected":{"theme":"same","settings":0,"upload":0,"help":false,"box":""}})
+[webkit] D-22 pass  mac: the platform key plus slash inside the box opens the help
+[webkit] D-22 pass  mac: the platform key plus slash inside the box opens the help, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":true,"box":""},"expected":{"theme":"same","settings":0,"upload":0,"help":true,"box":""}})
+[webkit] D-22 pass  mac: a question mark inside the box is typed and opens nothing
+[webkit] D-22 pass  mac: a question mark inside the box is typed and opens nothing, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":false,"box":"?"},"expected":{"theme":"same","settings":0,"upload":0,"help":false,"box":"?"}})
+[webkit] D-23 pass  mac: the platform key plus U inside the box clicks the upload button too
+[webkit] D-23 pass  mac: the platform key plus U inside the box clicks the upload button too, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":1,"help":false,"box":""},"expected":{"theme":"same","settings":0,"upload":1,"help":false,"box":""}})
+[webkit] D-22 pass  mac: the square brackets inside the box are typed
+[webkit] D-22 pass  mac: the square brackets inside the box are typed, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":false,"box":"[]"},"expected":{"theme":"same","settings":0,"upload":0,"help":false,"box":"[]"}})
+[webkit] S4-keys pass  mac: no page error on the Rust page  ([])
+[webkit] D-22 pass  win: T outside a field flips the theme
+[webkit] D-22 pass  win: T outside a field flips the theme, the Rust page did what the table says  ({"seen":{"theme":"flipped","settings":0,"upload":0,"help":false,"box":""},"expected":{"theme":"flipped","settings":0,"upload":0,"help":false,"box":""}})
+[webkit] D-22 pass  win: the platform key plus comma clicks the settings button
+[webkit] D-22 pass  win: the platform key plus comma clicks the settings button, the Rust page did what the table says  ({"seen":{"theme":"same","settings":1,"upload":0,"help":false,"box":""},"expected":{"theme":"same","settings":1,"upload":0,"help":false,"box":""}})
+[webkit] D-22 pass  win: the other key plus comma does nothing
+[webkit] D-22 pass  win: the other key plus comma does nothing, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":false,"box":""},"expected":{"theme":"same","settings":0,"upload":0,"help":false,"box":""}})
+[webkit] D-22 pass  win: the platform key plus slash opens the help
+[webkit] D-22 pass  win: the platform key plus slash opens the help, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":true,"box":""},"expected":{"theme":"same","settings":0,"upload":0,"help":true,"box":""}})
+[webkit] D-22 pass  win: a question mark opens the help
+[webkit] D-22 pass  win: a question mark opens the help, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":true,"box":""},"expected":{"theme":"same","settings":0,"upload":0,"help":true,"box":""}})
+[webkit] D-22 pass  win: the square brackets switch no tab when there are none
+[webkit] D-22 pass  win: the square brackets switch no tab when there are none, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":false,"box":""},"expected":{"theme":"same","settings":0,"upload":0,"help":false,"box":""}})
+[webkit] D-23 pass  win: the platform key plus U clicks the upload button
+[webkit] D-23 pass  win: the platform key plus U clicks the upload button, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":1,"help":false,"box":""},"expected":{"theme":"same","settings":0,"upload":1,"help":false,"box":""}})
+[webkit] D-22 pass  win: T inside the box types a letter and flips nothing
+[webkit] D-22 pass  win: T inside the box types a letter and flips nothing, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":false,"box":"t"},"expected":{"theme":"same","settings":0,"upload":0,"help":false,"box":"t"}})
+[webkit] D-22 pass  win: the platform key plus comma inside the box does nothing
+[webkit] D-22 pass  win: the platform key plus comma inside the box does nothing, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":false,"box":""},"expected":{"theme":"same","settings":0,"upload":0,"help":false,"box":""}})
+[webkit] D-22 pass  win: the platform key plus slash inside the box opens the help
+[webkit] D-22 pass  win: the platform key plus slash inside the box opens the help, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":true,"box":""},"expected":{"theme":"same","settings":0,"upload":0,"help":true,"box":""}})
+[webkit] D-22 pass  win: a question mark inside the box is typed and opens nothing
+[webkit] D-22 pass  win: a question mark inside the box is typed and opens nothing, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":false,"box":"?"},"expected":{"theme":"same","settings":0,"upload":0,"help":false,"box":"?"}})
+[webkit] D-23 pass  win: the platform key plus U inside the box clicks the upload button too
+[webkit] D-23 pass  win: the platform key plus U inside the box clicks the upload button too, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":1,"help":false,"box":""},"expected":{"theme":"same","settings":0,"upload":1,"help":false,"box":""}})
+[webkit] D-22 pass  win: the square brackets inside the box are typed
+[webkit] D-22 pass  win: the square brackets inside the box are typed, the Rust page did what the table says  ({"seen":{"theme":"same","settings":0,"upload":0,"help":false,"box":"[]"},"expected":{"theme":"same","settings":0,"upload":0,"help":false,"box":"[]"}})
+[webkit] S4-keys pass  win: no page error on the Rust page  ([])
+[webkit] D-16 pass  text only: the same request, the same messages and the same box
+[webkit] D-16 pass  text only: one request with the typed text and no options  ([{"method":"POST","path":"/api/submit","acceptLanguage":"en","type":"multipart/form-data","fields":[["feedback_text","hello answer"],["selected_options","[]"]]}])
+[webkit] D-20 pass  the request is a multipart form with the language of the browser  (["multipart/form-data","en"])
+[webkit] D-16 pass  options only: the same request and the same messages
+[webkit] D-16 pass  options only: the chosen option goes out as a JSON list  ([{"method":"POST","path":"/api/submit","acceptLanguage":"en","type":"multipart/form-data","fields":[["feedback_text",""],["selected_options","[\"B\"]"]]}])
+[webkit] D-16 pass  text and option: the same request and the same box
+[webkit] D-16 pass  a check box outside the answer: the same request and the same page
+[webkit] D-16 pass  a submit unticks the answer boxes and leaves a check box outside the answer ticked  ({"fresh":true,"old":true,"options":[false,false],"box":""})
+[webkit] D-16 pass  nothing: no request, the same message and the button still enabled
+[webkit] D-16 pass  nothing: the message asks for a reply and the button is enabled  ({"status":{"text":"Type a reply, pick an option, or add an image","cls":"status-message status-error","display":"block"},"toast":null,"button":{"disabled":false,"text":"Send reply"},"box":"","options":[false,false]})
+[webkit] D-16 pass  spaces only: no request and the same message
+[webkit] D-17 pass  mac, from the box: the platform key sends once and the other key sends nothing
+[webkit] D-17 pass  mac, from the box: one request for the platform key and none for the other  ({"first":{"requests":1,"box":""},"requests":[[["feedback_text","by key from box"],["selected_options","[]"]]],"after":"second from box"})
+[webkit] D-17 pass  mac, from the body: the platform key sends once and the other key sends nothing
+[webkit] D-17 pass  mac, from the body: one request for the platform key and none for the other  ({"first":{"requests":1,"box":""},"requests":[[["feedback_text","by key from body"],["selected_options","[]"]]],"after":"second from body"})
+[webkit] D-17 pass  win, from the box: the platform key sends once and the other key sends nothing
+[webkit] D-17 pass  win, from the box: one request for the platform key and none for the other  ({"first":{"requests":1,"box":""},"requests":[[["feedback_text","by key from box"],["selected_options","[]"]]],"after":"second from box"})
+[webkit] D-17 pass  win, from the body: the platform key sends once and the other key sends nothing
+[webkit] D-17 pass  win, from the body: one request for the platform key and none for the other  ({"first":{"requests":1,"box":""},"requests":[[["feedback_text","by key from body"],["selected_options","[]"]]],"after":"second from body"})
+[webkit] S4-answer pass  no page error on the Rust page  ([])
+[webkit] D-18 pass  the stored mode has the same shape on both pages  ({"fresh":{"schema_version":1,"mode":"enter","saved_at":1796668891854},"old":{"schema_version":1,"mode":"enter","saved_at":1796668891857}})
+[webkit] D-18 pass  in enter mode Enter sends the text once and clears the box
+[webkit] D-18 pass  in enter mode Enter sent one request  ({"requests":[[["feedback_text","sent by enter"],["selected_options","[]"]]],"outcome":{"status":{"text":"","cls":"status-message","display":"none"},"toast":"Stub accepted","button":{"disabled":false,"text":"Send reply"},"box":"","options":[false,false]}})
+[webkit] D-18 pass  in enter mode Shift plus Enter adds a line and sends nothing
+[webkit] D-18 pass  Shift plus Enter made a second line  ({"requests":0,"box":"line one\nline two"})
+[webkit] D-18 pass  a held Enter sends once
+[webkit] D-18 pass  in enter mode Alt plus Enter does not send
+[webkit] D-18 pass  back in ctrl_enter mode a plain Enter sends nothing
+[webkit] S4-modes pass  no page error on the Rust page  ([])
+[webkit] D-21 pass  abort: the same message and the same state of the box and the button
+[webkit] D-21 pass  abort: the answer stays in the box and the button is enabled  ({"status":{"text":"No connection. Check your network.","cls":"status-message status-error","display":"block"},"toast":null,"button":{"disabled":false,"text":"Send reply"},"box":"fails with abort","options":[true,false]})
+[webkit] D-21 pass  404: the same message and the same state of the box and the button
+[webkit] D-21 pass  404: the answer stays in the box and the button is enabled  ({"status":{"text":"Stub says gone","cls":"status-message status-error","display":"block"},"toast":null,"button":{"disabled":false,"text":"Send reply"},"box":"fails with 404","options":[true,false]})
+[webkit] D-21 pass  409: the same message and the same state of the box and the button
+[webkit] D-21 pass  409: the answer stays in the box and the button is enabled  ({"status":{"text":"Stub says conflict","cls":"status-message status-error","display":"block"},"toast":null,"button":{"disabled":false,"text":"Send reply"},"box":"fails with 409","options":[true,false]})
+[webkit] D-21 pass  500: the same message and the same state of the box and the button
+[webkit] D-21 pass  500: the answer stays in the box and the button is enabled  ({"status":{"text":"The service is not available right now. Try again shortly.","cls":"status-message status-error","display":"block"},"toast":null,"button":{"disabled":false,"text":"Send reply"},"box":"fails with 500","options":[true,false]})
+[webkit] D-21 pass  400: the same message and the same state of the box and the button
+[webkit] D-21 pass  refusal: the same message and the same state of the box and the button
+[webkit] D-21 pass  html200: the same message and the same state of the box and the button
+[webkit] D-21 pass  null200: the same message and the same state of the box and the button
+[webkit] D-21 pass  bare200: the same message and the same state of the box and the button
+[webkit] S4-failures pass  no uncaught error on the Rust page  ([])
+[webkit] A-12 pass  before the close both pages show the same waiting card
+[webkit] A-12 pass  a click on close sends one request and shows the same card
+[webkit] A-12 pass  one POST /api/close and the card of a stopped service  ({"closes":1,"card":{"title":"Service stopped","description":"The service has stopped. You can close this tab.","progress":"","icon":"<svg width=\"72\" height=\"72\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\"> <circle cx=\"24\" cy=\"24\" r=\"21\" stroke=\"var(--success-500, #22c55e)\" stroke-width=\"3\" opacity=\"0.35\"></circle> <path d=\"M15 24.5L21 30.5L33 18.5\" stroke=\"var(--success-500, #22c55e)\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path> </svg>","buttons":"none","status":{"text":"Stopping service…","cls":"status-message status-info","display":"none"}}})
+[webkit] A-13 pass  old: a list that comes inside the five seconds leaves the card up  ({"title":"Service stopped","description":"The service has stopped. You can close this tab.","progress":"","icon":"<svg width=\"72\" height=\"72\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\"> <circle cx=\"24\" cy=\"24\" r=\"21\" stroke=\"var(--success-500, #22c55e)\" stroke-width=\"3\" opacity=\"0.35\"></circle> <path d=\"M15 24.5L21 30.5L33 18.5\" stroke=\"var(--success-500, #22c55e)\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path> </svg>","buttons":"none","status":{"text":"Stopping service…","cls":"status-message status-info","display":"none"}})
+[webkit] A-13 pass  Rust: a list that comes inside the five seconds leaves the card up  ({"title":"Service stopped","description":"The service has stopped. You can close this tab.","progress":"","icon":"<svg width=\"72\" height=\"72\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\"> <circle cx=\"24\" cy=\"24\" r=\"21\" stroke=\"var(--success-500, #22c55e)\" stroke-width=\"3\" opacity=\"0.35\"></circle> <path d=\"M15 24.5L21 30.5L33 18.5\" stroke=\"var(--success-500, #22c55e)\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path> </svg>","buttons":"none","status":{"text":"Stopping service…","cls":"status-message status-info","display":"none"}})
+[webkit] A-13 pass  old: a list that comes after the five seconds takes the card away  ({"title":"Waiting for your AI","description":"A new question shows up here as soon as it arrives.","progress":"","icon":"<canvas></canvas>","buttons":"block","status":{"text":"Stopping service…","cls":"status-message status-info","display":"none"}})
+[webkit] A-13 pass  Rust: a list that comes after the five seconds takes the card away  ({"title":"Waiting for your AI","description":"A new question shows up here as soon as it arrives.","progress":"","icon":"<canvas></canvas>","buttons":"block","status":{"text":"Stopping service…","cls":"status-message status-info","display":"none"}})
+[webkit] A-12 pass  a language switch translates the card on both pages
+[webkit] A-12 pass  the card is in Chinese and is still the card  ({"title":"服务已关闭","description":"服务已停止，可以关闭这个标签页了。","progress":"","icon":"<svg width=\"72\" height=\"72\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\"> <circle cx=\"24\" cy=\"24\" r=\"21\" stroke=\"var(--success-500, #22c55e)\" stroke-width=\"3\" opacity=\"0.35\"></circle> <path d=\"M15 24.5L21 30.5L33 18.5\" stroke=\"var(--success-500, #22c55e)\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path> </svg>","buttons":"none","status":{"text":"Stopping service…","cls":"status-message status-info","display":"none"}})
+[webkit] A-12 pass  a switch back gives the same English card on both pages
+[webkit] A-12 pass  the English card is the card of a stopped service again  ({"title":"Service stopped","description":"The service has stopped. You can close this tab.","progress":"","icon":"<svg width=\"72\" height=\"72\" viewBox=\"0 0 48 48\" fill=\"none\" aria-hidden=\"true\"> <circle cx=\"24\" cy=\"24\" r=\"21\" stroke=\"var(--success-500, #22c55e)\" stroke-width=\"3\" opacity=\"0.35\"></circle> <path d=\"M15 24.5L21 30.5L33 18.5\" stroke=\"var(--success-500, #22c55e)\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path> </svg>","buttons":"none","status":{"text":"Stopping service…","cls":"status-message status-info","display":"none"}})
+[webkit] A-14 pass  a failing close shows the same error and reloads
+[webkit] A-14 pass  the page reloads two seconds after the failure  ({"fresh":{"closes":1,"status":{"text":"Could not stop the service. Refreshing the page…","cls":"status-message status-error","display":"block"},"titleKept":"Waiting for your AI","reloaded":true,"delay":2211},"old":{"closes":1,"status":{"text":"Could not stop the service. Refreshing the page…","cls":"status-message status-error","display":"block"},"titleKept":"Waiting for your AI","reloaded":true,"delay":2187}})
+[webkit] A-14 pass  the old page reloads at the same time  ({"fresh":{"closes":1,"status":{"text":"Could not stop the service. Refreshing the page…","cls":"status-message status-error","display":"block"},"titleKept":"Waiting for your AI","reloaded":true,"delay":2211},"old":{"closes":1,"status":{"text":"Could not stop the service. Refreshing the page…","cls":"status-message status-error","display":"block"},"titleKept":"Waiting for your AI","reloaded":true,"delay":2187}})
+[webkit] D-20 pass  the oracle takes the multipart answer of the Rust page  (status 200)
+[webkit] D-20 pass  the task of the oracle holds the typed text and the chosen option  ({"selected_options":["A"],"user_input":"real answer from webkit"})
+[webkit] S4-real pass  no page error on the Rust page  ([])
+[webkit] S4-timeline pass  old c04: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] S4-timeline pass  old c04b: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] S4-timeline pass  old c05: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] S4-timeline pass  old c06: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] S4-timeline pass  old c08: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] S4-timeline pass  old c09: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] S4-timeline pass  old c07: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] S4-timeline pass  old ring: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] C-04 pass  old: an empty box sends one answer at zero, with the resubmit prompt, no option and auto_resubmit=1  ({"at":8.1,"fields":[["feedback_text","请立即调用 interactive_feedback 工具"],["selected_options","[]"],["auto_resubmit","1"]],"extends":0})
+[webkit] C-04 pass  old: with no prompt nothing goes out at zero  ({"ready":true,"shownAt":0.126,"name":"c04b","submits":[],"extends":[]})
+[webkit] C-05 pass  old: typed text near the end asks for one extension of 60 s at once  ({"typedAt":0.3,"extends":[{"at":1.1,"body":"{\"seconds\":60,\"reason\":\"typing\"}"}]})
+[webkit] C-05 pass  old: the typed text goes out about 70 s in, with no auto_resubmit  ({"at":69.4,"fields":[["feedback_text","typed near the end"],["selected_options","[]"]]})
+[webkit] C-06 pass  old: the first answer goes out at zero and fails  ({"tries":[8.1,40.1],"lists":[{"id":"tl-r1","at":18,"status":200},{"id":"tl-r2","at":40,"status":200}]})
+[webkit] C-06 pass  old: a new task list inside 30 s of a try starts no second try  ({"tries":[8.1,40.1],"lists":[18,40]})
+[webkit] C-06 pass  old: a new task list after 30 s starts one more try, no more than one  ({"tries":[8.1,40.1],"gaps":[32]})
+[webkit] C-08 pass  old: refused extensions are asked again at least 6 s apart  ({"extends":[1.1,7.1,13.1,19.2,25.2,31.2],"apart":[6,6,6,6,6]})
+[webkit] C-08 pass  old: ten idle seconds end the hold and the typed text goes out  ({"lastKey":21.3,"submit":32.2,"lastExtend":31.2})
+[webkit] C-09 pass  old: after a 422 extends_limit_reached there is one request and the countdown sends the typed text at zero  ({"extends":[1.1],"submit":8.1,"text":"kkkkkkkk"})
+[webkit] C-07 pass  old: a task in the background is answered at zero  ([{"task":"tl-b","at":8.1,"fields":[["feedback_text","请立即调用 interactive_feedback 工具"],["selected_options","[]"],["auto_resubmit","1"]]}])
+[webkit] C-10 pass  old: typing in task A does not extend task B  ([])
+[webkit] C-01 pass  old: the number of the ring falls one a second  ({"first":[{"id":"countdown-tl-a","number":"3599","offset":"0.01570796326795142","hidden":false}],"second":[{"id":"countdown-tl-a","number":"3595","offset":"0.07853981633974455","hidden":false}]})
+[webkit] C-02 pass  old: a task with no countdown has no ring  ([{"id":"countdown-tl-a","number":"3599","offset":"0.01570796326795142","hidden":false}])
+[webkit] C-11 pass  old: the ring is not written while the page is hidden  ({"writes":0})
+[webkit] C-03 pass  old: on return the number has caught up with the deadline  ({"shown":"3595","back":"3587","hiddenNumber":"3595"})
+[webkit] S4-timeline pass  Rust c04: the page showed its first task before the scenario began  (shown at 0.2 s)
+[webkit] S4-timeline pass  Rust c04b: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] S4-timeline pass  Rust c05: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] S4-timeline pass  Rust c06: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] S4-timeline pass  Rust c08: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] S4-timeline pass  Rust c09: the page showed its first task before the scenario began  (shown at 0.1 s)
+[webkit] S4-timeline pass  Rust c07: the page showed its first task before the scenario began  (shown at 0.2 s)
+[webkit] S4-timeline pass  Rust ring: the page showed its first task before the scenario began  (shown at 0 s)
+[webkit] C-04 pass  Rust: an empty box sends one answer at zero, with the resubmit prompt, no option and auto_resubmit=1  ({"at":8.1,"fields":[["feedback_text","请立即调用 interactive_feedback 工具"],["selected_options","[]"],["auto_resubmit","1"]],"extends":0})
+[webkit] C-04 pass  Rust: with no prompt nothing goes out at zero  ({"ready":true,"shownAt":0.131,"name":"c04b","submits":[],"extends":[]})
+[webkit] C-05 pass  Rust: typed text near the end asks for one extension of 60 s at once  ({"typedAt":0.2,"extends":[{"at":1.1,"body":"{\"seconds\":60,\"reason\":\"typing\"}"}]})
+[webkit] C-05 pass  Rust: the typed text goes out about 70 s in, with no auto_resubmit  ({"at":69.3,"fields":[["feedback_text","typed near the end"],["selected_options","[]"]]})
+[webkit] C-06 pass  Rust: the first answer goes out at zero and fails  ({"tries":[8.1,40.1],"lists":[{"id":"tl-r1","at":18,"status":200},{"id":"tl-r2","at":40,"status":200}]})
+[webkit] C-06 pass  Rust: a new task list inside 30 s of a try starts no second try  ({"tries":[8.1,40.1],"lists":[18,40]})
+[webkit] C-06 pass  Rust: a new task list after 30 s starts one more try, no more than one  ({"tries":[8.1,40.1],"gaps":[32]})
+[webkit] C-08 pass  Rust: refused extensions are asked again at least 6 s apart  ({"extends":[1.1,7.1,13.1,19.2,25.2,31.2],"apart":[6,6,6,6,6]})
+[webkit] C-08 pass  Rust: ten idle seconds end the hold and the typed text goes out  ({"lastKey":21.4,"submit":32.2,"lastExtend":31.2})
+[webkit] C-09 pass  Rust: after a 422 extends_limit_reached there is one request and the countdown sends the typed text at zero  ({"extends":[1.1],"submit":8.1,"text":"kkkkkkkk"})
+[webkit] C-07 pass  Rust: a task in the background is answered at zero  ([{"task":"tl-b","at":8.1,"fields":[["feedback_text","请立即调用 interactive_feedback 工具"],["selected_options","[]"],["auto_resubmit","1"]]}])
+[webkit] C-10 pass  Rust: typing in task A does not extend task B  ([])
+
+164 of 164 checks pass. Report: /private/tmp/final-rerun28-browser-out/work-webkit/webkit/s4_submit/report.json
+K-02 allowed x21 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x9 (no gesture has unlocked audio in a headless page, and the old page prints the same line): warning: Audio context not initialized; trying fallback
+K-02 allowed x6 (the failures section makes the extend route answer 422 and 500): error: Failed to load resource: the server responded with a status of # (Internal Server Error) @ /api/tasks/tl-a/extend
+K-02 allowed x2 (the failures section makes the submit route answer 400, 404, 409 and 500): error: Failed to load resource: the server responded with a status of # (Internal Server Error) @ /api/tasks/tl-a/submit
+K-02 allowed x1 (the failures section makes the submit route answer 400, 404, 409 and 500): error: Failed to load resource: the server responded with a status of # (Not Found) @ /api/tasks/s#-#/submit
+K-02 allowed x1 (the failures section makes the submit route answer 400, 404, 409 and 500): error: Failed to load resource: the server responded with a status of # (Conflict) @ /api/tasks/s#-#/submit
+K-02 allowed x1 (the failures section makes the submit route answer 400, 404, 409 and 500): error: Failed to load resource: the server responded with a status of # (Internal Server Error) @ /api/tasks/s#-#/submit
+K-02 allowed x1 (the failures section makes the submit route answer 400, 404, 409 and 500): error: Failed to load resource: the server responded with a status of # (Bad Request) @ /api/tasks/s#-#/submit
+K-02 allowed x1 (the failures section makes the close route answer 500): error: Failed to load resource: the server responded with a status of # (Internal Server Error) @ /api/close
+K-02 allowed x1 (the failures section makes the extend route answer 422 and 500): error: Failed to load resource: the server responded with a status of # (Unprocessable Entity) @ /api/tasks/tl-a/extend
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 20 Rust pages

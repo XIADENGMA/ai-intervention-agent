@@ -1,0 +1,41 @@
+# original first line: #!/bin/bash
+# usage: browser-r28.sh <outdir>
+# Round 28, the browser smoke on the page and the binary that the full verification of round 28 (final-rerun28.sh)
+# built from commit 579b9547. The three page files have the same sha256 as in round 27 (Q05d of the full verification),
+# and no product file differs from round 27. The release binary is another build, so its sha256 differs (the cold-build
+# stage C5 shows how two builds differ). The browser run of round 27 saw the build of 40812485, and this run sees the
+# build that was tested here. It is the same run as round 27 (browser-r27.sh): the seven scripts that boot the page and
+# use it most (the loader, the server, the live stream, the submit flow, the composer, the theme, the story), in each of
+# the three engines, one after the other. It reads the page from the release binary that stage Q05 of final-rerun28.sh
+# built. It changes nothing in the tree: every output goes to <outdir>, and the header records the state of the tree
+# before and after. Nothing else of mine runs beside it, because the frame sampler of s10_theme can miss frames on a
+# busy Mac (round 27, WebKit).
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:$PATH
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+OUT=${1:?usage: browser-r28.sh <outdir>}
+mkdir -p "$OUT"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 2
+ONLY=s1_foundation,s1b_server,s2_live,s4_submit,s5_composer,s10_theme,s11_story
+{
+  echo "start $(date +%T)"
+  git rev-parse HEAD
+  echo "tree before: $(git status --porcelain | wc -l | tr -d ' ') changed paths (0 expected)"
+  uptime
+  wasm-opt --version
+  shasum -a 256 crates/ai-intervention-agent/assets/wasm/app_bg.wasm crates/ai-intervention-agent/assets/wasm/app.js crates/ai-intervention-agent/assets/wasm/boot.js
+  wc -c crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+  shasum -a 256 "$AIIA_RUST_BINARY"
+} > "$OUT/header.txt" 2>&1
+for engine in chromium webkit firefox; do
+  start=$SECONDS
+  if [ "$engine" = firefox ]; then
+    PLAYWRIGHT_BROWSERS_PATH=/private/tmp/aiia-pw-browsers tools/browser/run-all.sh --engines firefox --only "$ONLY" --work "$OUT/work-firefox" > "$OUT/firefox-summary.txt" 2>&1
+  else
+    tools/browser/run-all.sh --engines "$engine" --only "$ONLY" --work "$OUT/work-$engine" > "$OUT/$engine-summary.txt" 2>&1
+  fi
+  echo "$engine exit $? after $((SECONDS - start)) s at $(date +%T)" >> "$OUT/progress.txt"
+done
+echo "tree after: $(git status --porcelain | wc -l | tr -d ' ') changed paths (0 expected)" >> "$OUT/progress.txt"
+echo "all done $(date +%T)" >> "$OUT/progress.txt"

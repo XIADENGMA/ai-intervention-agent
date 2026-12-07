@@ -1,0 +1,54 @@
+# original first line: #!/bin/bash
+# usage: reproduce-r28.sh <outdir>
+# Round 28, part three of the comparison of release binaries. The cold builds B and B2 differ from A (the binary of the
+# full verification) in 7,812,268 and in 84,136 bytes. A is built in the worktree, in the target folder of the lead. B and
+# B2 are built in clones, in the target folder of the first clone. Two things differ at once, the folder of the sources and
+# the folder of the build output, and the compiled dependencies were not shared. This script separates them. It builds the
+# product in the worktree (the same source folder as A) into a new, empty target folder whose path has the length of the
+# target folder of A (34 characters), with the same command as stage Q05 (`cargo xtask build`), and compares the result (X)
+# with A:
+#   - if X and A differ in about 120 bytes (the build identifier, the times of the embedded files and the hashes of the code
+#     signature, the three groups that round 24 found), a build from an empty target folder is reproducible in one source
+#     folder, and the source folder is what changes the binary in B and B2;
+#   - if X and A differ in many more bytes, a build from an empty target folder is not reproducible even here, or the path of
+#     the target folder matters.
+# The page files are written again by the build (the same bytes, new times). The tree of the worktree does not change: the page
+# files are not tracked. Raw output of each stage goes to <outdir>/<stage>.txt, one line per stage to <outdir>/summary.txt.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+OUT=${1:?usage: reproduce-r28.sh <outdir>}
+mkdir -p "$OUT"
+: > "$OUT/summary.txt"
+FRESH=/private/tmp/aiia-target-xpt-28000
+KEEP=/private/tmp/r28-compare
+VERIFIED_OUT=/private/tmp/final-rerun28-out
+COMPARE=/private/tmp/final-rerun28/binary-compare-r24.py
+SECTIONS=/private/tmp/final-rerun28/sections-compare-r28.py
+A_SHA=ced9d3e802de30376fd8f029bb1233626a5905260a0b31815f1525e667b00ede
+if [ -e "$FRESH" ]; then echo "the target folder exists already" >&2; exit 1; fi
+if [ -n "$(git -C "$repo" status --porcelain)" ]; then echo "the tree is not clean" >&2; exit 1; fi
+if [ "$(shasum -a 256 "$KEEP/binary-A" | cut -d' ' -f1)" != "$A_SHA" ]; then echo "binary-A is not the binary of the full verification" >&2; exit 1; fi
+
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$TOOLCHAIN/lib:$HOME/lib:/usr/local/lib:/usr/lib"
+hash -r
+export CARGO_BUILD_JOBS=8
+export CARGO_TERM_COLOR=never NO_COLOR=1
+
+stage() {
+  local name=$1; shift
+  local start=$SECONDS
+  echo "== $name $(date +%T)" >> "$OUT/summary.txt"
+  bash -c "$*" > "$OUT/$name.txt" 2>&1
+  local rc=$?
+  echo "   exit $rc after $((SECONDS - start)) s" >> "$OUT/summary.txt"
+  return 0
+}
+
+stage E0-state "cd $repo && git rev-parse HEAD && echo \"changed paths in the worktree: \$(git status --porcelain | wc -l | tr -d ' ') (0 expected)\" && ls -l $KEEP/binary-A && shasum -a 256 $KEEP/binary-A && echo \"lines of round28/Q05-build.txt (the stage that built the binary of the full verification) that name this sha256: \$(grep -c $A_SHA $VERIFIED_OUT/Q05-build.txt)\" && uptime && echo \"target folder of this build: $FRESH (${#FRESH} characters; the one of the full verification, /private/tmp/aiia-target-lead-1100, has 34)\""
+stage E1-build "cd $repo && export CARGO_TARGET_DIR=$FRESH && cargo xtask build; echo \"build exit: \$?\"; ls -l $FRESH/release/ai-intervention-agent; shasum -a 256 $FRESH/release/ai-intervention-agent; cp -p $FRESH/release/ai-intervention-agent $KEEP/binary-X && ls -l $KEEP/binary-X"
+stage E2-page-hashes "cd $repo && shasum -a 256 crates/ai-intervention-agent/assets/wasm/app_bg.wasm crates/ai-intervention-agent/assets/wasm/app.js crates/ai-intervention-agent/assets/wasm/boot.js | tee $OUT/E2-now.tmp; echo '--- the three hashes of the full verification (first three lines of its Q05d):'; head -n 3 $VERIFIED_OUT/Q05d-page-hashes.txt; if [ \"\$(cut -d' ' -f1 $OUT/E2-now.tmp)\" = \"\$(head -n 3 $VERIFIED_OUT/Q05d-page-hashes.txt | cut -d' ' -f1)\" ]; then echo 'verdict: the three page files have the same sha256 as in the full verification'; else echo 'verdict: the page files DIFFER'; fi; rm -f $OUT/E2-now.tmp"
+stage E3-compare-A-X "a=$KEEP/binary-A; b=$KEEP/binary-X; echo \"A (full verification): \$(wc -c < \$a) bytes  sha256 \$(shasum -a 256 \$a | cut -d' ' -f1)\"; echo \"X (new target folder, the source folder of A): \$(wc -c < \$b) bytes  sha256 \$(shasum -a 256 \$b | cut -d' ' -f1)\"; if [ \"\$(wc -c < \$a)\" = \"\$(wc -c < \$b)\" ]; then python3 $COMPARE \$a \$b; echo; python3 $SECTIONS \$a \$b; else echo 'the sizes differ'; fi"
+stage E4-state-after "cd $repo && echo \"changed paths in the worktree after the build: \$(git status --porcelain | wc -l | tr -d ' ') (0 expected)\"; git rev-parse HEAD; uptime"
+echo "== all stages ended $(date +%T)" >> "$OUT/summary.txt"

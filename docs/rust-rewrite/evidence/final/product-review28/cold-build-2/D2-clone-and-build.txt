@@ -1,0 +1,49 @@
+579b9547c0908a0bc16fc8eeab0ed66e300d463f
+changed paths in the clone: 0 (0 expected)
+   Compiling aiia-ui-lottie v1.9.2 (/private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/aiia-ui-lottie)
+   Compiling aiia-contract v1.9.2 (/private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/aiia-contract)
+   Compiling xtask v1.9.2 (/private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/xtask)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.78s
+     Running `/private/tmp/aiia-target-cold-r28/debug/xtask build`
+==> check the tools
+  wasm-bindgen 0.2.130 (matches Cargo.lock)
+  wasm-opt version 134
+==> cargo build (release-wasm)
+   Compiling aiia-types v1.9.2 (/private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/aiia-types)
+   Compiling aiia-ui-lottie v1.9.2 (/private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/aiia-ui-lottie)
+   Compiling aiia-ui-web v1.9.2 (/private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/aiia-ui-web)
+   Compiling aiia-ui-render v1.9.2 (/private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/aiia-ui-render)
+   Compiling aiia-ui-core v1.9.2 (/private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/aiia-ui-core)
+   Compiling aiia-ui v1.9.2 (/private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/aiia-ui)
+    Finished `release-wasm` profile [optimized] target(s) in 20.44s
+  4593914 bytes
+==> wasm-bindgen --target web
+  app_bg.wasm 1423475 bytes, app.js 136345 bytes
+==> wasm-opt -Oz
+  app_bg.wasm 1285584 bytes
+==> write the files
+  /private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/ai-intervention-agent/assets/wasm
+  version 28626affc49c
+
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           136345       20150       16588
+app_bg.wasm     1285584      504800      401514
+total           1423627      525856      418803
+budget 430 KB = 430000 bytes brotli: ok
+run `cargo xtask size-gate` to enforce the budget
+==> size gate
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           136345       20150       16588
+app_bg.wasm     1285584      504800      401514
+total           1423627      525856      418803
+budget 430 KB = 430000 bytes brotli: ok
+==> cargo build --release
+   Compiling ai-intervention-agent v1.9.2 (/private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/ai-intervention-agent)
+   Compiling aiia-types v1.9.2 (/private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/crates/aiia-types)
+    Finished `release` profile [optimized] target(s) in 2m 38s
+/private/tmp/aiia-target-cold-r28/release/ai-intervention-agent  20378832 bytes
+build exit: 0
+-rwxr-xr-x  1 xiadengma  wheel  20378832 Dec  8 02:12 /private/tmp/r28-compare/binary-B2
+bf7de8109c53832e71ff44aa1fc2f5092b769aaf078ec087fe6e25009b056e91  /private/tmp/r28-compare/binary-B2

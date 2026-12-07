@@ -1,0 +1,134 @@
+# original first line: #!/usr/bin/env python3
+"""Round 28: copy the logs and the scripts of the checks of round 28 into the evidence folders of the repository.
+
+usage: collect-r28.py <repo root>
+
+The logs were written outside the tree, in /private/tmp. The hooks of the repository take blank space off the end of every line and
+off the end of every file, so each copy has that done to it first (the words and numbers are the raw ones). The script stops if a
+source is missing or a target exists already. What it copies:
+
+  evidence/final/round28/                       the 31 stages of final-rerun28.sh (Q06-test.txt without its `... ok` lines, as in the rounds
+                                                before), summary.txt, control-cargo-audit-before.txt, and Q10c2 (the by-hand rerun of Q10c)
+  evidence/final/product-review28/
+    cold-build/                                 cold-r28.sh: a clean clone, an empty target folder, the gates and the binary comparison
+    cold-build-2/                               cold-r28b.sh: the replays on the cold binary, a second clone, the section tables
+    shipped-bytes/                              the versions of serde_json in the release binary, the page and the wheel
+    advisory-db/                                the head of the advisory database on GitHub, asked after the run
+    fresh-target-build/                         reproduce-r28.sh: the product built again in the worktree into an empty target folder (X), compared with A
+    fresh-target-build-2/                       reproduce-r28b.sh: the product built in the second clone into an empty target folder (Y), compared with A and B2
+    browser-smoke/                              header, progress, summaries, and the log of every script in the three engines
+  evidence/final/scripts/                       the scripts of the round, as .txt (a shebang line becomes a comment)
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL = ROOT / "docs/rust-rewrite/evidence/final"
+PR = FINAL / "product-review28"
+TMP = Path("/private/tmp")
+FULL = TMP / "final-rerun28-out"
+COLD = TMP / "final-rerun28-cold-out"
+COLD2 = TMP / "final-rerun28-cold2-out"
+EXTRA = TMP / "final-rerun28-extra"
+BROWSER = TMP / "final-rerun28-browser-out"
+SCRIPTS = TMP / "final-rerun28"
+
+REPRO = TMP / "final-rerun28-repro-out"
+REPRO2 = TMP / "final-rerun28-repro2-out"
+
+SCRIPT_NAMES = (
+    "final-rerun28.sh",
+    "cold-r28.sh",
+    "cold-r28b.sh",
+    "reproduce-r28.sh",
+    "reproduce-r28b.sh",
+    "browser-r28.sh",
+    "sections-compare-r28.py",
+    "decode-times-r28.py",
+    "text-diff-r28.py",
+    "collect-r28.py",
+)
+
+NOTE_FINAL = """
+# Note added when the script was kept (the lines above ran as they are; this note did not run).
+# Stage Q10c failed in the run of 2026-12-08: pair.py takes the interpreter of the oracle from AIIA_ORACLE_PYTHON, and without it from
+# /private/tmp/aiia-venv-cutover-ci/bin/python, and that environment could not import flask any more (round28/Q10c-bark-key-matrix.txt).
+# The stage was run again by hand after the script ended, as the command of Q10c with one more variable and another work folder
+# (the port base is a random number in the same range; round28/Q10c2-bark-key-matrix-rerun.txt is the output):
+#   cd /private/tmp/k02 && AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python \\
+#     AIIA_RUST_BIN=$RELEASE /private/tmp/aiia-tools-venv/bin/python -B own-r15-bark-key2.py \\
+#     /private/tmp/review-out/own15/bark-key2-final28b $((20000 + RANDOM % 5000))
+"""
+
+
+def clean(text: str) -> str:
+    """The normal form that the hooks make: no blank space at the end of a line, one newline at the end of the file."""
+    lines = [line.rstrip(" \t") for line in text.split("\n")]
+    body = "\n".join(lines).rstrip("\n")
+    return body + "\n" if body else ""
+
+
+COPIES: list[tuple[Path, Path, str]] = []  # source, target, kind: plain | drop-ok | script
+
+
+def add(source: Path, target: Path, kind: str = "plain") -> None:
+    COPIES.append((source, target, kind))
+
+
+# 1. The 31 stages, the summary, the control and the rerun of Q10c.
+for path in sorted(FULL.glob("*.txt")):
+    add(path, FINAL / "round28" / path.name, "drop-ok" if path.name == "Q06-test.txt" else "plain")
+
+# 2. The cold build (two scripts) and the shipped bytes.
+for path in sorted(COLD.glob("*.txt")):
+    add(path, PR / "cold-build" / path.name)
+for path in sorted(COLD2.glob("*.txt")):
+    add(path, PR / "cold-build-2" / path.name)
+for path in sorted(EXTRA.glob("sections-*.txt")):
+    add(path, PR / "cold-build-2" / path.name)
+for path in sorted(EXTRA.glob("text-diff-*.txt")):
+    add(path, PR / "cold-build-2" / path.name)
+for path in sorted((EXTRA / "shipped-bytes").glob("*.txt")):
+    add(path, PR / "shipped-bytes" / path.name)
+add(EXTRA / "db-remote-head.txt", PR / "advisory-db" / "db-remote-head.txt")
+for path in sorted(REPRO.glob("*.txt")):
+    add(path, PR / "fresh-target-build" / path.name)
+for path in sorted(EXTRA.glob("decode-times-*.txt")):
+    add(path, PR / "fresh-target-build" / path.name)
+for path in sorted(REPRO2.glob("*.txt")):
+    add(path, PR / "fresh-target-build-2" / path.name)
+
+# 3. The browser smoke (text only; the work folders with screenshots stay out).
+for name in ("header.txt", "progress.txt", "chromium-summary.txt", "webkit-summary.txt", "firefox-summary.txt"):
+    add(BROWSER / name, PR / "browser-smoke" / name)
+for engine in ("chromium", "webkit", "firefox"):
+    for log in sorted((BROWSER / f"work-{engine}" / engine).glob("*.log")):
+        add(log, PR / "browser-smoke" / engine / log.name)
+
+# 4. The scripts.
+for name in SCRIPT_NAMES:
+    add(SCRIPTS / name, FINAL / "scripts" / f"{name}.txt", "script")
+
+for source, target, _ in COPIES:
+    if not source.is_file():
+        raise SystemExit(f"missing source: {source}")
+    if target.exists():
+        raise SystemExit(f"{target} exists already; stop")
+for source, target, kind in COPIES:
+    text = source.read_text(encoding="utf-8", errors="replace")
+    if kind == "drop-ok":
+        text = "\n".join(line for line in text.split("\n") if not re.match(r"^test .* \.\.\. ok$", line.rstrip()))
+    if kind == "script":
+        lines = text.split("\n")
+        if lines and lines[0].startswith("#!"):
+            lines[0] = f"# original first line: {lines[0]}"
+        text = "\n".join(lines)
+        if source.name == "final-rerun28.sh":
+            text = text.rstrip("\n") + "\n" + NOTE_FINAL
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(clean(text), encoding="utf-8")
+print(f"copied {len(COPIES)} files")

@@ -1,0 +1,9 @@
+579b9547c0908a0bc16fc8eeab0ed66e300d463f
+changed paths in the second clone: 0 (0 expected)
+source folder: /private/tmp/aiia-cold-r28b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (58 characters; the worktree has 58)
+target folder of this build: /private/tmp/aiia-target-ypt-28000 (34 characters; A: 34, B2: 33)
+-rwxr-xr-x  1 xiadengma  wheel  20378832 Dec  8 01:54 /private/tmp/r28-compare/binary-A
+-rwxr-xr-x  1 xiadengma  wheel  20378832 Dec  8 02:12 /private/tmp/r28-compare/binary-B2
+ced9d3e802de30376fd8f029bb1233626a5905260a0b31815f1525e667b00ede  /private/tmp/r28-compare/binary-A
+bf7de8109c53832e71ff44aa1fc2f5092b769aaf078ec087fe6e25009b056e91  /private/tmp/r28-compare/binary-B2
+ 3:17  up 10 days,  9:41, 2 users, load averages: 3.97 6.30 6.34

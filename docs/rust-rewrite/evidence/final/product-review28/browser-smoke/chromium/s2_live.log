@@ -1,0 +1,80 @@
+[chromium] -- start
+[chromium] S2-start pass  both pages show connected
+[chromium] S2-start pass  the Rust page starts without console noise  ({"noise":[],"failed":[],"refused":[]})
+[chromium] S2-start pass  the Rust page asks for the same API paths in the same order as the old page at the start  (rust ["config","get-feedback-prompts","get-feedback-prompts","get-feedback-prompts","tasks","tasks","events","tasks"] at [0,0,1,43,43,61,281,287] ms, old ["config","get-feedback-prompts","get-feedback-prompts","tasks","get-feedback-prompts","tasks","events","tasks"] at [0,3,7,8,30,37,199,202] ms, the config was answered after 41 ms and 5 ms)
+[chromium] H-08 pass  one stream request per page  (rust 1 old 1)
+[chromium] S2-start pass  the prompts answer fills the config path field and drops its translation key  ({"expected":"/private/tmp/final-rerun28-browser-out/work-chromium/chromium/s2_live/oracle-state/config.toml","fresh":{"value":"/private/tmp/final-rerun28-browser-out/work-chromium/chromium/s2_live/oracle-state/config.toml","key":null},"old":{"value":"/private/tmp/final-rerun28-browser-out/work-chromium/chromium/s2_live/oracle-state/config.toml","key":null}})
+[chromium] A-03 pass  the config, prompts and list requests carry the same headers as the old page  ([{"route":"/api/config","fresh":{"accept":"*/*","accept-language":"en","cache-control":null,"pragma":null},"old":{"accept":"*/*","accept-language":"en","cache-control":null,"pragma":null}},{"route":"/api/get-feedback-prompts","fresh":{"accept":"*/*","accept-language":"en","cache-control":"no-cache","pragma":"no-cache"},"old":{"accept":"*/*","accept-language":"en","cache-control":"no-cache","pragma":"no-cache"}},{"route":"/api/tasks","fresh":{"accept":"*/*","accept-language":"en","cache-control":"no-cache","pragma":"no-cache"},"old":{"accept":"*/*","accept-language":"en","cache-control":"no-cache","pragma":"no-cache"}}])
+[chromium] -- events
+[chromium] H-07 pass  a task event makes one list read after about 80 ms  ({"fresh":{"first":89,"count":1},"old":{"first":88,"count":1}})
+[chromium] G-06 pass  no toast within 5 s of the own save  (rust 0 old 0)
+[chromium] G-06 pass  a change of another client shows the toast  ({"fresh":["The config file changed. Refresh the page to see the latest content."],"old":["The config file changed. Refresh the page to see the latest content."]})
+[chromium] H-07 pass  a config event shows the toast with the hint  ({"fresh":["The config file changed. Refresh the page to see the latest content."],"old":["The config file changed. Refresh the page to see the latest content."]})
+[chromium] -- gap
+[chromium] H-07 pass  a gap warning makes a full list read at once, as in the old page  ({"fresh":{"reads":2,"first":0},"old":{"reads":2,"first":0}})
+[chromium] -- tabs
+[chromium] H-08 pass  two tabs make one stream request, and both show connected  ({"fresh":1,"old":1,"pills":["connected","connected"]})
+[chromium] H-08 pass  closing the leader hands the stream to the other tab  (rust 276 ms, old 213 ms)
+[chromium] H-08 pass  a leader that vanishes without a word is replaced after the 5 s of silence  (rust 5313 ms, old 5233 ms)
+[chromium] H-09 pass  the channel carries the same message kinds  (rust ["hello","leader","leader_gone","open"] (13), old ["hello","leader","leader_gone","open"] (13))
+[chromium] -- heartbeat
+[chromium] F-040 pass  the leader hands the heartbeat to the other tab with the same data fields  ({"fresh":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30058]},"old":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30015]}})
+[chromium] F-040 pass  no list read follows the heartbeat and one stream stays open  ({"fresh":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30058]},"old":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30015]}})
+[chromium] F-042 pass  with a stream the list is read once more about 30 s after the last read, as in the old page  ({"fresh":[30058],"old":[30015]})
+[chromium] -- replay
+[chromium] F-040 pass  after the cut both pages are connected again
+[chromium] F-040 pass  every stream request after the cut names the id of the last task event  ({"fresh":["?last_event_id=5","?last_event_id=5"],"old":["?last_event_id=5","?last_event_id=5"]})
+[chromium] F-040 pass  the page takes the id of the replayed event, as the old page does  ({"before":{"fresh":5,"old":5},"after":{"fresh":6,"old":6}})
+[chromium] -- evicted
+[chromium] H-07 pass  a stream that asks after an evicted id gets the gap warning from the oracle  ({"events":144,"rounds":48,"warnings":2,"history":128,"asked":[8,8],"before":8})
+[chromium] H-07 pass  after the warning and the replay each page reads the list a few times, as the old page does  ({"fresh":1,"old":1})
+[chromium] F-040 pass  after a gap each page holds the id of the last event that the oracle replayed  ({"held":{"fresh":87,"old":87},"expected":87})
+[chromium] -- blocked
+[chromium] H-10 pass  with the stream refused the attempts come after 1 s, 2 s, 4 s and then every 5 s  ({"fresh":[1025,2015,4025,5075,5051],"old":[1001,2022,4007,5060,5060]})
+[chromium] H-10 pass  with the stream refused the list is read at the same pace as the old page  ({"rust":8,"old":8,"rustAt":[3,1027,1043,3037,3046,5066,7071,9140,11167,12144],"rustTries":[0,1025,3040,7065,12140,17191],"oldAt":[1,1003,3021,3029,5039,7032,9071,11091,12093],"oldTries":[0,1001,3023,7030,12090,17150]})
+[chromium] H-10 pass  with the stream refused the badge goes to reconnecting and then to disconnected  ({"rust":["connected","reconnecting","disconnected"],"old":["connected","reconnecting","disconnected"]})
+[chromium] -- seen
+[chromium] B-14 pass  the ids of new tasks are remembered as seen while the page is visible  ({"fresh":6,"old":6})
+[chromium] B-16 pass  a reload with tasks present keeps the seen ids and sets no recovery mark  ({"fresh":6,"old":6})
+[chromium] B-16 pass  after the recovery the unseen tasks are recorded and the mark is spent  ({"fresh":7,"old":7,"marks":[null,null]})
+[chromium] -- polling
+[chromium] H-10 pass  without a stream the list is read every 2 s  ({"fresh":[2009,2050,2037],"old":[2025,2051,2060]})
+[chromium] H-10 pass  a hidden tab does not poll  ({"fresh":0,"old":0})
+[chromium] H-10 pass  after failed reads the interval grows by 1.7 with a jitter of up to 10 percent  ({"fresh":[30,3733,6677,11474],"old":[27,3698,6802,12514]})
+[chromium] -- sign-in
+[chromium] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"settled":true,"created":200,"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":209,"old":207},"reads":{"fresh":[116,162,184],"old":[85,138,140,168]},"state":{"fresh":null,"old":null}})
+[chromium] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+[chromium] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+[chromium] -- restart
+[chromium] H-06 pass  both pages show connected before the restart
+[chromium] H-06 pass  both pages show connected again after the restart  (1760 ms after the start)
+[chromium] H-06 pass  the badge goes to reconnecting and then to connected  ({"rust":["reconnecting","disconnected","connected"],"old":["reconnecting","disconnected","connected"]})
+[chromium] H-06 pass  the delays between the attempts match the old page  ({"rust":[1092,2029,4055,5046],"old":[1069,2060,4052,5063]})
+[chromium] H-12 pass  a full list read follows the first open after the restart  ({"rust":1,"old":1})
+[chromium] -- offline
+[chromium] H-04 pass  the Rust page starts while the server is down and does not claim to be connected  (starts 2, pill reconnecting, errors 0)
+[chromium] H-04 pass  the Rust page connects the stream by itself when the server is back  (1848 ms after the start)
+[chromium] H-04 pass  a good list read follows the return of the server  (1810 ms after the start)
+[chromium] H-04 pass  a reload after the return of the server shows the task and connects
+
+45 of 45 checks pass.
+K-02 allowed x24 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x13 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/tasks
+K-02 allowed x9 (the polling and sign-in sections make the list route answer 500 and 401): error: Failed to load resource: the server responded with a status of # (Unauthorized) @ /api/tasks
+K-02 allowed x6 (no gesture has unlocked audio in a headless page, and the old page prints the same line): warning: Audio context not initialized; trying fallback
+K-02 allowed x6 (a section cuts the event stream or aborts the request for it): error: Failed to load resource: net::ERR_FAILED @ /api/events
+K-02 allowed x6 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/events
+K-02 allowed x5 (the polling and sign-in sections make the list route answer 500 and 401): error: Failed to load resource: the server responded with a status of # (Internal Server Error) @ /api/tasks
+K-02 allowed x5 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/get-feedback-prompts
+K-02 allowed x4 (a section cuts the event stream or aborts the request for it): error: Failed to load resource: net::ERR_INCOMPLETE_CHUNKED_ENCODING @ /api/events
+K-02 allowed x3 (the sections that refuse the event stream make the server answer 503): error: Failed to load resource: the server responded with a status of # (Service Unavailable) @ /api/events?last_event_id=#
+K-02 allowed x2 (a section cuts the event stream or aborts the request for it): error: Failed to load resource: net::ERR_INCOMPLETE_CHUNKED_ENCODING @ /api/events?last_event_id=#
+K-02 allowed x1 (the page vibrates for a new task, and Chromium blocks the call because nobody tapped the page): error: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/#.
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/tasks/seen-#-b/submit
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/tasks/seen-#-c/submit
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/get-notification-config
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/config
+K-02 allowed x1 (a section answers the config route with an empty body, which is not the JSON that the page expects): warning: Config load failed: the answer is not the JSON that was expected: EOF while parsing a value at line # column #
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/system/open-config-file/info
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/system/network-base-url-status
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 91 lines allowed; 18 Rust pages

@@ -1,0 +1,17 @@
+== D0-state 02:06:46
+   exit 0 after 0 s
+== D1a-contract-verify-cold-binary 02:06:46
+   exit 0 after 74 s
+== D1b-mcp-verify-slow-cold-binary 02:08:00
+   exit 0 after 64 s
+== D2-clone-and-build 02:09:04
+   exit 0 after 223 s
+== D3-page-hashes 02:12:47
+   exit 0 after 0 s
+== D4-binary-compare-same-length-path 02:12:47
+   exit 0 after 2 s
+== D5-state-after 02:12:49
+   exit 0 after 0 s
+== D6-warning-scan 02:12:49
+   exit 0 after 0 s
+== all stages ended 02:12:49

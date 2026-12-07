@@ -1,0 +1,56 @@
+old: /private/tmp/r28-compare/binary-A
+new: /private/tmp/r28-compare/binary-B2
+__TEXT,__text: file offset 4096, size 8991412 bytes, 2247853 words
+words that differ: 15430 of 2247853
+kind of the word in the old file and in the new file:
+     8323  other -> other
+     1025  other -> add (64-bit, immediate)
+      917  add (64-bit, immediate) -> other
+      790  add (64-bit, immediate) -> add (64-bit, immediate)
+      790  bl -> other
+      789  other -> bl
+      581  b -> other
+      559  other -> b
+      424  adrp -> other
+      340  other -> adrp
+      189  bl -> bl
+      104  add (64-bit, immediate) -> adrp
+      101  add (64-bit, immediate) -> bl
+       83  b -> add (64-bit, immediate)
+       81  add (64-bit, immediate) -> b
+       67  bl -> add (64-bit, immediate)
+       62  b -> b
+       55  bl -> b
+       35  bl -> adrp
+       31  adrp -> bl
+       28  adrp -> add (64-bit, immediate)
+       26  b -> bl
+       21  adrp -> adrp
+        7  b -> adrp
+        2  adrp -> b
+branches (bl or b) that stay branches: 251; how far the target moved, in words (count):
+        -2  109
+      -168  14
+  -2136599  8
+   +916731  7
+    -31736  4
+      -185  3
+        +2  3
+    +25270  2
+  +2010582  2
+  -2136668  2
+        -3  2
+  -1654018  2
+the first differing words:
+  address 0x100001eec  old 9136c021 (add (64-bit, immediate))  new 91370021 (add (64-bit, immediate))
+  address 0x100025240  old 9403bca3 (bl)  new 9403bca1 (bl)
+  address 0x10002df38  old 91024129 (add (64-bit, immediate))  new 91028129 (add (64-bit, immediate))
+  address 0x10002e14c  old 91024129 (add (64-bit, immediate))  new 91028129 (add (64-bit, immediate))
+  address 0x10002e390  old 94039137 (bl)  new 94039135 (bl)
+  address 0x10002e8f8  old 940396f5 (bl)  new 940396f3 (bl)
+  address 0x100036678  old 913c8108 (add (64-bit, immediate))  new 913cc108 (add (64-bit, immediate))
+  address 0x10003696c  old 913c8021 (add (64-bit, immediate))  new 913cc021 (add (64-bit, immediate))
+  address 0x10003e9f4  old 911c0129 (add (64-bit, immediate))  new 911c4129 (add (64-bit, immediate))
+  address 0x10003eca0  old 911c0129 (add (64-bit, immediate))  new 911c4129 (add (64-bit, immediate))
+  address 0x10003f50c  old 911c0129 (add (64-bit, immediate))  new 911c4129 (add (64-bit, immediate))
+  address 0x1000424fc  old 91330021 (add (64-bit, immediate))  new 91334021 (add (64-bit, immediate))
