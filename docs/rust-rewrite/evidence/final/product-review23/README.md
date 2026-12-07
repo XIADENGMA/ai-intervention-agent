@@ -10,10 +10,10 @@ The goal of the branch is a pure Rust AI Intervention Agent that behaves as the 
 ## What I did
 
 - The probe is a copy of the probe of round 18 with a new text (`own-r23-banner-probe.mjs.txt`). It starts the release binary in its own room (own HOME, own configuration, own port) with `system_enabled = true` and the other channels off. It calls the tool `interactive_feedback` once through the TypeScript client of the MCP SDK, calls the self-test route of the Web UI, answers the task and closes. The question of the task is "R23 banner on the screen 通知 ✅".
-- The binary has the sha256 `4905676ffa716687e0957431a262e681c3c3d4db213026e1963f2fa80a437829`, the same as the build of the verification of round 21 (`evidence/final/round21/Q05-build.txt`). No file of the product changed between `4dbc9a21` and `2c0f43b3`, the commit that the records are made on.
+- The binary has the sha256 `4905676ffa716687e0957431a262e681c3c3d4db213026e1963f2fa80a437829`, the same as the build of the verification of round 21 (`evidence/final/round21/Q05-build.txt`). No file under `crates/` changed between `4dbc9a21`, the commit of that build, and `2c0f43b3`, the commit that the records are made on.
 - The driver (`banner-screen-run.py.txt`) takes small pictures of the screen with `screencapture`: the region 1092,26,420,150 in points (840 by 300 pixels), top right under the menu bar. It takes 3 frames before it starts the probe, a frame about every 0.18 s while the probe runs, and 14 frames after. It compares each frame with the three frames before it and counts the rows of the 300 that differ. Thirty rows or more are marked.
 - The two runs are two minutes apart (18:40 and 18:42). They took 61 and 57 frames. The raw frames are BMP files of about 1 MB each, and they stay outside the repository. The sha256 of every frame is in `frames-run1.sha256.txt` and `frames-run2.sha256.txt`.
-- After the runs I read the unified log with `r18-notify-excerpt.py.txt`, the script of round 18, for the window of each run, within 3 minutes (macOS keeps those lines in memory only).
+- After the runs I read the unified log with `r18-notify-excerpt.py.txt`, the script of round 18, for the window of each run, within 4 minutes (macOS keeps those lines in memory only).
 
 ## What I saw
 
@@ -28,22 +28,22 @@ The title is the string of the key notify.newRequestTitle of the Python original
 | Program: the task is handed to the desktop channel | 18:40:10.546 | 18:42:30.840 |
 | Daemon: connect, request, then "Presenting ... as banner" | 10.550, 10.558, 10.673 | 30.846, 30.857, 30.966 |
 | Screen: first frame that differs from the frames before | 0.19 s after the request of the self-test, 237 rows | 0.05 s, 166 rows |
-| Screen: the frames after it | 241 rows for 4.7 s | 240, then 241 rows for 4.7 s |
-| Screen: the last two frames that differ | 229 and 94 rows, then 0 from 5.43 s | 153 rows, then 0 from 5.38 s |
+| Screen: the frames after it | 241 rows for about 4.5 s | 240, then 241 rows for about 4.5 s |
+| Screen: the end | 229 and 94 rows at 5.05 s and 5.24 s, then 0 from 5.43 s | 241 and 153 rows at 4.98 s and 5.17 s, then 0 from 5.38 s |
 | Program: "system notification shown" | 18:40:12.583 | 18:42:32.995 |
 | Daemon: a line "Received response" (a click) | none | none |
 
 - **The three sources agree.** The daemon presents the banner 0.13 s after the program hands it over (0.127 s and 0.126 s). No frame that was taken before the line of the daemon differs from the frames before it. The first frame that differs is 0.14 s (run 1) and 0.02 s (run 2) after that line, and the frames are about 0.18 s apart. The line of the program comes 2.0 s and 2.2 s after the hand-over, because the library waits for the delivery callback before `show` returns (round 18).
 - **The banner stays about 5 s and leaves without a click.** The first and the last frame that differ are 5.05 s and 5.12 s apart. The region has the same pixels in all frames before and after, so nothing else drew in it.
-- **Nobody clicked.** The daemon has no line "Received response" in either run. In run 1 of round 18 it had two, and I did not know who made them.
+- **No click reached the banner.** The daemon has no line "Received response" in either run. In run 1 of round 18 it had two, and I did not know who made them.
 - **The log and the screen agree.** In round 18 the log said "shown" and no banner came, because the sender was Finder. With the sender named Terminal the log and the screen agree in both runs.
 
 ## Where the banner comes from
 
 - The MCP process sends it when the task is made: the log has `event=task.notified`, then "a send is queued provider=system" (`mcp-log-run1.txt`). In run 1 the daemon names the process 33979 as the client, and the Web UI process is 33981. In run 2 the numbers are 36647 and 36648. The Web UI process is a child of the MCP process.
-- The text on the screen is the text of the task. The text of the self-test ("AIIA screen check") never appeared.
+- The text on the screen is the text of the task. I looked at frame 9 of each run, and for the other frames I counted rows. The count stays at 241 of 300, so no second banner came below the first, and the text of the self-test ("AIIA screen check") did not appear.
 - The self-test route sends nothing that shows. Its answer is HTTP 200 with `success=true` and `providers_dispatched` set to system. The Web UI process logs "no provider is registered provider=system", then three retries with a WARNING each (`web-ui-log-run1.txt`). The health route says `not_registered` and `providers_count` 0 (`probe-run1.txt`).
-- The Python original does the same. The health line of its run in round 18 is the same line (`evidence/final/product-review18/desktop-notification/before-fix/probe-output-oracle.txt`), and `docs/rust-rewrite/api/mcp-notifier.md` writes the design down, in the row of `init_notification_fn`: the desktop and sound channels are registered only in the process that starts the Web UI. A Web UI process with the channel would make a task send two banners. I changed nothing.
+- The Python original does the same. The health line of its run in round 18 is the same line (`evidence/final/product-review18/desktop-notification/before-fix/probe-output-oracle.txt`), and `docs/rust-rewrite/api/mcp-notifier.md` writes the design down, in the row of `init_notification_fn`: the desktop and sound channels are registered only in the process that starts the Web UI. I did not look in the history of the original for the reason of this split, and I changed nothing.
 
 ## Corrections of earlier records
 
@@ -70,4 +70,4 @@ The title is the string of the key notify.newRequestTitle of the Python original
 - `daemon-run1.txt`, `daemon-run2.txt`: the lines of `usernoted` and `NotificationCenter` that mark the steps of the banner.
 - `mcp-log-run1.txt`, `mcp-log-run2.txt`: the standard error of the MCP process, the log of the Rust program.
 - `web-ui-log-run1.txt`, `web-ui-log-run2.txt`: the log of the Web UI process.
-- Scripts, all kept as they ran, in `evidence/final/scripts/`: `banner-screen-run.py.txt`, `own-r23-banner-probe.mjs.txt`, `prepare-r23.py.txt`, `records-r23.py.txt`, `decide-r23.py.txt` and `audit-r23-edit.py.txt`. The extracts of the daemons were made with `r18-notify-excerpt.py.txt`.
+- Scripts, all kept as they ran, in `evidence/final/scripts/`: `banner-screen-run.py.txt`, `own-r23-banner-probe.mjs.txt`, `prepare-r23.py.txt`, `records-r23.py.txt`, `decide-r23.py.txt`, `audit-r23-edit.py.txt` and `records-fix-r23.py.txt` (the corrections that I made after my own read, before a reviewer saw the README). The extracts of the daemons were made with `r18-notify-excerpt.py.txt`.

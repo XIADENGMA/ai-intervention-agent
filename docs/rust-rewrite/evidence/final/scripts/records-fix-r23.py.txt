@@ -1,0 +1,93 @@
+# original first line: #!/usr/bin/env python3
+"""Round 23: corrections of the README of round 23 and of the audit, found by my own read before any reviewer saw them.
+
+usage: records-fix-r23.py <repo root>
+
+The README had one sentence that I wrote as a fact and had not checked (that a Web UI process with the desktop channel would make a
+task send two banners; the original does not show that), and four numbers or words that the timeline files do not support as they
+were written. Every edit is an exact text, found once. If a text is not there exactly once, the script stops before it writes anything.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+DOCS = ROOT / "docs/rust-rewrite"
+README = DOCS / "evidence/final/product-review23/README.md"
+AUDIT = DOCS / "audit.md"
+
+EDITS: list[tuple[Path, str, str, str]] = [
+    (
+        README,
+        "No file of the product changed between `4dbc9a21` and `2c0f43b3`, the commit that the records are made on.",
+        "No file under `crates/` changed between `4dbc9a21`, the commit of that build, and `2c0f43b3`, the commit that the records are made on.",
+        "the binary and the commits",
+    ),
+    (
+        README,
+        "within 3 minutes (macOS keeps those lines in memory only)",
+        "within 4 minutes (macOS keeps those lines in memory only)",
+        "the time between the runs and the extract",
+    ),
+    (
+        README,
+        "| Screen: the frames after it | 241 rows for 4.7 s | 240, then 241 rows for 4.7 s |",
+        "| Screen: the frames after it | 241 rows for about 4.5 s | 240, then 241 rows for about 4.5 s |",
+        "the length of the 241 rows",
+    ),
+    (
+        README,
+        "| Screen: the last two frames that differ | 229 and 94 rows, then 0 from 5.43 s | 153 rows, then 0 from 5.38 s |",
+        "| Screen: the end | 229 and 94 rows at 5.05 s and 5.24 s, then 0 from 5.43 s | 241 and 153 rows at 4.98 s and 5.17 s, then 0 from 5.38 s |",
+        "the end of the banner in the table",
+    ),
+    (
+        README,
+        '- **Nobody clicked.** The daemon has no line "Received response" in either run.',
+        '- **No click reached the banner.** The daemon has no line "Received response" in either run.',
+        "the click",
+    ),
+    (
+        README,
+        '- The text on the screen is the text of the task. The text of the self-test ("AIIA screen check") never appeared.',
+        "- The text on the screen is the text of the task. I looked at frame 9 of each run, and for the other frames I counted rows. "
+        'The count stays at 241 of 300, so no second banner came below the first, and the text of the self-test ("AIIA screen check") did not appear.',
+        "the text of the self-test",
+    ),
+    (
+        README,
+        " A Web UI process with the channel would make a task send two banners. I changed nothing.",
+        " I did not look in the history of the original for the reason of this split, and I changed nothing.",
+        "the reason of the split",
+    ),
+    (
+        README,
+        "`decide-r23.py.txt` and `audit-r23-edit.py.txt`.",
+        "`decide-r23.py.txt`, `audit-r23-edit.py.txt` and `records-fix-r23.py.txt` (the corrections that I made after my own read, before a reviewer saw the README).",
+        "the list of scripts",
+    ),
+    (
+        AUDIT,
+        "第 18 轮探针脚本头部有两句错话，到这一轮才发现，已在记录里更正（脚本照原样留着）。"
+        "这一轮没有升级版本号，没有 `git push`，没有碰 `main` 的目录。",
+        "第 18 轮探针脚本头部有两句错话，到这一轮才发现，已在记录里更正（脚本照原样留着）。"
+        "第 23 轮的 README 里有一句话（Web UI 进程里放一个桌面渠道，会让一个任务发两条横幅）我写成了事实，其实没有核对；原版没有给出这个理由，"
+        "所以在审阅者读它之前我删掉了。同一次检查里我还改了几处写得太满的数字与措辞（表里 241 行持续的时间、「最后两帧」、「没有人点」、「产品文件没有变」的范围）"
+        "（`evidence/final/scripts/records-fix-r23.py.txt`）。"
+        "这一轮没有升级版本号，没有 `git push`，没有碰 `main` 的目录。",
+        "the tail of the audit",
+    ),
+]
+
+changed: dict[Path, str] = {}
+for path, old, new, what in EDITS:
+    text = changed.get(path, path.read_text(encoding="utf-8"))
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to replace occurs {count} times, not once")
+    changed[path] = text.replace(old, new)
+for path, text in changed.items():
+    path.write_text(text, encoding="utf-8")
+    print("edited", path.relative_to(ROOT))
