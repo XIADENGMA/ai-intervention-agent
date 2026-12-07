@@ -290,7 +290,7 @@ Web UI 监听的地址不只是本机时，另一台电脑上的采集器要出�
 | `auto_request_permission` | boolean | `true`                            | 页面加载时自动请求通知权限                                                                  |
 | `web_icon`                | string  | `"default"`                       | `"default"` 或自定义图标 URL                                                                |
 | `web_timeout`             | number  | `5000`                            | Web 通知显示时长（毫秒），范围 `[1, 600000]`                                                |
-| `system_enabled`          | boolean | `false`                           | 通过操作系统发的桌面通知；仅在开启时发送。系统拒绝一条通知时，会记一条错误日志，并在进程重启前一直关闭这个渠道    |
+| `system_enabled`          | boolean | `false`                           | 通过操作系统发的桌面通知；仅在开启时发送。系统拒绝一条通知时，会记一条错误日志，并在进程重启前一直关闭这个渠道。在 macOS 上，横幅以“终端”的名义发送，macOS 拒绝时不会报告：见 [排障 §4](troubleshooting.zh-CN.md) |
 | `macos_native_enabled`    | boolean | `true`                            | macOS 通知横幅（由 VS Code 或 Cursor 扩展显示；服务端只保存这个开关）                                          |
 | `sound_enabled`           | boolean | `true`                            | 声音通知                                                                                    |
 | `sound_mute`              | boolean | `false`                           | 静音                                                                                        |

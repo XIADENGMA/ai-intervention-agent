@@ -5,8 +5,14 @@
 //! The channel starts as supported. The first time the system refuses a notification it logs
 //! the reason, marks itself unsupported and skips every later send, which is what a missing
 //! `plyer` does.
+//!
+//! On macOS the refusal cannot be seen. `notify-rust` sends the banner when it drops the handle of
+//! `show`, and it drops the error, so `show` returns `Ok` even when the notification service
+//! turns the banner down. The comment of `MACOS_SENDER` says why that matters.
 
 use std::sync::Arc;
+#[cfg(target_os = "macos")]
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -19,6 +25,35 @@ use crate::notify::models::{NotificationEvent, NotificationType};
 const APP_NAME: &str = "AI Intervention Agent";
 /// How long the notification stays on the screen.
 const DISPLAY_DURATION: Duration = Duration::from_secs(10);
+
+/// The application that macOS names as the sender of a banner.
+///
+/// A program that is not an application bundle has no name of its own for the notification
+/// service. `notify-rust` then sends the banner as Finder, and `usernoted` turns it down:
+/// "Legacy client com.apple.finder connecting to modern client. You can't mix modern clients with
+/// legacy clients." (macOS 27.2.1, 2026-12-07). Nothing shows, and `show` still returns `Ok`.
+/// Terminal is accepted as a legacy sender. The first banner of a process makes macOS ask once
+/// whether Terminal may send notifications, and the user answers in System Settings.
+#[cfg(target_os = "macos")]
+pub const MACOS_SENDER: &str = "com.apple.Terminal";
+
+/// Name [`MACOS_SENDER`] as the sender, once for the process. The crate takes one name, and it
+/// must come before the first banner. The result of the first call is the result of every call.
+///
+/// # Errors
+///
+/// The reason in words, when macOS has no application with that name.
+#[cfg(target_os = "macos")]
+pub fn name_the_macos_sender() -> Result<(), String> {
+    static NAMED: OnceLock<Result<(), String>> = OnceLock::new();
+    NAMED
+        .get_or_init(|| {
+            notify_rust::set_application(MACOS_SENDER).map_err(|error| {
+                format!("macOS did not take {MACOS_SENDER} as the sender of the banner: {error}")
+            })
+        })
+        .clone()
+}
 
 /// Shows one notification. A fake one stands in for the system in tests.
 pub trait DesktopNotifier: Send + Sync {
@@ -44,6 +79,8 @@ impl DesktopNotifier for OsNotifier {
         app_name: &str,
         timeout: Duration,
     ) -> Result<(), String> {
+        #[cfg(target_os = "macos")]
+        name_the_macos_sender()?;
         let millis = u32::try_from(timeout.as_millis()).unwrap_or(u32::MAX);
         notify_rust::Notification::new()
             .summary(title)
