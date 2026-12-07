@@ -1,0 +1,33 @@
+The pids that the launch service put in the front in query1-terminal-or-launchservices.txt (SETFRONT and oldFrontPid): [44671, 53876, 56323]
+The window: 2026-12-07 13:40:15 to 2026-12-07 13:40:30, local time of the Mac. It holds 13,376 lines of the unified log, from every process.
+A line has a label (the path of the program that wrote it) and the UUID of that program's image. The script checks the label against the UUID,
+and against ps (the start time of the process that has the pid now).
+
+pid 44671: 51 lines of its own in the window
+  the log labels it: /Applications/Notion.app/Contents/MacOS/Notion (51 lines)
+  the image UUID of its lines: 4C4C447A-5555-3144-A121-6E56C3462D63
+  the program on this Mac with that UUID: /Applications/Antigravity.app/Contents/MacOS/Antigravity
+  the label and the UUID agree: NO, the label is wrong for this pid and the UUID is the proof
+  the UUIDs of the program that the label names (/Applications/Notion.app/Contents/MacOS/Notion): 4C4C4469-5555-3144-A160-B14E6FB0367C
+  ps now: running since Mon Dec  7 08:15:02 2026 (before the window), program /Applications/Antigravity.app/Contents/MacOS/Antigravity
+  so the process with this pid now is the process of the window: yes (a pid stays with its process while it runs)
+
+pid 53876: 77 lines of its own in the window
+  the log labels it: /Applications/ego lite.app/Contents/MacOS/ego lite (77 lines)
+  the image UUID of its lines: 4C4C44CB-5555-3144-A1E3-3EF0F8E472E4
+  the program on this Mac with that UUID: /Applications/ego lite.app/Contents/MacOS/ego lite
+  the label and the UUID agree: yes
+  ps now: running since Mon Dec  7 09:17:19 2026 (before the window), program /Applications/ego lite.app/Contents/MacOS/ego lite
+  so the process with this pid now is the process of the window: yes (a pid stays with its process while it runs)
+
+pid 56323: 41 lines of its own in the window
+  the log labels it: /Applications/Cursor.app/Contents/MacOS/Cursor (41 lines)
+  the image UUID of its lines: 4C4C44EC-5555-3144-A18D-E6D51E64C201
+  the program on this Mac with that UUID: /Applications/Cursor.app/Contents/MacOS/Cursor
+  the label and the UUID agree: yes
+  ps now: not running (it ended after the window), so ps cannot name it
+
+the UUIDs of the Terminal binary on this Mac: 0CE108C7-3112-3E8B-82FF-611127C568B0, FD0E46A5-9B61-3600-9996-5CCF75FE9DB6
+lines of the window whose image UUID is one of them: 0
+lines of the window whose label has Terminal in it: 0
+pids of the front that are Terminal: none

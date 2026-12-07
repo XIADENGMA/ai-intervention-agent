@@ -1,0 +1,54 @@
+The jobs of the reviews, as their own files say (first line and done line of log.txt, exit.txt, out.md).
+
+round 19, GLM 5.3, job wrxFvW
+  [model-relay] started: GLM 5.3 Max, cwd=/Users/xiadengma/Downloads/arch/aiia-workers/review19, isolated
+  [model-relay] done: finished in 1539s, 7714540 tokens (in 7629071, out 85469, cache read 7405440)
+  [model-relay] speed: first token 8.3s, 61 model calls, 56 tok/s while streaming, longest silence 1.1s, HTTP/1.1
+  tool calls in the log: 101
+  exit code 0; out.md 20173 bytes, sha256 4ab46a7c263a1c4349733cf91f910e3055780e90d9cf87c1a101f03dc7d17ef1
+  the copy in the tree, docs/rust-rewrite/evidence/reviews/round19-glm.md: 20173 bytes, the same file, byte for byte
+
+round 19, Muse Wonder 1.0, job 6UJEEH
+  [model-relay] started: Muse Wonder Max, cwd=/Users/xiadengma/Downloads/arch/aiia-workers/review19, isolated
+  [model-relay] done: finished in 651s, 5120858 tokens (in 5076034, out 44824, cache read 4894308)
+  [model-relay] speed: first token 13s, 45 model calls, 321 tok/s while streaming, longest silence 1.5s, HTTP/1.1
+  tool calls in the log: 117
+  exit code 0; out.md 22283 bytes, sha256 ef42b61913cb811dc07b6e1093232a55f77acb4157d03b76b374028dcb2364da
+  the copy in the tree, docs/rust-rewrite/evidence/reviews/round19-muse.md: 22283 bytes, the same file, byte for byte
+
+round 21, GLM 5.3, job F8deCI
+  [model-relay] started: GLM 5.3 Max, cwd=/Users/xiadengma/Downloads/arch/aiia-workers/review20, isolated
+  [model-relay] done: finished in 1323s, 7388763 tokens (in 7315568, out 73195, cache read 7103616)
+  [model-relay] speed: first token 12s, 60 model calls, 58 tok/s while streaming, longest silence 1.5s, HTTP/1.1
+  tool calls in the log: 98
+  exit code 0; out.md 18316 bytes, sha256 6dc579e6c746ec86a35d2d8e74ca778a97e7c9e3bba7121ef17969401576a68c
+  the copy in the tree, docs/rust-rewrite/evidence/reviews/round21-glm.md: 18316 bytes, the same file, byte for byte
+
+round 21, Muse Wonder 1.0, job NFdoMM
+  [model-relay] started: Muse Wonder Max, cwd=/Users/xiadengma/Downloads/arch/aiia-workers/review20, isolated
+  [model-relay] done: finished in 533s, 5879470 tokens (in 5840124, out 39346, cache read 5615032)
+  [model-relay] speed: first token 14s, 38 model calls, 320 tok/s while streaming, longest silence 1.7s, HTTP/1.1
+  tool calls in the log: 99
+  exit code 0; out.md 18937 bytes, sha256 9a9009d0eec439a0c3bff14de598fd455d3cefc36eb5bac3cea2aac8af9e1a28
+  the copy in the tree, docs/rust-rewrite/evidence/reviews/round21-muse.md: 18937 bytes, the same file, byte for byte
+
+round 21, DeepSeek V4.1 Flash 1017, try 1, job p0wt91
+  [model-relay] started: DeepSeek V4.1 Flash 1017 Max, cwd=/Users/xiadengma/Downloads/arch/aiia-workers/review20, isolated
+  [model-relay] done: cancelled in 2696s, 5642838 tokens (in 5552035, out 90803, cache read 5334016)
+  [model-relay] speed: first token 8.0s, 54 model calls, 42 tok/s while streaming, longest silence 1.5s, HTTP/1.1
+  tool calls in the log: 91
+  exit code 4; out.md 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+round 21, DeepSeek V4.1 Flash 1017, try 2, job 8tW6xS
+  [model-relay] started: DeepSeek V4.1 Flash 1017 Max, cwd=/Users/xiadengma/Downloads/arch/aiia-workers/review20, isolated
+  [model-relay] done: cancelled in 2396s, 1645713 tokens (in 1630903, out 14810, cache read 1508096)
+  [model-relay] speed: first token 7.1s, 29 model calls, 220 tok/s while streaming, longest silence 971s, 3 stalls, HTTP/1.1
+  tool calls in the log: 54
+  exit code 4; out.md 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+round 21, DeepSeek V4.1 Flash 1017, try 3, job yuMdYF
+  [model-relay] started: DeepSeek V4.1 Flash 1017 Max, cwd=/Users/xiadengma/Downloads/arch/aiia-workers/review20, isolated
+  [model-relay] done: cancelled in 2396s, 2737142 tokens (in 2644964, out 92178, cache read 2412800)
+  [model-relay] speed: first token 7.0s, 33 model calls, 43 tok/s while streaming, longest silence 1.2s, HTTP/1.1
+  tool calls in the log: 90
+  exit code 4; out.md 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

@@ -1,0 +1,128 @@
+# original first line: #!/usr/bin/env python3
+"""Round 21, the composition site that the review of round 21 (GLM, NEW-1) found open.
+
+usage: mutant-r21.py <log file>
+
+`name_the_macos_sender` hands `notify_rust::set_application` to `name_the_macos_sender_through`. The tests of round 20
+see everything on one side of that line and everything on the other side, and nothing at the line itself: a closure that
+ignores its argument and names Finder to the library, in place of the call of the library, would keep all 13 tests green,
+and every banner would go out as Finder again. GLM said so by reading. This script runs it.
+
+Only `system.rs` changes, and only for the length of the mutated run. It is written back from a copy of its bytes, and the
+script checks the sha256 after each restore. A run is `cargo test --no-fail-fast` on the test files of the desktop channel and
+of the Bark log (the 13 tests of round 20).
+
+Mutation:
+  L  `name_the_macos_sender` hands a closure to the seam that names Finder to the library, whatever name it is given
+
+Plan:
+  1. the tree as it is: the 13 tests pass.
+  2. L: the 13 tests pass (a survivor, as GLM said: no test sees the line, and the library's own `Once` takes any name).
+  3. the tree as it is: the 13 tests pass.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+LOG = Path(sys.argv[1])
+ROOT = Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+CRATE = "crates/ai-intervention-agent"
+SYSTEM = ROOT / CRATE / "src/notify/providers/system.rs"
+TOOLCHAIN = Path.home() / ".rustup/toolchains/1.100.1-aarch64-apple-darwin"
+ENV = {
+    **{k: v for k, v in os.environ.items() if k not in ("DYLD_FALLBACK_LIBRARY_PATH", "DYLD_LIBRARY_PATH")},
+    "PATH": f"{TOOLCHAIN}/bin:{os.environ['PATH']}",
+    "CARGO_TARGET_DIR": "/private/tmp/aiia-target-lead-1100",
+    "CARGO_TERM_COLOR": "never",
+    "NO_COLOR": "1",
+}
+ALL_13 = [
+    "cargo", "test", "--no-fail-fast", "-p", "ai-intervention-agent",
+    "--test", "gap_notify_system_show_through",
+    "--test", "gap_notify_system_macos_show",
+    "--test", "gap_notify_system_macos_sender",
+    "--test", "gap_notify_bark_failure_log",
+]
+EXPECTED = {
+    "a_send_names_the_sender_before_the_banner_leaves",
+    "the_values_reach_the_notification",
+    "a_timeout_that_does_not_fit_in_32_bits_is_capped",
+    "the_error_of_the_call_that_sends_is_the_error_of_show",
+    "terminal_is_the_sender",
+    "the_library_gets_the_name_of_the_sender",
+    "a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own",
+    "the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next",
+    "a_refused_push_does_not_log_the_secrets_of_the_address",
+    "a_password_in_the_user_info_does_not_reach_the_log",
+    "a_push_that_times_out_does_not_log_the_secrets_of_the_address",
+    "a_failed_withdrawal_does_not_log_the_secrets_of_the_address",
+    "the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_ring",
+}
+GET_OR_INIT = b"        .get_or_init(|| name_the_macos_sender_through(notify_rust::set_application))\n"
+NAMES_FINDER = b'        .get_or_init(|| name_the_macos_sender_through(|_| notify_rust::set_application("com.apple.Finder")))\n'
+
+
+def once(data: bytes, old: bytes, new: bytes) -> bytes:
+    assert data.count(old) == 1, f"the text is not there exactly once: {old[:90]!r}"
+    return data.replace(old, new, 1)
+
+
+original = SYSTEM.read_bytes()
+digest = hashlib.sha256(original).hexdigest()
+mutant = once(original, GET_OR_INIT, NAMES_FINDER)  # the text must be found exactly once, before anything runs
+lines: list[str] = [f"file {SYSTEM.relative_to(ROOT)} sha256 {digest}"]
+
+
+def run(label: str, command: list[str]) -> tuple[int, dict[str, str]]:
+    done = subprocess.run(command, cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=1500)
+    text = done.stdout + done.stderr
+    lines.append(f"\n== {label}: exit {done.returncode}")
+    keep = [ln for ln in text.splitlines() if ln.startswith(("test ", "test result", "error", "warning", "failures:", "    ", "thread "))]
+    lines.extend(ln[:300] for ln in keep[:120])
+    return done.returncode, dict(re.findall(r"^test (\w+) \.\.\. (\w+)$", text, re.M))
+
+
+checks: list[bool] = []
+restored: list[bool] = []
+
+
+def all_ok(label: str, code: int, status: dict[str, str], what: str) -> None:
+    ok = code == 0 and set(status) == EXPECTED and set(status.values()) == {"ok"}
+    checks.append(ok)
+    lines.append(f"run {label}: {len(status)} tests, all ok ({what}): {ok}")
+
+
+try:
+    code, status = run("1 the tree as it is", ALL_13)
+    all_ok("1", code, status, "the tree as it is")
+
+    try:
+        SYSTEM.write_bytes(mutant)
+        lines.append("\n-- system.rs mutated, L: the closure names Finder to the library, whatever name it is given")
+        code, status = run("2 L against the 13 tests (a survivor)", ALL_13)
+    finally:
+        SYSTEM.write_bytes(original)
+        back = hashlib.sha256(SYSTEM.read_bytes()).hexdigest()
+        lines.append(f"-- system.rs restored, sha256 {back} ({'same as before' if back == digest else 'DIFFERENT'})")
+        restored.append(back == digest)
+    all_ok("2", code, status, "L survives, as GLM said: no test sees the line, and the library takes any name for its Once")
+
+    code, status = run("3 the tree as it is again", ALL_13)
+    all_ok("3", code, status, "the tree as it is")
+finally:
+    SYSTEM.write_bytes(original)
+    final = hashlib.sha256(SYSTEM.read_bytes()).hexdigest()
+    restored.append(final == digest)
+    lines.append(f"\n-- system.rs at the end, sha256 {final} ({'same as before' if final == digest else 'DIFFERENT'})")
+
+verdict = "OK" if (all(checks) and all(restored)) else "WRONG"
+lines.append(f"\nverdict: {verdict} ({len(checks)} checks, {len(restored)} restores, all as expected: {all(checks)}, every restore exact: {all(restored)})")
+LOG.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print("\n".join(lines[-12:]))
+sys.exit(0 if verdict == "OK" else 1)

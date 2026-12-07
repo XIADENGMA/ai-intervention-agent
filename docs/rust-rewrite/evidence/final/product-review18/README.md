@@ -58,7 +58,7 @@ I chose Terminal because it is on every Mac, the daemon accepts a legacy client 
 
 ### After the fix
 
-Two runs with the release binary built by the verification of this round (`evidence/final/round18/Q05-build.txt`). In both, `usernoted` took the program as a client of Terminal and macOS put the banner on the screen:
+Two runs with the release binary built by the verification of this round (`evidence/final/round18/Q05-build.txt`). In both, `usernoted` took the program as a client of Terminal and logged that it presented the banner:
 
 | Step in the daemon log | Run 1 (13:40:16) | Run 2 (13:43:51) |
 | --- | --- | --- |
@@ -73,9 +73,9 @@ The records are in `desktop-notification/after-fix-run1/` and `desktop-notificat
 Two events in these records are not mine.
 
 - **The permission.** At 13:04:57 the identity probe made macOS show the permission request for Terminal (`desktop-notification/identity-probe/com.apple.Terminal.txt`). That file has two lines `Settings changed for source identifiers` (13:04:57.699 and 13:04:57.708). They come with the request, and the held banner has the style none after both of them: macOS files it without a banner. The file ends at 13:05:02 and does not hold the change that allowed Terminal. The window after it does (lines 3 to 6 of `desktop-notification/after-fix-run1/daemon-window-13-05-to-13-41.txt`): `Settings changed for source identifiers` at 13:05:02.985, and 0.1 s later the held banner is added again to the history with the visibility history, alert, lockscreen and allowsScreenWake. I did not answer the request. Someone at the Mac did, or macOS did, and the log does not say which. The setting is now "allowed" with the banner style. To undo it: System Settings, Notifications, Terminal.
-- **The clicks.** Run 1 has two lines "Received response ... action: contents". They mean that something clicked the body of the banner, 1.9 s and 3.2 s after it appeared. I did not click, and run 2 has no such line, so neither the program nor macOS makes them. I took three samples of the idle time of the keyboard and mouse between 13:40 and 13:44, and each read 0.0 s to 0.2 s. I did not keep them, so that is my word and no record (the review of round 19 found this). It would mean that someone was working at the Mac. I do not know who clicked. The clicks show that the banner was on the screen.
+- **The clicks.** Run 1 has two lines "Received response ... action: contents". They mean that something clicked the body of the banner, 1.9 s and 3.2 s after it appeared. I did not click, and run 2 has no such line, so neither the program nor macOS makes them. I took three samples of the idle time of the keyboard and mouse between 13:40 and 13:44, and each read 0.0 s to 0.2 s. I did not keep them, so that is my word and no record (the review of round 19 found this). It would mean that someone was working at the Mac. I do not know who clicked. For run 1 the clicks are a second sign that a banner was on the screen: something answered it.
 
-I did not look at the screen and I took no screenshot. The claim "the banner was shown" rests on the daemon log and on the two clicks.
+I did not look at the screen and I took no screenshot. The claim that macOS presented the banner rests on the daemon log, and for run 1 also on the two clicks.
 
 ### A cost that I left
 

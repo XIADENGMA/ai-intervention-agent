@@ -1,0 +1,12 @@
+# original first line: #!/bin/bash
+# usage: r21-sleep-log.sh <out file>
+# Round 21. The Mac slept during the full verification and during the second try of the DeepSeek review. This script writes
+# the sleep and wake events of the power log (pmset -g log) for 16:00 to 17:45 on 2026-12-07 (+0800), without the lines
+# that list the wake requests of single programs. It also writes the time at which it ran. Nothing else is read.
+set -u
+out=${1:?usage: r21-sleep-log.sh <out file>}
+{
+  echo "# pmset -g log: the events Sleep, Wake and DarkWake, 2026-12-07 16:00:00 to 17:45:00 (+0800)"
+  echo "# written at $(date '+%Y-%m-%d %H:%M:%S %z') by r21-sleep-log.sh"
+  pmset -g log | awk '$1=="2026-12-07" && $2>="16:00:00" && $2<="17:45:00" && $5!="Requests" && ($4=="Sleep" || $4=="Wake" || $4=="DarkWake")' | cut -c1-200 | sed 's/[[:space:]]*$//'
+} > "$out"

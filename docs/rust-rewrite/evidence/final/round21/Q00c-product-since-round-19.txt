@@ -1,0 +1,160 @@
+ .../src/notify/bark_options.rs                     |  2 +-
+ .../src/notify/providers/system.rs                 | 60 +++++++++++++++-----
+ crates/ai-intervention-agent/src/skills/mod.rs     |  6 +-
+ crates/ai-intervention-agent/src/web/limiter.rs    |  2 +-
+ crates/ai-intervention-agent/src/web/pipeline.rs   |  2 +-
+ crates/ai-intervention-agent/src/web/probe.rs      |  4 +-
+ crates/ai-intervention-agent/src/web/sse/mod.rs    |  2 +-
+ .../ai-intervention-agent/src/web/system_health.rs |  2 +-
+ .../tests/gap_notify_bark_failure_log.rs           | 37 ++++++++++++-
+ .../tests/gap_notify_system_macos_sender.rs        | 64 +++++++++++++++++++---
+ .../tests/gap_notify_system_show_through.rs        |  4 +-
+ crates/aiia-ui-core/src/options_dock.rs            |  2 +-
+ crates/aiia-ui-core/src/slash/mod.rs               |  2 +-
+ crates/aiia-ui/src/animations.rs                   |  4 +-
+ crates/aiia-ui/src/settings/manager.rs             |  2 +-
+ crates/aiia-ui/src/tabs/mod.rs                     |  2 +-
+ 16 files changed, 156 insertions(+), 41 deletions(-)
+--- product source, lock files, xtask, packaging, contract and tools since 64ce1d53 (round 19), the names (expected: system.rs, three test files and 12 files with doc comments; nothing under tools):
+crates/ai-intervention-agent/src/notify/bark_options.rs
+crates/ai-intervention-agent/src/notify/providers/system.rs
+crates/ai-intervention-agent/src/skills/mod.rs
+crates/ai-intervention-agent/src/web/limiter.rs
+crates/ai-intervention-agent/src/web/pipeline.rs
+crates/ai-intervention-agent/src/web/probe.rs
+crates/ai-intervention-agent/src/web/sse/mod.rs
+crates/ai-intervention-agent/src/web/system_health.rs
+crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs
+crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs
+crates/ai-intervention-agent/tests/gap_notify_system_show_through.rs
+crates/aiia-ui-core/src/options_dock.rs
+crates/aiia-ui-core/src/slash/mod.rs
+crates/aiia-ui/src/animations.rs
+crates/aiia-ui/src/settings/manager.rs
+crates/aiia-ui/src/tabs/mod.rs
+files: 16  (expected 16)
+files under tools: 0  (expected 0)
+--- all files changed since 64ce1d53:
+crates/ai-intervention-agent/src/notify/bark_options.rs
+crates/ai-intervention-agent/src/notify/providers/system.rs
+crates/ai-intervention-agent/src/skills/mod.rs
+crates/ai-intervention-agent/src/web/limiter.rs
+crates/ai-intervention-agent/src/web/pipeline.rs
+crates/ai-intervention-agent/src/web/probe.rs
+crates/ai-intervention-agent/src/web/sse/mod.rs
+crates/ai-intervention-agent/src/web/system_health.rs
+crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs
+crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs
+crates/ai-intervention-agent/tests/gap_notify_system_show_through.rs
+crates/aiia-ui-core/src/options_dock.rs
+crates/aiia-ui-core/src/slash/mod.rs
+crates/aiia-ui/src/animations.rs
+crates/aiia-ui/src/settings/manager.rs
+crates/aiia-ui/src/tabs/mod.rs
+docs/rust-rewrite/audit.md
+docs/rust-rewrite/decisions.tsv
+docs/rust-rewrite/evidence/final/README.md
+docs/rust-rewrite/evidence/final/product-review18/README.md
+docs/rust-rewrite/evidence/final/product-review19/README.md
+docs/rust-rewrite/evidence/final/product-review19/after-fix-run3/daemon-blocks-at-run-time.txt
+docs/rust-rewrite/evidence/final/product-review19/after-fix-run3/daemon-excerpt.txt
+docs/rust-rewrite/evidence/final/product-review19/after-fix-run3/probe-output-rust.txt
+docs/rust-rewrite/evidence/final/product-review19/mutation-proof-system.txt
+docs/rust-rewrite/evidence/final/product-review19/rustdoc-at-7667138e-tree.txt
+docs/rust-rewrite/evidence/final/product-review19/rustdoc-private-at-7667138e.txt
+docs/rust-rewrite/evidence/final/product-review19/rustdoc-public-at-7667138e.txt
+docs/rust-rewrite/evidence/final/product-review19/superseded/mutation-proof-system-first-run.txt
+docs/rust-rewrite/evidence/final/product-review20/README.md
+docs/rust-rewrite/evidence/final/product-review20/click-window/front-processes.txt
+docs/rust-rewrite/evidence/final/product-review20/click-window/query1-terminal-or-launchservices.txt
+docs/rust-rewrite/evidence/final/product-review20/click-window/query2-terminal-launch.txt
+docs/rust-rewrite/evidence/final/product-review20/click-window/window.txt
+docs/rust-rewrite/evidence/final/product-review20/glue-comment-check.txt
+docs/rust-rewrite/evidence/final/product-review20/mutation-proof-r20.txt
+docs/rust-rewrite/evidence/final/product-review20/rustdoc-private-after.txt
+docs/rust-rewrite/evidence/final/product-review20/rustdoc-public-after.txt
+docs/rust-rewrite/evidence/final/round19/Q00-state.txt
+docs/rust-rewrite/evidence/final/round19/Q00b-rust-diff.txt
+docs/rust-rewrite/evidence/final/round19/Q00c-product-since-round-18.txt
+docs/rust-rewrite/evidence/final/round19/Q01-main-untouched.txt
+docs/rust-rewrite/evidence/final/round19/Q02-no-python-files.txt
+docs/rust-rewrite/evidence/final/round19/Q03-fmt.txt
+docs/rust-rewrite/evidence/final/round19/Q04-clippy.txt
+docs/rust-rewrite/evidence/final/round19/Q05-build.txt
+docs/rust-rewrite/evidence/final/round19/Q05b-lottie-scan.txt
+docs/rust-rewrite/evidence/final/round19/Q05c-size-gate.txt
+docs/rust-rewrite/evidence/final/round19/Q05d-page-hashes.txt
+docs/rust-rewrite/evidence/final/round19/Q06-test.txt
+docs/rust-rewrite/evidence/final/round19/Q07-contract-verify-release.txt
+docs/rust-rewrite/evidence/final/round19/Q08-contract-coverage.txt
+docs/rust-rewrite/evidence/final/round19/Q09-mcp-verify-release.txt
+docs/rust-rewrite/evidence/final/round19/Q10-e2e.txt
+docs/rust-rewrite/evidence/final/round19/Q10b-python-sdk-client.txt
+docs/rust-rewrite/evidence/final/round19/Q10c-bark-key-matrix.txt
+docs/rust-rewrite/evidence/final/round19/Q12-wheel-macos-arm64.txt
+docs/rust-rewrite/evidence/final/round19/Q14-cutover-evidence.txt
+docs/rust-rewrite/evidence/final/round19/Q15-ci-tools.txt
+docs/rust-rewrite/evidence/final/round19/Q16-pytest.txt
+docs/rust-rewrite/evidence/final/round19/Q17-pre-commit.txt
+docs/rust-rewrite/evidence/final/round19/Q20-audit-links.txt
+docs/rust-rewrite/evidence/final/round19/Q21-warning-scan.txt
+docs/rust-rewrite/evidence/final/round19/Q22-state-after.txt
+docs/rust-rewrite/evidence/final/round19/summary.txt
+docs/rust-rewrite/evidence/final/round20/Q00-state.txt
+docs/rust-rewrite/evidence/final/round20/Q00b-rust-diff.txt
+docs/rust-rewrite/evidence/final/round20/Q00c-product-since-round-19.txt
+docs/rust-rewrite/evidence/final/round20/Q01-main-untouched.txt
+docs/rust-rewrite/evidence/final/round20/Q02-no-python-files.txt
+docs/rust-rewrite/evidence/final/round20/Q03-fmt.txt
+docs/rust-rewrite/evidence/final/round20/Q04-clippy.txt
+docs/rust-rewrite/evidence/final/round20/Q04b-rustdoc.txt
+docs/rust-rewrite/evidence/final/round20/Q05-build.txt
+docs/rust-rewrite/evidence/final/round20/Q05b-lottie-scan.txt
+docs/rust-rewrite/evidence/final/round20/Q05c-size-gate.txt
+docs/rust-rewrite/evidence/final/round20/Q05d-page-hashes.txt
+docs/rust-rewrite/evidence/final/round20/Q06-test.txt
+docs/rust-rewrite/evidence/final/round20/Q07-contract-verify-release.txt
+docs/rust-rewrite/evidence/final/round20/Q08-contract-coverage.txt
+docs/rust-rewrite/evidence/final/round20/Q09-mcp-verify-release.txt
+docs/rust-rewrite/evidence/final/round20/Q10-e2e.txt
+docs/rust-rewrite/evidence/final/round20/Q10b-python-sdk-client.txt
+docs/rust-rewrite/evidence/final/round20/Q10c-bark-key-matrix.txt
+docs/rust-rewrite/evidence/final/round20/Q12-wheel-macos-arm64.txt
+docs/rust-rewrite/evidence/final/round20/Q14-cutover-evidence.txt
+docs/rust-rewrite/evidence/final/round20/Q15-ci-tools.txt
+docs/rust-rewrite/evidence/final/round20/Q16-pytest.txt
+docs/rust-rewrite/evidence/final/round20/Q17-pre-commit.txt
+docs/rust-rewrite/evidence/final/round20/Q20-audit-links.txt
+docs/rust-rewrite/evidence/final/round20/Q21-warning-scan.txt
+docs/rust-rewrite/evidence/final/round20/Q22-state-after.txt
+docs/rust-rewrite/evidence/final/round20/summary.txt
+docs/rust-rewrite/evidence/final/scripts/audit-r19-edit.py.txt
+docs/rust-rewrite/evidence/final/scripts/audit-r20-edit.py.txt
+docs/rust-rewrite/evidence/final/scripts/build-readme-r19.py.txt
+docs/rust-rewrite/evidence/final/scripts/build-readme-r20.py.txt
+docs/rust-rewrite/evidence/final/scripts/copy-evidence-r19.py.txt
+docs/rust-rewrite/evidence/final/scripts/copy-evidence-r20.py.txt
+docs/rust-rewrite/evidence/final/scripts/copy-reports-r19.py.txt
+docs/rust-rewrite/evidence/final/scripts/decide-r19.py.txt
+docs/rust-rewrite/evidence/final/scripts/decide-r20.py.txt
+docs/rust-rewrite/evidence/final/scripts/final-rerun19.sh.txt
+docs/rust-rewrite/evidence/final/scripts/final-rerun20.sh.txt
+docs/rust-rewrite/evidence/final/scripts/glue-comment-r20.py.txt
+docs/rust-rewrite/evidence/final/scripts/index-r20-edit.py.txt
+docs/rust-rewrite/evidence/final/scripts/make-brief-r19.py.txt
+docs/rust-rewrite/evidence/final/scripts/make-final19.py.txt
+docs/rust-rewrite/evidence/final/scripts/make-final20.py.txt
+docs/rust-rewrite/evidence/final/scripts/mutant-r19.py.txt
+docs/rust-rewrite/evidence/final/scripts/mutant-r20.py.txt
+docs/rust-rewrite/evidence/final/scripts/r20-click-window.sh.txt
+docs/rust-rewrite/evidence/final/scripts/readme-final-r19-edit.py.txt
+docs/rust-rewrite/evidence/final/scripts/records-fix-r20.py.txt
+docs/rust-rewrite/evidence/final/scripts/rustdoc-after-r20.sh.txt
+docs/rust-rewrite/evidence/final/scripts/rustdoc-before-r20.sh.txt
+docs/rust-rewrite/evidence/final/scripts/rustdoc-links-r19.py.txt
+docs/rust-rewrite/evidence/final/scripts/show-withdrawal-lines-r20.py.txt
+docs/rust-rewrite/evidence/reviews/README.md
+docs/rust-rewrite/evidence/reviews/round19-glm.md
+docs/rust-rewrite/evidence/reviews/round19-muse.md
+docs/troubleshooting.md
+docs/troubleshooting.zh-CN.md

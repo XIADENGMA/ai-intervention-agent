@@ -80,7 +80,7 @@ J survives, as I expected. The call that sends is the only line of `DesktopNotif
 
 Run 1 of round 18 holds two clicks on the body of the banner (13:40:18.140 and 13:40:19.419; not mine). GLM F7 asked what such a click does now that the sender is Terminal. A notification of the old kind can start the application that sent it, so a click might open Terminal.
 
-`r20-click-window.sh.txt` asks the unified log of the Mac for the nine seconds around the clicks: every message that names Terminal, and every message of the launch service (`click-window/`). The only lines that name Terminal are the two responses of the clicks, from the notification daemon and the notification center. The launch service logs no launch and no activation of Terminal in those seconds. It logs the front application changing between other applications; none of them is Terminal (`click-window/front-processes.txt`).
+`r20-click-window.sh.txt` asks the unified log of the Mac for the nine seconds around the clicks: every message that names Terminal, and every message of the launch service (`click-window/`). The only lines that name Terminal are the two responses of the clicks, from the notification daemon and the notification center. The launch service logs no launch and no activation of Terminal in those seconds. It logs the front application changing between other applications; none of them is Terminal (`click-window/front-processes.txt`). That file checks the three pids with `ps` two hours after the clicks, so round 21 asked the log of those seconds instead, and checked each name against the UUID of the program image and against `ps`: Antigravity, ego lite and Cursor (the log itself labels the first one Notion, which is wrong), and no line from Terminal (`evidence/final/product-review21/front-pids-at-click-time.txt`).
 
 So in the one case that the log holds, a click on the banner did not open Terminal. This rests on one run, on clicks that I did not make, and on the log alone. I did not see the screen. The docs say nothing about a click, and I left them so.
 
@@ -105,10 +105,11 @@ The full verification ran on `d08ab105` (`round20/`, 27 stages, the script is `f
 - **The screen.** Nobody looked at a banner. The records of rounds 18 to 20 rest on the log of the notification daemons, and in run 1 also on two clicks.
 - **The call that sends.** No test runs `DesktopNotifier::show`, because that would send a banner. Mutation J survives, and so would any other change inside `show`.
 - **A failure of the naming inside `show_through`.** The refusal path has a test, but only through the seam. The mutation that swallows that failure inside `show_through` has no test, because on a Mac that has Terminal the naming does not fail.
+- **The call that `name_the_macos_sender` hands to the seam.** No test sees which call that is. A closure that names Finder to the library, in place of the call of the library, keeps all 13 tests green (mutation L of round 21, `evidence/final/product-review21/mutation-proof-r21.txt`). GLM found it in round 21, and the doc comment of `name_the_macos_sender` says so now.
 - **Linux and Windows.** The container was off, and this Mac has no compiler for the C code of the TLS crate on the Windows target. The changes of this round that those systems compile are comments. The new code and its tests are macOS only. That is a reading, not a run.
 - **The same limits as rounds 18 and 19:** other macOS versions, the Cursor IDE and Claude Desktop, GitHub Actions, macOS on Intel, a real Bark server.
 - **The probe under `tools/`.** `cargo doc` still prints 2 warnings for it (`rustdoc-public-after.txt`), because nothing under `tools/` changes. No CI job runs `cargo doc`; stage Q04b of the verification does.
-- **A reading of this round.** Another vendor has not read commit `d08ab105` or these records.
+- **A reading of this round.** When this README was written, another vendor had not read commit `d08ab105` or these records. GLM and Muse read them in round 21 (`evidence/final/product-review21/README.md`), and both would sign off.
 
 ## Corrections of earlier records
 
@@ -123,6 +124,6 @@ The full verification ran on `d08ab105` (`round20/`, 27 stages, the script is `f
 - `mutation-proof-r20.txt`: the mutation proof.
 - `click-window/`: the queries of the click question.
 - `glue-comment-check.txt`: the check of the glue of the page.
-- `rustdoc-public-after.txt` and `rustdoc-private-after.txt`: the two runs of `cargo doc` at `d08ab105`, to compare with the two logs at `7667138e` in `evidence/final/product-review19/` (`rustdoc-at-7667138e-tree.txt` there names the commit and the state of the tree of those two runs).
+- `rustdoc-public-after.txt` and `rustdoc-private-after.txt`: the two runs of `cargo doc` at `d08ab105`, to compare with the two logs at `7667138e` in `evidence/final/product-review19/` (`rustdoc-at-7667138e-tree.txt` there names the commit and the state of the tree of those two runs). `rustdoc-at-d08ab105-tree.txt` here names them for the two runs at `d08ab105`; round 21 added it.
 - `round20/`: the stage logs of the full verification.
 - Scripts, all kept as they ran, in `evidence/final/scripts/`: `mutant-r20.py.txt`, `records-fix-r20.py.txt`, `rustdoc-links-r19.py.txt`, `rustdoc-before-r20.sh.txt`, `rustdoc-after-r20.sh.txt`, `show-withdrawal-lines-r20.py.txt`, `r20-click-window.sh.txt`, `glue-comment-r20.py.txt`, `make-final20.py.txt`, `final-rerun20.sh.txt`, `copy-evidence-r20.py.txt`, `build-readme-r20.py.txt`, `decide-r20.py.txt`, `audit-r20-edit.py.txt`, `index-r20-edit.py.txt`. The reports were copied by `copy-reports-r19.py.txt`, which changes no byte of a report except a pipe inside a code span of a table row (it changed none).

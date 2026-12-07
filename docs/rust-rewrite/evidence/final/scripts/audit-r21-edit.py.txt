@@ -1,0 +1,172 @@
+# original first line: #!/usr/bin/env python3
+"""Edit docs/rust-rewrite/audit.md for round 21 (the re-read of the answer to round 19, and what it changed).
+
+usage: audit-r21-edit.py <worktree>
+
+Each edit replaces one exact text and checks that the text occurs once. The script refuses to run twice (it looks for the
+paragraph of round 21). The decision rows are 257 to 262.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+AUDIT = ROOT / "docs" / "rust-rewrite" / "audit.md"
+
+N = {
+    "STAGES": "29",
+    "TESTS": "4,420",
+    "CONTRACT": "284/284",
+    "MCP": "122/122",
+    "E2E": "13/13",
+    "PYTEST": "6,441 通过、3 跳过",
+    "RERUN": "退出码 0，599 秒，4,420 个测试通过、0 个失败、0 个忽略，与 `Q06` 是同样的 411 个测试程序",
+    "DEEPSEEK_SENTENCE": "第三次也在 40 分钟的时限处被取消（退出码 4，没有报告，Mac 全程清醒）：DeepSeek 读这份简报三次都没有写出报告（第 1 次 45 分钟与第 3 次 40 分钟都在 Mac 清醒时跑满，第 2 次丢在睡眠里）。我没有把它的那一份交给别的模型，也没有为它缩小简报。",
+}
+DEEPSEEK_ROW = (
+    "| 15 | 同上 | DeepSeek V4.1 Flash | 没有报告：三次运行都在时限处被取消（第 1 次 45 分钟，第 2 次与第 3 次 40 分钟；退出码都是 4）。"
+    "第 1 次与第 3 次 Mac 是清醒的，是工作进程跑不完；第 2 次丢在 Mac 的睡眠里。没有发现，没有结论 | `evidence/final/product-review21/review-jobs.txt` |"
+)
+
+PARAGRAPH_21 = (
+    "**第 21 轮：两位异厂商审阅者重读了第 20 轮的回答，我按发现改了四处文档注释和两份 troubleshooting 文档，并补了记录。** "
+    "GLM 5.3（Z.ai）与 Muse Wonder 1.0（Meta）读了 `f6009d8b`（第 5 部分，`evidence/final/product-review21/README.md`）："
+    "两位都可以签收，GLM 4 条、Muse 5 条，全是 P3；Muse 检查了自己在第 19 轮提出的两个条件，写明都已满足。"
+    "9 条是 8 个不同的问题（Muse R21-02 与 GLM NEW-3 是同一个），都属实："
+    "（1）「第一条横幅让 macOS 问一次」缺条件，只对还没有决定的用户成立；"
+    "（2）缝的注释说「有 Terminal 的 Mac 从不」拒绝，说得太满（库在装不上钩子、名字已被占用时也会拒绝）；"
+    "（3）`DISPLAY_DURATION` 的注释对 Windows 不对（notify-rust 4.19.0 里 25 秒以下是短提示，25 秒起是长提示，我读了它的 Windows 代码）；"
+    "（4）第 18 轮 README 里三句话写得像是看过屏幕；"
+    "（5）索引里「截掉的行数」清单停在第 19 轮；"
+    "（6）组装处，也就是 `name_the_macos_sender` 交给缝的那一行，没有测试看得见：我做了变异 L（交给缝的闭包不管收到什么名字都给库 Finder），13 个测试全绿，GLM 说得对。"
+    "要补上只能去读主 bundle 的标识符，那要用 Objective-C 运行时和一个只给 macOS 测试用的新依赖，还让测试依赖库的内部细节，我没有加，记为剩余；"
+    "（7）两份 `cargo doc` 日志缺提交与树状态的记录（补了 `rustdoc-at-d08ab105-tree.txt`）；"
+    "（8）「三个前台进程都不是 Terminal」是点击两小时后用 `ps` 查的。我改查点击那 15 秒的统一日志，并用程序镜像的 UUID 与 `ps` 核对："
+    "pid 44671 是 Antigravity（08:15:02 起一直在跑），pid 53876 是 ego lite（09:17:19 起），pid 56323 是 Cursor（之后退出了，名字靠 UUID）；"
+    "窗口里 13,376 行日志没有一行的镜像 UUID 是 Terminal 的。"
+    "我的第一版脚本信了日志的标签，把 pid 44671 写成了 Notion；写进记录之前我用 `ps` 核对，发现是 Antigravity："
+    "日志把这个 pid 的每一行都标成 Notion（包括 08:15 进程刚启动的那几行），而这些行的镜像 UUID 是 Antigravity 二进制的。我不知道日志为什么标错，没有深究。"
+    "这些改动在 `4dbc9a21`：`system.rs` 只改了注释（Q00e：去掉注释行后与 `f6009d8b` 完全相同，171 行），两份 troubleshooting 各改一行；没有测试文件，没有代码。"
+    "Mac 在验证中途睡了 37 分钟（16:41:36 到 17:18:43，电源日志为证，`evidence/final/product-review21/sleep-and-wake.txt`）："
+    "`Q06` 用了 2,724 秒（第 19、20 轮是 581、550 秒），DeepSeek 的第二次审阅也因此超时。"
+    "我用 `caffeinate` 让 Mac 保持清醒，把 `cargo test --workspace` 又跑了一遍（`Q06b`，{RERUN}），并为 DeepSeek 起了第三次运行"
+    "（超出「失败只重试一次」的规矩，因为第二次丢在睡眠里，不是工作进程的错）。{DEEPSEEK_SENTENCE}"
+    "第 21 轮 Mac 在 `4dbc9a21`：{STAGES} 个阶段，退出码全是 0；`Q06-test` {TESTS} 个测试通过、0 个失败；契约 {CONTRACT}，MCP（慢速）{MCP}，e2e {E2E}；"
+    "pytest {PYTEST}；`Q21` 的扫描没有 warning 或 error 行；页面的 wasm、胶水文件与 boot 脚本的哈希和第 20 轮完全相同。"
+    "Linux 容器与 Windows 目标没有重跑（这一轮只改了注释和文档）。证据在 `evidence/final/round21/` 与 `evidence/final/product-review21/`；"
+    "决定行 `decisions.tsv:257` 到 `decisions.tsv:262`。"
+)
+
+ROW_GLM = (
+    "| 15 | 第 5 部分：对第 20 轮的回答（`d08ab105`）和第 20 轮记录的审阅（`f6009d8b`） | GLM 5.3 | 可以签收。4 条，都是 P3。"
+    "NEW-1：锁看不到组装处（`name_the_macos_sender` 交给缝的那一行），把它换成永远给库 Finder 的闭包，13 个测试照样是绿的"
+    "（属实：我做了变异 L，13 个都过；只有读主 bundle 的标识符能补上，我没有加，记为剩余）；"
+    "NEW-2：两份 `cargo doc` 日志没有提交与树状态的记录（属实，已补）；"
+    "NEW-3：缝的注释说「有 Terminal 的 Mac 从不」拒绝（属实，已改成「正常使用中不」，Errors 一行也写出第二个原因）；"
+    "NEW-4：「三个前台进程都不是 Terminal」是点击两小时后用 `ps` 查的（属实；改查点击那 15 秒的统一日志，并用镜像 UUID 与 `ps` 核对，"
+    "核对时发现日志把 pid 44671 标成 Notion，实际是 Antigravity） | `decisions.tsv:257`，`evidence/reviews/round21-glm.md` |"
+)
+ROW_MUSE = (
+    "| 15 | 同上 | Muse Wonder | 可以签收；第 19 轮提出的两个条件都已满足。5 条，都是 P3。"
+    "R21-01：「第一条横幅让 macOS 问一次」缺条件（属实：只对还没有决定的用户成立；注释与两份 troubleshooting 已改）；"
+    "R21-02：同 GLM 的 NEW-3；"
+    "R21-03：`DISPLAY_DURATION` 的注释对 Windows 不对（属实：25 秒以下是短提示，25 秒起是长提示；已改）；"
+    "R21-04：第 18 轮 README 里三句话写得像是看过屏幕（属实，已改）；"
+    "R21-05：索引里「截掉的行数」清单停在第 19 轮（属实，已补） | `decisions.tsv:257`，`evidence/reviews/round21-muse.md` |"
+)
+
+TAIL = (
+    "- 第 21 轮：这一轮没有再跑探针，通知服务没有再放出横幅；我只读了统一日志（点击那 15 秒）和电源日志，不改任何东西。"
+    "我找到 Mac 的睡眠很晚：我先等 DeepSeek 的第二次运行，直到用户说「继续」，才去读电源日志。"
+    "第三次 DeepSeek 运行超出了「失败只重试一次」的规矩，原因和记录见上。"
+    "`r21-front-pids.py.txt` 的第一版把日志第一行的时间和级别也当成了名字（输出里是「13:40:15.090 A  Notion」），我读输出时发现，改了正则；"
+    "第二版信了日志的标签，把 pid 44671 写成 Notion，我在写进记录之前用 `ps` 核对才发现是 Antigravity，改成用镜像 UUID 与 `ps` 核对；"
+    "第三版的第一次运行一次给 `dwarfdump` 四十个文件，没能把两个 UUID 对到程序（它遇到不是 Mach-O 的文件就停），改成一次一个文件。"
+    "改脚本的那条补丁命令打印了 AssertionError，磁盘上的文件却已经是改过的版本，我没能解释这一点；之后的运行输出相同。"
+    "留下的脚本是最后一版，它的输出就是 `front-pids-at-click-time.txt`，再跑一次得到同样的输出。"
+    "README 草稿里我曾写过「pid 44671 是 Notion」，提交前已改。"
+    "在一条看整套 pytest 进度的命令里，我又写了 `sleep 0`（规则是用 AwaitShell 等待；它没有睡，没有影响结果）。"
+    "这一轮没有升级版本号，没有 `git push`，没有碰 `main` 的目录。"
+)
+
+
+def replace_once(text: str, old: str, new: str, what: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to replace occurs {count} times, not once")
+    return text.replace(old, new)
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    if "第 21 轮：两位异厂商审阅者" in text:
+        raise SystemExit("the edits of round 21 are in audit.md already")
+    paragraph = PARAGRAPH_21.format(**N)
+    row_deepseek = DEEPSEEK_ROW
+    for part in (paragraph, row_deepseek, ROW_GLM, ROW_MUSE, TAIL):
+        if "@@" in part:
+            raise SystemExit("a number is still missing")
+
+    # 1. The row of the evidence commits.
+    text = replace_once(
+        text,
+        "Mac 的终版验证因此又跑了六遍：",
+        "第 21 轮（提交 `4dbc9a21`）只改了 `system.rs` 里的四处文档注释和两份 troubleshooting 文档，上面这 18 个文件的名单没有变。"
+        "Mac 的终版验证因此又跑了七遍：",
+        "evidence commits, count of reruns",
+    )
+    text = replace_once(
+        text,
+        "第 20 轮 Mac 在 `d08ab105`，日志在 `evidence/final/round15/`、`evidence/final/round16/`、`evidence/final/round17/`、"
+        "`evidence/final/round18/`、`evidence/final/round19/` 与 `evidence/final/round20/`。 |",
+        "第 20 轮 Mac 在 `d08ab105`，第 21 轮 Mac 在 `4dbc9a21`，日志在 `evidence/final/round15/`、`evidence/final/round16/`、"
+        "`evidence/final/round17/`、`evidence/final/round18/`、`evidence/final/round19/`、`evidence/final/round20/` 与 `evidence/final/round21/`。 |",
+        "evidence commits, rounds",
+    )
+
+    # 2. The paragraph of round 21, after the paragraph of round 20.
+    marker = "<!-- round4-blocks:begin -->"
+    text = replace_once(text, "\n\n" + marker, "\n\n" + paragraph + "\n\n" + marker, "paragraph of round 21")
+
+    # 3. The count of the reviews.
+    text = replace_once(
+        text,
+        "（第 4 部分，`7667138e`）。",
+        "（第 4 部分，`7667138e`）；最后它们又读了第 20 轮的回答和记录（第 5 部分，`f6009d8b`）。",
+        "review count",
+    )
+
+    # 4. The rows of the table of the reviews, after the last row of part 4.
+    lines = text.split("\n")
+    index = max(i for i, line in enumerate(lines) if line.startswith("| 15 | 同上 | Muse Wonder | 不签收，条件两个：关掉 F01 的缺口"))
+    lines[index + 1 : index + 1] = [ROW_GLM, ROW_MUSE, row_deepseek]
+    text = "\n".join(lines)
+
+    # 5. Criterion 16.
+    text = replace_once(
+        text,
+        "但 `DesktopNotifier::show` 里真正发送的那一行仍没有测试看得见（变异 J 存活），因为运行它要发出真横幅。",
+        "但 `DesktopNotifier::show` 里真正发送的那一行仍没有测试看得见（变异 J 存活），因为运行它要发出真横幅。"
+        "第 21 轮的 GLM 又指出，`name_the_macos_sender` 交给缝的那一行也没有测试看得见：我做了变异 L，13 个测试全绿"
+        "（变异证明在 `evidence/final/product-review21/mutation-proof-r21.txt`）；要补上只能读主 bundle 的标识符，我没有加，记为剩余。",
+        "criterion 16, composition site",
+    )
+    text = replace_once(
+        text,
+        "`decisions.tsv:248` 到 `decisions.tsv:251`、`decisions.tsv:252` 到 `decisions.tsv:256`。",
+        "`decisions.tsv:248` 到 `decisions.tsv:251`、`decisions.tsv:252` 到 `decisions.tsv:256`、`decisions.tsv:257` 到 `decisions.tsv:262`。",
+        "criterion 16, rows",
+    )
+
+    # 6. The list at the end.
+    if not text.endswith("\n"):
+        text += "\n"
+    text += TAIL + "\n"
+    AUDIT.write_text(text, encoding="utf-8")
+    print("edited", AUDIT)
+
+
+if __name__ == "__main__":
+    main()

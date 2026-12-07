@@ -1,0 +1,92 @@
+# original first line: #!/usr/bin/env python3
+"""Round 21: copy the evidence of the round into the worktree.
+
+usage: copy-evidence-r21.py <worktree>
+
+It makes two folders under docs/rust-rewrite/evidence/final/, adds one file to a third, and refuses to run when the first two
+exist:
+
+  round21/            the stage logs and the summary of the full verification on commit 4dbc9a21 (copied by copy-mac-logs.py.txt, so the
+                      lines "test <name> ... ok" of Q06-test.txt are cut, as in the rounds before), and the rerun of stage Q06
+                      (Q06b-test-rerun.txt and summary-rerun.txt; this script cuts the same lines from Q06b-test-rerun.txt)
+  product-review21/   the mutation proof of the composition site, the names of the processes at the time of the clicks, what the job
+                      files of the reviews say about themselves, the sleep of the Mac, and the two checks of the tree of commit f6009d8b
+                      (the README of the folder is made by build-readme-r21.py afterwards)
+  product-review20/   gets the commit and the state of the tree of the two runs of cargo doc at d08ab105 (GLM NEW-2)
+
+What it copies, and from where (all folders are in /private/tmp, outside the repository):
+
+  /private/tmp/review-out/r21-final/                      the stage logs
+  /private/tmp/review-out/r21-rerun/                      the rerun of stage Q06 with the Mac awake
+  /private/tmp/review-out/r21/sleep-and-wake.txt          the sleep and wake events of the power log
+  /private/tmp/review-out/r21/mutation-proof-r21.txt      the mutation proof
+  /private/tmp/review-out/r21/front-pids-at-click-time.txt  the names of the processes in the front at the time of the clicks
+  /private/tmp/review-out/r21/review-jobs.txt             what the job files of the reviews say about themselves
+  /private/tmp/review-out/r20/pytest-whole-g2.txt         the whole Python suite on the staged tree that became f6009d8b
+  /private/tmp/review-out/r20/precommit-g2.txt            the hooks on the same staged files
+  /private/tmp/review-out/r20/rustdoc-after/              the commit and the tree of the two runs of cargo doc at d08ab105
+
+Nothing in the copy holds a key, a token or the text of a banner.
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL = ROOT / "docs" / "rust-rewrite" / "evidence" / "final"
+ROUND = FINAL / "round21"
+REVIEW = FINAL / "product-review21"
+REVIEW20 = FINAL / "product-review20"
+OUT = Path("/private/tmp/review-out/r21")
+OUT20 = Path("/private/tmp/review-out/r20")
+PY = "/usr/bin/python3"
+
+assert not ROUND.exists() and not REVIEW.exists(), "the folders of round 21 exist already"
+
+subprocess.run(
+    [PY, "-B", str(FINAL / "scripts" / "copy-mac-logs.py.txt"), "/private/tmp/review-out/r21-final", str(ROUND)],
+    check=True,
+    capture_output=True,
+    text=True,
+)
+
+OK_LINE = re.compile(r"^test .* \.\.\. ok$")
+RERUN = Path("/private/tmp/review-out/r21-rerun")
+raw = (RERUN / "Q06b-test-rerun.txt").read_text(encoding="utf-8", errors="replace")
+kept = [line.rstrip() for line in raw.splitlines() if not OK_LINE.match(line.rstrip())]
+(ROUND / "Q06b-test-rerun.txt").write_text("\n".join(kept).rstrip("\n") + "\n", encoding="utf-8")
+print(f"Q06b-test-rerun.txt: {len(raw.splitlines())} -> {len(kept)} lines")
+summary = [line.rstrip() for line in (RERUN / "summary-rerun.txt").read_text(encoding="utf-8").splitlines()]
+(ROUND / "summary-rerun.txt").write_text("\n".join(summary).rstrip("\n") + "\n", encoding="utf-8")
+
+REVIEW.mkdir(parents=True)
+
+
+def clean(src: Path, dst: Path) -> None:
+    """Copy a text file, trim trailing spaces and end it with one newline (what the pre-commit hooks would do)."""
+    text = src.read_text(encoding="utf-8")
+    lines = [line.rstrip() for line in text.splitlines()]
+    dst.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
+
+
+clean(OUT / "mutation-proof-r21.txt", REVIEW / "mutation-proof-r21.txt")
+clean(OUT / "front-pids-at-click-time.txt", REVIEW / "front-pids-at-click-time.txt")
+clean(OUT / "review-jobs.txt", REVIEW / "review-jobs.txt")
+clean(OUT / "sleep-and-wake.txt", REVIEW / "sleep-and-wake.txt")
+clean(OUT20 / "pytest-whole-g2.txt", REVIEW / "pytest-whole-at-f6009d8b-tree.txt")
+clean(OUT20 / "precommit-g2.txt", REVIEW / "precommit-at-f6009d8b-tree.txt")
+
+after = OUT20 / "rustdoc-after"
+tree = (after / "tree.txt").read_text(encoding="utf-8").strip()
+(REVIEW20 / "rustdoc-at-d08ab105-tree.txt").write_text(
+    f"commit {(after / 'commit.txt').read_text(encoding='utf-8').strip()}\n"
+    f"git status --porcelain: {'(empty: the tree was clean)' if not tree else tree}\n",
+    encoding="utf-8",
+)
+
+count = sum(1 for path in (ROUND, REVIEW) for item in path.rglob("*") if item.is_file())
+print(f"copied {count} files under {FINAL}, and one file under product-review20")

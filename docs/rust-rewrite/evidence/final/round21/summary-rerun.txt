@@ -1,0 +1,6 @@
+== Q06b-test-rerun 17:31:19
+4dbc9a21c1ba479bcb86102a98bb6cf8bbbe7cec
+17:31  up 9 days, 23:55, 2 users, load averages: 8.80 9.67 10.86
+   exit 0 after 599 s
+== ended 17:41:18
+17:41  up 10 days, 5 mins, 2 users, load averages: 12.09 12.12 11.51

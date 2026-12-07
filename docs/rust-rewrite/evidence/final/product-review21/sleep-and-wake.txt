@@ -1,0 +1,9 @@
+# pmset -g log: the events Sleep, Wake and DarkWake, 2026-12-07 16:00:00 to 17:45:00 (+0800)
+# written at 2026-12-07 17:31:50 +0800 by r21-sleep-log.sh
+2026-12-07 16:41:36 +0800 Sleep               	Entering Sleep state due to 'Software Sleep pid=51698':TCPKeepAlive=active Using Batt (Charge:39%) 570 secs
+2026-12-07 16:51:06 +0800 DarkWake            	DarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi0.0x02 rtc/Maintenance Using BATT (Charge:39%) 45 secs
+2026-12-07 16:51:51 +0800 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:39%) 973 secs
+2026-12-07 17:08:04 +0800 DarkWake            	DarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi0.0x02 rtc/SleepService Using BATT (Charge:39%) 2 secs
+2026-12-07 17:08:06 +0800 Sleep               	Entering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:39%) 596 secs
+2026-12-07 17:18:02 +0800 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using BATT (Charge:39%) 41 secs
+2026-12-07 17:18:43 +0800 Wake                	DarkWake to FullWake from Deep Idle [CDNVAP] : due to Notification Using AC (Charge:38%)
