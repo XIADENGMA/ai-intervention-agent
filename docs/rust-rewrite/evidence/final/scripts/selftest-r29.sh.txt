@@ -1,0 +1,63 @@
+# original first line: #!/bin/bash
+# usage: selftest-r29.sh <final-rerun29.sh or its .txt copy> <outdir>
+# A test of the instrument of round 29. It takes the two functions `verdict` and `stage` out of the text of final-rerun29.sh, runs
+# them on stages that are made to pass or to fail, and compares what each stage recorded with what it must record. The full
+# verification of round 29 ran with these two functions. A stage whose record is wrong makes this script exit 1.
+set -u
+SRC=${1:?usage: selftest-r29.sh <script> <outdir>}
+OUT=${2:?usage: selftest-r29.sh <script> <outdir>}
+if [ -e "$OUT" ]; then echo "$OUT exists already; give a new folder"; exit 2; fi
+mkdir -p "$OUT"
+: > "$OUT/summary.txt"
+export OUT
+verdict_text=$(sed -n '/^verdict() {/,/^export -f verdict/p' "$SRC")
+stage_text=$(sed -n '/^stage() {/,/^}/p' "$SRC")
+if [ -z "$verdict_text" ] || [ -z "$stage_text" ]; then echo "cannot find the two functions in $SRC"; exit 2; fi
+eval "$verdict_text"
+BAD=0
+eval "$stage_text"
+
+# name | expected exit | command | recorded exit that the stage must show | state that it must show
+stage T1-plain-success 0 'true'
+stage T2-pipe-hides-failure 0 'false | cat'
+stage T3-stage-that-must-fail 3 'exit 3'
+stage T4-wrong-exit-code 0 'exit 3'
+stage T5-verdict-matches 0 'verdict "^done 7$" -- bash -c "echo a; echo done 7"'
+stage T6-verdict-count-differs 0 'verdict "^done 8$" -- bash -c "echo done 7"'
+stage T7-verdict-command-fails 0 'verdict "^done 7$" -- bash -c "echo done 7; exit 4"'
+stage T8-verdict-line-too-early 0 'verdict "^needle$" -- bash -c "echo needle; for i in 1 2 3 4 5 6; do echo x\$i; done"'
+stage T9-semicolon-chain-ends-in-echo 0 'false; echo done'
+stage T10-saved-code-is-kept 0 'false; rc=$?; echo "after the check"; exit $rc'
+stage T11-verdict-regex-with-dollar 0 'verdict "^[0-9]+ passed, .* in [0-9.]+s" -- bash -c "echo 12 passed, 3 skipped in 4.50s"'
+stage T12-verdict-no-output 0 'verdict "^x$" -- true'
+
+expected="T1-plain-success 0 ok
+T2-pipe-hides-failure 1 UNEXPECTED
+T3-stage-that-must-fail 3 ok
+T4-wrong-exit-code 3 UNEXPECTED
+T5-verdict-matches 0 ok
+T6-verdict-count-differs 1 UNEXPECTED
+T7-verdict-command-fails 4 UNEXPECTED
+T8-verdict-line-too-early 1 UNEXPECTED
+T9-semicolon-chain-ends-in-echo 0 ok
+T10-saved-code-is-kept 1 UNEXPECTED
+T11-verdict-regex-with-dollar 0 ok
+T12-verdict-no-output 1 UNEXPECTED"
+
+wrong=0
+while read -r name want_rc want_state; do
+  line=$(rg -A1 -F "== $name " "$OUT/summary.txt" | tail -n 1)
+  got_rc=$(printf '%s\n' "$line" | sed -E 's/^ *exit ([0-9]+),.*/\1/')
+  got_state=$(printf '%s\n' "$line" | sed -E 's/.*, (ok|UNEXPECTED), after.*/\1/')
+  if [ "$got_rc" = "$want_rc" ] && [ "$got_state" = "$want_state" ]; then verdict_word=same; else verdict_word=DIFFERENT; wrong=$((wrong + 1)); fi
+  printf '%-34s must record exit %s and %-10s recorded exit %s and %-10s %s\n' "$name" "$want_rc" "$want_state" "$got_rc" "$got_state" "$verdict_word"
+done <<< "$expected"
+
+echo "--- the last line of the log of T6 (the verdict that the stage writes when the count differs):"
+tail -n 1 "$OUT/T6-verdict-count-differs.txt"
+echo "--- the last line of the log of T7:"
+tail -n 1 "$OUT/T7-verdict-command-fails.txt"
+echo "--- the stages with an unexpected exit code, counted by the script: $BAD (7 expected: T2, T4, T6, T7, T8, T10 and T12)"
+[ "$BAD" = 7 ] || wrong=$((wrong + 1))
+echo "stages that recorded something else than they must: $wrong"
+exit "$wrong"

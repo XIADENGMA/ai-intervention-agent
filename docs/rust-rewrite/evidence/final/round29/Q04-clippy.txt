@@ -1,0 +1,2 @@
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.77s

@@ -1,0 +1,55 @@
+# original first line: #!/bin/bash
+# usage: controls-r29.sh
+# Controls for the stages of round 29 that count lines. A stage such as Q00b counts the lines that `git diff --name-only` prints and
+# fails when the count is not 0. A diff that cannot run (a commit that is not there) prints no line, so the count would be 0 for
+# a wrong reason. This script runs the same commands on commits that are there, shows that each of them can print lines (the
+# control that must find something) and then shows the count that the stage needs. It also runs the scan of Q21 on a file that holds
+# a warning line, which it must find, and the Python-file count of Q02 on a folder that holds Python files, which it must count.
+# It reads the repository and writes nothing in it.
+set -u
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 1
+PRODUCT_PATHS="crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging tools"
+BAD=0
+expect() { # description, got, wanted
+  if [ "$2" = "$3" ]; then echo "same       $1: $2"; else echo "DIFFERENT  $1: got $2, wanted $3"; BAD=$((BAD + 1)); fi
+}
+echo "--- the commits that the stages name exist:"
+for c in 40812485 579b9547 0b1d5ed9 2f475b29 ed5d41d9 21960f85; do
+  printf '%s %s\n' "$c" "$(git cat-file -t "$c^{commit}" 2>&1)"
+done
+for c in 40812485 579b9547 0b1d5ed9 2f475b29 ed5d41d9 21960f85; do
+  expect "commit $c is a commit" "$(git cat-file -t "$c^{commit}" 2>&1)" commit
+done
+echo "--- Q00b and Q00d: the diff can print lines (all paths, not only the product paths), and the product paths hold none"
+for c in 40812485 579b9547; do
+  all=$(git diff --name-only "$c" HEAD | wc -l | tr -d " ")
+  product=$(git diff --name-only "$c" HEAD -- $PRODUCT_PATHS | wc -l | tr -d " ")
+  echo "against $c: $all paths differ in the whole tree, $product in the product paths"
+  [ "$all" -gt 0 ] && echo "same       the diff against $c prints lines when there are some" || { echo "DIFFERENT  the diff against $c printed nothing"; BAD=$((BAD + 1)); }
+  expect "product paths against $c" "$product" 0
+done
+echo "--- Q00b and Q00d: a product path that does differ is counted (the control against the commit that the rewrite started from)"
+old=084c664f
+expect "commit $old is a commit" "$(git cat-file -t "$old^{commit}" 2>&1)" commit
+n=$(git diff --name-only "$old" HEAD -- $PRODUCT_PATHS | wc -l | tr -d " ")
+[ "$n" -gt 0 ] && echo "same       the product paths against $old: $n files differ, so the count can be above 0" || { echo "DIFFERENT  no product file differs from $old"; BAD=$((BAD + 1)); }
+echo "--- Q00c: the files outside docs/ that differ from 579b9547"
+git diff --name-only 579b9547 HEAD | rg -v "^docs/" | cat
+expect "files outside docs/ against 579b9547" "$(git diff --name-only 579b9547 HEAD | rg -v '^docs/' | wc -l | tr -d ' ')" 6
+echo "--- Q02: the file list is not empty, and the same regular expression counts Python files where there are some"
+expect "the files under src and crates are listed (more than 100)" "$([ "$(git ls-files src crates | wc -l | tr -d ' ')" -gt 100 ] && echo yes || echo no)" yes
+expect "Python files under tests (the control: more than 100)" "$([ "$(git ls-files tests | rg -c '\.py$')" -gt 100 ] && echo yes || echo no)" yes
+expect "Python files under src and crates" "$(git ls-files src crates | rg -c '\.py$' || true)" ""
+echo "--- Q21: the scan finds a warning line, a panic and a traceback in a file that holds them, and nothing in a clean file"
+tmp=$(mktemp -d /private/tmp/controls-r29.XXXXXX)
+printf 'fine\nwarning: unused variable\n' > "$tmp/Qa.txt"
+printf 'fine\nthread main panicked at src/main.rs:1\n' > "$tmp/Qb.txt"
+printf 'fine\nTraceback (most recent call last):\n' > "$tmp/Qc.txt"
+printf 'error[E0432]: unresolved import\n' > "$tmp/Qd.txt"
+printf 'all fine here\nno problem\n' > "$tmp/Qe.txt"
+scan() { (cd "$tmp" && rg -n -e "^\s*(warning|error)(\[[A-Za-z0-9_]+\])?:" -e "panicked at" -e "warnings summary" -e "Traceback \(most recent call last\)" -e "level switched" -e "DeprecationWarning" -e "SIGABRT" "$@"); }
+for f in Qa Qb Qc Qd; do scan "$f.txt" > /dev/null; expect "the scan finds the problem in $f.txt (exit code of rg)" "$?" 0; done
+scan Qe.txt > /dev/null; expect "the scan finds nothing in Qe.txt (exit code of rg)" "$?" 1
+echo "the folder of the controls: $tmp (move it to the Trash when the record is made)"
+echo "controls that gave another answer than they must: $BAD"
+exit "$BAD"

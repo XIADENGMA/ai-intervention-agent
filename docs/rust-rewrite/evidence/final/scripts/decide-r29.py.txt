@@ -1,0 +1,80 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 29 (the full verification at ed5d41d9, the test of the script that judges the stages, the controls).
+
+usage: decide-r29.py <worktree> [part]
+
+part is `a` (the rows written before the commit of the records of round 29). The script appends the rows through tools/decide.sh and
+refuses to run a part twice (it looks for the first row of the part). Rows 1 to 301 were written before it.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+PART = sys.argv[2] if len(sys.argv) > 2 else "a"
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+DECIDE = ROOT / "tools" / "decide.sh"
+
+ROWS_A: list[tuple[str, str, str, str, str]] = [
+    (
+        "decision",
+        "Verify ed5d41d9 in full once more, with a script that compares the exit code of every stage with the one it must have (final-rerun29.sh)",
+        "The goal asks for a fresh verification at the current head. The head moved by three commits after round 28 (0b1d5ed9, 2f475b29, ed5d41d9), and the review of round 28 found that the "
+        "exit code that a stage records is the one of its last command (R28-02: 15 of the 31 recorded codes were not the exit code of a check, and Q14 hid files-check). "
+        "Options: (a) say that round 28 still holds because no product file changed; (b) run every stage again as before and read the logs; (c) run every stage again through a script that judges each stage. "
+        "I took (c). The browser smoke and the cold builds are not run again: no product file changed since 40812485, and Q05d compares the three page hashes with round 28.",
+        "evidence/final/round29/summary.txt; evidence/final/scripts/final-rerun29.sh.txt; evidence/final/round29/Q00b-product-since-round-27.txt; "
+        "evidence/final/round29/Q00d-product-since-round-28.txt; evidence/final/round29/Q05d-page-hashes.txt",
+        "32 stages from 04:38:20 to 04:58:41 (20 min 21 s), 0 with an unexpected exit code. 4,420 Rust tests passed and 0 failed (the counts of round 28), contract replay 284 of 284, "
+        "mcp-verify slow 122 of 122, e2e 13 of 13 (debug binary), 6,474 Python tests passed (3 skipped, 1,342 subtests), 25 hooks passed, size gate 418,803 of 430,000 bytes, "
+        "cargo audit exit 0 and its control exit 1, yanked check ok 442, wheel smoke ok, the three page hashes equal to round 28, and Q10c passed the first time with the interpreter set.",
+    ),
+    (
+        "verify",
+        "Test the two functions of the script (stage and verdict) on stages that are made to pass or to fail, and keep the output (selftest-r29.sh)",
+        "A new instrument can have a bug of its own, and the point of this round is that the summary is right. I had tried seven fake stages before the real run, in a folder that I then removed "
+        "(see row 305), so the test is run again here, after the real run, with 12 stages, on the file that ran. "
+        "Options: (a) trust the seven stages that I saw on the screen; (b) run them again and keep the output. I took (b).",
+        "evidence/final/product-review29/selftest.txt; evidence/final/scripts/selftest-r29.sh.txt",
+        "All 12 stages record what they must: 7 are marked UNEXPECTED (a pipe that hides a failure, a wrong exit code, a count that differs, a command that fails, a line outside the last five, "
+        "a saved code, an empty output) and 5 are ok. T9 shows the limit of the design: a stage text that chains commands with a semicolon and ends in echo records the echo. "
+        "I read the 32 stage texts for it. Q00, Q00b, Q00c, Q00d, Q02, Q11 and Q22 end in a test; Q04b, Q04c, Q04d, Q05 and Q05c save the code of the check; Q05d and Q21 end in an if that exits 1; "
+        "Q07 to Q10c, Q11b, Q12, Q15, Q16 and Q20 use verdict; Q14 adds up the codes of its three commands; Q01, Q03, Q04, Q05b, Q06 and Q17 are one command. None ends in an echo.",
+    ),
+    (
+        "verify",
+        "Add controls for the stages that pass on a count of 0 or on a scan that finds nothing (controls-r29.sh)",
+        "Q00b, Q00c, Q00d and Q02 pass on a count. A diff that cannot run (a commit that is not there) prints no line, so it counts 0 too, and Q21 prints that it found no match also when rg cannot "
+        "read its files. The logs show no error text, but the stages do not judge that. Options: (a) accept it and say so; (b) change the stages and run all of them again; "
+        "(c) keep the stages and show with controls that each command can find what it looks for. I took (c): the stages ran clean, and a change would start a new run.",
+        "evidence/final/product-review29/controls.txt; evidence/final/scripts/controls-r29.sh.txt",
+        "21 controls, 0 different. The six commits that the stages name exist. The diff against 40812485 and against 579b9547 prints 269 and 154 paths for the whole tree and 0 for the product paths; "
+        "against 084c664f it prints 2,588 product paths. The files outside docs/ against 579b9547 are the six that Q00c expects. The folders src and crates list files and no Python file, "
+        "and tests holds more than 100 Python files, so the regular expression finds them. The scan of Q21 finds a warning, a panic, a traceback and an error code in four files and nothing in a clean file.",
+    ),
+    (
+        "process",
+        "Say what I did wrong in this run, and what I did about it",
+        "The user's rules are to move a deleted thing to the Trash and to wait at most 5 minutes in one call. I broke each of them once.",
+        "evidence/final/product-review29/README.md",
+        "(1) Before the real run I removed the folder of the seven fake stages, /private/tmp/final-rerun29-selftest, with rm -rf. It held a few kilobytes of my own scratch, and the shell that I was "
+        "in had it as its working directory, so the next command failed once. The test of row 303 makes the cases again, and selftest-r29.sh does not delete now: it stops when its "
+        "output folder exists. (2) One AwaitShell call with a pattern lasted 9 min 51 s although I asked for 3 min: the output of the stages goes to files, so the pattern could not match the "
+        "stream, and the call waited for the end of the shell. I used plain waits of at most 4 minutes after that.",
+    ),
+]
+
+ROWS = {"a": ROWS_A}[PART]
+if not ROWS:
+    raise SystemExit(f"no rows for part {PART}")
+FIRST = ROWS[0][1]
+assert FIRST not in LOG.read_text(encoding="utf-8"), f"the rows of part {PART} of round 29 are in the log already"
+for row in ROWS:
+    for field in row:
+        assert "@@" not in field, f"a placeholder is left: {field[:80]}"
+for phase, decision, why, evidence, result in ROWS:
+    subprocess.run([str(DECIDE), phase, decision, why, evidence, result], check=True, cwd=ROOT)
+print(f"appended {len(ROWS)} rows")
