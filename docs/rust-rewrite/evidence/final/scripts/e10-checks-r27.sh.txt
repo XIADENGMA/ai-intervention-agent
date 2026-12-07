@@ -1,0 +1,52 @@
+# original first line: #!/bin/bash
+# usage: e10-checks-r27.sh <tree> <outdir>
+# Round 27: the checks of the daily audit workflow (.github/workflows/rustsec-audit.yml), run on this Mac. The workflow has never
+# run on GitHub, so these checks show the file and its tests, and not the first run.
+#   0-state.txt          the commit and the changed paths of the tree (the files of the workflow are not committed yet when this runs)
+#   1-actionlint.txt     actionlint 1.7.12 (it runs shellcheck on the `run:` lines) on every workflow of the tree
+#   2-tests.txt          the two test files that the commit changes, and the guard tests of the docs that name the workflow
+#   3-mutations.txt      mutate-audit-r27.py: 15 mutations of the workflow, of the pages that name it and of the pins; none may survive
+#   4-triggers.txt       what a YAML parser reads from the file: triggers, paths, permissions, the steps and their pins
+# The mutations edit tracked files for the length of a pytest run, so run this when nothing else writes to the tree.
+set -u
+TREE=${1:?usage: e10-checks-r27.sh <tree> <outdir>}
+OUT=${2:?usage: e10-checks-r27.sh <tree> <outdir>}
+mkdir -p "$OUT"
+cd "$TREE" || exit 1
+PY=/private/tmp/aiia-tools-venv/bin/python
+export PYTHONDONTWRITEBYTECODE=1
+unset DYLD_FALLBACK_LIBRARY_PATH DYLD_LIBRARY_PATH
+
+{ echo "HEAD $(git rev-parse HEAD)"; echo "changed paths (git status --porcelain):"; git status --porcelain; } > "$OUT/0-state.txt" 2>&1
+
+{ /private/tmp/actionlint-venv-r25/bin/actionlint -version; /private/tmp/actionlint-venv-r25/bin/actionlint -color=false; echo "actionlint exit: $?  (0 expected)"; echo "workflow files: $(ls .github/workflows | wc -l | tr -d ' ')"; } > "$OUT/1-actionlint.txt" 2>&1
+
+"$PY" -m pytest -q -p no:cacheprovider --noconftest tests/test_dependency_audit_r454.py tests/test_runtime_texts_say_what_the_code_does.py tests/test_github_actions_setup_uv_pinned.py tests/test_docs_say_what_the_code_does.py > "$OUT/2-tests.txt" 2>&1
+echo "pytest exit: $?  (0 expected)" >> "$OUT/2-tests.txt"
+
+"$PY" -B /private/tmp/k02/mutate-audit-r27.py "$TREE" > "$OUT/3-mutations.txt" 2>&1
+echo "mutation script exit: $?  (0 expected)" >> "$OUT/3-mutations.txt"
+
+"$PY" -B - > "$OUT/4-triggers.txt" 2>&1 <<'EOF'
+import yaml
+from pathlib import Path
+
+for name in ("rustsec-audit.yml", "release.yml"):
+    data = yaml.safe_load((Path(".github/workflows") / name).read_text(encoding="utf-8"))
+    triggers = data.get(True, data.get("on"))  # YAML 1.1 reads the key `on` as the boolean True
+    print(f"--- {name}: name={data['name']!r}")
+    print("triggers:", sorted(triggers) if isinstance(triggers, dict) else triggers)
+    if name == "rustsec-audit.yml":
+        print("schedule:", triggers["schedule"])
+        for event in ("pull_request", "push"):
+            print(f"{event}: branches={triggers[event]['branches']} paths={triggers[event]['paths']}")
+        print("permissions:", data["permissions"])
+        print("concurrency:", data["concurrency"])
+    for job_name, job in data["jobs"].items():
+        for step in job.get("steps", []):
+            uses = step.get("uses", "")
+            run = step.get("run", "")
+            if "install-action" in uses or "cargo-audit" in run:
+                print(f"job {job_name}: step {step.get('name')!r}: uses={uses!r} with={step.get('with')} env={step.get('env')} run={run!r}")
+EOF
+echo "triggers script exit: $?" >> "$OUT/4-triggers.txt"

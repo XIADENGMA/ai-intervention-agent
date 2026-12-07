@@ -1,0 +1,6 @@
+0b84f4ac3e14e1ba8f3bc4a0a5ea8da952d8ae3a050021b8564e514ed636708b  crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+ee17081bb76043748206fea64efe7c08eb666a760cab04c090b0b2459fa03b11  crates/ai-intervention-agent/assets/wasm/app.js
+a63f8b6e3507e3424a65526aa5ae52c398e78f49cdda9a07f2e6f028349bdf4f  crates/ai-intervention-agent/assets/wasm/boot.js
+app_bg.wasm bytes: 1285584
+wasm-opt: wasm-opt version 134
+serde_json in app_bg.wasm (strings):  11 serde_json-1.0.157;

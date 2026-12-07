@@ -1,0 +1,18 @@
+ Cargo.lock                                                  | 6 +++---
+ crates/ai-intervention-agent/src/notify/providers/system.rs | 2 +-
+ tools/lottie-parity/probe/src/lib.rs                        | 4 ++--
+ 3 files changed, 6 insertions(+), 6 deletions(-)
+--- product source, lock files, xtask, packaging, contract and tools since 4dbc9a21 (round 21), the names (expected: Cargo.lock, system.rs with doc comments only, and the probe lib.rs under tools):
+Cargo.lock
+crates/ai-intervention-agent/src/notify/providers/system.rs
+tools/lottie-parity/probe/src/lib.rs
+files: 3  (expected 3)
+--- all files changed since 4dbc9a21 that are not under docs/ (expected 7):
+.github/workflows/test.yml
+Cargo.lock
+Makefile
+crates/ai-intervention-agent/src/notify/providers/system.rs
+scripts/README.md
+tests/test_docs_say_what_the_code_does.py
+tools/lottie-parity/probe/src/lib.rs
+files: 7  (expected 7)

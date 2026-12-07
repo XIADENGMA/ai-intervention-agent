@@ -1,0 +1,9 @@
+A1-cargo-audit-fetch-mode-real-lock.txt: exit 0 after 11 s
+A2-cargo-audit-fetch-mode-control-yanked.txt: exit 1 after 2 s
+B1-live-index-real-lock.txt: exit 0 after 137 s
+B2-live-index-control-yanked.txt: exit 1 after 1 s
+B3-live-index-control-bad-checksum.txt: exit 1 after 1 s
+expected: A1 and B1 exit 0, A2 and B2 and B3 exit 1
+A1 request time-outs (the known limit of this network): 31
+A1 yanked warnings: 0  (0 expected)
+A2 yanked warnings: 2  (2 expected)

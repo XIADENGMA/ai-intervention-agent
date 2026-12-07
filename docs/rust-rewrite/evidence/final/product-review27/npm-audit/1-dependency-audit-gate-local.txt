@@ -1,0 +1,7 @@
+2026-12-07T15:15:05Z
+node v24.22.1, npm 12.2.3, tree b189878f6a4105ce4c21a08ad01e7ed2e37462f0
+package-lock.json sha256: 54e639ff15731678f8a8ca6772ef60c4a00f96b4ef287babee49da2c6fa4da66
+[dependency-audit] gate=local
+[dependency-audit] PASS: npm audit has no unaccepted findings
+[dependency-audit] NOTE: Rust crates (Cargo.lock) are not audited by this script. Run `cargo audit` for them (make dependency-audit does, and so does release.yml). A pass here says nothing about them.
+exit: 0

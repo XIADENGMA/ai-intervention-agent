@@ -1,0 +1,38 @@
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1626 security advisories (from /private/tmp/aiia-advisory-db-r27)
+    Updating crates.io index
+    Scanning /private/tmp/review-out/r27/yanked-run3/input-synthetic-yanked.lock.txt for vulnerabilities (2 crate dependencies)
+Crate:     h2
+Version:   0.3.17
+Title:     Degradation of service in h2 servers with CONTINUATION Flood
+Date:      2024-04-03
+ID:        RUSTSEC-2024-0332
+URL:       https://rustsec.org/advisories/RUSTSEC-2024-0332
+Solution:  Upgrade to ^0.3.26 OR >=0.4.4 (patched)
+
+Crate:     h2
+Version:   0.3.17
+Title:     h2 unbounded empty DATA frames
+Date:      2026-08-17
+ID:        RUSTSEC-2026-0258
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0258
+Solution:  Upgrade to >=0.4.16 (patched)
+
+Crate:     h2
+Version:   0.3.17
+Title:     Resource exhaustion vulnerability in h2 may lead to Denial of Service (DoS)
+Date:      2024-01-17
+ID:        RUSTSEC-2024-0003
+URL:       https://rustsec.org/advisories/RUSTSEC-2024-0003
+Solution:  Upgrade to ^0.3.24 OR >=0.4.2 (patched)
+
+Crate:     h2
+Version:   0.3.17
+Warning:   yanked
+
+Crate:     time
+Version:   0.3.48
+Warning:   yanked
+
+error: 3 vulnerabilities found!
+warning: 2 allowed warnings found

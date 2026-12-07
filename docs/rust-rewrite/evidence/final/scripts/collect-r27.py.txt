@@ -1,0 +1,107 @@
+# original first line: #!/usr/bin/env python3
+"""Round 27: copy the logs of the checks of round 27 into the evidence folders of the repository.
+
+usage: collect-r27.py <repo root>
+
+The logs were written outside the tree, in /private/tmp/review-out/r27. The hooks of the repository take blank space off the end of every
+line and off the end of every file, so each copy has that done to it first (the words and numbers are the raw ones). The script stops
+if a source is missing or a target exists already. What it copies:
+
+  evidence/final/round27/                       the 32 stages of final-rerun27.sh (Q06-test.txt without its `... ok` lines, as in the rounds before),
+                                                summary.txt and control-cargo-audit-before.txt
+  evidence/final/product-review27/
+    browser-smoke/                              header, progress, summaries, and the log of every script in the three engines
+    webkit-s10-rerun/                           the rerun of s10_theme alone in WebKit
+    yanked-check/                               the runs of the yanked check (cargo audit in fetch mode, and the live index script)
+    shipped-bytes/                              the versions of serde_json in the release binary, the page and the wheel
+    lock-repro/                                 the three builds of the page (new lock, old lock, new lock again)
+    npm-audit/                                  the npm half of the audit, run now
+    daily-audit/                                the checks of the workflow rustsec-audit.yml (actionlint, tests, mutations, triggers)
+    hooks-and-pytest/                           the hooks and the whole Python suite for the commits of the round
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL = ROOT / "docs/rust-rewrite/evidence/final"
+R27 = Path("/private/tmp/review-out/r27")
+PR = FINAL / "product-review27"
+
+
+def clean(text: str) -> str:
+    """The normal form that the hooks make: no blank space at the end of a line, one newline at the end of the file."""
+    lines = [line.rstrip(" \t") for line in text.split("\n")]
+    body = "\n".join(lines).rstrip("\n")
+    return body + "\n" if body else ""
+
+
+COPIES: list[tuple[Path, Path, bool]] = []  # source, target, drop the `test ... ok` lines
+
+
+def add(source: Path, target: Path, drop_ok_lines: bool = False) -> None:
+    COPIES.append((source, target, drop_ok_lines))
+
+
+# 1. The 32 stages.
+for path in sorted((R27 / "final27").glob("*.txt")):
+    add(path, FINAL / "round27" / path.name, drop_ok_lines=path.name == "Q06-test.txt")
+
+# 2. The browser smoke (text only; the work folders with screenshots stay out).
+for name in ("header.txt", "progress.txt", "chromium-summary.txt", "webkit-summary.txt", "firefox-summary.txt"):
+    add(R27 / "browser27" / name, PR / "browser-smoke" / name)
+for engine in ("chromium", "webkit", "firefox"):
+    for log in sorted((R27 / "browser27" / f"work-{engine}" / engine).glob("*.log")):
+        add(log, PR / "browser-smoke" / engine / log.name)
+
+# 3. The rerun of s10_theme in WebKit (written by s10-rerun.sh.txt).
+rerun = R27 / "s10-webkit-rerun"
+if rerun.is_dir():
+    for name in ("header.txt", "summary.txt"):
+        add(rerun / name, PR / "webkit-s10-rerun" / name)
+    for run in sorted(rerun.glob("run-webkit-*.txt")):
+        add(run, PR / "webkit-s10-rerun" / run.name)
+    for log in sorted(rerun.glob("work-webkit-*/webkit/s10_theme.log")):
+        number = log.parts[-3].rsplit("-", 1)[-1]
+        add(log, PR / "webkit-s10-rerun" / f"s10_theme-run{number}.log")
+
+# 4. The yanked check.
+for path in sorted((R27 / "yanked-run3").glob("*.txt")):
+    add(path, PR / "yanked-check" / path.name)
+
+# 5. The versions in the shipped bytes, the repro of the page, the npm audit, the checks of the daily audit.
+for folder, name in (
+    ("shipped-bytes", "shipped-bytes"),
+    ("lock-repro", "lock-repro"),
+    ("npm-audit", "npm-audit"),
+    ("e10-checks", "daily-audit"),
+):
+    source_dir = R27 / folder
+    for path in sorted(source_dir.glob("*.txt")):
+        add(path, PR / name / path.name)
+
+# 6. The hooks and the whole Python suite of the commits of the round.
+for source_name, target_name in (
+    ("precommit-e9.txt", "hooks-and-pytest/lock-commit-40812485-hooks.txt"),
+    ("precommit-e10.txt", "hooks-and-pytest/daily-audit-commit-hooks.txt"),
+    ("pytest-e10.txt", "hooks-and-pytest/daily-audit-commit-pytest.txt"),
+):
+    source = R27 / source_name
+    if source.is_file():
+        add(source, PR / target_name)
+
+for source, target, _ in COPIES:
+    if not source.is_file():
+        raise SystemExit(f"missing source: {source}")
+    if target.exists():
+        raise SystemExit(f"{target} exists already; stop")
+for source, target, drop in COPIES:
+    text = source.read_text(encoding="utf-8", errors="replace")
+    if drop:
+        text = "\n".join(line for line in text.split("\n") if not re.match(r"^test .* \.\.\. ok$", line.rstrip()))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(clean(text), encoding="utf-8")
+print(f"copied {len(COPIES)} files")

@@ -1,0 +1,2493 @@
+   Compiling serde_json v1.0.157
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+   Compiling cssparser-macros v0.7.1
+   Compiling aiia-lottie-probe v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/lottie-parity/probe)
+   Compiling cssparser v0.38.0
+   Compiling rmcp-macros v3.12.1
+   Compiling reqwest v0.13.5
+   Compiling aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+   Compiling axum v0.8.9
+   Compiling aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+   Compiling gloo-utils v0.2.0
+   Compiling gloo-net v0.6.0
+   Compiling codee v0.3.5
+   Compiling aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+   Compiling selectors v0.41.0
+   Compiling rmcp v3.12.0
+   Compiling server_fn v0.8.13
+   Compiling leptos_server v0.8.8
+   Compiling aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+   Compiling scraper v0.29.0
+   Compiling aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+   Compiling leptos v0.8.23
+   Compiling aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+   Compiling aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-render)
+   Compiling xtask v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/xtask)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 03s
+     Running unittests src/lib.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/d1fceae88be635e6/out/ai_intervention_agent-d1fceae88be635e6)
+
+running 663 tests
+
+test result: ok. 663 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running unittests src/main.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6b161f97b35a6e39/out/ai_intervention_agent-6b161f97b35a6e39)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/config_atomic_write.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/fa33a6db6c2ac38f/out/config_atomic_write-fa33a6db6c2ac38f)
+
+running 26 tests
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/config_bind_interface.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a31a1f0d1e47069d/out/config_bind_interface-a31a1f0d1e47069d)
+
+running 24 tests
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/config_bind_interface_docs.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e9db44312bb6553/out/config_bind_interface_docs-4e9db44312bb6553)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/config_docs_parity.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/2e72d1c0f226135c/out/config_docs_parity-2e72d1c0f226135c)
+
+running 10 tests
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/config_exit_leaves_file_alone.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f5e09a9692f38ea6/out/config_exit_leaves_file_alone-f5e09a9692f38ea6)
+
+running 13 tests
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/config_file_override.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/10a1feec80009efc/out/config_file_override-10a1feec80009efc)
+
+running 21 tests
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/config_first_run_fallback.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a3e73fd86990ea8d/out/config_first_run_fallback-a3e73fd86990ea8d)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/config_handle.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/5831b30b4fd9211d/out/config_handle-5831b30b4fd9211d)
+
+running 13 tests
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/config_legacy_advice.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/e3ec560b412089e8/out/config_legacy_advice-e3ec560b412089e8)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/config_manager_pause.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/85ae6c87622c90ad/out/config_manager_pause-85ae6c87622c90ad)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/config_manager_threads.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/87281e2531145526/out/config_manager_threads-87281e2531145526)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/config_owner_only.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/89bbc3a71126e4e0/out/config_owner_only-89bbc3a71126e4e0)
+
+running 21 tests
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/config_reset_feedback_parity.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6ba23e7ad90054f4/out/config_reset_feedback_parity-6ba23e7ad90054f4)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/config_toml_value_limits.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/591036955b25f92d/out/config_toml_value_limits-591036955b25f92d)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/config_unparseable_logs.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/bf94e1f1c6117e6a/out/config_unparseable_logs-bf94e1f1c6117e6a)
+
+running 15 tests
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/config_watcher.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a6b45ceb0713dbdb/out/config_watcher-a6b45ceb0713dbdb)
+
+running 18 tests
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests/config_web_ui_cases.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/cd789dc6ca7388fa/out/config_web_ui_cases-cd789dc6ca7388fa)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/config_web_ui_failure.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/0258818cca40084d/out/config_web_ui_failure-0258818cca40084d)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/contract.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/22efcf9d6322410d/out/contract-22efcf9d6322410d)
+
+running 1 test
+test rust_server_matches_the_golden_contract has been running for over 60 seconds
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 113.98s
+
+     Running tests/diagnostics_docs_parity.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/121e1d41a300e865/out/diagnostics_docs_parity-121e1d41a300e865)
+
+running 13 tests
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/e2e_session.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ed730ee0b7875cf1/out/e2e_session-ed730ee0b7875cf1)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+     Running tests/e2e_state.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/82592ffb75e818f3/out/e2e_state-82592ffb75e818f3)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.32s
+
+     Running tests/e2e_stories.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a43bc0a579dd96fc/out/e2e_stories-a43bc0a579dd96fc)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.10s
+
+     Running tests/gap_mcp_cli.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ed03947e881d3c99/out/gap_mcp_cli-ed03947e881d3c99)
+
+running 12 tests
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/gap_mcp_events.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/7ba853531de04594/out/gap_mcp_events-7ba853531de04594)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gap_mcp_failures.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/e3059a5195c2526d/out/gap_mcp_failures-e3059a5195c2526d)
+
+running 35 tests
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+     Running tests/gap_mcp_functions.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/bebf01f96552e323/out/gap_mcp_functions-bebf01f96552e323)
+
+running 47 tests
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.61s
+
+     Running tests/gap_mcp_info.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/8a790efa97531210/out/gap_mcp_info-8a790efa97531210)
+
+running 32 tests
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+
+     Running tests/gap_mcp_log_lengths.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ee528d76c2b4f028/out/gap_mcp_log_lengths-ee528d76c2b4f028)
+
+running 14 tests
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/gap_mcp_metrics.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/123a14eb1a10d181/out/gap_mcp_metrics-123a14eb1a10d181)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/gap_mcp_proxy.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/00383f215c9de0ef/out/gap_mcp_proxy-00383f215c9de0ef)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests/gap_mcp_service.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/5557cce5f81b2f3b/out/gap_mcp_service-5557cce5f81b2f3b)
+
+running 20 tests
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.56s
+
+     Running tests/gap_mcp_token.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/83333568b4250b46/out/gap_mcp_token-83333568b4250b46)
+
+running 25 tests
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.07s
+
+     Running tests/gap_mcp_wait.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/dfd014e869f7a365/out/gap_mcp_wait-dfd014e869f7a365)
+
+running 30 tests
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.30s
+
+     Running tests/gap_notify_bark_failure_log.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a9609676cc3a9a18/out/gap_notify_bark_failure_log-a9609676cc3a9a18)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+
+     Running tests/gap_notify_bark_options.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/9109c714e1a6c532/out/gap_notify_bark_options-9109c714e1a6c532)
+
+running 27 tests
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/gap_notify_bark_proxy.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/627b23c1c7e9e4f9/out/gap_notify_bark_proxy-627b23c1c7e9e4f9)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/gap_notify_bark_redirect.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/477626128235157e/out/gap_notify_bark_redirect-477626128235157e)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/gap_notify_bark_url.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/8da36e1b1ba23ee3/out/gap_notify_bark_url-8da36e1b1ba23ee3)
+
+running 23 tests
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.54s
+
+     Running tests/gap_notify_click_warning.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/597b61ee85a21169/out/gap_notify_click_warning-597b61ee85a21169)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gap_notify_config_file.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f9218204b01597c2/out/gap_notify_config_file-f9218204b01597c2)
+
+running 21 tests
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/gap_notify_defaults_text.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/25299803a01a6171/out/gap_notify_defaults_text-25299803a01a6171)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gap_notify_health.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/981782f96da0f517/out/gap_notify_health-981782f96da0f517)
+
+running 24 tests
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/gap_notify_latency.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/de42ae36f778b93d/out/gap_notify_latency-de42ae36f778b93d)
+
+running 20 tests
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/gap_notify_route_logs.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/b96b2d69a95835f9/out/gap_notify_route_logs-b96b2d69a95835f9)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/gap_notify_self_test.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/55c74ca8eda151e4/out/gap_notify_self_test-55c74ca8eda151e4)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/gap_notify_shutdown_race.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/80cacc6ef0a60010/out/gap_notify_shutdown_race-80cacc6ef0a60010)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1819afda850f4fe5/out/gap_notify_system_macos_sender-1819afda850f4fe5)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/412b5b05fa5d2486/out/gap_notify_system_macos_show-412b5b05fa5d2486)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/55dcbb79c73f2cbf/out/gap_notify_system_show_through-55dcbb79c73f2cbf)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gap_notify_test_bark_route.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/7a19ca90702ed94e/out/gap_notify_test_bark_route-7a19ca90702ed94e)
+
+running 22 tests
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/gap_notify_update_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/86770a321d89a291/out/gap_notify_update_routes-86770a321d89a291)
+
+running 20 tests
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/gap_page_a_svg.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/e5e7a91484f6428b/out/gap_page_a_svg-e5e7a91484f6428b)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/gap_page_c_feedback_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/51a3d8ab180b16cf/out/gap_page_c_feedback_routes-51a3d8ab180b16cf)
+
+running 27 tests
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/gap_page_c_flow.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/649c9b7a12d92481/out/gap_page_c_flow-649c9b7a12d92481)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.63s
+
+     Running tests/gap_page_c_loopback.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/b4d9f463cebe24df/out/gap_page_c_loopback-b4d9f463cebe24df)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gap_page_c_submit.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/81f6c3531e433410/out/gap_page_c_submit-81f6c3531e433410)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/gap_page_d_countdown_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/592d03b6bd9c8862/out/gap_page_d_countdown_routes-592d03b6bd9c8862)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gap_system_cross_origin.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6f9f8774f789848c/out/gap_system_cross_origin-6f9f8774f789848c)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/gap_system_health.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e4ebf8e0ce06287/out/gap_system_health-4e4ebf8e0ce06287)
+
+running 10 tests
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/gap_system_health_wall.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6e0320e8e502550a/out/gap_system_health_wall-6e0320e8e502550a)
+
+running 16 tests
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/gap_system_log_level.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/581b612bca16d963/out/gap_system_log_level-581b612bca16d963)
+
+running 19 tests
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/gap_system_metrics.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/123ec4e543afe18e/out/gap_system_metrics-123ec4e543afe18e)
+
+running 15 tests
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/gap_system_pages_assets.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/0013d276c7881e44/out/gap_system_pages_assets-0013d276c7881e44)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/gap_system_recent_logs.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/d96e10fdc3cdb9f7/out/gap_system_recent_logs-d96e10fdc3cdb9f7)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/gap_system_routes_system.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/2658979212c9b297/out/gap_system_routes_system-2658979212c9b297)
+
+running 39 tests
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/gap_system_self_test.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/cfcdd2aa2c5eea06/out/gap_system_self_test-cfcdd2aa2c5eea06)
+
+running 12 tests
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/gap_system_token_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/e749cf57aaa2a5ed/out/gap_system_token_routes-e749cf57aaa2a5ed)
+
+running 28 tests
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/gap_system_visitors.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/71dd0fd96be913ad/out/gap_system_visitors-71dd0fd96be913ad)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/images_code_spans.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ba29c117a9dd8b61/out/images_code_spans-ba29c117a9dd8b61)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/images_local_seams.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/32a47d19fa149fa0/out/images_local_seams-32a47d19fa149fa0)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/images_routes_seams.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/444fee7f64f810ba/out/images_routes_seams-444fee7f64f810ba)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/images_scan_engine.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1720498d641d3965/out/images_scan_engine-1720498d641d3965)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+
+     Running tests/local_images_disk.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/57a98c0719cf8657/out/local_images_disk-57a98c0719cf8657)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/local_images_hostile.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/3b0b48d1d26c6a24/out/local_images_hostile-3b0b48d1d26c6a24)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+     Running tests/local_images_places.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/293d55e09b790d34/out/local_images_places-293d55e09b790d34)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/local_images_races.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/e92f5894587bf3d6/out/local_images_races-e92f5894587bf3d6)
+
+running 14 tests
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/local_images_setting.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/46c5e32ebaa89368/out/local_images_setting-46c5e32ebaa89368)
+
+running 10 tests
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/logging_stderr.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/0d88c26ba5c6b57a/out/logging_stderr-0d88c26ba5c6b57a)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mcp_contract.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/312d18ae2055357c/out/mcp_contract-312d18ae2055357c)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.10s
+
+     Running tests/mcp_exit_path.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/cd4d0d27574def38/out/mcp_exit_path-cd4d0d27574def38)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.08s
+
+     Running tests/mcp_exit_signals.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/04f9bad7d4c5e2ba/out/mcp_exit_signals-04f9bad7d4c5e2ba)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+     Running tests/mcp_feedback_flow.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ad3e7a974e612553/out/mcp_feedback_flow-ad3e7a974e612553)
+
+running 25 tests
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.03s
+
+     Running tests/mcp_live_config.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/3490425a0f36c9c4/out/mcp_live_config-3490425a0f36c9c4)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mcp_local_images_flow.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/3a2f329c2f4cde8e/out/mcp_local_images_flow-3a2f329c2f4cde8e)
+
+running 16 tests
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+
+     Running tests/mcp_notifier.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/8aa9d6a9c7fd5acf/out/mcp_notifier-8aa9d6a9c7fd5acf)
+
+running 21 tests
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+
+     Running tests/mcp_real_client.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a9ea37bb38872392/out/mcp_real_client-a9ea37bb38872392)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/mcp_server.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6d4d4e125fc51bbd/out/mcp_server-6d4d4e125fc51bbd)
+
+running 22 tests
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/mdns_real.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/fbfeb361719c6291/out/mdns_real-fbfeb361719c6291)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.79s
+
+     Running tests/mdns_service.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/d4f41c1b05d10740/out/mdns_service-d4f41c1b05d10740)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/misc_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a79b305e13d9d5f7/out/misc_routes-a79b305e13d9d5f7)
+
+running 32 tests
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.43s
+
+     Running tests/notify_inflight_writers.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/98ed05aad7e12c85/out/notify_inflight_writers-98ed05aad7e12c85)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running tests/notify_send_saved_settings.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1fbdea825c449252/out/notify_send_saved_settings-1fbdea825c449252)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/notify_settings_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/d0776024541e32f4/out/notify_settings_routes-d0776024541e32f4)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/notify_shutdown_wait.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4c976cf22c6d8b65/out/notify_shutdown_wait-4c976cf22c6d8b65)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/open_b_blocked_ips.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/19d7b0c00be86f1e/out/open_b_blocked_ips-19d7b0c00be86f1e)
+
+running 28 tests
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+     Running tests/open_b_inflight_directory.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/5d76ec7a4f8dee5d/out/open_b_inflight_directory-5d76ec7a4f8dee5d)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.19s
+
+     Running tests/open_b_inflight_load.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/fab4de4659c3e65a/out/open_b_inflight_load-fab4de4659c3e65a)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/open_b_process_block.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/d318d572ca8f0259/out/open_b_process_block-d318d572ca8f0259)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/pages_config.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/502704bdaa83eea6/out/pages_config-502704bdaa83eea6)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+     Running tests/ports_check.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/50e2d2d437a24ed2/out/ports_check-50e2d2d437a24ed2)
+
+running 9 tests
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+     Running tests/process_meta_checkout.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1cc8fd65c933345f/out/process_meta_checkout-1cc8fd65c933345f)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/rest1_log_level.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/05dd319e57c6e6d6/out/rest1_log_level-05dd319e57c6e6d6)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/rest1_queue.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ec527a1d4a2a2760/out/rest1_queue-ec527a1d4a2a2760)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/rest1_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/194ac49d7538cd89/out/rest1_routes-194ac49d7538cd89)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/routes_markdown_text_server.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/935050afe8ba40b0/out/routes_markdown_text_server-935050afe8ba40b0)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/routes_skills_route.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6396925cf4cab6d7/out/routes_skills_route-6396925cf4cab6d7)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/routes_swagger_switch_on.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c727269755c4bb9f/out/routes_swagger_switch_on-c727269755c4bb9f)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+
+     Running tests/routes_web_ui_clock.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f7963e08fb784858/out/routes_web_ui_clock-f7963e08fb784858)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/routes_web_ui_failures.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1a17ae0286a9a49b/out/routes_web_ui_failures-1a17ae0286a9a49b)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/routes_web_ui_notify.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/2c5bf73f894fc7eb/out/routes_web_ui_notify-2c5bf73f894fc7eb)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/routes_web_ui_tasks.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/2dac042ffda4844b/out/routes_web_ui_tasks-2dac042ffda4844b)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/s1b_service_worker.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a853b4b9c50a40e4/out/s1b_service_worker-a853b4b9c50a40e4)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/s1b_wasm_route.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/85b7d304284a2f68/out/s1b_wasm_route-85b7d304284a2f68)
+
+running 17 tests
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/s1b_wasm_start.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6521e8e59ba1e85a/out/s1b_wasm_start-6521e8e59ba1e85a)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/service_client.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/db29b12c00c88d5c/out/service_client-db29b12c00c88d5c)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.01s
+
+     Running tests/service_gap_child_exit.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/acb933c0d93cca5b/out/service_gap_child_exit-acb933c0d93cca5b)
+
+running 13 tests
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+
+     Running tests/service_gap_cold_start.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4f8513f9a8104405/out/service_gap_cold_start-4f8513f9a8104405)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+     Running tests/service_gap_exits_by_itself.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/0b36e828ce45536e/out/service_gap_exits_by_itself-0b36e828ce45536e)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.75s
+
+     Running tests/service_gap_identity.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/d573a8ba8781683c/out/service_gap_identity-d573a8ba8781683c)
+
+running 23 tests
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/service_gap_keeper.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/adf6d4bfc0dd2d2f/out/service_gap_keeper-adf6d4bfc0dd2d2f)
+
+running 20 tests
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+
+     Running tests/service_gap_lease_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4dcb02dbaa66f393/out/service_gap_lease_routes-4dcb02dbaa66f393)
+
+running 10 tests
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/service_gap_probe_closed.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/210dfcf099fae4d0/out/service_gap_probe_closed-210dfcf099fae4d0)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/service_gap_read_only.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/9ab3f24d8e432212/out/service_gap_read_only-9ab3f24d8e432212)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/service_gap_remote.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1ce7141edfa88fa0/out/service_gap_remote-1ce7141edfa88fa0)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/service_gap_replace.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/e12993979e540950/out/service_gap_replace-e12993979e540950)
+
+running 36 tests
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+
+     Running tests/service_gap_start_lock.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/8b474b61d12fe5f5/out/service_gap_start_lock-8b474b61d12fe5f5)
+
+running 13 tests
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+
+     Running tests/service_gap_stays.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/52f4542b1c3bbcb0/out/service_gap_stays-52f4542b1c3bbcb0)
+
+running 24 tests
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.28s
+
+     Running tests/service_gap_warnings_once.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/8204c78c46cd161d/out/service_gap_warnings_once-8204c78c46cd161d)
+
+running 12 tests
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/service_manager.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/95e108f8c3ca0fe7/out/service_manager-95e108f8c3ca0fe7)
+
+running 28 tests
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+
+     Running tests/service_real.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/e0332eeccddd16ab/out/service_real-e0332eeccddd16ab)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.19s
+
+     Running tests/service_start_lock.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/fb3c68a9220cea3c/out/service_start_lock-fb3c68a9220cea3c)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+     Running tests/sse_events.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/edac4bfafbc3d63f/out/sse_events-edac4bfafbc3d63f)
+
+running 15 tests
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/static_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/08ff4f5fefdbd02a/out/static_routes-08ff4f5fefdbd02a)
+
+running 16 tests
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+
+     Running tests/submit_clients.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6c5c49cc9d728c13/out/submit_clients-6c5c49cc9d728c13)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/submit_limit.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ab675707fe5b9a16/out/submit_limit-ab675707fe5b9a16)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/submit_lines.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6debd6ad8a850545/out/submit_lines-6debd6ad8a850545)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/submit_logs.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/0343f8dfb2be0d4e/out/submit_logs-0343f8dfb2be0d4e)
+
+running 14 tests
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/submit_options.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/8f279aa2936b17d2/out/submit_options-8f279aa2936b17d2)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/submit_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/60b594b05362e965/out/submit_routes-60b594b05362e965)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running tests/submit_surrogates.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f976467cec6c047e/out/submit_surrogates-f976467cec6c047e)
+
+running 18 tests
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/system_host_open_config.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/bd9cbfbec920ea7f/out/system_host_open_config-bd9cbfbec920ea7f)
+
+running 22 tests
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/system_host_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/eee732e96fd3b2e5/out/system_host_routes-eee732e96fd3b2e5)
+
+running 23 tests
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/system_obs_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/54a8f6c3a8ecfbc9/out/system_obs_routes-54a8f6c3a8ecfbc9)
+
+running 13 tests
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/tasks_gap_cwd.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/77006ac9396f6975/out/tasks_gap_cwd-77006ac9396f6975)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/tasks_gap_extend_limit.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c9b931a27b35962d/out/tasks_gap_extend_limit-c9b931a27b35962d)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/tasks_gap_headers.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f210737ed00b5796/out/tasks_gap_headers-f210737ed00b5796)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/tasks_gap_hot_reload.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/cb8d0e6dc8142fc2/out/tasks_gap_hot_reload-cb8d0e6dc8142fc2)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tasks_gap_mcp_flow.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/7f7b53890a7450f4/out/tasks_gap_mcp_flow-7f7b53890a7450f4)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.21s
+
+     Running tests/tasks_gap_persist.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/0eca8667b2f0acfc/out/tasks_gap_persist-0eca8667b2f0acfc)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s
+
+     Running tests/tasks_gap_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f336a5b87bbc3920/out/tasks_gap_routes-f336a5b87bbc3920)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/tasks_gap_web_errors.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/0c0ca9ba3a447e62/out/tasks_gap_web_errors-0c0ca9ba3a447e62)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/tasks_gap_web_start.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/2a509618f8336223/out/tasks_gap_web_start-2a509618f8336223)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/tasks_read_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/56a103ed07d7dfec/out/tasks_read_routes-56a103ed07d7dfec)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests/tasks_restore_divergence.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/50f28368ea2623c7/out/tasks_restore_divergence-50f28368ea2623c7)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tasks_runtime.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/44b7d2b839ea0da5/out/tasks_runtime-44b7d2b839ea0da5)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/tasks_write_race.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/10053153ab61edc6/out/tasks_write_race-10053153ab61edc6)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/tasks_write_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/275c809a53978fca/out/tasks_write_routes-275c809a53978fca)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.57s
+
+     Running tests/vectors_assets_http.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/3a67c1a72614473b/out/vectors_assets_http-3a67c1a72614473b)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/vectors_bark_options.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/df2719eccf4cf40e/out/vectors_bark_options-df2719eccf4cf40e)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/vectors_config_jsonc.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/3dea863eb709668d/out/vectors_config_jsonc-3dea863eb709668d)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_config_manager.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f14761840c780e62/out/vectors_config_manager-f14761840c780e62)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.92s
+
+     Running tests/vectors_config_misc.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/67a8c3f6d0afd182/out/vectors_config_misc-67a8c3f6d0afd182)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/vectors_config_netsec.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/d070e1c9fc7a8d55/out/vectors_config_netsec-d070e1c9fc7a8d55)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/vectors_config_network.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/04686ca73a3fa934/out/vectors_config_network-04686ca73a3fa934)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/vectors_config_paths.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/0a99ae71cb2c4dce/out/vectors_config_paths-0a99ae71cb2c4dce)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.36s
+
+     Running tests/vectors_config_prompts.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/b04e76c04493e806/out/vectors_config_prompts-b04e76c04493e806)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/vectors_config_sections.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6d69a86f19edcaaf/out/vectors_config_sections-6d69a86f19edcaaf)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests/vectors_config_toml.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/652c5790add446ac/out/vectors_config_toml-652c5790add446ac)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running tests/vectors_config_toml_edits.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/3b15b041704e766b/out/vectors_config_toml_edits-3b15b041704e766b)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+
+     Running tests/vectors_gap_notify_bark.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/99e03c3c13e5c89c/out/vectors_gap_notify_bark-99e03c3c13e5c89c)
+
+running 10 tests
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/vectors_gap_notify_sweep.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1e4fe843d4c701e1/out/vectors_gap_notify_sweep-1e4fe843d4c701e1)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+     Running tests/vectors_gap_notify_title.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/37a62f1e1e637903/out/vectors_gap_notify_title-37a62f1e1e637903)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_gap_page_c_prompts.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/42cdf3caf3aba257/out/vectors_gap_page_c_prompts-42cdf3caf3aba257)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.55s
+
+     Running tests/vectors_gap_system_age.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f47575849ca1dea8/out/vectors_gap_system_age-f47575849ca1dea8)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_gap_system_health.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/fd10312cd6d77f43/out/vectors_gap_system_health-fd10312cd6d77f43)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_gap_system_integration.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f69c3c4c0598f932/out/vectors_gap_system_integration-f69c3c4c0598f932)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_gap_system_origin.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/33c13ef3415e7bba/out/vectors_gap_system_origin-33c13ef3415e7bba)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/vectors_gap_system_prom.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/92fd218c357aca84/out/vectors_gap_system_prom-92fd218c357aca84)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_gap_system_token.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/50a69e1d4155c96a/out/vectors_gap_system_token-50a69e1d4155c96a)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/vectors_i18n.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/cda70bcdd4d5589c/out/vectors_i18n-cda70bcdd4d5589c)
+
+running 9 tests
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.25s
+
+     Running tests/vectors_images_caps.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/e85b3e75decc94c1/out/vectors_images_caps-e85b3e75decc94c1)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/vectors_images_filenames.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/643f6e3cf5132dda/out/vectors_images_filenames-643f6e3cf5132dda)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/vectors_images_local_calls.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f181ebe071084961/out/vectors_images_local_calls-f181ebe071084961)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/vectors_images_scan.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/738b498e6b2c3676/out/vectors_images_scan-738b498e6b2c3676)
+
+running 14 tests
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.78s
+
+     Running tests/vectors_images_validator_cases.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/645c39fbdb38aa5a/out/vectors_images_validator_cases-645c39fbdb38aa5a)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/vectors_local_images_fuzz.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/bd60fb05d3860aaf/out/vectors_local_images_fuzz-bd60fb05d3860aaf)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/vectors_local_images_paths.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6f68cecff548a7af/out/vectors_local_images_paths-6f68cecff548a7af)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/vectors_local_images_prepare.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a01e54b09126ef97/out/vectors_local_images_prepare-a01e54b09126ef97)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.88s
+
+     Running tests/vectors_local_images_roots.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/5cd989aea455ba00/out/vectors_local_images_roots-5cd989aea455ba00)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/vectors_local_images_scan.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/90354ded0c8c37fc/out/vectors_local_images_scan-90354ded0c8c37fc)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/vectors_local_images_tags.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/601bb3d2a865281c/out/vectors_local_images_tags-601bb3d2a865281c)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/vectors_local_images_text.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/e26d8b85f4fd91d8/out/vectors_local_images_text-e26d8b85f4fd91d8)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.61s
+
+     Running tests/vectors_local_images_uri.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/89ab8f3a35f5ddbb/out/vectors_local_images_uri-89ab8f3a35f5ddbb)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_logging_dedup.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/760e2434a1b380dd/out/vectors_logging_dedup-760e2434a1b380dd)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/vectors_logging_event.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/8cb4d225070a1e31/out/vectors_logging_event-8cb4d225070a1e31)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.13s
+
+     Running tests/vectors_logging_layer.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/cdeaee009176951a/out/vectors_logging_layer-cdeaee009176951a)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/vectors_logging_level.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/512d77646c6ffa31/out/vectors_logging_level-512d77646c6ffa31)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_logging_pipeline.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/65c5d7012091d964/out/vectors_logging_pipeline-65c5d7012091d964)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/vectors_logging_ring.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/8d1fddb0a96c7b51/out/vectors_logging_ring-8d1fddb0a96c7b51)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/vectors_logging_sanitize.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/2fc5e654d0b7d2f3/out/vectors_logging_sanitize-2fc5e654d0b7d2f3)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.35s
+
+     Running tests/vectors_mcp_casefold.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/842a7b5364662a73/out/vectors_mcp_casefold-842a7b5364662a73)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+
+     Running tests/vectors_mcp_env_logs.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ea3caf617b5a3452/out/vectors_mcp_env_logs-ea3caf617b5a3452)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/vectors_mcp_metrics.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c2ca0c25cc4646f7/out/vectors_mcp_metrics-c2ca0c25cc4646f7)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/vectors_mcp_modern_params.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/57fabc38e13f8d75/out/vectors_mcp_modern_params-57fabc38e13f8d75)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/vectors_mcp_notifier.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/b38d6d08c309116e/out/vectors_mcp_notifier-b38d6d08c309116e)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/vectors_mcp_options.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/d85272db8e3f5120/out/vectors_mcp_options-d85272db8e3f5120)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/vectors_mcp_prompts.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/7f65c5dd1f31545c/out/vectors_mcp_prompts-7f65c5dd1f31545c)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/vectors_mcp_pyerror.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/703a7a3e9cc1f149/out/vectors_mcp_pyerror-703a7a3e9cc1f149)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/vectors_mcp_pyjson.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1a4f059c774558a8/out/vectors_mcp_pyjson-1a4f059c774558a8)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/vectors_mcp_pyrepr.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/326ffe708228e73a/out/vectors_mcp_pyrepr-326ffe708228e73a)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/vectors_mcp_redact.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/047f078387165e9d/out/vectors_mcp_redact-047f078387165e9d)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_mcp_response.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ccb74a232662b9c2/out/vectors_mcp_response-ccb74a232662b9c2)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/vectors_mcp_settings.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/b13baa85e9a3901b/out/vectors_mcp_settings-b13baa85e9a3901b)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/vectors_mcp_urls.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/3e99ca2ea1b31592/out/vectors_mcp_urls-3e99ca2ea1b31592)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_mdns/main.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/442e0d73eedd9c37/out/vectors_mdns-442e0d73eedd9c37)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+
+     Running tests/vectors_misc_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f7f1fa86617d3e7e/out/vectors_misc_routes-f7f1fa86617d3e7e)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/vectors_misc_skill_scan.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/21ed48158a26138e/out/vectors_misc_skill_scan-21ed48158a26138e)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/vectors_misc_skill_text.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ff914145eb150747/out/vectors_misc_skill_text-ff914145eb150747)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/vectors_notify_bark_pure.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/2e837b0e9434550f/out/vectors_notify_bark_pure-2e837b0e9434550f)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/vectors_notify_bark_wire.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/358c3d5279cb2816/out/vectors_notify_bark_wire-358c3d5279cb2816)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
+
+     Running tests/vectors_notify_manager.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/30d235cd783cfa17/out/vectors_notify_manager-30d235cd783cfa17)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.83s
+
+     Running tests/vectors_notify_models.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1edd4a7669093d3a/out/vectors_notify_models-1edd4a7669093d3a)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/vectors_notify_providers.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/2f89768e73770c9e/out/vectors_notify_providers-2f89768e73770c9e)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/vectors_notify_repr.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/dc6fde784e20f094/out/vectors_notify_repr-dc6fde784e20f094)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+     Running tests/vectors_notify_retract.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/7f57effc536d91e5/out/vectors_notify_retract-7f57effc536d91e5)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/vectors_notify_send_helpers.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c5921f8375ca9dc3/out/vectors_notify_send_helpers-c5921f8375ca9dc3)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/vectors_notify_send_new_tasks.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/8f856b4a6fc7f4dd/out/vectors_notify_send_new_tasks-8f856b4a6fc7f4dd)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/vectors_notify_send_system_test.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/0f018a212e60f4fb/out/vectors_notify_send_system_test-0f018a212e60f4fb)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/vectors_notify_send_test_bark.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/5fcd7da0c0d9f797/out/vectors_notify_send_test_bark-5fcd7da0c0d9f797)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.07s
+
+     Running tests/vectors_notify_settings_feedback.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/0119c5c2980f1d6d/out/vectors_notify_settings_feedback-0119c5c2980f1d6d)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s
+
+     Running tests/vectors_notify_settings_update.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/dc9d76f5f3af0a24/out/vectors_notify_settings_update-dc9d76f5f3af0a24)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.35s
+
+     Running tests/vectors_notify_template.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6f09ee3739f857e7/out/vectors_notify_template-6f09ee3739f857e7)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/vectors_notify_urls.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/5386ddcc3043f382/out/vectors_notify_urls-5386ddcc3043f382)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/vectors_pages_templates.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/e41c2f4ec233450b/out/vectors_pages_templates-e41c2f4ec233450b)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_process_meta.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/5a891c0ce2e19c82/out/vectors_process_meta-5a891c0ce2e19c82)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_pycompat.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c870e3b0c1e15a17/out/vectors_pycompat-c870e3b0c1e15a17)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+     Running tests/vectors_routes_body_shapes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a9fd664fcd9239bb/out/vectors_routes_body_shapes-a9fd664fcd9239bb)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/vectors_routes_language_file.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/d03931570f38f122/out/vectors_routes_language_file-d03931570f38f122)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/vectors_routes_skill_catalog.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/52e0214a7cf384f7/out/vectors_routes_skill_catalog-52e0214a7cf384f7)
+
+running 9 tests
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/vectors_routes_swagger.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/3ae5c6b6b2f22ff6/out/vectors_routes_swagger-3ae5c6b6b2f22ff6)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_s1b_template.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/dd3a48db9d7f1784/out/vectors_s1b_template-dd3a48db9d7f1784)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_service_client.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/0397679e2a1298fa/out/vectors_service_client-0397679e2a1298fa)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests/vectors_service_gap_lease_numbers.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1eb0139d763ec049/out/vectors_service_gap_lease_numbers-1eb0139d763ec049)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_service_gap_port_in_use.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f0367896d341b02b/out/vectors_service_gap_port_in_use-f0367896d341b02b)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/vectors_service_gap_replace_switch.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/380169e45d9aa80e/out/vectors_service_gap_replace_switch-380169e45d9aa80e)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/vectors_service_gap_start_lock.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c985c3054f406435/out/vectors_service_gap_start_lock-c985c3054f406435)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_service_gap_stays.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/9f51338f4398574b/out/vectors_service_gap_stays-9f51338f4398574b)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_service_gap_versions.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/cb435d3ddaae5507/out/vectors_service_gap_versions-cb435d3ddaae5507)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_service_gap_warnings_once.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/eecbdddc1b8e5420/out/vectors_service_gap_warnings_once-eecbdddc1b8e5420)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_service_spawn.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/bc7622f1a7b17165/out/vectors_service_spawn-bc7622f1a7b17165)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/vectors_service_version.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/880e33025a61367d/out/vectors_service_version-880e33025a61367d)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/vectors_service_web_lease.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/252f55390a66e1f0/out/vectors_service_web_lease-252f55390a66e1f0)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/vectors_service_web_run.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/221fd1ed46229096/out/vectors_service_web_run-221fd1ed46229096)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/vectors_service_web_sync.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/3f1454fd71a4679c/out/vectors_service_web_sync-3f1454fd71a4679c)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/vectors_sse_bus.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ec641464e7cbd4ef/out/vectors_sse_bus-ec641464e7cbd4ef)
+
+running 10 tests
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/vectors_sse_format.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4b1b32d643df61a3/out/vectors_sse_format-4b1b32d643df61a3)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_system_host_base_url.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/7b8ad8f4649a9a10/out/vectors_system_host_base_url-7b8ad8f4649a9a10)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/vectors_system_host_editor.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4548c4397aecbda5/out/vectors_system_host_editor-4548c4397aecbda5)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/vectors_system_host_open.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/54645a977403b4a1/out/vectors_system_host_open-54645a977403b4a1)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+     Running tests/vectors_system_host_pathlib.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f92f46dd508b947e/out/vectors_system_host_pathlib-f92f46dd508b947e)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/vectors_system_host_token.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/41d0a2e2ba9cb238/out/vectors_system_host_token-41d0a2e2ba9cb238)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_system_host_which.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/b3f9ced7ac16644e/out/vectors_system_host_which-b3f9ced7ac16644e)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/vectors_system_obs_classify.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/b3efea7cefd462b4/out/vectors_system_obs_classify-b3efea7cefd462b4)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/vectors_system_obs_common.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/d89f6e0b1bf4f72d/out/vectors_system_obs_common-d89f6e0b1bf4f72d)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+     Running tests/vectors_system_obs_health.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/23e3f7e1b89d897d/out/vectors_system_obs_health-23e3f7e1b89d897d)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/vectors_system_obs_prom.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/7234c2903b025962/out/vectors_system_obs_prom-7234c2903b025962)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/vectors_system_obs_render.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a5e337374b175d08/out/vectors_system_obs_render-a5e337374b175d08)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/vectors_tasks_answer.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/3185aef56d2cfc64/out/vectors_tasks_answer-3185aef56d2cfc64)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_tasks_cleanup_loop.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f3ee2471ad7917c2/out/vectors_tasks_cleanup_loop-f3ee2471ad7917c2)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_tasks_datetime.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/32e8d6264b2fe233/out/vectors_tasks_datetime-32e8d6264b2fe233)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/vectors_tasks_gap_ids.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/51186fc4eaf63ac2/out/vectors_tasks_gap_ids-51186fc4eaf63ac2)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/vectors_tasks_gap_options.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6c69d99fda9ad92b/out/vectors_tasks_gap_options-6c69d99fda9ad92b)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_tasks_gap_queue.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ff4c253d02993bd5/out/vectors_tasks_gap_queue-ff4c253d02993bd5)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/vectors_tasks_gap_sse.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/497cec0e008fefd6/out/vectors_tasks_gap_sse-497cec0e008fefd6)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/vectors_tasks_queue.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/7fdd0c2c06308868/out/vectors_tasks_queue-7fdd0c2c06308868)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.01s
+
+     Running tests/vectors_tasks_random.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/9104f06a4c3e09a4/out/vectors_tasks_random-9104f06a4c3e09a4)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.28s
+
+     Running tests/vectors_tasks_read_helpers.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/bfc251ae46646563/out/vectors_tasks_read_helpers-bfc251ae46646563)
+
+running 9 tests
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/vectors_tasks_restore.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/373053a156df268e/out/vectors_tasks_restore-373053a156df268e)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+     Running tests/vectors_tasks_schemas.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1147abe3891a77ff/out/vectors_tasks_schemas-1147abe3891a77ff)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_tasks_snapshot_path.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/45f1f765042a3340/out/vectors_tasks_snapshot_path-45f1f765042a3340)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/vectors_tasks_write_helpers.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/66f012eb54c9eb6f/out/vectors_tasks_write_helpers-66f012eb54c9eb6f)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/vectors_uploads_extract.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a982ddefad1c35a1/out/vectors_uploads_extract-a982ddefad1c35a1)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.73s
+
+     Running tests/vectors_uploads_multipart.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/01f821939e7312bb/out/vectors_uploads_multipart-01f821939e7312bb)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.79s
+
+     Running tests/vectors_uploads_options.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f13d8e12e2887f45/out/vectors_uploads_options-f13d8e12e2887f45)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/vectors_uploads_prompt_images.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4df0b87a40d65504/out/vectors_uploads_prompt_images-4df0b87a40d65504)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.09s
+
+     Running tests/vectors_uploads_validator.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f3e601708c78b1dd/out/vectors_uploads_validator-f3e601708c78b1dd)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.99s
+
+     Running tests/vectors_web_accept.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/78e800fba20fa9fb/out/vectors_web_accept-78e800fba20fa9fb)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_web_access.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6780947f18cd74c3/out/vectors_web_access-6780947f18cd74c3)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/vectors_web_auth.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/77128a66aef2e0d7/out/vectors_web_auth-77128a66aef2e0d7)
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/vectors_web_body.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/efabf21576a19e35/out/vectors_web_body-efabf21576a19e35)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/vectors_web_cookie.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/817db48c30edd142/out/vectors_web_cookie-817db48c30edd142)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_web_cors.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/d8fa4dd70a813d3c/out/vectors_web_cors-d8fa4dd70a813d3c)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/vectors_web_guard.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/8bd51e542767c55f/out/vectors_web_guard-8bd51e542767c55f)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/vectors_web_headers.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/eb369d35d5d362eb/out/vectors_web_headers-eb369d35d5d362eb)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/vectors_web_hosts.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/407697416d927670/out/vectors_web_hosts-407697416d927670)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+     Running tests/vectors_web_json.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/3f8e8f22a822cc04/out/vectors_web_json-3f8e8f22a822cc04)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/vectors_web_limiter.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/70606d300785be44/out/vectors_web_limiter-70606d300785be44)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/vectors_web_messages.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ece011784e73d15e/out/vectors_web_messages-ece011784e73d15e)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_web_net.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6fa1bd333316ce05/out/vectors_web_net-6fa1bd333316ce05)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/vectors_web_origin.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/b72c46deda942915/out/vectors_web_origin-b72c46deda942915)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/vectors_web_pages.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/fea0c94ebc12821d/out/vectors_web_pages-fea0c94ebc12821d)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/web_agent_errors.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/b74e71f2233a7656/out/web_agent_errors-b74e71f2233a7656)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/web_config_sync.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/8cc0103a1d4d540e/out/web_config_sync-8cc0103a1d4d540e)
+
+running 15 tests
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/web_lease_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/f3c16db2b9e424ed/out/web_lease_routes-f3c16db2b9e424ed)
+
+running 10 tests
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/web_listen.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/6a80287d56a820a1/out/web_listen-6a80287d56a820a1)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/web_pipeline.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/d7c690770dc79bb7/out/web_pipeline-d7c690770dc79bb7)
+
+running 18 tests
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/web_process.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1f2c6474d13823fa/out/web_process-1f2c6474d13823fa)
+
+running 9 tests
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.03s
+
+     Running tests/web_stop_signals.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/dbb562599fd3d2fe/out/web_stop_signals-dbb562599fd3d2fe)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running unittests src/lib.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-contract/11f886e53a81b261/out/aiia_contract-11f886e53a81b261)
+
+running 108 tests
+
+test result: ok. 108 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.59s
+
+     Running unittests src/lib.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-lottie-probe/3aab2bf618d009b0/out/aiia_lottie_probe-3aab2bf618d009b0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-types/f71f82c47f1fc9bb/out/aiia_types-f71f82c47f1fc9bb)
+
+running 19 tests
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ui_wire.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-types/d10e5f81a7605de8/out/ui_wire-d10e5f81a7605de8)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_ui_page_types.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-types/82fecaa4b8b59adc/out/vectors_ui_page_types-82fecaa4b8b59adc)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/9a4e064898d028e0/out/aiia_ui-9a4e064898d028e0)
+
+running 592 tests
+
+test result: ok. 592 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/countdown_flow.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/27d15647cb00ef65/out/countdown_flow-27d15647cb00ef65)
+
+running 13 tests
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gap_page_d_hint_text.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/3fe9813ff7e24d51/out/gap_page_d_hint_text-3fe9813ff7e24d51)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gap_page_d_pill.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/219554baba939a13/out/gap_page_d_pill-219554baba939a13)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_ui_composer.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/b5bf34d256ce365f/out/vectors_ui_composer-b5bf34d256ce365f)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/vectors_ui_description.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/99f47c68f36324a1/out/vectors_ui_description-99f47c68f36324a1)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/vectors_ui_i18n_runtime.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/d9396656463295f3/out/vectors_ui_i18n_runtime-d9396656463295f3)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/vectors_ui_ios_banner.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/2153a823cecf7a56/out/vectors_ui_ios_banner-2153a823cecf7a56)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/vectors_ui_math_loader.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/069204229b075919/out/vectors_ui_math_loader-069204229b075919)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_ui_notify.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/69a909a9ff9eca51/out/vectors_ui_notify-69a909a9ff9eca51)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+
+     Running tests/vectors_ui_prism.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/c47cd1932e7bc476/out/vectors_ui_prism-c47cd1932e7bc476)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_ui_s2_live.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/3e05bfc372838942/out/vectors_ui_s2_live-3e05bfc372838942)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/vectors_ui_status.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/21d96556cbf47b44/out/vectors_ui_status-21d96556cbf47b44)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/vectors_ui_submit_flow.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/8b4a85ab8e32b177/out/vectors_ui_submit_flow-8b4a85ab8e32b177)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/vectors_ui_task_details.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/36060bc3151a6b57/out/vectors_ui_task_details-36060bc3151a6b57)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_ui_theme.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/2091db07924a4efa/out/vectors_ui_theme-2091db07924a4efa)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/vectors_ui_tri_state.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui/a36942d85fc1903f/out/vectors_ui_tri_state-a36942d85fc1903f)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running unittests src/lib.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/af7cfd429539a5a5/out/aiia_ui_core-af7cfd429539a5a5)
+
+running 223 tests
+
+test result: ok. 223 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/answer_counter.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/ab74f23ff5f3745c/out/answer_counter-ab74f23ff5f3745c)
+
+running 13 tests
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/gap_notify_blank_bark_page.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/f4a96458ed1f48a8/out/gap_notify_blank_bark_page-f4a96458ed1f48a8)
+
+running 9 tests
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gap_page_a_keys.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/c33909a4779bb8f4/out/gap_page_a_keys-c33909a4779bb8f4)
+
+running 15 tests
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gap_page_a_static.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/bfdef6675fdddf44/out/gap_page_a_static-bfdef6675fdddf44)
+
+running 15 tests
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gap_page_b_board.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/f3c48d0c62e32c30/out/gap_page_b_board-f3c48d0c62e32c30)
+
+running 10 tests
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gap_page_b_insert.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/c8009ba121c35b55/out/gap_page_b_insert-c8009ba121c35b55)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gap_page_b_words.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/2a0b8d2b02cc901e/out/gap_page_b_words-2a0b8d2b02cc901e)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gap_page_c_template.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/a40f53d35a3efa50/out/gap_page_c_template-a40f53d35a3efa50)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gap_page_c_theme_language.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/88fc035ba67ca4cd/out/gap_page_c_theme_language-88fc035ba67ca4cd)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gap_page_d_keys.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/e300b6a5092c30a0/out/gap_page_d_keys-e300b6a5092c30a0)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/gap_page_d_limits.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/326d05ce07c692bc/out/gap_page_d_limits-326d05ce07c692bc)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/images_webview_file_name.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/618984aef043eebf/out/images_webview_file_name-618984aef043eebf)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/rest1_typing_panel.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/40cfaf0eb15494fb/out/rest1_typing_panel-40cfaf0eb15494fb)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tasks_gap_typing_extension.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/adadf4afb12d2b6e/out/tasks_gap_typing_extension-adadf4afb12d2b6e)
+
+running 10 tests
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_gap_page_c_prompts.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/08f66fbe1109a339/out/vectors_gap_page_c_prompts-08f66fbe1109a339)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.57s
+
+     Running tests/vectors_tasks_gap_state_machine.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/4c5545f4426d5344/out/vectors_tasks_gap_state_machine-4c5545f4426d5344)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_ui_answer.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/9f18fdeba4a26f12/out/vectors_ui_answer-9f18fdeba4a26f12)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/vectors_ui_board.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/32373451350d1388/out/vectors_ui_board-32373451350d1388)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+     Running tests/vectors_ui_bytes.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/678613691afc1b38/out/vectors_ui_bytes-678613691afc1b38)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_ui_code_paste.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/bed7d17b86b06a7a/out/vectors_ui_code_paste-bed7d17b86b06a7a)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/vectors_ui_deep_link.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/f21edfca77877d28/out/vectors_ui_deep_link-f21edfca77877d28)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_ui_drafts.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/1750a66419ce7216/out/vectors_ui_drafts-1750a66419ce7216)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/vectors_ui_focus_request.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/491563bb1c77ae02/out/vectors_ui_focus_request-491563bb1c77ae02)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/vectors_ui_gap_page_b_rules.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/fe3deae427eb2a02/out/vectors_ui_gap_page_b_rules-fe3deae427eb2a02)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_ui_i18n.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/0436c59fa9880aab/out/vectors_ui_i18n-0436c59fa9880aab)
+
+running 24 tests
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+     Running tests/vectors_ui_image_rules.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/06398c4a95ead014/out/vectors_ui_image_rules-06398c4a95ead014)
+
+running 10 tests
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/vectors_ui_images_drag.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/296cba6d389d54e5/out/vectors_ui_images_drag-296cba6d389d54e5)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/vectors_ui_images_list.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/31e8f7285f487f19/out/vectors_ui_images_list-31e8f7285f487f19)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/vectors_ui_images_modal.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/31c46990f6373572/out/vectors_ui_images_modal-31c46990f6373572)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/vectors_ui_images_paste.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/0f6fe89abad93bcb/out/vectors_ui_images_paste-0f6fe89abad93bcb)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.91s
+
+     Running tests/vectors_ui_images_tile.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/ed28b6335c19ff54/out/vectors_ui_images_tile-ed28b6335c19ff54)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_ui_ios_hint.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/b3311030ec449665/out/vectors_ui_ios_hint-b3311030ec449665)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_ui_js.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/2c74843c936b87aa/out/vectors_ui_js-2c74843c936b87aa)
+
+running 6 tests
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/vectors_ui_jscompat.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/1db42771de970dfa/out/vectors_ui_jscompat-1db42771de970dfa)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests/vectors_ui_lang.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/9171c43eabe9004c/out/vectors_ui_lang-9171c43eabe9004c)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_ui_live.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/02cdf290d7aff6f8/out/vectors_ui_live-02cdf290d7aff6f8)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+
+     Running tests/vectors_ui_notify_rules.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/968f1515fa6e1f1b/out/vectors_ui_notify_rules-968f1515fa6e1f1b)
+
+running 12 tests
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/vectors_ui_options_display.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/4dbd2998ef9774ac/out/vectors_ui_options_display-4dbd2998ef9774ac)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/vectors_ui_options_dock.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/06d22aabfa69a2dd/out/vectors_ui_options_dock-06d22aabfa69a2dd)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests/vectors_ui_prism.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/f2804a53d922e8a7/out/vectors_ui_prism-f2804a53d922e8a7)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_ui_settings_dialog.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/9706899321c0d2d3/out/vectors_ui_settings_dialog-9706899321c0d2d3)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/vectors_ui_settings_rules.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/a936a61495404736/out/vectors_ui_settings_rules-a936a61495404736)
+
+running 23 tests
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/vectors_ui_shortcut_help.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/5025df08acab993e/out/vectors_ui_shortcut_help-5025df08acab993e)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/vectors_ui_shortcuts.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/264365188f9fd854/out/vectors_ui_shortcuts-264365188f9fd854)
+
+running 9 tests
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/vectors_ui_slash.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/15703cb790ec7393/out/vectors_ui_slash-15703cb790ec7393)
+
+running 8 tests
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/vectors_ui_slash_geometry.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/edb0c2a846755aba/out/vectors_ui_slash_geometry-edb0c2a846755aba)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/vectors_ui_state.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/2fa16073b98fa296/out/vectors_ui_state-2fa16073b98fa296)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/vectors_ui_submit.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/8d0a7c96049a006f/out/vectors_ui_submit-8d0a7c96049a006f)
+
+running 10 tests
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/vectors_ui_submit_mode.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/9b77550627abb812/out/vectors_ui_submit_mode-9b77550627abb812)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/vectors_ui_switch_lock.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/e6c7abce4ea58757/out/vectors_ui_switch_lock-e6c7abce4ea58757)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/vectors_ui_tab_overflow.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/3e460901b9f00281/out/vectors_ui_tab_overflow-3e460901b9f00281)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_ui_task_diff.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/6a1b2b0d256218ba/out/vectors_ui_task_diff-6a1b2b0d256218ba)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/vectors_ui_textarea_height.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/6e100f148738ae22/out/vectors_ui_textarea_height-6e100f148738ae22)
+
+running 5 tests
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/vectors_ui_unsent.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/cea61bba3d6eec52/out/vectors_ui_unsent-cea61bba3d6eec52)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/wiring.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-core/d0eab07bb8873bf0/out/wiring-d0eab07bb8873bf0)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-lottie/57631327d3ee6846/out/aiia_ui_lottie-57631327d3ee6846)
+
+running 33 tests
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/colors.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-lottie/a3b657bc588960d1/out/colors-a3b657bc588960d1)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scan_features.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-lottie/9a454f32f4c8639a/out/scan_features-9a454f32f4c8639a)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_draw.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-lottie/495c9844c61118d1/out/vectors_draw-495c9844c61118d1)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/vectors_player.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-lottie/accbbd2d5d07da9c/out/vectors_player-accbbd2d5d07da9c)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.54s
+
+     Running unittests src/lib.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-render/3fc6c1a3f7030408/out/aiia_ui_render-3fc6c1a3f7030408)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-render/a8f5a6f13e8be2bb/out/adversarial-a8f5a6f13e8be2bb)
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.50s
+
+     Running tests/hostile_input.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-render/038d9330d59d1d64/out/hostile_input-038d9330d59d1d64)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.95s
+
+     Running tests/parser_seam.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-render/f507d025513300de/out/parser_seam-f507d025513300de)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_images_render.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-render/0711242959ead6f9/out/vectors_images_render-0711242959ead6f9)
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_render_corpus.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-render/92a73d005e651bf6/out/vectors_render_corpus-92a73d005e651bf6)
+
+running 4 tests
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+
+     Running tests/vectors_render_rules.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-render/a5aed3203c161755/out/vectors_render_rules-a5aed3203c161755)
+
+running 11 tests
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+     Running unittests src/lib.rs (/private/tmp/aiia-target-lead-1100/debug/build/aiia-ui-web/a9471be39324b2f6/out/aiia_ui_web-a9471be39324b2f6)
+
+running 51 tests
+
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/private/tmp/aiia-target-lead-1100/debug/build/xtask/61ae3ad7223f754e/out/xtask-61ae3ad7223f754e)
+
+running 50 tests
+
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+   Doc-tests ai_intervention_agent
+
+running 2 tests
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.41s; merged doctests compilation took 0.40s
+   Doc-tests aiia_contract
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_types
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_ui
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_ui_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_ui_lottie
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_ui_render
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_ui_web
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

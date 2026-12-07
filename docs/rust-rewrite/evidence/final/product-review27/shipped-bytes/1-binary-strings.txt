@@ -1,0 +1,4 @@
+file: /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+8af5321b44814786b0f731451319ec109c7bfe591ddb64dcebede8406a331464  /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+serde_json paths in the binary (count, path):
+  20 serde_json-1.0.157

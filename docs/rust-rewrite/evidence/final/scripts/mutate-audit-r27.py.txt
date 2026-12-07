@@ -1,0 +1,172 @@
+# original first line: #!/usr/bin/env python3
+"""Round 27: mutations of the daily RustSec audit workflow, of the pages that name it and of the tests that read them.
+
+usage: mutate-audit-r27.py <repo root>
+
+The commit that adds .github/workflows/rustsec-audit.yml also adds tests (tests/test_dependency_audit_r454.py,
+tests/test_runtime_texts_say_what_the_code_does.py). For each mutation the script reads one file, replaces one exact text (found once),
+runs those two test files, and puts the original bytes back (also when the run fails). A mutation that no test notices is printed
+as SURVIVES, and the exit code is 1 then. At the end the script checks that `git status --porcelain` lists nothing that it did not find
+at the start.
+
+Run it only when nothing else writes to the tree: it edits tracked files for the length of a pytest run.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+WORKFLOW = ".github/workflows/rustsec-audit.yml"
+RELEASE = ".github/workflows/release.yml"
+PAGE = "docs/security/dependency-audit.md"
+
+# (name, file, old text, new text)
+MUTATIONS = [
+    (
+        "M1 the daily trigger is gone (the schedule block is removed)",
+        WORKFLOW,
+        '  schedule:\n    # 每天 03:17 UTC ≈ 11:17 Asia/Shanghai，避开整点，与 dependabot、codeql、scorecard 错峰\n    - cron: "17 3 * * *"\n',
+        "",
+    ),
+    (
+        "M2 the audit runs once a week, not every day",
+        WORKFLOW,
+        'cron: "17 3 * * *"',
+        'cron: "17 3 * * 1"',
+    ),
+    (
+        "M3 a pull request that changes Cargo.lock does not start the audit",
+        WORKFLOW,
+        "  pull_request:\n    branches:\n      - main\n    paths:\n      - Cargo.lock\n",
+        "  pull_request:\n    branches:\n      - main\n    paths:\n      - Cargo.toml\n",
+    ),
+    (
+        "M4 a push to main that changes .cargo/audit.toml does not start the audit",
+        WORKFLOW,
+        "  push:\n    branches:\n      - main\n    paths:\n      - Cargo.lock\n      - .cargo/audit.toml\n",
+        "  push:\n    branches:\n      - main\n    paths:\n      - Cargo.lock\n      - .cargo/other.toml\n",
+    ),
+    (
+        "M5 the push trigger watches another branch",
+        WORKFLOW,
+        "  push:\n    branches:\n      - main\n",
+        "  push:\n    branches:\n      - master\n",
+    ),
+    (
+        "M6 the manual trigger is gone",
+        WORKFLOW,
+        "  workflow_dispatch:\n",
+        "",
+    ),
+    (
+        "M7 the daily workflow installs another version of cargo-audit than the release workflow",
+        WORKFLOW,
+        "tool: cargo-audit@0.23.0",
+        "tool: cargo-audit@0.22.0",
+    ),
+    (
+        "M8 the daily workflow installs the tool with another commit of the install action",
+        WORKFLOW,
+        "taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a",
+        "taiki-e/install-action@0000000000000000000000000000000000000000",
+    ),
+    (
+        "M9 the daily audit step lets rustup fetch the pinned toolchain (RUSTUP_TOOLCHAIN is gone)",
+        WORKFLOW,
+        "        env:\n          RUSTUP_TOOLCHAIN: stable\n",
+        "",
+    ),
+    (
+        "M10 the daily audit step runs `cargo audit` and not `cargo-audit audit`",
+        WORKFLOW,
+        "run: cargo-audit audit",
+        "run: cargo audit",
+    ),
+    (
+        "M11 the release workflow installs another version of cargo-audit than the daily workflow",
+        RELEASE,
+        "tool: cargo-audit@0.23.0",
+        "tool: cargo-audit@0.22.0",
+    ),
+    (
+        "M12 the English contributor guide forgets the audit check",
+        ".github/CONTRIBUTING.md",
+        "   - `RustSec Audit`: when you change `Cargo.lock` or `.cargo/audit.toml`\n",
+        "",
+    ),
+    (
+        "M13 the Chinese contributor guide forgets the audit check",
+        ".github/CONTRIBUTING.zh-CN.md",
+        "   - `RustSec Audit`：你改了 `Cargo.lock` 或 `.cargo/audit.toml` 时才跑\n",
+        "",
+    ),
+    (
+        "M14 the security page names two places that run cargo audit, not three",
+        PAGE,
+        "Three places run it:",
+        "Two places run it:",
+    ),
+    (
+        "M15 the security page does not name the daily workflow",
+        PAGE,
+        "- `.github/workflows/rustsec-audit.yml`. It starts every day",
+        "- The daily workflow. It starts every day",
+    ),
+]
+
+ENV = {key: value for key, value in os.environ.items() if key not in ("DYLD_FALLBACK_LIBRARY_PATH", "DYLD_LIBRARY_PATH")}
+ENV["PYTHONDONTWRITEBYTECODE"] = "1"
+COMMAND = [
+    "/private/tmp/aiia-tools-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/test_dependency_audit_r454.py",
+    "tests/test_runtime_texts_say_what_the_code_does.py",
+]
+
+
+def run() -> subprocess.CompletedProcess[str]:
+    return subprocess.run(COMMAND, cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=240, check=False)
+
+
+def status() -> str:
+    return subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+
+
+before = status()
+baseline = run()
+print(f"baseline (no mutation): exit {baseline.returncode}; {baseline.stdout.strip().splitlines()[-1]}")
+if baseline.returncode != 0:
+    sys.exit(2)
+survivors = 0
+for name, relative, old, new in MUTATIONS:
+    path = ROOT / relative
+    original = path.read_bytes()
+    text = original.decode("utf-8")
+    if text.count(old) != 1:
+        print(f"{name}: the text to replace occurs {text.count(old)} times, not once; stop")
+        sys.exit(2)
+    try:
+        path.write_bytes(text.replace(old, new).encode("utf-8"))
+        done = run()
+    finally:
+        path.write_bytes(original)
+    assert path.read_bytes() == original, f"{relative} was not restored"
+    failed = sorted({line.split("::", 2)[-1].split(" ")[0] for line in done.stdout.splitlines() if line.startswith("FAILED")})
+    last = done.stdout.strip().splitlines()[-1]
+    if done.returncode == 0:
+        survivors += 1
+        print(f"{name}: SURVIVES ({last})")
+    else:
+        print(f"{name}: killed by {len(failed)} test(s): {', '.join(failed)}  ({last})")
+after = status()
+print(f"mutations: {len(MUTATIONS)}; survivors: {survivors}")
+print(f"tree after the run is the tree before it: {after == before}")
+sys.exit(1 if survivors or after != before else 0)

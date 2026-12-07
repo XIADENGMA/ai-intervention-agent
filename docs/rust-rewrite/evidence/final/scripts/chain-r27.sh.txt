@@ -1,0 +1,13 @@
+# original first line: #!/bin/bash
+# usage: chain-r27.sh
+# Runs the full verification of round 27, then the browser smoke on the page that it built. Both always run, in this order.
+# The log of the chain is /private/tmp/review-out/r27/chain.txt (the outputs of the two scripts are in their own folders).
+mkdir -p /private/tmp/review-out/r27
+{
+  echo "chain start $(date +%T)"
+  /private/tmp/k02/final-rerun27.sh /private/tmp/review-out/r27/final27
+  echo "final-rerun27 exit $? at $(date +%T)"
+  /private/tmp/k02/browser-r27.sh /private/tmp/review-out/r27/browser27
+  echo "browser-r27 exit $? at $(date +%T)"
+  echo "chain end $(date +%T)"
+} >> /private/tmp/review-out/r27/chain.txt 2>&1

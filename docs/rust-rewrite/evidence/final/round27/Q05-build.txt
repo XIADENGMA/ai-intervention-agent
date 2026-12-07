@@ -1,0 +1,59 @@
+   Compiling serde_json v1.0.157
+   Compiling reqwest v0.13.5
+   Compiling aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+   Compiling aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+   Compiling xtask v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/xtask)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.40s
+     Running `/private/tmp/aiia-target-lead-1100/debug/xtask build`
+==> check the tools
+  wasm-bindgen 0.2.130 (matches Cargo.lock)
+  wasm-opt version 134
+==> cargo build (release-wasm)
+   Compiling serde_json v1.0.157
+   Compiling gloo-utils v0.2.0
+   Compiling codee v0.3.5
+   Compiling aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+   Compiling aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+   Compiling aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+   Compiling gloo-net v0.6.0
+   Compiling server_fn v0.8.13
+   Compiling leptos_server v0.8.8
+   Compiling aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+   Compiling leptos v0.8.23
+   Compiling aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Finished `release-wasm` profile [optimized] target(s) in 13.14s
+  4593914 bytes
+==> wasm-bindgen --target web
+  app_bg.wasm 1423475 bytes, app.js 136345 bytes
+==> wasm-opt -Oz
+  app_bg.wasm 1285584 bytes
+==> write the files
+  /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent/assets/wasm
+  version 28626affc49c
+
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           136345       20150       16588
+app_bg.wasm     1285584      504800      401514
+total           1423627      525856      418803
+budget 430 KB = 430000 bytes brotli: ok
+run `cargo xtask size-gate` to enforce the budget
+==> size gate
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           136345       20150       16588
+app_bg.wasm     1285584      504800      401514
+total           1423627      525856      418803
+budget 430 KB = 430000 bytes brotli: ok
+==> cargo build --release
+   Compiling serde_json v1.0.157
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+   Compiling axum v0.8.9
+   Compiling aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+   Compiling reqwest v0.13.5
+    Finished `release` profile [optimized] target(s) in 1m 30s
+/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent  20378832 bytes
+build exit: 0
+-rwxr-xr-x  1 xiadengma  wheel  20378832 Dec  7 21:41 /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+8af5321b44814786b0f731451319ec109c7bfe591ddb64dcebede8406a331464  /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+symbols:      255

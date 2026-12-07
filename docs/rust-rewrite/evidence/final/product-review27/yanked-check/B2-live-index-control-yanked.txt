@@ -1,0 +1,3 @@
+YANKED               h2 0.3.17
+YANKED               time 0.3.48
+checked 2 registry packages of 2 crates (0 without a registry source skipped): ok 0, YANKED 2, CHECKSUM DIFFERS 0, NOT IN INDEX 0, NO CHECKSUM IN LOCK 0, FETCH FAILED 0

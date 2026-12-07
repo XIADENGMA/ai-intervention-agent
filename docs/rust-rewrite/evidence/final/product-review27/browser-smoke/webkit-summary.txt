@@ -1,0 +1,16 @@
+s1_foundation webkit 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages
+s1b_server webkit 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live webkit 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 80 lines allowed; 18 Rust pages
+s4_submit webkit 164/164
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 20 Rust pages
+s5_composer webkit 380/380
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 33 Rust pages
+s10_theme webkit 176/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 11 lines allowed; 26 Rust pages
+  [webkit] I-04 FAIL  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (58 frames in the Rust page, 57 in the old page, 56 equal)
+  [webkit] I-04 FAIL  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (52 frames in the Rust page, 56 in the old page, 49 equal)
+s11_story webkit 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 10 lines allowed; 4 Rust pages

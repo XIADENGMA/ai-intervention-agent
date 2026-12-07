@@ -1,0 +1,85 @@
+# original first line: #!/usr/bin/env python3
+"""Round 27: the edits of the records that are not new files.
+
+usage: records-r27.py <repo root>
+
+The README of the round, the logs and the scripts were put in the tree directly (the logs through collect-r27.py). This script makes the other
+edits. Each edit is an exact text that must occur exactly once in its file. If one does not, the script stops before it writes anything,
+and it refuses to run twice.
+
+1. The index of the raw logs (evidence/final/README.md): the rows of round 27, after the row of round 26.
+2. The cutover plan of CI (cutover/ci.md): the row of the new workflow, and two places that still said that cargo audit is not set up
+   (it has been in the recipe and in release.yml since f8b35c68, and it runs every day since b189878f).
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+BASE = ROOT / "docs/rust-rewrite"
+
+ROW_ROUND26 = (
+    "| `product-review26/` | `851acb31` | Round 26: the review of round 25 by GLM 5.3 and Muse Wonder 1.0, what was true and what changed, "
+    "the job files of the reviews, a second reading of the Linux question, the plain form of rustdoc, the components of the toolchain, "
+    "13 mutations of the tests that keep the gates in step, and the hooks and whole-suite logs of three commits. `README.md` first. |"
+)
+ROW_ROUND27 = (
+    "| `round27/` | `40812485` | The full Mac verification after `serde_json` 1.0.157 (the lock is the only file that changed): 32 stages, all with exit code 0. "
+    "`Q11` is the first `cargo audit` since round 9, and it exits 0. `round27/control-cargo-audit-before.txt` is the same tool on the lock of `21960f85`: "
+    "it exits 1 and names the two advisories. |"
+)
+ROW_PR27 = (
+    "| `product-review27/` | `b189878f` | Round 27: a fresh `cargo audit` finds two vulnerabilities in `serde_json`. The change and what it does to the page and the binary, "
+    "the browser smoke in three engines (WebKit `s10_theme` red once, and clean three times when run alone), the yanked check in two ways, "
+    "the reproduction of the page from the old and the new lock, the versions in the bytes that ship, npm audit, "
+    "and the daily audit workflow with its checks. `README.md` first. |"
+)
+
+ACTIONLINT_ROW = "| `actionlint.yml` | Lints the workflow files on push and pull request. | none | keep | none |"
+AUDIT_WORKFLOW_ROW = (
+    "| `rustsec-audit.yml` | Added on the Rust branch (commit `b189878f`). Runs `cargo-audit audit` on `Cargo.lock` every day at 03:17 UTC, "
+    "on a pull request or a push to `main` that changes `Cargo.lock`, `.cargo/audit.toml` or the workflow, and by hand. Only a vulnerability fails it. "
+    "| `cargo-audit` 0.23.0 through `taiki-e/install-action`, `RUSTUP_TOOLCHAIN=stable` | keep "
+    "| none. It has not run on GitHub yet. A scheduled run starts only after a merge into the default branch. |"
+)
+
+DEPENDENCY_AUDIT_OLD = "| `dependency-audit` | `dependency_audit.py --gate local` | defer | `cargo audit` is not set up |"
+DEPENDENCY_AUDIT_NEW = (
+    "| `dependency-audit` | `dependency_audit.py --gate local` | defer | `cargo audit` follows the script in the recipe (commit `f8b35c68`). "
+    "`release.yml` and `rustsec-audit.yml` run it too (`docs/security/dependency-audit.md`). |"
+)
+
+NOT_PROPOSED_OLD = (
+    "Not proposed, because nothing in the repository sets them up: `cargo audit`, `cargo deny`, a Rust coverage report and a Rust benchmark gate. "
+    "They replace `dependency_audit.py`, `--with-coverage` and `perf_gate.py`."
+)
+NOT_PROPOSED_NEW = (
+    "Not proposed, because nothing in the repository sets them up: `cargo deny`, a Rust coverage report and a Rust benchmark gate. "
+    "They replace `dependency_audit.py`, `--with-coverage` and `perf_gate.py`. "
+    "`cargo audit` was in this list, and it is set up now: `make dependency-audit` runs it after the script, `release.yml` runs it on a tag, "
+    "and `rustsec-audit.yml` runs it every day (see `docs/security/dependency-audit.md`)."
+)
+
+# (file relative to docs/rust-rewrite, old text, new text, what)
+EDITS = [
+    ("evidence/final/README.md", ROW_ROUND26, ROW_ROUND26 + "\n" + ROW_ROUND27 + "\n" + ROW_PR27, "index rows of round 27"),
+    ("cutover/ci.md", ACTIONLINT_ROW, ACTIONLINT_ROW + "\n" + AUDIT_WORKFLOW_ROW, "workflow row of rustsec-audit.yml"),
+    ("cutover/ci.md", DEPENDENCY_AUDIT_OLD, DEPENDENCY_AUDIT_NEW, "dependency-audit row of the recipe table"),
+    ("cutover/ci.md", NOT_PROPOSED_OLD, NOT_PROPOSED_NEW, "list of what is not proposed"),
+]
+
+if "| `product-review27/` |" in (BASE / "evidence/final/README.md").read_text(encoding="utf-8"):
+    raise SystemExit("the row of round 27 is in the index already")
+texts: dict[str, str] = {}
+for name, old, _new, what in EDITS:
+    text = texts.setdefault(name, (BASE / name).read_text(encoding="utf-8"))
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to find occurs {count} times, not once")
+for name, old, new, _what in EDITS:
+    texts[name] = texts[name].replace(old, new)
+for name, text in texts.items():
+    (BASE / name).write_text(text, encoding="utf-8")
+    print("edited", (BASE / name).relative_to(ROOT))

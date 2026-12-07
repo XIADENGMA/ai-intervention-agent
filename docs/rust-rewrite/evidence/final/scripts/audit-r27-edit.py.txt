@@ -1,0 +1,98 @@
+# original first line: #!/usr/bin/env python3
+"""Round 27: the edits of docs/rust-rewrite/audit.md.
+
+usage: audit-r27-edit.py <repo root>
+
+Four exact-text edits, each of which must occur exactly once. The script stops before it writes anything if one does not, and it refuses to run twice.
+
+1. The row of the evidence commits (line 10): the sentences about round 27 and the new count of the changed product files (19).
+2. The paragraph "RustSec" (line 215): a sentence that says that "0 vulnerabilities" is a statement about the database of round 9.
+3. The new paragraph of round 27, before the block of round 4.
+4. Item 12 of the list for the user (the first GitHub run): the new workflow has not run either.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+
+ROW10_OLD = "第 26 轮只改了一个 Python 测试（提交 `851acb31`）和记录，也没有改 Rust 文件，同样不计入。 |"
+ROW10_NEW = (
+    "第 26 轮只改了一个 Python 测试（提交 `851acb31`）和记录，也没有改 Rust 文件，同样不计入。"
+    "第 27 轮是这个系列的第八遍整套 Mac 验证（提交 `40812485`，`evidence/final/round27/`）：两条 RustSec 漏洞让 `Cargo.lock` 改了三行"
+    "（`serde_json` 1.0.154 到 1.0.157），页面与发布版二进制随之改变。同一轮的另一个提交 `b189878f`（每天一次的审计工作流）"
+    "只改 CI 配置、文档与 Python 测试，没有改 Rust 文件，不计入。"
+    "`git diff --name-only 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` 现在列出 19 个文件"
+    "（上面的 18 个，加 `Cargo.lock`），`git diff --name-only 5402a2f0 HEAD -- tools` 仍然只列探针那一个文件。 |"
+)
+
+RUSTSEC_OLD = "决定行 `decisions.tsv:173` 与 `174`。\n\n**终版。**"
+RUSTSEC_NEW = (
+    "决定行 `decisions.tsv:173` 与 `174`。"
+    "上面的「0 个漏洞」说的是第 9 轮那天的通告库：第 27 轮用新的库重查，找到 `serde_json` 的两条漏洞"
+    "（见第 27 轮那一段，决定行 `decisions.tsv:278` 与 `283`）。\n\n**终版。**"
+)
+
+ANCHOR = "\n\n<!-- round4-blocks:begin -->"
+PARAGRAPH = (
+    "**第 27 轮：新的 `cargo audit` 找到 `serde_json` 的两条漏洞；我换了版本，并加了每天一次的审计。** "
+    "第 15、16、18 到 21 轮的终版脚本都把 `cargo audit` 列在「没有重跑」里，理由是「`Cargo.lock` 与第 9 轮相同」。这个理由是错的：锁文件没变，"
+    "通告库每天都在变，第 9 轮之后没有任何一轮跑过它（决定行 `decisions.tsv:283`；那些脚本照原样留着）。"
+    "这一轮用 `cargo-audit` 0.23.0 和一份新克隆的通告库（1,626 条，头提交 `a34fddc1b`，2026-12-07）查 `21960f85` 的锁文件："
+    "`serde_json` 1.0.154 有两条漏洞，都在 2026-12-06 公布，都在 1.0.157 修好。"
+    "RUSTSEC-2026-0650：解析不可信输入的 `Value` 会栈溢出，构造的 `RawValue` 键能绕过 128 层的嵌套限制。"
+    "RUSTSEC-2026-0649：从 `Map` 反序列化 `RawValue` 会跳过 JSON 校验。"
+    "我只读了代码，没有试着利用：0650 到得了产品（`axum` 0.8.9 打开了 `serde_json` 的 `raw_value`，服务器解析请求体，页面也带这个 crate），"
+    "0649 到不了（没有任何源码用 `RawValue`）。这个分支没有发布过东西，所以没有带着漏洞版本的发布。"
+    "提交 `40812485` 只改 `Cargo.lock`（3 行进，3 行出：`serde_json` 1.0.154 到 1.0.157 加校验和，另有 `cssparser-macros` 的 `syn` 边"
+    "从 3.0.10 改到 2.0.119，那是 cargo 自己选的，要求是 `>=2,<4`）。"
+    "页面与发布版二进制随之改变：`app_bg.wasm` 1,291,202 字节变 1,285,584 字节，三个文件的 brotli 合计 419,772 变 418,803（预算 430,000），"
+    "二进制大小相同，sha256 `fdb1f2b8` 变 `8af5321b`。"
+    "所以整套验证重跑：32 个阶段退出码全是 0；`Q06-test` 4,420 个测试通过、0 个失败；契约 284/284，MCP（慢速）122/122，e2e 13/13；"
+    "pytest 6,462 通过、3 跳过、1,342 个子测试；`cargo audit` 退出码 0，对旧锁文件的对照退出码 1，打印这两条（`evidence/final/round27/`）。"
+    "三个引擎的浏览器冒烟：Chromium 7/7（1,005 项），Firefox 7/7（996 项），WebKit 6/7：`s10_theme` 178 项里 2 项 I-04 红，"
+    "取样器在负载下每秒只看到 10.2 到 11.4 次变化，不是 12.0，旧页面也偏；单独重跑 3 次都是 178/178。"
+    "整套浏览器运行对 WebKit 仍然是红的，重跑才是证据。"
+    "三项检查把锁文件和页面连起来：用旧锁文件重建得到第 24 轮的页面，逐字节相同；新锁文件的两次构建相同；"
+    "发布版二进制、页面与 wheel 的 SBOM 都写 `serde_json` 1.0.157，没有 1.0.154。"
+    "我还用两种办法查了注册表包有没有被撤回（yanked）或校验和不符：`cargo audit` 的获取模式（31 个请求超时，那 31 个包没有查到），"
+    "和一个直接问 `index.crates.io` 的脚本（442 个包全部应答）。结果是 0 个撤回、0 个不符；对照锁文件（两个撤回的版本，错的校验和）都被报出来。"
+    "顺带更正我自己的一个推断：`cargo audit --no-fetch` 不是跳过 yanked 检查，它读的是 cargo 真正用的那个源的索引缓存（这台 Mac 上是中科大镜像），缺的版本它会报错。"
+    "提交 `b189878f`（只改 CI、文档和 Python 测试，没有改 Rust 文件）加了 `.github/workflows/rustsec-audit.yml`："
+    "每天 03:17 UTC、`Cargo.lock` 或 `.cargo/audit.toml` 或它自己改动时、以及手动运行，用与发布闸门相同的固定版本和命令；"
+    "只有漏洞会让它失败，我没有加 `--deny warnings`（发布闸门也只因漏洞失败；所有者可以改这个选择）。"
+    "检查：actionlint 1.7.12 对 9 个工作流退出码 0，271 个测试通过，15 次变异全被杀，整套 Python 6,467 通过、3 跳过、1,342 个子测试。"
+    "没有证明的：这个工作流和 `release.yml` 都没有在 GitHub 上跑过，定时运行要合并进 `main` 之后才开始，公开仓库 60 天没有活动会被自动停掉；"
+    "没有试着利用 0650；这一轮只在 macOS 上跑（OrbStack 关着，没有 mingw）；binaryen 本机是 134、CI 是 133；"
+    "`cargo audit` 的结果只对当天成立；除我之外没有人读过 `40812485`、`b189878f` 和这一轮的记录。"
+    "我还违反过一次自己的规矩：用 `rm -rf` 删了一个空的草稿目录，没有损失，README 里有记录。"
+    "（`evidence/final/product-review27/README.md`，决定行 `decisions.tsv:278` 到 `decisions.tsv:283`。）"
+)
+
+ITEM12_OLD = "`test.yml` 通过 `workflow_call` 当发布闸门的方式。推荐：用户在合适的时候手动触发 `release.yml`，不打 tag。"
+ITEM12_NEW = (
+    "`test.yml` 通过 `workflow_call` 当发布闸门的方式；第 27 轮加的 `rustsec-audit.yml` 装 `cargo-audit` 的步骤与发布闸门相同，也没有跑过，"
+    "它的定时运行要合并进 `main` 之后才会开始。推荐：用户在合适的时候手动触发 `release.yml`，不打 tag。"
+)
+
+EDITS = [
+    (ROW10_OLD, ROW10_NEW, "evidence-commits row"),
+    (RUSTSEC_OLD, RUSTSEC_NEW, "RustSec paragraph"),
+    (ANCHOR, "\n\n" + PARAGRAPH + ANCHOR, "paragraph of round 27"),
+    (ITEM12_OLD, ITEM12_NEW, "item 12 of the list for the user"),
+]
+
+text = AUDIT.read_text(encoding="utf-8")
+if "**第 27 轮：" in text:
+    raise SystemExit("the paragraph of round 27 is in the audit already")
+for old, _new, what in EDITS:
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to find occurs {count} times, not once")
+for old, new, _what in EDITS:
+    text = text.replace(old, new)
+AUDIT.write_text(text, encoding="utf-8")
+print("edited", AUDIT.relative_to(ROOT))
