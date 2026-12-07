@@ -102,7 +102,7 @@ The full verification ran on `d08ab105` (`round20/`, 27 stages, the script is `f
 
 ## What this does not show
 
-- **The screen.** Nobody looked at a banner. The records of rounds 18 to 20 rest on the log of the notification daemons, and in run 1 also on two clicks.
+- **The screen.** Nobody looked at a banner. The records of rounds 18 to 20 rest on the log of the notification daemons, and in run 1 also on two clicks. Round 23 looked at the screen (`evidence/final/product-review23/README.md`).
 - **The call that sends.** No test runs `DesktopNotifier::show`, because that would send a banner. Mutation J survives, and so would any other change inside `show`.
 - **A failure of the naming inside `show_through`.** The refusal path has a test, but only through the seam. The mutation that swallows that failure inside `show_through` has no test, because on a Mac that has Terminal the naming does not fail.
 - **The call that `name_the_macos_sender` hands to the seam.** No test sees which call that is. A closure that names Finder to the library, in place of the call of the library, keeps all 13 tests green (mutation L of round 21, `evidence/final/product-review21/mutation-proof-r21.txt`). GLM found it in round 21, and the doc comment of `name_the_macos_sender` says so now.

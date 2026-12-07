@@ -1,0 +1,70 @@
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.19s
+     Running tests/gap_notify_health.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/04e1afe093b838bf/out/gap_notify_health-04e1afe093b838bf)
+
+running 24 tests
+test a_streak_that_is_null_counts_as_zero ... ok
+test a_channel_that_has_not_sent_has_both_streaks_at_zero ... ok
+test a_streak_is_not_negative ... ok
+test a_record_without_streak_keys_has_streaks_of_zero ... ok
+test a_streak_of_the_wrong_type_counts_as_zero_and_does_not_fail ... ok
+test a_streak_is_a_number_and_the_error_text_is_not_kept ... ok
+test five_sends_in_a_row_leave_a_success_streak_only ... ok
+test four_channels_in_any_state_give_four_fixed_keys ... ok
+test the_summary_carries_the_streaks_of_each_channel ... ok
+test three_failures_in_a_row_leave_a_failure_streak_only ... ok
+test a_send_that_is_refused_raises_the_failure_streak ... ok
+test an_alternating_pattern_leaves_the_streak_of_the_last_send ... ok
+test a_success_resets_the_failure_streak ... ok
+test consecutive_failures_accumulate ... ok
+test a_channel_that_fails_with_an_error_counts_as_a_failure ... ok
+test a_failure_resets_the_success_streak ... ok
+test a_refusal_after_five_sends_resets_the_success_streak ... ok
+test a_send_that_goes_out_raises_the_success_streak ... ok
+test consecutive_successes_accumulate ... ok
+test a_channel_that_is_not_registered_counts_as_a_failure ... ok
+test the_streaks_of_two_channels_do_not_touch_each_other ... ok
+test one_failure_after_a_long_run_shows_at_once_and_a_recovery_clears_it ... ok
+test the_health_route_never_shows_the_text_of_an_error ... ok
+test the_health_route_gives_a_channel_two_streaks_that_are_whole_numbers ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/gap_notify_self_test.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a318f17498d5fff7/out/gap_notify_self_test-a318f17498d5fff7)
+
+running 7 tests
+test the_settings_are_asked_for_once_and_only_after_the_provider_is_accepted ... ok
+test the_whole_feature_switched_off_in_the_file_is_reported ... ok
+test a_bad_provider_is_refused_and_nothing_is_sent ... ok
+test a_broken_file_leaves_the_last_good_settings_in_force ... ok
+test bark_switched_on_in_the_file_is_dispatched ... ok
+test all_providers_follow_the_file ... ok
+test bark_switched_off_in_the_file_is_not_dispatched ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gap_notify_system_macos_sender.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/4e6861158af1bbdb/out/gap_notify_system_macos_sender-4e6861158af1bbdb)
+
+running 4 tests
+test terminal_is_the_sender ... ok
+test the_library_gets_the_name_of_the_sender ... ok
+test a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own ... ok
+test the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gap_notify_system_macos_show.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a668ba8a9540e6e4/out/gap_notify_system_macos_show-a668ba8a9540e6e4)
+
+running 1 test
+test a_send_names_the_sender_before_the_banner_leaves ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gap_notify_system_show_through.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/c3d6140a84adba68/out/gap_notify_system_show_through-c3d6140a84adba68)
+
+running 3 tests
+test the_values_reach_the_notification ... ok
+test the_error_of_the_call_that_sends_is_the_error_of_show ... ok
+test a_timeout_that_does_not_fit_in_32_bits_is_capped ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

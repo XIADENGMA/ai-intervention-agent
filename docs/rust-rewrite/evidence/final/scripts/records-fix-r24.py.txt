@@ -1,0 +1,174 @@
+# original first line: #!/usr/bin/env python3
+"""Round 24: corrections of earlier records that the two reviewers of round 24 (GLM 5.3 and Muse Wonder 1.0) found.
+
+usage: records-fix-r24.py <repo root> [--check]
+
+Every edit is an exact text, found once. If a text is not there exactly once, the script stops before it writes anything.
+With --check the script only looks: it says how many times each text is there and writes nothing.
+
+What the edits do:
+- three sentences that said `git diff --name-only 5402a2f0 HEAD -- tools` is empty, and the sentence that said the two warnings of the
+  probe stay: round 22 changed that, and the second places were not corrected (Muse R24-01 and R24-02, GLM R24-1, R24-2 and R24-3);
+- the screen bullets of the READMEs of rounds 19, 20 and 21 point to round 23 (Muse R24-06);
+- a sentence of the README of round 21 that gave a speed and a number of tokens that the job file does not support (Muse R24-05,
+  GLM R24-5 and R24-6), and a sum that was called the length of two runs that are 581 s and 550 s (Muse R24-08);
+- a sentence of the README of round 22 that said that no gate reads the code behind cfg(target_arch = "wasm32"), when CI builds the
+  page for that target (Muse R24-07);
+- the README of round 23: how a frame is compared (GLM R24-7), the time of the extracts (Muse R24-09), and the headers of its two
+  scripts, which repeat a premise that the round proved wrong (Muse R24-04, GLM R24-4).
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+CHECK_ONLY = "--check" in sys.argv[2:]
+DOCS = ROOT / "docs/rust-rewrite"
+FINAL = DOCS / "evidence/final"
+INDEX = FINAL / "README.md"
+AUDIT = DOCS / "audit.md"
+R19 = FINAL / "product-review19/README.md"
+R20 = FINAL / "product-review20/README.md"
+R21 = FINAL / "product-review21/README.md"
+R22 = FINAL / "product-review22/README.md"
+R23 = FINAL / "product-review23/README.md"
+
+POINTER = " Round 23 looked at the screen (`evidence/final/product-review23/README.md`)."
+
+EDITS: list[tuple[Path, str, str, str]] = [
+    (
+        INDEX,
+        "`git diff --name-only 5402a2f0 HEAD -- tools` is still empty.",
+        "`git diff --name-only 5402a2f0 HEAD -- tools` printed nothing until round 21. Round 22 changed two doc lines of the probe under "
+        "`tools/` (commit `f64096c5`), so it prints that one file now (`product-review22/README.md`).",
+        "the index: tools is still empty",
+    ),
+    (
+        AUDIT,
+        "`git diff --name-only 5402a2f0 HEAD -- tools` 仍是空的。第 21 轮（提交 `4dbc9a21`）",
+        "`git diff --name-only 5402a2f0 HEAD -- tools` 到第 21 轮为止是空的（第 22 轮改了探针里的两行文档，它现在列出那一个文件，见 "
+        "`evidence/final/product-review22/README.md`）。第 21 轮（提交 `4dbc9a21`）",
+        "the audit, evidence commits row: tools is still empty",
+    ),
+    (
+        AUDIT,
+        "（`git diff --name-only 5402a2f0 HEAD -- tools` 保持为空）",
+        "（`git diff --name-only 5402a2f0 HEAD -- tools` 当时保持为空；第 22 轮之后它列出探针的那一个文件，见第 22 轮的段落）",
+        "the audit, the limit of the Firefox paste: tools stays empty",
+    ),
+    (
+        R19,
+        "The 2 in the probe under tools/ stay.",
+        "The 2 in the probe under tools/ stay. Round 22 closed them (commit `f64096c5`, `evidence/final/product-review22/README.md`).",
+        "round 19: the two warnings stay",
+    ),
+    (
+        R19,
+        "- **The screen.** Nobody looked at a banner. The records of rounds 18 and 19 rest on the log of the notification daemons.",
+        "- **The screen.** Nobody looked at a banner. The records of rounds 18 and 19 rest on the log of the notification daemons." + POINTER,
+        "round 19: the screen",
+    ),
+    (
+        R20,
+        "- **The screen.** Nobody looked at a banner. The records of rounds 18 to 20 rest on the log of the notification daemons, "
+        "and in run 1 also on two clicks.",
+        "- **The screen.** Nobody looked at a banner. The records of rounds 18 to 20 rest on the log of the notification daemons, "
+        "and in run 1 also on two clicks." + POINTER,
+        "round 20: the screen",
+    ),
+    (
+        R21,
+        "- **The screen.** Nobody looked at a banner. The records of rounds 18 to 21 rest on the log of the notification daemons, "
+        "and in run 1 of round 18 also on two clicks.",
+        "- **The screen.** Nobody looked at a banner. The records of rounds 18 to 21 rest on the log of the notification daemons, "
+        "and in run 1 of round 18 also on two clicks." + POINTER,
+        "round 21: the screen",
+    ),
+    (
+        R21,
+        "In these jobs DeepSeek streamed at about 43 tokens per second. GLM streamed at 58 and Muse at 320, and each model reads "
+        "80,000 to 100,000 tokens at each of its calls.",
+        "In tries 1 and 3 DeepSeek streamed at 42 and 43 tokens per second (try 2, which had 3 stalls from the sleep, shows 220). "
+        "GLM streamed at 58 and Muse at 320. On average a model call read 103,000 tokens in try 1 of DeepSeek, 56,000 in try 2 and "
+        "80,000 in try 3, against 122,000 for GLM and 154,000 for Muse (the input tokens of each `done` line of `review-jobs.txt`, "
+        "divided by its model calls).",
+        "round 21: the speed and the tokens of the reviewers",
+    ),
+    (
+        R21,
+        "Those two add up to 585 s, the length of the runs of rounds 19 and 20, and the other 2,139 s are the sleep",
+        "Those two add up to 585 s (the runs of rounds 19 and 20 took 581 s and 550 s), and the other 2,139 s are the sleep",
+        "round 21: the 585 s",
+    ),
+    (
+        R22,
+        'None of them runs rustdoc. Code behind `cfg(target_arch = "wasm32")` is never read by any of them: the module `web` of '
+        "`aiia-ui-lottie`, parts of `aiia-ui`, and the whole probe.",
+        "None of them runs rustdoc, and none of them runs clippy for `wasm32-unknown-unknown`. CI and `make ci` do build the page for "
+        "wasm32 (`cargo xtask build-ui`), but without `-D warnings`, so a warning in that code prints and fails nothing. None of them "
+        'builds the probe. So no gate lints or documents the code behind `cfg(target_arch = "wasm32")`: the module `web` of '
+        "`aiia-ui-lottie`, parts of `aiia-ui`, and the whole probe.",
+        "round 22: the wasm32 code that is never read",
+    ),
+    (
+        R23,
+        "It compares each frame with the three frames before it and counts the rows of the 300 that differ.",
+        "It compares each frame with the three frames that it took before it started the probe (the baseline frames), and counts the "
+        "rows of the 300 that differ from them (the smallest of the three counts). The header of the two timeline files says "
+        '"the frames before"; it means the baseline frames.',
+        "round 23: how a frame is compared",
+    ),
+    (
+        R23,
+        "| Screen: first frame that differs from the frames before |",
+        "| Screen: first frame that differs from the baseline frames |",
+        "round 23: the label of the table row",
+    ),
+    (
+        R23,
+        "No frame that was taken before the line of the daemon differs from the frames before it.",
+        "No frame that was taken before the line of the daemon differs from the baseline frames.",
+        "round 23: the sentence of the three sources",
+    ),
+    (
+        R23,
+        "for the window of each run, within 4 minutes (macOS keeps those lines in memory only).",
+        "for the window of each run, within 4 minutes (macOS keeps those lines in memory only). The two extracts were written at "
+        "18:43:31 by their file times, about 3 minutes 20 seconds and 1 minute after the two requests "
+        "(`evidence/final/product-review24/file-times-r23.txt`).",
+        "round 23: the time of the extracts",
+    ),
+    (
+        R23,
+        "`evidence/final/product-review18/README.md` has a sentence that points here.\n- That README said",
+        "`evidence/final/product-review18/README.md` has a sentence that points here.\n"
+        "- The headers of the two scripts of this round say the same two things. `own-r23-banner-probe.mjs.txt` is a copy of the header "
+        "of the round-18 probe, and `banner-screen-run.py.txt` says that the self-test route \"sends one desktop notification through "
+        'the same channel that a real task uses". I wrote both before the runs, and the runs showed the premise wrong: the banner on '
+        "the screen came from the task. Both scripts stay as they ran. The review of round 24 found that this correction named only the "
+        "script of round 18 (`evidence/final/product-review24/README.md`).\n"
+        "- That README said",
+        "round 23: the headers of its two scripts",
+    ),
+]
+
+changed: dict[Path, str] = {}
+problems = []
+for path, old, new, what in EDITS:
+    text = changed.get(path, path.read_text(encoding="utf-8"))
+    count = text.count(old)
+    print(f"{count} x  {what}  ({path.relative_to(ROOT)})")
+    if count != 1:
+        problems.append(what)
+        continue
+    changed[path] = text.replace(old, new)
+if problems:
+    raise SystemExit("the text to replace is not there exactly once for: " + ", ".join(problems))
+if CHECK_ONLY:
+    print(f"check only: all {len(EDITS)} texts are there exactly once, nothing written")
+    raise SystemExit(0)
+for path, text in changed.items():
+    path.write_text(text, encoding="utf-8")
+    print("edited", path.relative_to(ROOT))

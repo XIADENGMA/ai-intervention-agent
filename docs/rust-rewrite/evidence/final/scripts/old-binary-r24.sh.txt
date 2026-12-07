@@ -1,0 +1,29 @@
+# original first line: #!/bin/bash
+# usage: old-binary-r24.sh <out file>
+# Round 24: get the release binary of round 21 back. Stage Q05 of the short verification of round 24 rebuilt the release binary in the
+# same target folder, so the file of round 21 (sha256 4905676f...) is gone. The wheel that the verification of round 21 built holds a
+# binary, so this script unpacks the wheel into a folder outside the tree, and says whether the binary in it has the sha256 that
+# stage Q05 of round 21 recorded in the tree.
+set -u
+OUT=${1:?usage: old-binary-r24.sh <out file>}
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+WHEEL=/private/tmp/aiia-wheels-r21-1796632359/ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+DEST=/private/tmp/review-out/r24/wheel21
+{
+  echo "the wheel of round 21 (built at $(date -r "$WHEEL" '+%Y-%m-%d %H:%M:%S')): $WHEEL"
+  shasum -a 256 "$WHEEL"
+  /usr/bin/unzip -o -q "$WHEEL" -d "$DEST"
+  BIN=$DEST/ai_intervention_agent-1.9.2.data/scripts/ai-intervention-agent
+  echo "unpacked with: /usr/bin/unzip -o -q <wheel> -d $DEST"
+  ls -l "$BIN"
+  shasum -a 256 "$BIN"
+  recorded=$(rg -o '^[0-9a-f]{64}' "$repo/docs/rust-rewrite/evidence/final/round21/Q05-build.txt" | head -1)
+  actual=$(shasum -a 256 "$BIN" | cut -d' ' -f1)
+  echo "recorded by stage Q05 of round 21 (evidence/final/round21/Q05-build.txt): $recorded"
+  if [ -n "$recorded" ] && [ "$recorded" = "$actual" ]; then
+    echo "verdict: the binary in the wheel is the binary of the build of round 21"
+  else
+    echo "verdict: DIFFERENT"
+  fi
+} > "$OUT" 2>&1
+cat "$OUT"

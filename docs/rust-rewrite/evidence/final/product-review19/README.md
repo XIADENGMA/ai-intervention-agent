@@ -79,13 +79,13 @@ The program queued the send at 14:34:12.480 and logged "system notification show
 
 ## What this does not show
 
-- **The screen.** Nobody looked at a banner. The records of rounds 18 and 19 rest on the log of the notification daemons.
+- **The screen.** Nobody looked at a banner. The records of rounds 18 and 19 rest on the log of the notification daemons. Round 23 looked at the screen (`evidence/final/product-review23/README.md`).
 - **Linux and Windows.** The container was off, and this Mac has no compiler for the C code of the TLS crate on the Windows target. The new code uses only the public fields of `Notification` that the crate does not gate by platform (`appname`, `summary`, `body`, `timeout`), and the one macOS-only item and its caller share a gate. That is a reading, not a run.
 - **The same limits as round 18:** other macOS versions, the Cursor IDE and Claude Desktop, GitHub Actions, macOS on Intel, a real Bark server.
 
 ## Found on the side
 
-`cargo doc --workspace --no-deps` prints 19 warnings in 4 crates (broken or ambiguous links in doc comments: 11 in `ai-intervention-agent`, 4 in `aiia-ui`, 2 in `aiia-ui-core` and 2 in a probe under `tools/`). None is in a file of this round, and the CI workflows do not run `cargo doc`. I did not change them in this round. The numbers had no raw log (F5 of GLM in `evidence/reviews/round19-glm.md`). Round 20 ran `cargo doc` on the tree of that commit and kept the logs in this folder (`rustdoc-public-at-7667138e.txt`: 2 + 2 + 4 + 11 = 19 warnings; `rustdoc-private-at-7667138e.txt`: the stricter run, which adds private items and leaves out the probe, 4 + 2 + 12 = 18 warnings). Round 20 fixed the warnings in the 3 crates of the product, which clears both runs. The 2 in the probe under tools/ stay.
+`cargo doc --workspace --no-deps` prints 19 warnings in 4 crates (broken or ambiguous links in doc comments: 11 in `ai-intervention-agent`, 4 in `aiia-ui`, 2 in `aiia-ui-core` and 2 in a probe under `tools/`). None is in a file of this round, and the CI workflows do not run `cargo doc`. I did not change them in this round. The numbers had no raw log (F5 of GLM in `evidence/reviews/round19-glm.md`). Round 20 ran `cargo doc` on the tree of that commit and kept the logs in this folder (`rustdoc-public-at-7667138e.txt`: 2 + 2 + 4 + 11 = 19 warnings; `rustdoc-private-at-7667138e.txt`: the stricter run, which adds private items and leaves out the probe, 4 + 2 + 12 = 18 warnings). Round 20 fixed the warnings in the 3 crates of the product, which clears both runs. The 2 in the probe under tools/ stay. Round 22 closed them (commit `f64096c5`, `evidence/final/product-review22/README.md`).
 
 ## Files
 

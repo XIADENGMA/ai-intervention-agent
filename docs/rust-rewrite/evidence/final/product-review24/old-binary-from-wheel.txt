@@ -1,0 +1,7 @@
+the wheel of round 21 (built at 2026-12-07 17:28:02): /private/tmp/aiia-wheels-r21-1796632359/ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+dc99e46c771bc4936abcb0440b45d8115adf124f69b33f45cc39a5cfd7c3faa2  /private/tmp/aiia-wheels-r21-1796632359/ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+unpacked with: /usr/bin/unzip -o -q <wheel> -d /private/tmp/review-out/r24/wheel21
+-rwxr-xr-x  1 xiadengma  wheel  20378832 Jan  1  1980 /private/tmp/review-out/r24/wheel21/ai_intervention_agent-1.9.2.data/scripts/ai-intervention-agent
+4905676ffa716687e0957431a262e681c3c3d4db213026e1963f2fa80a437829  /private/tmp/review-out/r24/wheel21/ai_intervention_agent-1.9.2.data/scripts/ai-intervention-agent
+recorded by stage Q05 of round 21 (evidence/final/round21/Q05-build.txt): 4905676ffa716687e0957431a262e681c3c3d4db213026e1963f2fa80a437829
+verdict: the binary in the wheel is the binary of the build of round 21

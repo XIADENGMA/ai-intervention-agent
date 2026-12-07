@@ -28,7 +28,7 @@ DeepSeek V4.1 Flash 1017 Max (DeepSeek) read the same commit in three jobs with 
 | 2 | `8tW6xS` | 40 min | Cancelled at 2,396 s, exit code 4, no report. 54 tool calls, 29 model calls. | The sleep of the Mac. The log shows 3 stalls and a longest silence of 971 s, and the exit file is dated 17:18:44, a second after the Mac woke. |
 | 3 | `yuMdYF` | 40 min | Cancelled at 2,396 s, exit code 4, no report. 90 tool calls, 33 model calls, 2.6 million tokens read, 92,178 written. | The worker. The Mac was awake (`caffeinate` held it, and the longest silence was 1.2 s). |
 
-The rule of this review process is to retry a failed worker once. I ran a third time on purpose, because the second try was lost to the sleep and not to the worker. It failed the way the first one did. In these jobs DeepSeek streamed at about 43 tokens per second. GLM streamed at 58 and Muse at 320, and each model reads 80,000 to 100,000 tokens at each of its calls. I did not give DeepSeek's part to another model, and I did not shrink the brief for it. The review of this round has two vendors that are not Claude: GLM and Muse.
+The rule of this review process is to retry a failed worker once. I ran a third time on purpose, because the second try was lost to the sleep and not to the worker. It failed the way the first one did. In tries 1 and 3 DeepSeek streamed at 42 and 43 tokens per second (try 2, which had 3 stalls from the sleep, shows 220). GLM streamed at 58 and Muse at 320. On average a model call read 103,000 tokens in try 1 of DeepSeek, 56,000 in try 2 and 80,000 in try 3, against 122,000 for GLM and 154,000 for Muse (the input tokens of each `done` line of `review-jobs.txt`, divided by its model calls). I did not give DeepSeek's part to another model, and I did not shrink the brief for it. The review of this round has two vendors that are not Claude: GLM and Muse.
 
 ## What each finding said, and what I did
 
@@ -76,7 +76,7 @@ So the three front processes were not Terminal, by the UUID of each, by `ps` for
 
 The Mac went to sleep at 16:41:36 and woke at 17:18:43 (`sleep-and-wake.txt`, from `pmset -g log`, made by `r21-sleep-log.sh.txt`). It was on battery, and the first sleep came from a software request, not from idleness. Two things of this round ran across the sleep:
 
-- Stage Q06 of the verification (`cargo test --workspace`) took 2,724 s by the clock. Rounds 19 and 20 took 581 s and 550 s. The compile took 98 s, and the 411 test programs report 487 s of their own time. Those two add up to 585 s, the length of the runs of rounds 19 and 20, and the other 2,139 s are the sleep (the three dark wakes, 88 s, fall in the 585 s). The stage ended with exit code 0 and 4,420 passed.
+- Stage Q06 of the verification (`cargo test --workspace`) took 2,724 s by the clock. Rounds 19 and 20 took 581 s and 550 s. The compile took 98 s, and the 411 test programs report 487 s of their own time. Those two add up to 585 s (the runs of rounds 19 and 20 took 581 s and 550 s), and the other 2,139 s are the sleep (the three dark wakes, 88 s, fall in the 585 s). The stage ended with exit code 0 and 4,420 passed.
 - The second try of the DeepSeek review (see below) started at 16:38:39. Its timer of 40 minutes ran out at 17:18:44, one second after the Mac woke. It ran for three minutes before the sleep (16:38:39 to 16:41:36), and for 88 s of dark wake.
 
 A sleep can make a test fail by a timeout. It cannot make a test fail to pass, but a test that checks a lower bound of elapsed time could pass for the wrong reason. So stage Q06b runs the same command again with the Mac held awake (`test-rerun-r21.sh.txt`, and I ran `caffeinate -i -s -t 3300` for the rest of the work): it ended with exit code 0 after 599 s, and 4,420 passed, 0 failed and 0 ignored in the same 411 test programs as stage Q06. The test programs report 584 s of their own time, and the compile took 1.66 s because the target folder was warm. So the pass of stage Q06 was not an artifact of the sleep.
@@ -98,7 +98,7 @@ The whole Python suite also ran on the staged tree that became `f6009d8b`, the c
 
 ## What this does not show
 
-- **The screen.** Nobody looked at a banner. The records of rounds 18 to 21 rest on the log of the notification daemons, and in run 1 of round 18 also on two clicks.
+- **The screen.** Nobody looked at a banner. The records of rounds 18 to 21 rest on the log of the notification daemons, and in run 1 of round 18 also on two clicks. Round 23 looked at the screen (`evidence/final/product-review23/README.md`).
 - **Three lines that no test can reach.** The call that really sends in `DesktopNotifier::show` (mutation J of round 20), the swallowing of a failure of the naming inside `show_through`, and the call that `name_the_macos_sender` hands to the seam (mutation L). All three need a real banner or a read of the main bundle.
 - **Linux and Windows.** The container was off, and this Mac has no compiler for the C code of the TLS crate on the Windows target. The change of this round is comments and two docs, so a reading is enough for the code. It is still a reading, not a run.
 - **The same limits as rounds 18 to 20:** other macOS versions, the Cursor IDE and Claude Desktop, GitHub Actions, macOS on Intel, a real Bark server.

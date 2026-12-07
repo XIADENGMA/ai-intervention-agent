@@ -1,0 +1,173 @@
+# original first line: #!/usr/bin/env python3
+"""Round 24: say, byte by byte, how two builds of the release binary differ.
+
+usage: binary-compare-r24.py <old binary> <new binary>
+
+Stage Q05 of the short verification of round 24 built the release binary at 993fd7aa (the commit that changes one doc line) and found a
+sha256 that differs from the build of round 21, although the file has the same size. The doc line cannot change the code, and the
+file has the same number of lines, so no line number moves. This script finds out what differs. It reads both files, lists every
+range of bytes that differs, and places each range in the structure of the Mach-O file:
+
+- the identifier of the build in the header (LC_UUID),
+- the code signature at the end of the file (an ad-hoc signature: one SHA-256 hash for each page of 4,096 bytes of the file),
+- the page files of the Web UI that the binary embeds (rust-embed keeps the time of last change of each file), and
+- anything else, which would be a difference in the code or in the data.
+
+It prints a verdict: "every differing byte is explained" when nothing is left in the last group.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import struct
+import sys
+import time
+from pathlib import Path
+
+OLD = Path(sys.argv[1])
+NEW = Path(sys.argv[2])
+old, new = OLD.read_bytes(), NEW.read_bytes()
+print(f"old: {OLD}  {len(old)} bytes  sha256 {hashlib.sha256(old).hexdigest()}")
+print(f"new: {NEW}  {len(new)} bytes  sha256 {hashlib.sha256(new).hexdigest()}")
+if len(old) != len(new):
+    raise SystemExit("the files have different sizes, so this script does not apply")
+
+# every offset (0-based) where the bytes differ, then the ranges that lie within 64 bytes of each other
+offsets = [i for i in range(len(old)) if old[i] != new[i]]
+print(f"differing bytes: {len(offsets)}")
+ranges: list[tuple[int, int]] = []
+for offset in offsets:
+    if ranges and offset - ranges[-1][1] <= 64:
+        ranges[-1] = (ranges[-1][0], offset)
+    else:
+        ranges.append((offset, offset))
+print(f"ranges (each is the first and the last differing offset, within 64 bytes of each other): {len(ranges)}")
+
+# Mach-O 64 bit header: magic, cputype, cpusubtype, filetype, ncmds, sizeofcmds, flags, reserved; then the load commands
+magic = struct.unpack_from("<I", new, 0)[0]
+if magic != 0xFEEDFACF:
+    raise SystemExit(f"not a 64 bit Mach-O file (magic {magic:#x})")
+ncmds = struct.unpack_from("<I", new, 16)[0]
+position = 32
+uuid_range = signature = None
+for _ in range(ncmds):
+    command, size = struct.unpack_from("<II", new, position)
+    if command == 0x1B:  # LC_UUID: the 16 bytes follow the 8 bytes of the command header
+        uuid_range = (position + 8, position + 8 + 16)
+    if command == 0x1D:  # LC_CODE_SIGNATURE: dataoff, datasize
+        signature = struct.unpack_from("<II", new, position + 8)
+    position += size
+if uuid_range is None or signature is None:
+    raise SystemExit("no LC_UUID or no LC_CODE_SIGNATURE")
+print(f"LC_UUID: offsets {uuid_range[0]} to {uuid_range[1] - 1}")
+sig_offset, sig_size = signature
+print(f"code signature: offset {sig_offset}, {sig_size} bytes")
+
+# the signature is a SuperBlob (big endian) that holds a CodeDirectory (magic 0xfade0c02)
+blob_magic, _length, count = struct.unpack_from(">III", new, sig_offset)
+if blob_magic != 0xFADE0CC0:
+    raise SystemExit("the signature is not a SuperBlob")
+directory = None
+for index in range(count):
+    _type, blob_offset = struct.unpack_from(">II", new, sig_offset + 12 + index * 8)
+    if struct.unpack_from(">I", new, sig_offset + blob_offset)[0] == 0xFADE0C02:
+        directory = sig_offset + blob_offset
+if directory is None:
+    raise SystemExit("no CodeDirectory")
+hash_offset, _ident_offset, n_special, n_code = struct.unpack_from(">IIII", new, directory + 16)
+code_limit = struct.unpack_from(">I", new, directory + 32)[0]
+hash_size, hash_type, _platform, page_shift = struct.unpack_from(">BBBB", new, directory + 36)
+page = 1 << page_shift
+slots_start = directory + hash_offset  # the first code slot (special slots come before it, at negative indexes)
+print(f"CodeDirectory: {n_code} code slots of {hash_size} bytes (hash type {hash_type}), page {page} bytes, code limit {code_limit}, first code slot at offset {slots_start}")
+
+
+def slot_of(offset: int) -> int | None:
+    if slots_start <= offset < slots_start + n_code * hash_size:
+        return (offset - slots_start) // hash_size
+    return None
+
+
+groups: dict[str, list[tuple[int, int]]] = {"LC_UUID": [], "code-signature hash slots": [], "embedded file times": [], "unexplained": []}
+pages_with_difference: set[int] = set()
+for first, last in ranges:
+    if uuid_range[0] <= first and last < uuid_range[1]:
+        groups["LC_UUID"].append((first, last))
+        pages_with_difference.add(first // page)
+    elif slot_of(first) is not None and slot_of(first) == slot_of(last):
+        groups["code-signature hash slots"].append((first, last))
+    else:
+        groups["unexplained"].append((first, last))  # moved to the time group below when it is a time
+
+# The times: rust-embed puts, for each file, the hash (32 bytes) and then Some(last_modified) and Some(created) as seconds. In this
+# binary a file has the record  <seconds u32> <0 u32> <1 u32> <0 u32> <seconds u32>  with the same seconds twice, 16 bytes apart. A
+# range is an embedded time when, in both files, the 4 bytes at its start (aligned to its first changed byte) read as seconds that
+# lie within one year of the build, and the second copy sits 16 bytes later.
+def seconds_at(blob: bytes, offset: int) -> int:
+    return struct.unpack_from("<I", blob, offset)[0]
+
+
+def plausible(seconds: int) -> bool:
+    return 1_700_000_000 < seconds < 1_900_000_000
+
+
+remaining = []
+for first, last in groups["unexplained"]:
+    # the first changed byte is one of the first 4 bytes of the first time
+    done = False
+    for start in (first, first - 1, first - 2, first - 3):
+        if start < 0 or start + 20 > len(new):
+            continue
+        a_old, a_new = seconds_at(old, start), seconds_at(new, start)
+        b_old, b_new = seconds_at(old, start + 16), seconds_at(new, start + 16)
+        if a_old == b_old and a_new == b_new and plausible(a_old) and plausible(a_new) and last <= start + 17:
+            groups["embedded file times"].append((start, last))
+            pages_with_difference.add(start // page)
+            done = True
+            break
+    if not done:
+        remaining.append((first, last))
+groups["unexplained"] = remaining
+
+differing = set(offsets)
+print()
+for name, found in groups.items():
+    inside = sum(1 for first, last in found for position in range(first, last + 1) if position in differing)
+    print(f"{name}: {len(found)} ranges, {inside} differing bytes")
+    for first, last in found:
+        extra = ""
+        if name == "embedded file times":
+            start = first
+            extra = (
+                f"  old {seconds_at(old, start)} = {time.strftime('%F %T', time.localtime(seconds_at(old, start)))}"
+                f"   new {seconds_at(new, start)} = {time.strftime('%F %T', time.localtime(seconds_at(new, start)))}"
+            )
+        if name == "code-signature hash slots":
+            slot = slot_of(first)
+            extra = f"  slot {slot}, the hash of the page at file offsets {slot * page} to {slot * page + page - 1}"
+        print(f"  {first}..{last}{extra}")
+
+slots_with_difference = {slot_of(first) for first, _ in groups["code-signature hash slots"]}
+print()
+print(f"pages of the file that hold a difference outside the signature: {sorted(pages_with_difference)}")
+print(f"slots of the signature that differ: {sorted(slots_with_difference)}")
+if pages_with_difference == slots_with_difference:
+    print("the slots that differ are exactly the slots of the pages that hold a difference: the signature carries no other change")
+else:
+    print("THE SLOTS THAT DIFFER ARE NOT THE SLOTS OF THE PAGES THAT HOLD A DIFFERENCE")
+
+# the new hash of each of those pages, computed again, must be the value in the new signature
+for pg in sorted(pages_with_difference):
+    start = pg * page
+    chunk = new[start : min(start + page, code_limit)]
+    recomputed = hashlib.sha256(chunk).digest()
+    stored = new[slots_start + pg * hash_size : slots_start + (pg + 1) * hash_size]
+    print(f"page {pg}: sha256 of the page in the new file {'equals' if recomputed == stored else 'DOES NOT EQUAL'} the slot of the new signature")
+
+unexplained = sum(last - first + 1 for first, last in groups["unexplained"])
+print()
+if not groups["unexplained"]:
+    print(f"verdict: every one of the {len(offsets)} differing bytes is explained (the build identifier, the times of the embedded files, "
+          "and the hashes of the pages that hold them); every other byte of the file, code and data alike, is the same")
+else:
+    print(f"verdict: {len(groups['unexplained'])} ranges ({unexplained} bytes) are NOT explained")

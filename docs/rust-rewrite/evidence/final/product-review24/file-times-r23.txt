@@ -1,0 +1,16 @@
+File times of the outputs of round 23. The originals are in /private/tmp/review-out/r23, outside the tree.
+The file time is the time of the last write: an extract of the unified log was read before the time of its file.
+
+2026-12-07 18:40:10      0 bytes  run1/probe.err.txt
+2026-12-07 18:40:17   3103 bytes  run1/probe.txt
+2026-12-07 18:40:20   3622 bytes  run1/timeline.txt
+2026-12-07 18:43:31    130 bytes  daemon-run1.log
+2026-12-07 18:43:31   1736 bytes  daemon-run1.txt
+2026-12-07 18:42:30      0 bytes  run2/probe.err.txt
+2026-12-07 18:42:37   3103 bytes  run2/probe.txt
+2026-12-07 18:42:40   3413 bytes  run2/timeline.txt
+2026-12-07 18:43:31    130 bytes  daemon-run2.log
+2026-12-07 18:43:31   1736 bytes  daemon-run2.txt
+
+run 1: the request of the self-test at 18:40:10.622, the extract of the log written at 18:43:31, 3 min 20 s later (200.4 s)
+run 2: the request of the self-test at 18:42:30.934, the extract of the log written at 18:43:31, 1 min 1 s later (60.9 s)
