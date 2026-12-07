@@ -1,0 +1,77 @@
+# original first line: #!/usr/bin/env python3
+"""Round 18: run the desktop notification probe and keep what the notification daemon of macOS says about it.
+
+The probe (own-r18-notify-probe.mjs) starts the MCP server of one program (the Rust binary or the Python oracle) in a
+room of its own, with the desktop channel on, calls interactive_feedback once through the TypeScript SDK client, uses
+the self-test route of the Web UI once, and answers the task. This driver wraps it:
+
+1. it notes the time,
+2. it runs the probe and keeps its output,
+3. it reads the unified log of the window (the processes usernoted, NotificationCenter and the program itself),
+4. it keeps the blocks of the log that name a process id of the program or one of the senders that matter here
+   (Finder, Terminal), and nothing else. A block holds no title and no text of a notification: the daemon logs them as
+   hashes.
+
+usage: r18-notify-run.py <rust|oracle> <outdir> <web port>
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+import time
+
+KIND, OUT, PORT = sys.argv[1], sys.argv[2], sys.argv[3]
+NODE = os.path.expanduser("~/.local/share/fnm/node-versions/v24.22.1/installation/bin/node")
+PROBE = "/private/tmp/k02/own-r18-notify-probe.mjs"
+PROGRAM = {"rust": "ai-intervention-agent", "oracle": "python3"}[KIND]
+
+os.makedirs(OUT, exist_ok=True)
+started = time.time()
+start_text = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(started - 1))
+with open(os.path.join(OUT, f"{KIND}.txt"), "w", encoding="utf-8") as stdout, open(
+    os.path.join(OUT, f"{KIND}.err.txt"), "w", encoding="utf-8"
+) as stderr:
+    result = subprocess.run(
+        [NODE, PROBE, KIND, OUT, PORT],
+        stdout=stdout,
+        stderr=stderr,
+        timeout=120,
+        check=False,
+        env={**os.environ, "PATH": os.path.dirname(NODE) + ":" + os.environ.get("PATH", "")},
+    )
+time.sleep(3)
+end_text = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() + 1))
+
+
+def log_show(predicate: str) -> str:
+    return subprocess.run(
+        ["/usr/bin/log", "show", "--start", start_text, "--end", end_text, "--info", "--debug", "--predicate", predicate],
+        capture_output=True,
+        text=True,
+        timeout=180,
+        check=False,
+    ).stdout
+
+
+own = log_show(f'process == "{PROGRAM}" AND eventMessage CONTAINS "usernoted"') if KIND == "rust" else ""
+pids = sorted(set(re.findall(r"^\S+ \S+\s+\S+\s+\S+\s+\S+\s+(\d+)\s+\d+\s+" + re.escape(PROGRAM) + ":", own, re.M)))
+daemon = log_show('process == "usernoted" OR process == "NotificationCenter"')
+keep = []
+for block in re.split(r"(?m)^(?=\d{4}-\d\d-\d\d )", daemon):
+    if any(f"pid: {pid}" in block or f"peer[{pid}]" in block for pid in pids) or re.search(
+        r"Legacy client com\.apple\.finder|com\.apple\.Terminal needs to ask|Added legacy connection for com\.apple\.(Terminal|Finder)|Denying message",
+        block,
+    ):
+        keep.append(block.strip())
+with open(os.path.join(OUT, f"{KIND}-usernoted.txt"), "w", encoding="utf-8") as handle:
+    handle.write(f"program: {KIND}\nprobe exit code: {result.returncode}\nwindow: {start_text} .. {end_text}\n")
+    handle.write(f"process ids of the program that talked to the notification daemon: {', '.join(pids) or 'none'}\n")
+    handle.write(f"kept {len(keep)} log blocks (named process id of the program, or Finder or Terminal as sender)\n\n")
+    for block in keep:
+        handle.write(block[:700] + "\n")
+print(f"{KIND}: probe exit {result.returncode}, pids {pids}, kept {len(keep)} blocks")
+for block in keep[:8]:
+    print("   ", block[:300].replace("\n", " "))

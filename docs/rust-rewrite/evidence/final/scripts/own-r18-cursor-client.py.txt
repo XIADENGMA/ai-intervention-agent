@@ -1,0 +1,293 @@
+# original first line: #!/usr/bin/env python3
+"""Round 18: a real agent client against the Rust binary and against the oracle.
+
+usage: own-r18-cursor-client.py <rust|oracle> <a|b> <outdir> <web port> [plain|doc]
+
+The client is the agent runtime of Cursor (the Cursor SDK 1.5.2), which model-relay starts as a worker. The worker loads one
+MCP server from the file .cursor/mcp.json of its working folder (--setting-sources project, so the servers of the user are not
+loaded), calls the tool interactive_feedback once, and prints what the tool returned. This script plays the person: it waits
+for the task in the Web UI of that server, answers it after a delay, and records the times.
+
+Case a: a short wait (4 s). The message and an option have CJK characters and an emoji, the answer has text, one chosen option
+and a small PNG. The worker must print every text block of the result and the colour of the image.
+Case b: a long wait (100 s) without options and without an image. A client with a fixed request timeout of 60 s ends the call.
+
+The variant `plain` writes the entry of the server with command, args and env only. The variant `doc` adds the two fields that the
+install snippet of README.md has ("timeout": 600 and "autoApprove": ["interactive_feedback"]), to see whether this client honours them.
+
+Every server runs behind r18-tee-proxy.py, which keeps a copy of each line between the client and the server in trace.log;
+trace-summary.json says what the client sent (its version and capabilities, the call and its _meta) and what came back.
+
+The server runs in its own room (its own HOME, config file and Web UI port) under <outdir>/<kind>-<case>. Nothing is written to
+the real home folder. The same script runs against the Python oracle so that each line can be compared with the other program.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import struct
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+import uuid
+import zlib
+from pathlib import Path
+
+REPO = Path(os.environ.get("AIIA_REPO", "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"))
+RUST_BIN = os.environ.get("AIIA_RUST_BIN", "/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent")
+ORACLE_ROOT = os.environ.get("AIIA_ORACLE_ROOT", "/private/tmp/aiia-oracle")
+ORACLE_PY = os.environ.get("AIIA_ORACLE_PYTHON", str(REPO / ".venv/bin/python"))
+RELAY = os.path.expanduser("~/.cursor/tools/model-relay/model-relay")
+RELAY_TIMEOUT_MIN = 9
+PROXY = Path(__file__).resolve().with_name("r18-tee-proxy.py")
+
+CASES = {
+    "a": {
+        "marker": "R18-A",
+        "message": "R18-A probe 问题 ✅\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nPick one.",
+        "options": ["Alpha", {"label": "Beta 测试", "default": True}],
+        "delay": 4,
+        "text": "typed by the probe 你好 🎉",
+        "selected": ["Beta 测试"],
+        "image": True,
+    },
+    "b": {
+        "marker": "R18-B",
+        "message": "R18-B probe slow answer",
+        "options": None,
+        "delay": 100,
+        "text": "late answer",
+        "selected": [],
+        "image": False,
+    },
+}
+
+
+def png(width: int, height: int, rgb: tuple[int, int, int]) -> bytes:
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    raw = b"".join(b"\x00" + bytes(rgb) * width for _ in range(height))
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
+def multipart(fields: dict[str, str], files: dict[str, tuple[str, bytes, str]]) -> tuple[bytes, str]:
+    boundary = "----r18" + uuid.uuid4().hex
+    parts: list[bytes] = []
+    for name, value in fields.items():
+        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode())
+    for name, (filename, data, content_type) in files.items():
+        head = f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"; filename="{filename}"\r\nContent-Type: {content_type}\r\n\r\n'
+        parts.append(head.encode() + data + b"\r\n")
+    parts.append(f"--{boundary}--\r\n".encode())
+    return b"".join(parts), f"multipart/form-data; boundary={boundary}"
+
+
+def set_config(text: str, table: str, key: str, literal: str) -> str:
+    lines = text.split("\n")
+    in_table = False
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith("["):
+            in_table = stripped == f"[{table}]"
+            continue
+        if in_table and stripped.startswith(key) and stripped[len(key) :].lstrip().startswith("="):
+            lines[index] = f"{key} = {literal}"
+            return "\n".join(lines)
+    raise SystemExit(f"no {key} in [{table}]")
+
+
+def build_room(kind: str, case: str, outdir: Path, port: int, variant: str) -> tuple[Path, str]:
+    room = outdir / (f"{kind}-{case}" + ("-doc" if variant == "doc" else ""))
+    for sub in ("home", "tmp", "cwd/.cursor"):
+        (room / sub).mkdir(parents=True, exist_ok=True)
+    with open(REPO / "config.toml.default", encoding="utf-8") as handle:
+        config = handle.read()
+    config = set_config(config, "notification", "macos_native_enabled", "false")
+    config = set_config(config, "web_ui", "port", str(port))
+    (room / "config.toml").write_text(config, encoding="utf-8")
+    env = {
+        "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+        "HOME": str(room / "home"),
+        "TMPDIR": str(room / "tmp"),
+        "LANG": "en_US.UTF-8",
+        "NO_COLOR": "1",
+        "AI_INTERVENTION_AGENT_CONFIG_FILE": str(room / "config.toml"),
+    }
+    name = f"aiia-{kind}"
+    if kind == "rust":
+        server = {"command": RUST_BIN, "args": [], "env": env}
+    else:
+        env = {**env, "PYTHONPATH": f"{ORACLE_ROOT}/src", "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+        server = {"command": ORACLE_PY, "args": ["-m", "ai_intervention_agent.server"], "env": env}
+    server = {**server, "command": "/usr/bin/python3", "args": ["-B", str(PROXY), str(room / "trace.log"), "--", server["command"], *server["args"]]}
+    if variant == "doc":
+        server = {**server, "timeout": 600, "autoApprove": ["interactive_feedback"]}
+    (room / "cwd/.cursor/mcp.json").write_text(json.dumps({"mcpServers": {name: server}}, indent=2) + "\n", encoding="utf-8")
+    return room, name
+
+
+def brief(name: str, case: dict) -> str:
+    arguments = {"message": case["message"]}
+    if case["options"]:
+        arguments["predefined_options"] = case["options"]
+    image_line = (
+        "- For every image block: one line that starts with `IMAGE:` and then the main colour that you see in the image.\n"
+        if case["image"]
+        else ""
+    )
+    return f"""You are a test client for an MCP server. Nobody is present, so do not ask questions.
+
+Call the tool `interactive_feedback` of the MCP server `{name}` exactly once, with these arguments (JSON):
+
+{json.dumps(arguments, ensure_ascii=False, indent=2)}
+
+The call waits for a person to answer in a Web page. It can take a while: do not give up, do not call it a second time, and do not call any other tool. Do not read or write files.
+
+When the call returns, print only this:
+
+BEGIN
+- Every text block of the tool result, copied exactly as the tool gave it, one block after the other.
+{image_line}END
+
+If the call fails or ends with an error, print `CALL FAILED` on one line and then the error text exactly as you received it.
+"""
+
+
+def get_json(url: str, timeout: float = 3.0):
+    with urllib.request.urlopen(url, timeout=timeout) as reply:
+        return json.loads(reply.read().decode("utf-8"))
+
+
+def play_person(port: int, case: dict, log: list[str], t0: float, stop: threading.Event) -> dict:
+    result: dict = {"task_seen_s": None, "answered_s": None, "answer_status": None}
+    deadline = time.time() + 330
+    while time.time() < deadline and not stop.is_set():
+        try:
+            tasks = get_json(f"http://127.0.0.1:{port}/api/tasks").get("tasks", [])
+        except (urllib.error.URLError, OSError, ValueError):
+            tasks = []
+        task = next((entry for entry in tasks if str(entry.get("prompt", "")).startswith(case["marker"]) and entry.get("status") != "completed"), None)
+        if task:
+            result["task_seen_s"] = round(time.time() - t0, 1)
+            log.append(f"{time.time() - t0:6.1f}s task {task['task_id']} seen, status {task.get('status')}")
+            time.sleep(case["delay"])
+            fields = {"feedback_text": case["text"], "selected_options": json.dumps(case["selected"], ensure_ascii=False)}
+            files = {"image_0": ("red.png", png(64, 64, (220, 20, 20)), "image/png")} if case["image"] else {}
+            body, content_type = multipart(fields, files)
+            request = urllib.request.Request(f"http://127.0.0.1:{port}/api/tasks/{task['task_id']}/submit", data=body, method="POST", headers={"Content-Type": content_type})
+            try:
+                with urllib.request.urlopen(request, timeout=10) as reply:
+                    result["answer_status"] = reply.status
+            except urllib.error.HTTPError as error:
+                result["answer_status"] = error.code
+            except (urllib.error.URLError, OSError) as error:
+                result["answer_status"] = f"error {error}"
+            result["answered_s"] = round(time.time() - t0, 1)
+            log.append(f"{time.time() - t0:6.1f}s answered, HTTP {result['answer_status']}")
+            return result
+        time.sleep(0.3)
+    log.append(f"{time.time() - t0:6.1f}s no task was seen")
+    return result
+
+
+def trace_summary(path: Path) -> dict:
+    """What the client sent and what the server answered, from the trace that the proxy wrote."""
+    rows: list[tuple[float, str, dict]] = []
+    if path.exists():
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            found = re.match(r"\s*([\d.]+) (C>S|S>C) (.*)$", line)
+            if not found:
+                continue
+            try:
+                rows.append((float(found.group(1)), found.group(2), json.loads(found.group(3))))
+            except ValueError:
+                rows.append((float(found.group(1)), found.group(2), {"unparsed": found.group(3)[:80]}))
+    out: dict = {"lines": len(rows), "client_methods": [], "progress_from_server_s": [], "cancelled": None, "call": None, "result": None}
+    call_id = None
+    for at, direction, message in rows:
+        method = message.get("method")
+        if direction == "C>S" and method:
+            if method not in out["client_methods"]:
+                out["client_methods"].append(method)
+            params = message.get("params") or {}
+            if method == "initialize":
+                out["client_info"] = params.get("clientInfo")
+                out["client_protocol_version"] = params.get("protocolVersion")
+                out["client_capabilities"] = sorted((params.get("capabilities") or {}).keys())
+            elif method == "tools/call":
+                call_id = message.get("id")
+                out["call"] = {"at_s": at, "tool": params.get("name"), "argument_keys": sorted((params.get("arguments") or {}).keys()), "meta": params.get("_meta")}
+            elif method == "notifications/cancelled":
+                out["cancelled"] = {"at_s": at, "params": params}
+        elif direction == "S>C":
+            if message.get("id") == 1 and "result" in message:
+                result = message["result"]
+                out["server_protocol_version"] = result.get("protocolVersion")
+                out["server_info"] = result.get("serverInfo")
+                out["server_capabilities"] = sorted((result.get("capabilities") or {}).keys())
+            if method == "notifications/progress":
+                out["progress_from_server_s"].append(at)
+            if call_id is not None and message.get("id") == call_id and ("result" in message or "error" in message):
+                out["result"] = {"at_s": at, "kind": "error" if "error" in message else "result", "error": message.get("error")}
+    return out
+
+
+def main() -> int:
+    if len(sys.argv) not in (5, 6) or sys.argv[1] not in ("rust", "oracle") or sys.argv[2] not in CASES or (len(sys.argv) == 6 and sys.argv[5] not in ("plain", "doc")):
+        print(__doc__)
+        return 2
+    kind, case_key, outdir, port = sys.argv[1], sys.argv[2], Path(sys.argv[3]), int(sys.argv[4])
+    variant = sys.argv[5] if len(sys.argv) == 6 else "plain"
+    case = CASES[case_key]
+    room, name = build_room(kind, case_key, outdir, port, variant)
+    (room / "brief.md").write_text(brief(name, case), encoding="utf-8")
+    command = [
+        RELAY, "--model", "claude-sonnet-5-5", "--effort", "low", "--cwd", str(room / "cwd"), "--setting-sources", "project",
+        "--no-subagents", "--timeout-min", str(RELAY_TIMEOUT_MIN), "--label", f"r18-{kind}-{case_key}-{variant}", "--prompt-file", str(room / "brief.md"),
+    ]
+    (room / "command.txt").write_text(" ".join(command) + "\n", encoding="utf-8")
+    t0 = time.time()
+    log: list[str] = [f"started {time.strftime('%H:%M:%S')}"]
+    with open(room / "out.md", "wb") as out, open(room / "log.txt", "wb") as err:
+        proc = subprocess.Popen(command, stdout=out, stderr=err, cwd=room / "cwd", env={**os.environ, "NO_COLOR": "1"})
+        stop = threading.Event()
+        person: dict = {}
+        thread = threading.Thread(target=lambda: person.update(play_person(port, case, log, t0, stop)), daemon=True)
+        thread.start()
+        try:
+            exit_code = proc.wait(timeout=RELAY_TIMEOUT_MIN * 60 + 60)
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            try:
+                exit_code = proc.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                exit_code = proc.wait()
+            log.append("the worker was stopped by this script at its own limit")
+        stop.set()
+        thread.join(timeout=5)
+    seconds = round(time.time() - t0, 1)
+    answer = (room / "out.md").read_text(encoding="utf-8", errors="replace")
+    left = subprocess.run(["ps", "-axo", "pid,command"], capture_output=True, text=True).stdout
+    leftovers = [line.strip() for line in left.splitlines() if str(room) in line and "own-r18-cursor-client" not in line]
+    summary = {
+        "kind": kind, "case": case_key, "variant": variant, "relay_exit": exit_code, "seconds": seconds, **person,
+        "has_begin_end": "BEGIN" in answer and "END" in answer, "call_failed": "CALL FAILED" in answer,
+        "leftover_processes": leftovers,
+    }
+    (room / "result.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (room / "trace-summary.json").write_text(json.dumps(trace_summary(room / "trace.log"), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (room / "person.txt").write_text("\n".join(log) + "\n", encoding="utf-8")
+    print(json.dumps(summary, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,20 @@
+kind rust, started 2026-12-07T03:34:07.338Z
+self-test at 2026-12-07T03:34:07.678Z: HTTP 200, success=true, providers_dispatched=["system"], event_id set=true
+health.checks.notification: {"delivery_success_rate":null,"enabled":true,"events_finalized":0,"events_in_flight":1,"ok":true,"per_provider":{"bark":null,"sound":null,"system":{"attempts":2,"avg_latency_ms":null,"failure":2,"failure_streak":2,"last_error_class":"not_registered","last_error_present":true,"last_failure_age_seconds":0.5,"last_success_age_seconds":null,"success":0,"success_rate":0,"success_streak":0},"web":null},"providers_count":0,"queue_size":1}
+call returned, isError=false, answer status 200
+server log: 58 lines, 15 about notifications
+  | 2026-12-07T03:34:07.346774Z  INFO ai_intervention_agent::config::paths: config file from AI_INTERVENTION_AGENT_CONFIG_FILE: /private/tmp/r18-notify5/rust-notify/config.toml
+  | 2026-12-07T03:34:07.346986Z  INFO ai_intervention_agent::config::manager: config file loaded: /private/tmp/r18-notify5/rust-notify/config.toml
+  | 2026-12-07T03:34:07.364702Z  INFO ai_intervention_agent::service_manager: Web UI 子进程日志将写入: /private/tmp/r18-notify5/rust-notify/logs/web_ui.log
+  | 2026-12-07T03:34:07.567662Z DEBUG ai_intervention_agent::notify::providers: the system channel is created
+  | 2026-12-07T03:34:07.567664Z  INFO ai_intervention_agent::notify::providers: the notification channels are created count=1
+  | 2026-12-07T03:34:07.567668Z DEBUG ai_intervention_agent::notify::manager: the provider is registered provider="system"
+  | 2026-12-07T03:34:07.567670Z  INFO ai_intervention_agent::notify::manager: the notification system is initialized
+  | 2026-12-07T03:34:07.575178Z  INFO ai_intervention_agent.server_feedback: event=task.notified task_id=ai-intervention-agent-rust-1278354d-49e5-4e05-8e9a-fb8efc322cb2 host=127.0.0.1 port=22400
+  | 2026-12-07T03:34:07.575243Z DEBUG ai_intervention_agent::web::system_host::base_url: resolve_external_base_url(for_external_use): dropped the loopback address "http://127.0.0.1:22400"
+  | 2026-12-07T03:34:07.579371Z DEBUG ai_intervention_agent::notify::manager: the notification event is made event_id="notification_1796614447575_2e8c6a54"
+  | 2026-12-07T03:34:07.579379Z DEBUG ai_intervention_agent::notify::manager: the event is processed event_id="notification_1796614447575_2e8c6a54"
+  | 2026-12-07T03:34:07.579386Z DEBUG ai_intervention_agent::notify::manager: a send is queued provider="system"
+  | 2026-12-07T03:34:09.693958Z DEBUG ai_intervention_agent::notify::providers::system: system notification shown event=notification_1796614447575_2e8c6a54
+  | 2026-12-07T03:34:09.694113Z  INFO ai_intervention_agent::notify::manager: the notification is done event_id="notification_1796614447575_2e8c6a54" success=1 total=1
+  | 2026-12-07T03:34:09.694121Z DEBUG ai_intervention_agent.server_feedback: 已为任务 ai-intervention-agent-rust-1278354d-49e5-4e05-8e9a-fb8efc322cb2 发送通知，事件 ID: notification_1796614447575_2e8c6a54

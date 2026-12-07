@@ -1,0 +1,10 @@
+program: rust
+probe exit code: 0
+window: 2026-12-07 13:40:14 .. 2026-12-07 13:40:27
+process ids of the program that talked to the notification daemon: 88758
+kept 4 log blocks (named process id of the program, or Finder or Terminal as sender)
+
+2026-12-07 13:40:16.120134+0800 0x6b04aaa  Default     0x0                  973    0    usernoted: (libxpc.dylib) [com.apple.xpc:connection] [0x76eeba6580] activating connection: mach=false listener=false peer=true name=com.apple.usernoted.client.peer[88758].0x76eeba6580
+2026-12-07 13:40:16.120228+0800 0x6b04aaa  Info        0x0                  973    0    usernoted: [com.apple.unc:application] Added legacy connection for com.apple.Terminal pid: 88758
+2026-12-07 13:40:18.141103+0800 0x6b0823e  Default     0xe3d1944            973    0    usernoted: [com.apple.unc:application] Response <NotificationRecord app:"com.apple.Terminal" ident:"1247-2F53" req:"AEEAC913-AB23-40AB-9AEB-20AA5C538247" uuid:"1E782576" source:"B74F9128" alertStyle:"banner" staticCategory:"<LEGACY options=(legacyBehavior, hiddenPreviewShowsTitle)>" <response action: contents actIdent:  foreground: true text: nil> > sent to NSUserNotification client <ClientConnect: 0x00000076eec9f980 identifier: com.apple.Terminal pid: 88758 type: NCCenterType(rawValue: 1) source=<SourceIdentifier: { uuid: B74F9128-7218-4BC5-AA0F-8FC2B3181F72 signed: true appleSigned: false daemon: false
+2026-12-07 13:40:19.419530+0800 0x6b0823e  Default     0xe3d1949            973    0    usernoted: [com.apple.unc:application] Response <NotificationRecord app:"com.apple.Terminal" ident:"1247-2F53" req:"AEEAC913-AB23-40AB-9AEB-20AA5C538247" uuid:"1E782576" source:"B74F9128" alertStyle:"banner" staticCategory:"<LEGACY options=(legacyBehavior, hiddenPreviewShowsTitle)>" <response action: contents actIdent:  foreground: true text: nil> > sent to NSUserNotification client <ClientConnect: 0x00000076eec9f980 identifier: com.apple.Terminal pid: 88758 type: NCCenterType(rawValue: 1) source=<SourceIdentifier: { uuid: B74F9128-7218-4BC5-AA0F-8FC2B3181F72 signed: true appleSigned: false daemon: false

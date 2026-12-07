@@ -1,0 +1,6 @@
+source: file window.txt
+sender: com.apple.finder
+kept 2 lines
+
+2026-12-07 11:34:07.620402  deny     usernoted: [com.apple.unc:application] Legacy client com.apple.finder connecting to modern client. You can't mix modern clients with legacy clients. <ClientConnect: 0x00000076eec9c140 identifier: com.apple.Finder pid: 24129 type: NCCenterType(rawValue: 1)>
+2026-12-07 11:34:07.620420  deny     usernoted: [com.apple.unc:application] Denying message 3 from connection <LegacyConnection identifier: com.apple.Finder type: NCCenterType(rawValue: 1)>

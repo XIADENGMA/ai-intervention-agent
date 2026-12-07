@@ -1,0 +1,4 @@
+[model-relay] started: Claude Sonnet 5.5 Low, cwd=/private/tmp/r18-cursor3/oracle-runner/oracle-a/cwd, settings=project, no subagents, request 1552b4a1-0281-4943-8c0c-b8430965ea33
+[model-relay] tool: mcp
+[model-relay] done: finished in 19s, 47062 tokens (in 46625, out 437, cache read 37433)
+[model-relay] speed: first token 8.8s, 3 model calls, 51 tok/s while streaming, longest silence 5.1s, 1 stall, HTTP/1.1

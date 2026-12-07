@@ -1,0 +1,39 @@
+{
+  "lines": 14,
+  "client_methods": [
+    "initialize",
+    "notifications/initialized",
+    "tools/list",
+    "resources/list",
+    "prompts/list",
+    "tools/call"
+  ],
+  "progress_from_server_s": [],
+  "cancelled": null,
+  "call": {
+    "at_s": 7.594,
+    "tool": "interactive_feedback",
+    "argument_keys": [
+      "message",
+      "predefined_options"
+    ],
+    "meta": null
+  },
+  "result": {
+    "at_s": 12.183,
+    "kind": "result",
+    "error": null
+  },
+  "client_info": {
+    "name": "Cursor",
+    "version": "1.0.0"
+  },
+  "client_protocol_version": "2025-11-25",
+  "client_capabilities": [
+    "elicitation",
+    "extensions"
+  ],
+  "server_protocol_version": null,
+  "server_info": null,
+  "server_capabilities": []
+}

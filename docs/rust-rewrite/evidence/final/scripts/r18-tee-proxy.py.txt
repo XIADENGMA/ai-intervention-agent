@@ -1,0 +1,73 @@
+# original first line: #!/usr/bin/env python3
+"""Round 18: sit between an MCP client and an MCP server on stdio and keep a copy of every line in both directions.
+
+usage: r18-tee-proxy.py <trace file> -- <server command> [args ...]
+
+The trace has one line per message: `<seconds since start> C>S <json>` for a line that the client sent and
+`<seconds since start> S>C <json>` for a line that the server wrote. The proxy changes nothing: it passes each line on at once,
+closes the stdin of the server when the client closes its end, and exits with the code of the server. The standard error of
+the server goes to the standard error of the proxy.
+"""
+
+from __future__ import annotations
+
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+if len(sys.argv) < 4 or sys.argv[2] != "--":
+    sys.exit(__doc__)
+trace = open(sys.argv[1], "wb", buffering=0)
+started = time.time()
+lock = threading.Lock()
+child = subprocess.Popen(sys.argv[3:], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None)
+
+
+def note(direction: bytes, line: bytes) -> None:
+    with lock:
+        trace.write(f"{time.time() - started:9.3f} ".encode() + direction + b" " + line.rstrip(b"\r\n") + b"\n")
+
+
+def client_to_server() -> None:
+    assert child.stdin is not None
+    for line in iter(sys.stdin.buffer.readline, b""):
+        note(b"C>S", line)
+        try:
+            child.stdin.write(line)
+            child.stdin.flush()
+        except (BrokenPipeError, OSError):
+            break
+    try:
+        child.stdin.close()
+    except OSError:
+        pass
+
+
+def server_to_client() -> None:
+    assert child.stdout is not None
+    for line in iter(child.stdout.readline, b""):
+        note(b"S>C", line)
+        sys.stdout.buffer.write(line)
+        sys.stdout.buffer.flush()
+
+
+def stop_server(signum: int, _frame: object) -> None:
+    try:
+        child.terminate()
+    except OSError:
+        pass
+    sys.exit(128 + signum)
+
+
+for name in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+    signal.signal(name, stop_server)
+
+upstream = threading.Thread(target=client_to_server, daemon=True)
+downstream = threading.Thread(target=server_to_client)
+upstream.start()
+downstream.start()
+code = child.wait()
+downstream.join(timeout=5)
+sys.exit(code)

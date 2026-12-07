@@ -1,0 +1,13 @@
+{
+  "kind": "rust",
+  "case": "a",
+  "variant": "plain",
+  "relay_exit": 0,
+  "seconds": 24.1,
+  "task_seen_s": 16.9,
+  "answered_s": 20.9,
+  "answer_status": 200,
+  "has_begin_end": true,
+  "call_failed": false,
+  "leftover_processes": []
+}

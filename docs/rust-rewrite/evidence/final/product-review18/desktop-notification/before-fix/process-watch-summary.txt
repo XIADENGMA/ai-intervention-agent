@@ -1,0 +1,7 @@
+the watcher wrote 27 lines
+lines of the program under test or of its Web UI child: 2
+  11:34:07.402 pid=24129 ppid=24126 /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+  11:34:07.443 pid=24131 ppid=24129 /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent web --prompt  --predefined-options  --host 127.0.0.1 --port 22400 --external-base-url
+other children of the program under test: 0
+lines that hold osascript: 0
+lines of other programs, not copied: 25

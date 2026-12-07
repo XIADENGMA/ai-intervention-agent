@@ -1,0 +1,27 @@
+# original first line: #!/bin/bash
+# usage: r18-quick.sh <log>
+# Quick checks for the macOS sender change in system.rs: format, clippy of the crate, the new test, the vector test of the
+# providers. The log holds the output of each step and its exit code.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+cd "$repo" || exit 1
+LOG=${1:?usage: r18-quick.sh <log>}
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$TOOLCHAIN/lib:$HOME/lib:/usr/local/lib:/usr/lib"
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100
+export CARGO_BUILD_JOBS=6
+export CARGO_TERM_COLOR=never NO_COLOR=1
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_CANDIDATE_BIN AIIA_RUST_BINARY
+: > "$LOG"
+step() {
+  local name=$1; shift
+  echo "== $name $(date +%T)" >> "$LOG"
+  bash -c "$*" >> "$LOG" 2>&1
+  echo "   exit $? at $(date +%T)" >> "$LOG"
+}
+step fmt 'cargo fmt --all -- --check'
+step clippy 'cargo clippy -p ai-intervention-agent --all-targets -- -D warnings'
+step test-new 'cargo test -p ai-intervention-agent --test gap_notify_system_macos_sender'
+step test-providers 'cargo test -p ai-intervention-agent --test vectors_notify_providers'
+echo "all done $(date +%T)" >> "$LOG"

@@ -1,0 +1,27 @@
+local Bark stand-in on port 63614
+[INFO] refused  rust   HTTP 500  answer holds a secret: {}
+[INFO] refused  oracle HTTP 500  answer holds a secret: {}
+[INFO] ok       rust   HTTP 200  answer holds a secret: {}
+[INFO] ok       oracle HTTP 200  answer holds a secret: {}
+[INFO] http500  rust   HTTP 500  answer holds a secret: {'http500': ['H58Kq2ZmX9bTn4VcL7wYdA', 'tkH58Kq2ZmX9bTn4VcL7wYdB']}
+[INFO] http500  oracle HTTP 500  answer holds a secret: {'http500': ['H58Kq2ZmX9bTn4VcL7wYdA', 'tkH58Kq2ZmX9bTn4VcL7wYdB']}
+[INFO] cut      rust   HTTP 500  answer holds a secret: {}
+[INFO] cut      oracle HTTP 500  answer holds a secret: {}
+[INFO] rust   secrets in the ring : {'http500': ['H58Kq2ZmX9bTn4VcL7wYdA', 'tkH58Kq2ZmX9bTn4VcL7wYdB']}
+[INFO] rust   secrets in the files: {'http500': ['H58Kq2ZmX9bTn4VcL7wYdA', 'tkH58Kq2ZmX9bTn4VcL7wYdB']}
+[INFO] oracle secrets in the ring : {'http500': ['H58Kq2ZmX9bTn4VcL7wYdA', 'tkH58Kq2ZmX9bTn4VcL7wYdB']}
+[INFO] oracle secrets in the files: {'ok': ['Ok8Kq2ZmX9bTn4VcL7wYdA', 'tkOk8Kq2ZmX9bTn4VcL7wYdB'], 'http500': ['H58Kq2ZmX9bTn4VcL7wYdA', 'tkH58Kq2ZmX9bTn4VcL7wYdB']}
+[DEBUG] refused  rust   HTTP 500  answer holds a secret: {}
+[DEBUG] refused  oracle HTTP 500  answer holds a secret: {}
+[DEBUG] ok       rust   HTTP 200  answer holds a secret: {}
+[DEBUG] ok       oracle HTTP 200  answer holds a secret: {}
+[DEBUG] http500  rust   HTTP 500  answer holds a secret: {'http500': ['H58Kq2ZmX9bTn4VcL7wYdA', 'tkH58Kq2ZmX9bTn4VcL7wYdB']}
+[DEBUG] http500  oracle HTTP 500  answer holds a secret: {'http500': ['H58Kq2ZmX9bTn4VcL7wYdA', 'tkH58Kq2ZmX9bTn4VcL7wYdB']}
+[DEBUG] cut      rust   HTTP 500  answer holds a secret: {}
+[DEBUG] cut      oracle HTTP 500  answer holds a secret: {}
+[DEBUG] rust   secrets in the ring : {'http500': ['H58Kq2ZmX9bTn4VcL7wYdA', 'tkH58Kq2ZmX9bTn4VcL7wYdB']}
+[DEBUG] rust   secrets in the files: {'http500': ['H58Kq2ZmX9bTn4VcL7wYdA', 'tkH58Kq2ZmX9bTn4VcL7wYdB']}
+[DEBUG] oracle secrets in the ring : {'http500': ['H58Kq2ZmX9bTn4VcL7wYdA', 'tkH58Kq2ZmX9bTn4VcL7wYdB']}
+[DEBUG] oracle secrets in the files: {'ok': ['Ok8Kq2ZmX9bTn4VcL7wYdA', 'tkOk8Kq2ZmX9bTn4VcL7wYdB'], 'http500': ['H58Kq2ZmX9bTn4VcL7wYdA', 'tkH58Kq2ZmX9bTn4VcL7wYdB']}
+
+secrets that the Rust program writes and the oracle does not: 0

@@ -1,0 +1,142 @@
+# original first line: #!/usr/bin/env node
+// Round 18: does the desktop channel (system_enabled) reach the operating system on this Mac?
+//
+// usage: node own-r18-notify-probe.mjs <rust|oracle> <work folder> <web port>
+//
+// The server starts in its own room (its own HOME, config file and Web UI port) with system_enabled = true, the debug log
+// level on (also through AI_INTERVENTION_AGENT_LOG_LEVEL, so that the lines show on standard error), and sound, web and macOS
+// banner channels off. The MCP process of the Rust binary writes warnings and above to standard error unless RUST_LOG says
+// otherwise (docs/rust-rewrite/api/mcp.md), so the Rust run sets RUST_LOG. A new task of the MCP tool pushes to Bark only, so the script uses
+// the self-test route of the Web UI (POST /api/system/notifications/test, provider "system"), which really sends one desktop
+// notification when the channel is on, and then reads what the server says about it (GET /api/system/health, checks.notification).
+// The script also prints the lines that the server wrote about notifications. The Rust binary logs "system notification
+// shown" when notify-rust returned Ok, and "system notification failed" with the reason when it did not. The Python oracle goes
+// through plyer; its answer shows what plyer did on this machine.
+import fs from "node:fs";
+import path from "node:path";
+import { Client } from "/private/tmp/aiia-mcp-ts/node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js";
+import { StdioClientTransport } from "/private/tmp/aiia-mcp-ts/node_modules/@modelcontextprotocol/sdk/dist/esm/client/stdio.js";
+
+const REPO = process.env.AIIA_REPO ?? "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust";
+const RUST_BIN = process.env.AIIA_RUST_BIN ?? "/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent";
+const ORACLE_ROOT = process.env.AIIA_ORACLE_ROOT ?? "/private/tmp/aiia-oracle";
+const ORACLE_PY = process.env.AIIA_ORACLE_PYTHON ?? `${REPO}/.venv/bin/python`;
+
+const [kind, work, portText] = process.argv.slice(2);
+if (!["rust", "oracle"].includes(kind) || !work || !portText) {
+  console.error("usage: own-r18-notify-probe.mjs <rust|oracle> <work folder> <web port>");
+  process.exit(2);
+}
+const port = Number(portText);
+
+function setConfig(text, table, key, literal) {
+  const lines = text.split("\n");
+  let inTable = false;
+  for (let index = 0; index < lines.length; index += 1) {
+    const stripped = lines[index].trim();
+    if (stripped.startsWith("[")) {
+      inTable = stripped === `[${table}]`;
+      continue;
+    }
+    if (inTable && new RegExp(`^\\s*${key}\\s*=`).test(lines[index])) {
+      lines[index] = `${key} = ${literal}`;
+      return lines.join("\n");
+    }
+  }
+  throw new Error(`no ${key} in [${table}]`);
+}
+
+const dir = path.join(work, `${kind}-notify`);
+for (const sub of ["home", "tmp"]) fs.mkdirSync(path.join(dir, sub), { recursive: true });
+let config = fs.readFileSync(path.join(REPO, "config.toml.default"), "utf8");
+for (const [key, value] of [["system_enabled", "true"], ["debug", "true"], ["sound_enabled", "false"], ["web_enabled", "false"], ["macos_native_enabled", "false"]]) {
+  config = setConfig(config, "notification", key, value);
+}
+config = setConfig(config, "web_ui", "port", String(port));
+fs.writeFileSync(path.join(dir, "config.toml"), config);
+const env = {
+  PATH: "/usr/bin:/bin:/usr/sbin:/sbin",
+  HOME: path.join(dir, "home"),
+  TMPDIR: path.join(dir, "tmp"),
+  LANG: "en_US.UTF-8",
+  NO_COLOR: "1",
+  AI_INTERVENTION_AGENT_CONFIG_FILE: path.join(dir, "config.toml"),
+  AI_INTERVENTION_AGENT_LOG_LEVEL: "DEBUG",
+};
+const spec =
+  kind === "rust"
+    ? { command: RUST_BIN, args: [], cwd: REPO, env: { ...env, RUST_LOG: "ai_intervention_agent=debug,notify_rust=debug,mac_notification_sys=debug,warn" } }
+    : {
+        command: ORACLE_PY,
+        args: ["-m", "ai_intervention_agent.server"],
+        cwd: ORACLE_ROOT,
+        env: { ...env, PYTHONPATH: `${ORACLE_ROOT}/src`, PYTHONUNBUFFERED: "1", PYTHONDONTWRITEBYTECODE: "1" },
+      };
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const question = "R18 notify probe 通知 ✅";
+
+async function selfTest() {
+  const body = JSON.stringify({
+    provider: "system",
+    title: "R18 desktop probe",
+    message: "If you can read this banner, the desktop channel works (AI Intervention Agent, round 18 probe).",
+  });
+  const reply = await fetch(`http://127.0.0.1:${port}/api/system/notifications/test`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+  });
+  const answer = await reply.json().catch(() => ({}));
+  console.log(`self-test at ${new Date().toISOString()}: HTTP ${reply.status}, success=${answer.success}, providers_dispatched=${JSON.stringify(answer.providers_dispatched)}, event_id set=${Boolean(answer.event_id)}`);
+  await sleep(3000);
+  const health = await fetch(`http://127.0.0.1:${port}/api/system/health`).then((response) => response.json()).catch(() => ({}));
+  console.log(`health.checks.notification: ${JSON.stringify(health?.checks?.notification)}`);
+}
+
+async function answerLater(delayMs) {
+  const deadline = Date.now() + 90_000;
+  while (Date.now() < deadline) {
+    try {
+      const reply = await fetch(`http://127.0.0.1:${port}/api/tasks`, { signal: AbortSignal.timeout(3000) });
+      const tasks = (await reply.json()).tasks ?? [];
+      const task = tasks.find((entry) => entry.prompt === question && entry.status !== "completed");
+      if (task) {
+        await selfTest();
+        await sleep(delayMs);
+        const form = new URLSearchParams({ feedback_text: "seen by the probe" });
+        const answer = await fetch(`http://127.0.0.1:${port}/api/tasks/${task.task_id}/submit`, { method: "POST", body: form });
+        return answer.status;
+      }
+    } catch {
+      // the server is not up yet
+    }
+    await sleep(300);
+  }
+  return "no task";
+}
+
+const transport = new StdioClientTransport({ command: spec.command, args: spec.args, env: spec.env, cwd: spec.cwd, stderr: "pipe" });
+const logFile = path.join(dir, "server.log");
+const log = fs.createWriteStream(logFile);
+transport.stderr?.pipe(log);
+const client = new Client({ name: "r18-notify-probe", version: "0.0.0" }, { capabilities: {} });
+const startedAt = new Date();
+console.log(`kind ${kind}, started ${startedAt.toISOString()}`);
+try {
+  await client.connect(transport);
+  const person = answerLater(2_000);
+  const result = await client.callTool({ name: "interactive_feedback", arguments: { message: question } });
+  console.log(`call returned, isError=${Boolean(result.isError)}, answer status ${await person}`);
+} catch (error) {
+  console.log(`call crashed: ${error?.name}: ${String(error?.message ?? error).slice(0, 200)}`);
+} finally {
+  await client.close().catch(() => {});
+}
+await sleep(1500);
+log.end();
+await sleep(300);
+const text = fs.readFileSync(logFile, "utf8");
+const lines = text.split("\n").filter((line) => /notif|system|plyer|desktop/i.test(line));
+console.log(`server log: ${text.split("\n").length} lines, ${lines.length} about notifications`);
+for (const line of lines.slice(0, 40)) console.log(`  | ${line.slice(0, 260)}`);

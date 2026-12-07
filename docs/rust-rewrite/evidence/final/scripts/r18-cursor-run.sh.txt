@@ -1,0 +1,15 @@
+# original first line: #!/bin/bash
+# usage: r18-cursor-run.sh <outdir> <kind:case:port[:variant]> [<kind:case:port[:variant]> ...]
+# Round 18: runs own-r18-cursor-client.py once for each combination, one after the other, and writes one summary line per run.
+OUT=${1:?usage: r18-cursor-run.sh <outdir> <kind:case:port[:variant]> ...}
+shift
+mkdir -p "$OUT"
+cd /private/tmp/k02 || exit 2
+for combo in "$@"; do
+  IFS=: read -r KIND CASE PORT VARIANT <<< "$combo"
+  VARIANT=${VARIANT:-plain}
+  echo "== $KIND $CASE $PORT $VARIANT start $(date +%T)" >> "$OUT/progress.txt"
+  env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH PYTHONDONTWRITEBYTECODE=1 /private/tmp/aiia-tools-venv/bin/python -B /private/tmp/k02/own-r18-cursor-client.py "$KIND" "$CASE" "$OUT" "$PORT" "$VARIANT" >> "$OUT/summary.jsonl" 2>> "$OUT/errors.txt"
+  echo "   exit $? at $(date +%T)" >> "$OUT/progress.txt"
+done
+echo "all done $(date +%T)" >> "$OUT/progress.txt"

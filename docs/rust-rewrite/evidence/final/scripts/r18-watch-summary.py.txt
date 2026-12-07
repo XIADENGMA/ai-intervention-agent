@@ -1,0 +1,36 @@
+# original first line: #!/usr/bin/env python3
+"""Round 18: sum up the output of r18-spawn-watch.py without copying the command lines of other programs.
+
+usage: r18-watch-summary.py <spawn.txt> <program path>
+
+The watcher lists every process whose command line holds "osascript", "ai-intervention-agent" or "ai_intervention_agent.server".
+On this Mac that includes the servers that other tools of the owner keep running (uv tool uvx ai-intervention-agent), so the
+raw file is not kept. This script prints what the check needs: how many lines the watcher wrote, which of them are the program
+under test and its children, and whether any line holds osascript.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+
+PATH, PROGRAM = sys.argv[1], sys.argv[2]
+lines = [line.rstrip("\n") for line in open(PATH, encoding="utf-8") if line.strip()]
+parsed = []
+for line in lines:
+    match = re.match(r"(\S+) pid=(\d+) ppid=(\d+) (.*)", line)
+    if match:
+        parsed.append(match.groups())
+
+own = [item for item in parsed if item[3].startswith(PROGRAM)]
+own_pids = {item[1] for item in own}
+children = [item for item in parsed if item[2] in own_pids and item[1] not in own_pids]
+osascript = [item for item in parsed if "osascript" in item[3]]
+
+print(f"the watcher wrote {len(lines)} lines")
+print(f"lines of the program under test or of its Web UI child: {len(own)}")
+for stamp, pid, ppid, command in own:
+    print(f"  {stamp} pid={pid} ppid={ppid} {command[:150]}")
+print(f"other children of the program under test: {len(children)}")
+print(f"lines that hold osascript: {len(osascript)}")
+print(f"lines of other programs, not copied: {len(lines) - len(own)}")

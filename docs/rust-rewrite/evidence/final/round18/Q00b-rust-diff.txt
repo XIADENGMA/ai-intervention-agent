@@ -1,0 +1,10 @@
+ .../src/notify/providers/bark.rs                   |  18 +-
+ .../src/notify/providers/system.rs                 |  37 +++
+ .../tests/gap_notify_bark_failure_log.rs           | 368 +++++++++++++++++++++
+ .../tests/gap_notify_system_macos_sender.rs        |  22 ++
+ 4 files changed, 439 insertions(+), 6 deletions(-)
+files: 4  (expected 4: bark.rs, gap_notify_bark_failure_log.rs, system.rs and gap_notify_system_macos_sender.rs)
+--- product source (src folders of the crates), the names:
+crates/ai-intervention-agent/src/notify/providers/bark.rs
+crates/ai-intervention-agent/src/notify/providers/system.rs
+--- tools folder against round 8 (5402a2f0 is the commit that holds the tools of round 8): 0 files

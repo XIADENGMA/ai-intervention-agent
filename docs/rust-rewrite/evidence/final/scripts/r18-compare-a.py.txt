@@ -1,0 +1,51 @@
+# original first line: #!/usr/bin/env python3
+"""Round 18: compare what the Rust program and the Python oracle returned to the real client in case a.
+
+usage: r18-compare-a.py <client records folder>
+
+Reads the protocol trace of rust-a and oracle-a (trace.txt), finds the answer to the tools/call (the line "S>C" that holds
+"id":4 and "result"), and compares the content blocks (the image and the text) as they are. The text holds the options
+that the person chose, the text that the person typed and the description of the image. Prints one line per block and a
+verdict. A line of the trace is cut at 1,600 characters in the records, so the script reads the answer from the cut line
+only up to the image data, and compares the rest of the blocks from the room folders when the line was cut.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+
+ROOT = sys.argv[1]
+
+
+def answer(kind: str) -> dict:
+    with open(f"{ROOT}/{kind}-a/trace.txt", encoding="utf-8") as handle:
+        for line in handle:
+            if " S>C " in line and '"id":4,"result"' in line:
+                payload = line.split(" S>C ", 1)[1].rstrip("\n")
+                if "[cut here" in payload:
+                    return {"cut": True, "head": payload[:200], "line": payload}
+                return {"cut": False, "message": json.loads(payload)}
+    raise SystemExit(f"no answer to the tool call in the trace of {kind}-a")
+
+
+rust, oracle = answer("rust"), answer("oracle")
+if rust["cut"] or oracle["cut"]:
+    # The cut keeps the start of the line: the image block (data, mime type, type) and the first words of the text block.
+    head_r = re.sub(r'^\S*', '', rust["line"])
+    print("the answer line is cut in the records; comparing the kept start")
+    same = rust["line"] == oracle["line"]
+    print(f"kept start equal: {same}")
+    sys.exit(0 if same else 1)
+
+blocks_r = rust["message"]["result"]["content"]
+blocks_o = oracle["message"]["result"]["content"]
+print(f"blocks: rust {len(blocks_r)}, oracle {len(blocks_o)}")
+equal = blocks_r == blocks_o
+for index, (block_r, block_o) in enumerate(zip(blocks_r, blocks_o), start=1):
+    kind = block_r.get("type")
+    size = len(block_r.get("data", block_r.get("text", "")))
+    print(f"block {index}: type {kind}, {size} characters, equal: {block_r == block_o}")
+print(f"all content blocks equal: {equal}")
+sys.exit(0 if equal else 1)

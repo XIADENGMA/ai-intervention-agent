@@ -1,0 +1,5 @@
+[model-relay] started: Claude Sonnet 5.5 Low, cwd=/private/tmp/r18-cursor3/rust-runner/rust-b/cwd, settings=project, no subagents, request 60bef5cd-b0da-4be7-a667-48511c1955d9
+[model-relay] tool: mcp
+[model-relay] running for 60s, last tool: mcp
+[model-relay] done: finished in 76s, 46346 tokens (in 46057, out 289, cache read 37178)
+[model-relay] speed: first token 8.7s, 3 model calls, 4 tok/s while streaming, longest silence 61s, 1 stall, HTTP/1.1
