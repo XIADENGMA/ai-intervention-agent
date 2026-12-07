@@ -1,0 +1,6 @@
+ Documenting aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+ Documenting aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-render)
+ Documenting aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.24s
+   Generated /private/tmp/aiia-target-lead-1100/wasm32-unknown-unknown/doc/aiia_lottie_probe/index.html and 6 other files
+env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH  cargo doc --workspace  1.26s user 0.59s system 146% cpu 1.261 total

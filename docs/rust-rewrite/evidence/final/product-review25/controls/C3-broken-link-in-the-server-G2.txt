@@ -1,0 +1,13 @@
+ Documenting aiia-lottie-probe v1.9.2 (/private/tmp/aiia-gate-control/tools/lottie-parity/probe)
+ Documenting ai-intervention-agent v1.9.2 (/private/tmp/aiia-gate-control/crates/ai-intervention-agent)
+error: unresolved link to `NoSuchItemForTheGateControl`
+  --> crates/ai-intervention-agent/src/lib.rs:26:17
+   |
+26 | /// A link to [`NoSuchItemForTheGateControl`].
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ no item named `NoSuchItemForTheGateControl` in scope
+   |
+   = help: to escape `[` and `]` characters, add '\' before them like `\[` or `\]`
+   = note: `-D rustdoc::broken-intra-doc-links` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(rustdoc::broken_intra_doc_links)]`
+
+error: could not document `ai-intervention-agent`

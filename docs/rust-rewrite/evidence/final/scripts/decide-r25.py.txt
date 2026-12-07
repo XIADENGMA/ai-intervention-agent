@@ -1,0 +1,50 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 25 (the wasm32 clippy and the two rustdoc steps in CI and in make ci).
+
+usage: decide-r25.py <worktree>
+
+The script appends two rows through tools/decide.sh and refuses to run twice (it looks for the first row).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+
+FIRST = "Lint the wasm32 code and run rustdoc in CI and in make ci: three commands in the clippy job and in the ci recipe (commit 2c982070)"
+assert FIRST not in LOG.read_text(encoding="utf-8"), "the rows of round 25 are in the log already"
+
+ROWS = [
+    (
+        "fix",
+        FIRST,
+        "After round 24 no gate linted the page crates and the Lottie probe, and no gate ran rustdoc, because the host build reads none of the code behind cfg(target_arch = \"wasm32\"). "
+        "Two rustdoc warnings of the probe passed every gate for that reason until round 22. Options: (a) leave it as a recorded limit; (b) add the three commands to the clippy job of test.yml and to make ci; "
+        "(c) also add them to make lint and to the pre-push hook. I took (b): it gives the rule of no warning a gate, and it costs 83 s on a Mac with 16 cores on a fresh target folder. "
+        "I did not take (c), because the Windows lint is placed the same way and the hooks of the host stay fast. For the crates I chose a list of excludes (ai-intervention-agent, aiia-contract, xtask), "
+        "because a new crate that builds on the host only then makes the gate fail, and a new page crate is checked without a change; a list of included crates would miss it without a sound. "
+        "The clippy command has --lib because six crates list aiia-contract as a dev-dependency and it does not build for wasm32, so --all-targets fails (two first tries, 6 errors each).",
+        "evidence/final/product-review25/README.md; evidence/final/product-review25/first-tries/clippy-all-targets-two-excludes.txt; .github/workflows/test.yml; Makefile; tests/test_docs_say_what_the_code_does.py",
+        "Commit 2c982070 changes 11 files and no Rust file: the workflow, the Makefile, six docs in two languages, the scripts README and one test file. The new tests (7 cases) keep the job, the recipe and the docs in step. "
+        "The hooks pass, and the whole Python suite has 6,456 passed, 3 skipped and 1,342 subtests passed.",
+    ),
+    (
+        "verify",
+        "Check the new gates: a cold run, one fault for each gate, nine mutations of the places that must stay in step, actionlint, and a read of the sources for Linux",
+        "A gate that never failed is not shown to work, and the new steps cannot run on a Linux runner from here (OrbStack is off, and I did not start it). So I ran the three commands on a fresh target folder, "
+        "put one fault for each gate in a scratch worktree, changed nine places that must stay in step and ran the tests, ran actionlint (the linter of the workflow of CI) on all workflow files, "
+        "and read the sources for the only difference that rustdoc sees between macOS and Linux: the items behind cfg(target_os = \"macos\").",
+        "evidence/final/product-review25/cold-run/summary.txt; evidence/final/product-review25/controls/summary.txt; evidence/final/product-review25/mutation-of-the-gate-tests.txt; evidence/final/product-review25/actionlint.txt; evidence/final/product-review25/linux-doc-read.txt",
+        "Cold run: exit 0 three times (32 s, 45 s, 6 s) and no warning or error line. Controls: each gate fails on its own fault (exit 101) and passes the other two faults. Mutations: 9 of 9 killed. actionlint 1.7.12: exit 0 on 8 workflows. "
+        "Sources: 5 links to items behind the macOS gate, all on items with the same gate. Not shown: a run on a GitHub runner, and rustdoc on Linux (the last is a reading, not a run).",
+    ),
+]
+
+for row in ROWS:
+    subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True, cwd=ROOT)
+lines = LOG.read_text(encoding="utf-8").splitlines()
+print(f"appended {len(ROWS)} rows; the log has {len(lines)} lines; the rows are lines {len(lines) - len(ROWS) + 1} to {len(lines)}")

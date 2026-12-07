@@ -1,0 +1,82 @@
+# original first line: #!/bin/bash
+# Round 25: show that each of the three new gates fails on the fault that it is meant to catch, and only on that one.
+#
+# usage: gate-control-r25.sh <worktree> <out dir>
+#
+# <worktree> is a detached copy of the tree at the commit under test (made with git worktree add --detach). The script
+# appends a fault to one file of that copy, runs the three commands, and restores the file with git. It never touches the
+# repository of the branch.
+#
+# The three commands:
+#   G1  cargo clippy for wasm32 over the workspace without ai-intervention-agent, aiia-contract and xtask, libraries only
+#   G2  cargo doc for the host over the whole workspace, warnings denied, private items included
+#   G3  cargo doc for wasm32 over the same crates as G1, warnings denied, private items included
+# The faults, and the exit codes that tell the gates apart (0 = passes, 101 = fails):
+#   C0  no fault                                                          G1 0    G2 0    G3 0
+#   C1  a clippy lint (identity_op, let_and_return) in the Lottie probe    G1 101  G2 0    G3 0
+#       (the whole probe is cfg(target_arch = "wasm32"), so the host does not see it)
+#   C2  a broken link in a doc comment in the Lottie probe                 G1 0    G2 0    G3 101
+#   C3  a broken link in a doc comment of the server crate                 G1 0    G2 101  G3 0
+#       (the server crate is not built for wasm32)
+set -u
+WT=${1:?usage: gate-control-r25.sh <worktree> <out dir>}
+OUT=${2:?usage: gate-control-r25.sh <worktree> <out dir>}
+mkdir -p "$OUT"
+export PATH="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH"
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-gate25
+unset DYLD_FALLBACK_LIBRARY_PATH DYLD_LIBRARY_PATH
+cd "$WT" || exit 2
+
+PROBE=tools/lottie-parity/probe/src/lib.rs
+SERVER=crates/ai-intervention-agent/src/lib.rs
+
+{
+  echo "start $(date +%T)"
+  echo "worktree $WT at $(git rev-parse HEAD)"
+  echo "status lines before the controls: $(git status --short | wc -l | tr -d ' ')"
+} > "$OUT/summary.txt"
+
+gates() {
+  label=$1
+  cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask \
+    --target wasm32-unknown-unknown --lib -- -D warnings > "$OUT/$label-G1.txt" 2>&1
+  g1=$?
+  RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items > "$OUT/$label-G2.txt" 2>&1
+  g2=$?
+  RUSTDOCFLAGS="-D warnings" cargo doc --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask \
+    --target wasm32-unknown-unknown --no-deps --document-private-items > "$OUT/$label-G3.txt" 2>&1
+  g3=$?
+  echo "$label  G1 exit $g1  G2 exit $g2  G3 exit $g3   ($(date +%T))" >> "$OUT/summary.txt"
+  # The first lines that name the fault, for the failing gates.
+  (cd "$OUT" && rg -n -m3 -e '^(warning|error)(\[[A-Za-z0-9_]+\])?:' "$label"-G*.txt | sed 's/^/      /' >> summary.txt)
+}
+
+control() {
+  label=$1
+  file=$2
+  text=$3
+  if [ -n "$file" ]; then
+    printf '%s\n' "$text" >> "$file"
+  fi
+  gates "$label"
+  if [ -n "$file" ]; then
+    git checkout -- "$file"
+  fi
+  echo "      status lines after $label: $(git status --short | wc -l | tr -d ' ')" >> "$OUT/summary.txt"
+}
+
+control C0-no-fault "" ""
+control C1-clippy-lint-in-the-probe "$PROBE" '
+#[allow(dead_code)]
+fn gate_control_clippy() -> u32 {
+    let value = 1 + 0;
+    value
+}'
+control C2-broken-link-in-the-probe "$PROBE" '
+/// A link to [`NoSuchItemForTheGateControl`].
+pub fn gate_control_doc() {}'
+control C3-broken-link-in-the-server "$SERVER" '
+/// A link to [`NoSuchItemForTheGateControl`].
+pub fn gate_control_doc() {}'
+
+echo "end $(date +%T)" >> "$OUT/summary.txt"

@@ -1,0 +1,28 @@
+# original first line: #!/bin/bash
+# Round 25: two small checks of the change that adds the wasm32 clippy and the two rustdoc steps to the clippy job of test.yml and to
+# the ci recipe of the Makefile.
+#
+# usage: small-checks-r25.sh <repo root> <out dir>
+#
+# 1. actionlint (the linter that the workflow actionlint.yml runs in CI) on every workflow file. The binary comes from the PyPI
+#    package actionlint-py, installed into a venv of its own in /private/tmp, never into a venv of the project.
+# 2. make -n ci: the recipe that make would run, without running it, reduced to the lines that name cargo clippy, cargo doc and the
+#    section marks, so that the order of the new lines against the old ones is on record.
+set -u
+ROOT=${1:?usage: small-checks-r25.sh <repo root> <out dir>}
+OUT=${2:?usage: small-checks-r25.sh <repo root> <out dir>}
+mkdir -p "$OUT"
+cd "$ROOT" || exit 2
+LINT=/private/tmp/actionlint-venv-r25/bin/actionlint
+{
+  echo "head $(git rev-parse HEAD)"
+  "$LINT" --version
+  for file in .github/workflows/*.yml; do
+    "$LINT" "$file"
+    echo "$file: actionlint exit $?"
+  done
+} > "$OUT/actionlint.txt" 2>&1
+{
+  echo "head $(git rev-parse HEAD)"
+  make -n ci 2>&1 | rg -e '^echo "==> ' -e 'cargo (clippy|doc) '
+} > "$OUT/make-n-ci.txt" 2>&1

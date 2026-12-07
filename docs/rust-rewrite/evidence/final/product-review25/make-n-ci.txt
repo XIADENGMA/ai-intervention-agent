@@ -1,0 +1,12 @@
+head 2c9820709d7b8842a976be9dbd30e99674fc9f40
+echo "==> fmt"
+echo "==> clippy and rustdoc"
+cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --lib -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --no-deps --document-private-items
+cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+echo "==> ui"
+echo "==> test"
+echo "==> contract"
+echo "==> tools"

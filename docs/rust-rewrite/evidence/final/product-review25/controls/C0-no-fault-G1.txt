@@ -1,0 +1,8 @@
+    Checking aiia-ui-lottie v1.9.2 (/private/tmp/aiia-gate-control/crates/aiia-ui-lottie)
+    Checking aiia-types v1.9.2 (/private/tmp/aiia-gate-control/crates/aiia-types)
+    Checking aiia-ui-web v1.9.2 (/private/tmp/aiia-gate-control/crates/aiia-ui-web)
+    Checking aiia-ui-render v1.9.2 (/private/tmp/aiia-gate-control/crates/aiia-ui-render)
+    Checking aiia-lottie-probe v1.9.2 (/private/tmp/aiia-gate-control/tools/lottie-parity/probe)
+    Checking aiia-ui-core v1.9.2 (/private/tmp/aiia-gate-control/crates/aiia-ui-core)
+    Checking aiia-ui v1.9.2 (/private/tmp/aiia-gate-control/crates/aiia-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.17s

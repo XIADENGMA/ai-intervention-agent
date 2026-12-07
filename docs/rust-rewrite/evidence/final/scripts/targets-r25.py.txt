@@ -1,0 +1,100 @@
+# original first line: #!/usr/bin/env python3
+"""Show what `cargo clippy --lib` for wasm32 leaves out (round 25): the targets of every crate, and the tests that exist for wasm32 only.
+
+usage: targets-r25.py <repo root>
+
+It reads, and runs no build:
+1. `cargo metadata --no-deps --locked --offline`: for every workspace crate the kinds of its targets. `--lib` selects the library
+   targets (kinds lib, rlib, cdylib and so on). A bin, an example or a bench would be left out.
+2. A search for `wasm_bindgen_test`, the attribute of a test that runs in a browser (wasm32 only), in every Rust source.
+3. The sources that only a wasm32 build compiles: a file behind `#[cfg(target_arch = "wasm32")] mod x;`, the probe (whole crate), and
+   the block of `mod web {` in `crates/aiia-ui/src/animations.rs`. In each, the count of `#[test]` and `#[cfg(test)]` items.
+Exit code 1 if a target kind that `--lib` would leave out exists in a crate that the wasm32 clippy checks, or if a test for wasm32
+only exists.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+EXCLUDED = {"ai-intervention-agent", "aiia-contract", "xtask"}  # the three --exclude of the wasm32 commands
+LIB_KINDS = {"lib", "rlib", "dylib", "cdylib", "staticlib", "proc-macro"}
+problems = 0
+
+
+def is_lib(kind: str) -> bool:
+    """A target that has several kinds is a library target when every kind of it is a library kind (for example cdylib+rlib)."""
+    return all(part in LIB_KINDS for part in kind.split("+"))
+
+
+print("== 1. targets of each crate (cargo metadata --no-deps --locked --offline)")
+meta = json.loads(
+    subprocess.check_output(["cargo", "metadata", "--no-deps", "--locked", "--offline", "--format-version", "1"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL)
+)
+for package in sorted(meta["packages"], key=lambda p: p["name"]):
+    name = package["name"]
+    kinds: dict[str, list[str]] = {}
+    for target in package["targets"]:
+        kinds.setdefault("+".join(target["kind"]), []).append(target["name"])
+    shown = ", ".join(f"{kind} x{len(names)}" for kind, names in sorted(kinds.items()))
+    checked = name not in EXCLUDED
+    left_out = sorted(kind for kind in kinds if not is_lib(kind) and kind not in {"test", "custom-build"})
+    note = "checked for wasm32" if checked else "excluded from the wasm32 commands"
+    print(f"{name}: {shown} ({note})")
+    if checked and left_out:
+        problems += 1
+        print(f"  PROBLEM: --lib leaves out {left_out}")
+    if checked:
+        libs = sorted(kind for kind in kinds if is_lib(kind))
+        print(f"  library targets that --lib selects: {libs}; test targets (they run on the host): {len(kinds.get('test', []))}")
+
+print()
+print("== 2. wasm_bindgen_test in the Rust sources of crates, tools and xtask")
+hits = []
+for base in ("crates", "tools", "xtask"):
+    for path in sorted((ROOT / base).rglob("*.rs")):
+        if "target" in path.parts:
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if "wasm_bindgen_test" in line:
+                hits.append(f"{path.relative_to(ROOT)}:{number}: {line.strip()}")
+print("\n".join(hits) if hits else "no match")
+if hits:
+    problems += 1
+
+print()
+print("== 3. test items in the sources that only a wasm32 build compiles")
+TEST_ITEM = re.compile(r"#\[(?:test|cfg\(test\))\]")
+GATED_SOURCES = [  # a file, or a folder (a module `web` can be `web.rs` or the folder `web/`)
+    "crates/aiia-ui-lottie/src/web.rs",
+    "crates/aiia-ui/src/description/web",
+    "tools/lottie-parity/probe/src/lib.rs",
+]
+for relative in GATED_SOURCES:
+    path = ROOT / relative
+    files = [path] if path.is_file() else sorted(path.rglob("*.rs")) if path.is_dir() else []
+    count = sum(len(TEST_ITEM.findall(file.read_text(encoding="utf-8"))) for file in files)
+    print(f"{relative}: {len(files)} file(s), {count} test items" if files else f"{relative}: not found")
+    if not files or count:
+        problems += 1
+
+animations = (ROOT / "crates/aiia-ui/src/animations.rs").read_text(encoding="utf-8").splitlines()
+start = next(index for index, line in enumerate(animations) if line == "mod web {")
+end = next(index for index in range(start + 1, len(animations)) if animations[index] == "}")
+block = "\n".join(animations[start : end + 1])
+tests_line = next(index for index, line in enumerate(animations) if line == "mod tests {")
+print(
+    f"crates/aiia-ui/src/animations.rs: block `mod web {{` is lines {start + 1} to {end + 1}, with {len(TEST_ITEM.findall(block))} test items; "
+    f"`mod tests {{` is on line {tests_line + 1}, {'outside' if not start <= tests_line <= end else 'INSIDE'} the block"
+)
+if TEST_ITEM.findall(block) or start <= tests_line <= end:
+    problems += 1
+
+print()
+print("verdict:", "nothing that --lib leaves out, and no test for wasm32 only" if not problems else f"{problems} problem(s), read above")
+sys.exit(1 if problems else 0)

@@ -1,0 +1,16 @@
+start 19:58:01
+head 787d62bd58e152561b77671c1e787dc94c181eb0
+status lines 0
+target folder /private/tmp/aiia-target-gate25 exists before the run: no
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+== G1-clippy-wasm32 19:58:01
+   exit 0 after 32 s
+== G2-rustdoc-host 19:58:33
+   exit 0 after 45 s
+== G3-rustdoc-wasm32 19:59:18
+   exit 0 after 6 s
+== warning scan 19:59:24
+   matches: exit 1 of rg (1 means none)
+status lines at the end 0
+end 19:59:24

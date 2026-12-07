@@ -1,0 +1,19 @@
+start 20:00:29
+worktree /private/tmp/aiia-gate-control at 787d62bd58e152561b77671c1e787dc94c181eb0
+status lines before the controls: 0
+C0-no-fault  G1 exit 0  G2 exit 0  G3 exit 0   (20:00:44)
+      status lines after C0-no-fault: 0
+C1-clippy-lint-in-the-probe  G1 exit 101  G2 exit 0  G3 exit 0   (20:00:46)
+      C1-clippy-lint-in-the-probe-G1.txt:2:error: returning the result of a `let` binding from a block
+      C1-clippy-lint-in-the-probe-G1.txt:19:error: this operation has no effect
+      C1-clippy-lint-in-the-probe-G1.txt:29:error: could not compile `aiia-lottie-probe` (lib) due to 2 previous errors
+      status lines after C1-clippy-lint-in-the-probe: 0
+C2-broken-link-in-the-probe  G1 exit 0  G2 exit 0  G3 exit 101   (20:00:48)
+      C2-broken-link-in-the-probe-G3.txt:2:error: unresolved link to `NoSuchItemForTheGateControl`
+      C2-broken-link-in-the-probe-G3.txt:12:error: could not document `aiia-lottie-probe`
+      status lines after C2-broken-link-in-the-probe: 0
+C3-broken-link-in-the-server  G1 exit 0  G2 exit 101  G3 exit 0   (20:00:52)
+      C3-broken-link-in-the-server-G2.txt:3:error: unresolved link to `NoSuchItemForTheGateControl`
+      C3-broken-link-in-the-server-G2.txt:13:error: could not document `ai-intervention-agent`
+      status lines after C3-broken-link-in-the-server: 0
+end 20:00:52

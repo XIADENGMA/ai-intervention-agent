@@ -1,0 +1,123 @@
+# original first line: #!/usr/bin/env python3
+"""Round 25: show that the tests that keep the lint and doc gates in step fail when one of the places is broken.
+
+usage: mutate-gate-tests-r25.py <repo root>
+
+For each mutation the script reads one file, replaces one exact text (found once), runs the tests that read the Makefile, the
+workflow and the docs, and puts the original bytes back (also when the run fails). It prints the number of failed tests and
+their names. A mutation that no test notices is printed as SURVIVES, and the exit code is 1 then.
+
+Run it only when nothing else writes to the tree: it edits tracked files for the length of a pytest run.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+WASM_CLIPPY = (
+    "cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask "
+    "--target wasm32-unknown-unknown --lib -- -D warnings"
+)
+HOST_DOC_LINE = 'RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items'
+
+# (name, file, old text, new text)
+MUTATIONS = [
+    ("M1 the ci recipe loses the wasm32 clippy line", "Makefile", f"\t{WASM_CLIPPY}\n", ""),
+    (
+        "M2 the host cargo doc line of the ci recipe loses RUSTDOCFLAGS",
+        "Makefile",
+        f"\t{HOST_DOC_LINE}\n",
+        "\tcargo doc --workspace --no-deps --document-private-items\n",
+    ),
+    (
+        "M3 the host doc step of the job loses its env",
+        ".github/workflows/test.yml",
+        '      - name: 文档检查（cargo doc，警告即失败）\n        env:\n          RUSTDOCFLAGS: "-D warnings"\n',
+        "      - name: 文档检查（cargo doc，警告即失败）\n",
+    ),
+    (
+        "M4 the wasm32 clippy step of the job loses --lib",
+        ".github/workflows/test.yml",
+        "--target wasm32-unknown-unknown --lib -- -D warnings\n",
+        "--target wasm32-unknown-unknown -- -D warnings\n",
+    ),
+    (
+        "M5 the wasm32 clippy step of the job drops one exclude",
+        ".github/workflows/test.yml",
+        "cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32",
+        "cargo clippy --workspace --exclude ai-intervention-agent --exclude xtask --target wasm32",
+    ),
+    (
+        "M6 the Chinese workflow doc loses the wasm32 clippy command",
+        "docs/workflow.zh-CN.md",
+        f"  - `{WASM_CLIPPY}`：检查页面 crate，主机构建读不到它们的代码\n",
+        "",
+    ),
+    (
+        "M7 the English workflow doc loses the host rustdoc command",
+        "docs/workflow.md",
+        f"  - `{HOST_DOC_LINE}`, and the same command",
+        "  - `cargo doc --workspace --no-deps --document-private-items`, and the same command",
+    ),
+    (
+        "M8 the Chinese release recovery doc forgets rustdoc",
+        "docs/release-recovery.zh-CN.md",
+        "rustdoc（本机目标和 wasm32 目标）、",
+        "",
+    ),
+    (
+        "M9 the scripts README row forgets the wasm32 rustdoc command",
+        "scripts/README.md",
+        ' + `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --no-deps --document-private-items`',
+        "",
+    ),
+]
+
+ENV = {key: value for key, value in os.environ.items() if key not in ("DYLD_FALLBACK_LIBRARY_PATH", "DYLD_LIBRARY_PATH")}
+ENV["PYTHONDONTWRITEBYTECODE"] = "1"
+COMMAND = [
+    "/private/tmp/aiia-tools-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/test_docs_say_what_the_code_does.py",
+    "-k",
+    "TestTheClippyJobChecksTheWasm32CodeAndTheDocs or TestTheMakefileEquivalents",
+]
+
+
+def run() -> subprocess.CompletedProcess[str]:
+    return subprocess.run(COMMAND, cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=240, check=False)
+
+
+baseline = run()
+print(f"baseline (no mutation): exit {baseline.returncode}; {baseline.stdout.strip().splitlines()[-1]}")
+survivors = 0
+for name, relative, old, new in MUTATIONS:
+    path = ROOT / relative
+    original = path.read_bytes()
+    text = original.decode("utf-8")
+    if text.count(old) != 1:
+        print(f"{name}: the text to replace occurs {text.count(old)} times, not once; stop")
+        sys.exit(2)
+    try:
+        path.write_bytes(text.replace(old, new).encode("utf-8"))
+        done = run()
+    finally:
+        path.write_bytes(original)
+    assert path.read_bytes() == original, f"{relative} was not restored"
+    failed = sorted({line.split("::", 2)[-1].split(" ")[0] for line in done.stdout.splitlines() if line.startswith("FAILED")})
+    last = done.stdout.strip().splitlines()[-1]
+    if done.returncode == 0:
+        survivors += 1
+        print(f"{name}: SURVIVES ({last})")
+    else:
+        print(f"{name}: killed by {len(failed)} test(s): {', '.join(failed)}  ({last})")
+print(f"survivors: {survivors}")
+sys.exit(1 if survivors else 0)

@@ -1,0 +1,12 @@
+ Documenting aiia-lottie-probe v1.9.2 (/private/tmp/aiia-gate-control/tools/lottie-parity/probe)
+error: unresolved link to `NoSuchItemForTheGateControl`
+   --> tools/lottie-parity/probe/src/lib.rs:128:17
+    |
+128 | /// A link to [`NoSuchItemForTheGateControl`].
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ no item named `NoSuchItemForTheGateControl` in scope
+    |
+    = help: to escape `[` and `]` characters, add '\' before them like `\[` or `\]`
+    = note: `-D rustdoc::broken-intra-doc-links` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(rustdoc::broken_intra_doc_links)]`
+
+error: could not document `aiia-lottie-probe`

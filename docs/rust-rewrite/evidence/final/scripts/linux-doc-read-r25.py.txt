@@ -1,0 +1,104 @@
+# original first line: #!/usr/bin/env python3
+"""Round 25: find out, from the sources, what a rustdoc run on Linux sees differently from the run on macOS.
+
+usage: linux-doc-read-r25.py <repo root>
+
+The new `cargo doc` step runs on a Linux runner, and no Linux run happened before it was written. rustdoc warns about an
+intra-doc link that points at an item that is not there. Two things can make an item vanish on Linux and stay on macOS: an
+operating system gate on the item (`cfg(target_os = "macos")`), and an item of another crate that exists on macOS only. This
+script reads the Rust sources for both:
+
+1. It finds every item that sits behind `cfg(target_os = ...)` or `cfg(windows)` as an attribute of an item (not of a statement),
+   and the names of those items.
+2. It finds every doc line (`///` or `//!`) that links to one of those names with [`name`], and says whether the item that the
+   doc block belongs to carries the same gate. A link from an item that is not gated to a gated name is a link that breaks on Linux.
+3. It lists every intra-doc link whose path starts with the name of an external crate that the page or the server uses, because
+   such a link resolves against the docs of that crate on the platform of the build. The list is for reading: a link into another
+   crate is not a fault by itself. (`http` is left out of the names: the page crate has a module of that name.)
+
+It prints the lines that it found, and a verdict.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+SOURCES = sorted(p for base in ("crates", "tools", "xtask") for p in (ROOT / base).rglob("*.rs") if "/target/" not in str(p))
+GATE = re.compile(r"^\s*#\[cfg\((target_os\s*=\s*\"[a-z]+\"|windows)\)\]\s*$")
+ITEM = re.compile(r"^\s*(?:pub(?:\([a-z]+\))?\s+)?(?:async\s+)?(?:unsafe\s+)?(fn|const|static|struct|enum|trait|type|mod)\s+([A-Za-z_][A-Za-z0-9_]*)")
+EXTERNAL = (
+    "std", "core", "alloc", "tokio", "axum", "tower", "tower_http", "hyper", "reqwest", "serde", "serde_json", "notify_rust",
+    "mdns_sd", "toml_edit", "tracing", "clap", "minijinja", "rust_embed", "comrak", "futures_util", "libc", "rustix", "nix",
+    "bytes", "leptos", "web_sys", "js_sys", "wasm_bindgen",
+)
+
+gated_items: dict[str, list[str]] = {}
+print("1. items behind an operating system gate (an attribute of an item, not of a statement)")
+for path in SOURCES:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for index, line in enumerate(lines):
+        gate = GATE.match(line)
+        if not gate:
+            continue
+        following = next((l for l in lines[index + 1 :] if not l.strip().startswith(("#[", "///", "//!"))), "")
+        item = ITEM.match(following)
+        if not item:
+            continue  # a statement or an expression, not an item
+        name = item.group(2)
+        relative = path.relative_to(ROOT)
+        gated_items.setdefault(name, []).append(f"{relative}:{index + 1} cfg({gate.group(1)})")
+        print(f"   {relative}:{index + 1}  cfg({gate.group(1)})  {item.group(1)} {name}")
+if not gated_items:
+    print("   none")
+
+print()
+print("2. doc lines that link to one of those names")
+broken = 0
+links = 0
+for path in SOURCES:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if not stripped.startswith(("///", "//!")):
+            continue
+        for name in gated_items:
+            if re.search(rf"\[`[^`]*\b{re.escape(name)}\b[^`]*`\]", stripped):
+                links += 1
+                # the item of the doc block: the first line after the block that is not a doc line or an attribute
+                end = index
+                while end + 1 < len(lines) and lines[end + 1].strip().startswith(("///",)):
+                    end += 1
+                tail = lines[end + 1 : end + 6]
+                gate_below = any(GATE.match(l) for l in tail[:4])
+                relative = path.relative_to(ROOT)
+                is_inner = stripped.startswith("//!")
+                verdict = "the item has a gate" if gate_below else ("a module doc, ungated" if is_inner else "THE ITEM HAS NO GATE")
+                if not gate_below:
+                    broken += 1
+                print(f"   {relative}:{index + 1}  links [`{name}`]  -> {verdict}")
+if links == 0:
+    print("   none")
+
+print()
+print("3. intra-doc links that start with the name of an external crate")
+external = 0
+pattern = re.compile(r"\[`((?:" + "|".join(EXTERNAL) + r")::[^`]*)`\]")
+for path in SOURCES:
+    for index, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
+        stripped = line.strip()
+        if stripped.startswith(("///", "//!")):
+            for found in pattern.finditer(stripped):
+                external += 1
+                print(f"   {path.relative_to(ROOT)}:{index + 1}  [`{found.group(1)}`]")
+if external == 0:
+    print("   none")
+
+print()
+print(
+    f"verdict: {links} link(s) to a gated name, {broken} of them from an item without the gate; "
+    f"{external} link(s) into an external crate, listed above to be read (a link into another crate is not a fault by itself)"
+)
+sys.exit(1 if broken else 0)
