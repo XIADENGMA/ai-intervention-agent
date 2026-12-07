@@ -10,10 +10,10 @@
 //!
 //! The cases are the ones that the review of round 15 found with a probe on a refused connection.
 //! The text of a failure is logged in two places: a push that could not be sent, and a withdrawal
-//! that failed. Three tests read the lines that the provider logs, for a refused connection, a
-//! timeout and a withdrawal. The fourth runs the push and the withdrawal through the log engine of
-//! the Web UI (its layer, its sanitizer, its ring and the writer behind the file), because that is
-//! where a person reads them.
+//! that failed. Four tests read the lines that the provider logs: a refused connection (three forms
+//! of the address), a password in the user info, a timeout and a withdrawal. The fifth runs the push
+//! and the withdrawal through the log engine of the Web UI (its layer, its sanitizer, its ring and
+//! the writer behind the file), because that is where a person reads them.
 
 use std::io::{self, Write};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -41,6 +41,13 @@ use tracing_subscriber::layer::{Context, SubscriberExt};
 const PATH_SECRET: &str = "pMxQ8vB2nK5tR7wY9zA1bKEY";
 const QUERY_SECRET: &str = "tokQ7w3Zr9Lm2Xv5Np8Dd4Hs";
 const PASSWORD_SECRET: &str = "pw9Zk2Lq7Xm4Tn6Rb8Vc";
+
+/// The words after `error sending request` that name the kind of a failure: hyper-util writes
+/// `tcp connect error` for a refused connection, reqwest writes `operation timed out` for a
+/// timeout. A person who reads the log tells the two apart by these words, so the tests look for
+/// them. If an upgrade rewords one of them, change the constant.
+const REFUSED: &str = "tcp connect error";
+const TIMED_OUT: &str = "operation timed out";
 
 /// Every line that the code under test logs, at every level, with the text of every field.
 #[derive(Clone, Default)]
@@ -149,9 +156,9 @@ async fn push_with(settings: NotificationConfig) -> bool {
 }
 
 /// The failure of a push is logged, no line holds a secret of the address, and the reason is
-/// still there: a person who reads the log must be able to tell a refused connection from a
-/// timeout.
-fn assert_failure_logged_without_secrets(label: &str, lines: &[String]) {
+/// still there, in the words of `reason`: a person who reads the log must be able to tell a
+/// refused connection from a timeout.
+fn assert_failure_logged_without_secrets(label: &str, lines: &[String], reason: &str) {
     let failure: Vec<&String> = lines
         .iter()
         .filter(|line| line.contains("Bark push could not be sent"))
@@ -169,10 +176,8 @@ fn assert_failure_logged_without_secrets(label: &str, lines: &[String]) {
         }
     }
     assert!(
-        failure
-            .iter()
-            .any(|line| line.contains("error sending request")),
-        "{label}: the reason was cut away: {failure:?}"
+        failure.iter().any(|line| line.contains(reason)),
+        "{label}: the failure line does not say {reason:?}, the reason was cut away: {failure:?}"
     );
 }
 
@@ -198,21 +203,22 @@ async fn a_refused_push_does_not_log_the_secrets_of_the_address() {
         let (lines, _guard) = capture();
         let delivered = push_with(config(&url)).await;
         assert!(!delivered, "{label}: a closed port cannot take a push");
-        assert_failure_logged_without_secrets(label, &lines.all());
+        assert_failure_logged_without_secrets(label, &lines.all(), REFUSED);
     }
 }
 
-/// This test was green before the fix, and it stays green when the fix is switched off. The
-/// provider moves the user info into an Authorization header and sends reqwest the address without
-/// it, so reqwest never names the password. The test guards against a change that sends the
-/// address as typed.
+/// The password form. This test was green before the fix, and it stays green when the fix is
+/// switched off: the provider moves the user info into an Authorization header and sends reqwest
+/// the address without it, so reqwest never names the password. The test records that second line
+/// of defence. It turns red only when the provider sends the address as typed and the failure
+/// text still holds the address.
 #[tokio::test]
 async fn a_password_in_the_user_info_does_not_reach_the_log() {
     let url = refused("/push").replacen("http://", &format!("http://bark:{PASSWORD_SECRET}@"), 1);
     let (lines, _guard) = capture();
     let delivered = push_with(config(&url)).await;
     assert!(!delivered, "a closed port cannot take a push");
-    assert_failure_logged_without_secrets("a password in the user info", &lines.all());
+    assert_failure_logged_without_secrets("a password in the user info", &lines.all(), REFUSED);
 }
 
 /// A server that answers after the time that the provider waits. A timeout is another kind of
@@ -233,7 +239,7 @@ async fn a_push_that_times_out_does_not_log_the_secrets_of_the_address() {
     let (lines, _guard) = capture();
     let delivered = push_with(settings).await;
     assert!(!delivered, "an answer that comes too late takes no push");
-    assert_failure_logged_without_secrets("a timeout", &lines.all());
+    assert_failure_logged_without_secrets("a timeout", &lines.all(), TIMED_OUT);
 }
 
 /// The push of a task to a server that cuts every connection, and then the withdrawal of that
@@ -355,8 +361,8 @@ async fn the_log_engine_of_the_web_ui_keeps_the_secrets_out_of_its_file_and_its_
             );
         }
         assert!(
-            text.contains("error sending request"),
-            "{place}: the reason was cut away: {text}"
+            text.contains(REFUSED),
+            "{place}: the line does not say {REFUSED:?}, the reason was cut away: {text}"
         );
     }
 }
