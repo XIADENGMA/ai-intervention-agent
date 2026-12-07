@@ -1,0 +1,41 @@
+== 1. cfg attributes that differ between macOS and Linux, in the documented sources
+   crates/ai-intervention-agent/src/notify/providers/system.rs:14  cfg(target_os = "macos")  macOS=True Linux=False  item: use std::sync::OnceLock;
+   crates/ai-intervention-agent/src/notify/providers/system.rs:47  cfg(target_os = "macos")  macOS=True Linux=False  item: pub const MACOS_SENDER: &str = "com.apple.Terminal";
+   crates/ai-intervention-agent/src/notify/providers/system.rs:51  cfg(target_os = "macos")  macOS=True Linux=False  item: static NAMED: OnceLock<Result<(), String>> = OnceLock::new();
+   crates/ai-intervention-agent/src/notify/providers/system.rs:63  cfg(target_os = "macos")  macOS=True Linux=False  item: pub fn name_the_macos_sender() -> Result<(), String> {
+   crates/ai-intervention-agent/src/notify/providers/system.rs:80  cfg(target_os = "macos")  macOS=True Linux=False  item: pub fn name_the_macos_sender_through<F>(set_application: F) -> Result<
+   crates/ai-intervention-agent/src/notify/providers/system.rs:95  cfg(target_os = "macos")  macOS=True Linux=False  item: pub fn macos_sender_was_tried() -> bool {
+   crates/ai-intervention-agent/src/notify/providers/system.rs:136  cfg(target_os = "macos")  macOS=True Linux=False  statement or expression in a body, not documented: name_the_macos_sender()?;
+   7 of 296 cfg attributes differ
+
+== 2. cfg attributes that differ between macOS and Linux, in the test targets and build scripts (not documented by cargo doc)
+   crates/ai-intervention-agent/tests/e2e_support/mod.rs:154  cfg(target_os = "linux")  macOS=False Linux=True  item: fn is_zombie(pid: u32) -> bool {
+   crates/ai-intervention-agent/tests/e2e_support/mod.rs:167  cfg(not(target_os = "linux"))  macOS=True Linux=False  item: fn is_zombie(_pid: u32) -> bool {
+   crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs:16  cfg(target_os = "macos")  macOS=True Linux=False  whole file or module (inner attribute): use ai_intervention_agent::notify::providers::system::{
+   crates/ai-intervention-agent/tests/gap_notify_system_macos_show.rs:11  cfg(target_os = "macos")  macOS=True Linux=False  whole file or module (inner attribute): use std::time::Duration;
+   crates/ai-intervention-agent/tests/open_b_process_block.rs:204  cfg(not(target_os = "linux"))  macOS=True Linux=False  item: async fn a_system_without_proc_says_minus_one_for_the_descriptors() {
+   crates/ai-intervention-agent/tests/open_b_process_block.rs:232  cfg(target_os = "linux")  macOS=False Linux=True  item: mod linux {
+   6 of 145 cfg attributes differ
+
+== cfg_attr in the documented sources (listed for reading)
+   0 cfg_attr attribute(s)
+
+== files that only one system compiles
+   none
+
+   note: a differing `use` at crates/ai-intervention-agent/src/notify/providers/system.rs:14: use std::sync::OnceLock; (a doc link can resolve through it)
+== 3. doc lines that link to the name of an item that sits behind a differing gate
+   crates/ai-intervention-agent/src/notify/providers/system.rs:50  links `name_the_macos_sender` (gated at crates/ai-intervention-agent/src/notify/providers/system.rs:63)  -> the item has the same kind of gate
+   crates/ai-intervention-agent/src/notify/providers/system.rs:54  links `MACOS_SENDER` (gated at crates/ai-intervention-agent/src/notify/providers/system.rs:47)  -> the item has the same kind of gate
+   crates/ai-intervention-agent/src/notify/providers/system.rs:56  links `name_the_macos_sender_through` (gated at crates/ai-intervention-agent/src/notify/providers/system.rs:80)  -> the item has the same kind of gate
+   crates/ai-intervention-agent/src/notify/providers/system.rs:70  links `MACOS_SENDER` (gated at crates/ai-intervention-agent/src/notify/providers/system.rs:47)  -> the item has the same kind of gate
+   crates/ai-intervention-agent/src/notify/providers/system.rs:71  links `name_the_macos_sender` (gated at crates/ai-intervention-agent/src/notify/providers/system.rs:63)  -> the item has the same kind of gate
+
+== 4. intra-doc links that start with the name of a crate outside the workspace, and doc lines that name std::os
+   crates/aiia-ui/src/app_ctx.rs:145  leptos::reactive::owner::Owner
+   (crates outside the workspace that the manifests name: 52)
+
+== 5. doc forms that this scan does not read: block docs (/** and /*!) and the attribute #[doc ...]
+   none
+
+verdict: 7 differing cfg attribute(s) in the documented sources, 5 differing item name(s), 5 doc line(s) that link to such a name, 0 of them without the gate; 1 external link(s) listed above for reading; 0 doc line(s) in a form that this scan does not read

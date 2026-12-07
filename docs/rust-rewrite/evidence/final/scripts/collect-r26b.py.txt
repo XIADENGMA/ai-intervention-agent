@@ -1,0 +1,25 @@
+# original first line: #!/usr/bin/env python3
+"""Round 26: copy the log of the toolchain check into the tree (docs/rust-rewrite/evidence/final/product-review26/toolchain-components.txt).
+
+usage: collect-r26b.py <repo root>
+
+The log was written by toolchain-components-r26.sh outside the tree. The hooks of the repository take blank space off the end of every line and
+of the file, so the copy has that done to it first. The script refuses to overwrite a file.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+SOURCE = Path("/private/tmp/review-out/r26/toolchain-components.txt")
+TARGET = ROOT / "docs/rust-rewrite/evidence/final/product-review26/toolchain-components.txt"
+
+if TARGET.exists():
+    raise SystemExit(f"{TARGET} exists already; stop")
+lines = [line.rstrip() for line in SOURCE.read_text(encoding="utf-8").splitlines()]
+while lines and not lines[-1]:
+    lines.pop()
+TARGET.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print(f"copied toolchain-components.txt ({len(lines)} lines)")

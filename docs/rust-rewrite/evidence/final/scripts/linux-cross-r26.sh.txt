@@ -1,0 +1,35 @@
+# original first line: #!/bin/bash
+# Round 26. What stops a rustdoc run for the Linux target on this Mac?
+#
+# usage: linux-cross-r26.sh <repo root>
+#
+# The gates run on ubuntu-latest, and I can run rustdoc on macOS only (OrbStack is off, and I did not start it). A run for the target
+# x86_64-unknown-linux-gnu from the Mac needs the standard library of that target (rustup target add) and a C compiler for it, because
+# aws-lc-sys builds a C library in its build script (through aws-lc-rs, rustls and reqwest), and cargo doc runs that script.
+# The script prints the facts. It builds nothing and installs nothing.
+set -u
+REPO="$1"
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$PATH"
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100
+cd "$REPO" || exit 2
+
+echo "== 1. the targets that are installed for the pinned toolchain (rustup target list --installed)"
+rustup target list --installed --toolchain 1.100.1-aarch64-apple-darwin
+echo
+echo "== 2. a C compiler for the Linux target (command -v prints a path, or nothing)"
+for compiler in x86_64-unknown-linux-gnu-gcc x86_64-linux-gnu-gcc x86_64-unknown-linux-gnu-clang zig cargo-zigbuild; do
+  found=$(command -v "$compiler")
+  echo "$compiler: ${found:-not found}"
+done
+echo
+echo "== 3. the dependency tree for the Linux target (cargo tree -i aws-lc-sys, the first lines)"
+env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH cargo tree --locked --offline --workspace -i aws-lc-sys --target x86_64-unknown-linux-gnu 2>&1 | head -6 | sed 's/[[:space:]]*$//'
+echo
+echo "== 4. how aws-lc-sys builds (the lines of its Cargo.toml in the cargo registry)"
+CRATE=$(ls -d "$HOME"/.cargo/registry/src/*/aws-lc-sys-0.47.0 2>/dev/null | head -1)
+if [ -n "$CRATE" ]; then
+  grep -n -e '^build = ' -e '^links = ' -e '^\[build-dependencies.cc\]' -e '^\[build-dependencies.cmake\]' "$CRATE/Cargo.toml"
+else
+  echo "aws-lc-sys-0.47.0 is not in the registry"
+fi

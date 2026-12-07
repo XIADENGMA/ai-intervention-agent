@@ -1,0 +1,29 @@
+start 21:05:38
+       1
+ruff (legacy alias)......................................................Passed
+ruff format..............................................................Passed
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...........................................(no files to check)Skipped
+check json...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+mixed line ending........................................................Passed
+debug statements (python)................................................Passed
+check that scripts with shebangs are executable..........................Passed
+check that executables have shebangs.................(no files to check)Skipped
+CSS 品牌色硬编码漂移检测.............................(no files to check)Skipped
+CSS 字符串引号一致性检测.............................(no files to check)Skipped
+CHANGELOG.md 已发布区段 diff 范围检查................(no files to check)Skipped
+CHANGELOG.md 双反引号 inline-code 检测...............(no files to check)Skipped
+uv.lock 只含公共源地址...............................(no files to check)Skipped
+ty 静态类型检查..........................................................Passed
+locale / 静态资源预压缩副本新鲜度....................(no files to check)Skipped
+静态资源 .min.js / .min.css 新鲜度...................(no files to check)Skipped
+i18n TypeScript .d.ts 新鲜度.........................(no files to check)Skipped
+pseudo locale 新鲜度.................................(no files to check)Skipped
+PWA icons (PNG/ICO) 与源 SVG 新鲜度..................(no files to check)Skipped
+cargo fmt 格式检查...................................(no files to check)Skipped
+pre-commit exit 0
+end 21:05:39

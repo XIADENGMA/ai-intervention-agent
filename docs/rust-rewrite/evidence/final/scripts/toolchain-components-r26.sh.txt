@@ -1,0 +1,28 @@
+# original first line: #!/bin/bash
+# Round 26. Does a runner get a toolchain with rustdoc? Which components does the pinned toolchain on this Mac have?
+#
+# usage: toolchain-components-r26.sh <repo root>
+#
+# `rustup toolchain install --no-self-update` with no argument reads rust-toolchain.toml (channel, profile, components, targets).
+# The profile "minimal" holds rustc, cargo and rust-std. rustdoc is a program of the rustc component, and rust-docs (the HTML of the
+# standard library) is a separate component that the profile does not hold. The toolchain on this Mac was made from the same file, and
+# the target x86_64-pc-windows-gnu was added to it in an earlier round for the Windows lint. The script prints what is installed.
+set -u
+REPO="$1"
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+
+echo "== rust-toolchain.toml, without the comment lines"
+grep -v '^#' "$REPO/rust-toolchain.toml"
+echo
+echo "== the components that are installed ($TOOLCHAIN/lib/rustlib/components)"
+cat "$TOOLCHAIN/lib/rustlib/components"
+echo
+echo "== the programs in $TOOLCHAIN/bin"
+ls "$TOOLCHAIN/bin"
+echo
+echo "== is the component rust-docs installed? (the folder share/doc/rust/html would hold its HTML)"
+echo "share/doc/rust holds: $(ls "$TOOLCHAIN/share/doc/rust" | tr '\n' ' ')"
+if [ -d "$TOOLCHAIN/share/doc/rust/html" ]; then echo "yes: share/doc/rust/html exists"; else echo "no: share/doc/rust/html does not exist, and the components file above has no rust-docs"; fi
+echo
+echo "== rustdoc and its version"
+"$TOOLCHAIN/bin/rustdoc" --version

@@ -1,0 +1,96 @@
+# original first line: #!/usr/bin/env python3
+"""Round 26, second set of mutations: the two tests that changed after the review of Muse Wonder 1.0 (R25-03).
+
+usage: mutate-gate-tests-r26.py <repo root>
+
+R25-03 said that the workflow-doc test did not pin the whole sentence that describes the wasm32 rustdoc command, and that no test
+read the contributor guides. Two tests changed or came in. For each mutation the script reads one doc, replaces one exact text
+(found once), runs the class of tests, and puts the original bytes back (also when the run fails). A mutation that no test
+notices is printed as SURVIVES, and the exit code is 1 then.
+
+Run it only when nothing else writes to the tree: it edits tracked files for the length of a pytest run.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+
+# (name, file, old text, new text)
+MUTATIONS = [
+    (
+        "M10 the English workflow doc says 'a command' where it says 'the same command' for the wasm32 rustdoc",
+        "docs/workflow.md",
+        ", and the same command with `--exclude",
+        ", and a command with `--exclude",
+    ),
+    (
+        "M11 the Chinese workflow doc drops 'run it the same way' after the wasm32 rustdoc arguments",
+        "docs/workflow.zh-CN.md",
+        "--target wasm32-unknown-unknown`，同样跑一遍",
+        "--target wasm32-unknown-unknown`",
+    ),
+    (
+        "M12 the English contributor guide stops saying that CI builds the docs of the host and of wasm32 with warnings denied",
+        "docs/contributor-guide-invariant-tests.md",
+        "builds the docs of the host and of wasm32 with warnings denied",
+        "builds the docs",
+    ),
+    (
+        "M13 the Chinese contributor guide stops saying that CI builds the docs with warnings denied",
+        "docs/contributor-guide-invariant-tests.zh-CN.md",
+        "以“警告即失败”构建本机目标和 wasm32 目标的文档",
+        "构建文档",
+    ),
+]
+
+ENV = {key: value for key, value in os.environ.items() if key not in ("DYLD_FALLBACK_LIBRARY_PATH", "DYLD_LIBRARY_PATH")}
+ENV["PYTHONDONTWRITEBYTECODE"] = "1"
+COMMAND = [
+    "/private/tmp/aiia-tools-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/test_docs_say_what_the_code_does.py",
+    "-k",
+    "TestTheClippyJobChecksTheWasm32CodeAndTheDocs or TestTheMakefileEquivalents",
+]
+
+
+def run() -> subprocess.CompletedProcess[str]:
+    return subprocess.run(COMMAND, cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=240, check=False)
+
+
+baseline = run()
+print(f"baseline (no mutation): exit {baseline.returncode}; {baseline.stdout.strip().splitlines()[-1]}")
+if baseline.returncode != 0:
+    sys.exit(2)
+survivors = 0
+for name, relative, old, new in MUTATIONS:
+    path = ROOT / relative
+    original = path.read_bytes()
+    text = original.decode("utf-8")
+    if text.count(old) != 1:
+        print(f"{name}: the text to replace occurs {text.count(old)} times, not once; stop")
+        sys.exit(2)
+    try:
+        path.write_bytes(text.replace(old, new).encode("utf-8"))
+        done = run()
+    finally:
+        path.write_bytes(original)
+    assert path.read_bytes() == original, f"{relative} was not restored"
+    failed = sorted({line.split("::", 2)[-1].split(" ")[0] for line in done.stdout.splitlines() if line.startswith("FAILED")})
+    last = done.stdout.strip().splitlines()[-1]
+    if done.returncode == 0:
+        survivors += 1
+        print(f"{name}: SURVIVES ({last})")
+    else:
+        print(f"{name}: killed by {len(failed)} test(s): {', '.join(failed)}  ({last})")
+print(f"survivors: {survivors}")
+sys.exit(1 if survivors else 0)

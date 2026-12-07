@@ -1,0 +1,34 @@
+== rust-toolchain.toml, without the comment lines
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"
+
+== the components that are installed (/Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib/rustlib/components)
+clippy-preview-aarch64-apple-darwin
+cargo-aarch64-apple-darwin
+rust-std-wasm32-unknown-unknown
+rust-std-aarch64-apple-darwin
+rustfmt-preview-aarch64-apple-darwin
+rustc-aarch64-apple-darwin
+rust-std-x86_64-pc-windows-gnu
+
+== the programs in /Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin
+cargo
+cargo-clippy
+cargo-fmt
+clippy-driver
+rust-gdb
+rust-gdbgui
+rust-lldb
+rustc
+rustdoc
+rustfmt
+
+== is the component rust-docs installed? (the folder share/doc/rust/html would hold its HTML)
+share/doc/rust holds: COPYRIGHT-library.html COPYRIGHT.html README.md licenses
+no: share/doc/rust/html does not exist, and the components file above has no rust-docs
+
+== rustdoc and its version
+rustdoc 1.100.1 (20ddd0171 2026-11-25)

@@ -1,0 +1,85 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 26 (the review of round 25 and its answers).
+
+usage: decide-r26.py <worktree>
+
+The script appends four rows through tools/decide.sh and refuses to run twice (it looks for the first row). The rows are 274 to 277.
+Row 277 corrects rows 272 and 273, which stay as they were written.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+
+FIRST = "Round 26: GLM 5.3 and Muse Wonder 1.0 read the gates of round 25, the answer to round 24 and the records of rounds 24 and 25 (commit ba758853)"
+assert FIRST not in LOG.read_text(encoding="utf-8"), "the rows of round 26 are in the log already"
+
+ROWS = [
+    (
+        "review",
+        FIRST,
+        "After round 25 the three new gates (2c982070), the doc line of round 24 (993fd7aa) and the records of rounds 24 and 25 had been read by me only. "
+        "The owner is away, so I decided to ask again. Options: (a) stop reviewing and report; (b) ask all five vendors; "
+        "(c) ask GLM and Muse, who finish their jobs (DeepSeek and Gemini ended at their time limits in rounds 6, 7, 15 and 21). "
+        "I took (c), with seven questions, in a worktree at ba758853, read only, isolated, without subagents.",
+        "evidence/reviews/round25-glm.md; evidence/reviews/round25-muse.md; evidence/final/product-review26/README.md; "
+        "evidence/final/product-review26/review-jobs.txt; evidence/final/scripts/make-brief-r25.py.txt",
+        "Both jobs ended with exit code 0 (GLM 2,208 s, Muse 864 s). Both would sign off. GLM has 5 findings and Muse has 5, all P3. "
+        "They are 8 problems, all true: seven in records and docs, and one in a test. No P1 or P2, and no defect in a gate or in the product.",
+    ),
+    (
+        "fix",
+        "Answer the review of round 26: one test file (commit 851acb31) and the corrections of the records",
+        "The 8 problems: (1) the words only library targets; (2) the word only in the reading of the Linux question; (3) the two doc tests pinned too little; "
+        "(4) the file count of row 272; (5) two languages in the audit for two files that have one; (6) no pointer to round 25 in the audit paragraph of round 22; "
+        "(7) the plan of cutover/ci.md lists a clippy job of before the jobs existed; (8) the numbers of the hooks and of pytest had no kept log. "
+        "Options: (a) fix the tests and the records; (b) also change the CI job, for example clippy for wasm32 without --lib; (c) leave the wording and the plan as history. "
+        "I took (a). For (b): --lib leaves out only the test targets that the clippy of the host lints, and no test exists for wasm32 only. "
+        "For (c): the README and the audit are what a reader trusts, so a sentence that says more than the evidence shows must change.",
+        "tests/test_docs_say_what_the_code_does.py; evidence/final/product-review26/README.md; evidence/final/scripts/records-r26.py.txt; "
+        "evidence/final/scripts/audit-r26-edit.py.txt; evidence/final/product-review26/mutation-of-the-new-tests.txt",
+        "Commit 851acb31 changes one file: the workflow-doc test checks the whole sentence of both commands in both languages, and a new test checks the contributor guides (2 cases). "
+        "The hooks pass, and the whole Python suite has 6,459 passed, 3 skipped and 1,342 subtests passed. "
+        "The edits of the records are exact texts, each found once: the README of round 25, the audit, cutover/ci.md, the index and the README of the reviews.",
+    ),
+    (
+        "verify",
+        "Check what the reviewers could only read: 13 mutations, a second reading of the Linux question, the plain form of rustdoc and the toolchain components",
+        "Both reviewers ran nothing, so three statements rest on reading: that no doc link breaks on Linux, that the gates need no other form of rustdoc, and that a runner has rustdoc. "
+        "I cannot run Linux from here (OrbStack is off, and I did not start it). Options: (a) accept the reading; "
+        "(b) widen the reading with a script that evaluates every cfg attribute for both systems, run the other form of rustdoc, and read the components of the toolchain, "
+        "and run the mutations again on the final tests; (c) cross-build for the Linux target on the Mac. "
+        "I took (b). (c) needs a C compiler for the Linux target, because aws-lc-sys builds a C library in its build script, and the Mac has none.",
+        "evidence/final/product-review26/linux-doc-read-b.txt; evidence/final/product-review26/plain-doc/summary.txt; evidence/final/product-review26/toolchain-components.txt; "
+        "evidence/final/product-review26/linux-cross-check.txt; evidence/final/product-review26/mutation-of-the-new-tests.txt; "
+        "evidence/final/product-review26/mutation-of-the-nine-at-851acb31.txt",
+        "296 cfg attributes in the documented sources, 7 differ between macOS and Linux, all in system.rs; the 5 doc links to such names all sit on items with the same gate, "
+        "and no doc line names the differing use. Plain rustdoc: exit 0 for the host (46 s) and for wasm32 (34 s), no warning or error line. "
+        "The toolchain has rustdoc and no rust-docs, as the file asks. 13 of 13 mutations are killed. "
+        "Not shown: a run on a GitHub runner, and rustdoc on Linux (a reading, now a wider one).",
+    ),
+    (
+        "correction",
+        "Round 25 said more than it showed in four places: the file count of row 272, the word only in row 273, only library targets, and two languages",
+        "The reviewers of round 26 found them. Row 272 says that commit 2c982070 changes 11 files and lists 10: six docs in two languages leaves out docs/release-checklist.md, so the docs are seven. "
+        "Row 273 calls the items behind cfg(target_os = \"macos\") the only difference that rustdoc sees between macOS and Linux. "
+        "The README of round 25 and the audit said that the seven crates have only library targets. "
+        "The audit said that the docs were changed in two languages, and two of the files have one language.",
+        "evidence/final/product-review26/README.md; evidence/final/product-review26/linux-doc-read-b.txt; evidence/final/product-review25/targets-and-tests.txt; "
+        "evidence/final/scripts/decide-r25.py.txt",
+        "Row 272 should say: 11 files, namely the workflow, the Makefile, seven docs (the contributor guide, the release recovery doc and the workflow doc, each in two languages, and the release checklist), "
+        "the scripts README and one test file. Row 273 should say that rustdoc differs between macOS and Linux in six items and one statement behind cfg(target_os = \"macos\") in system.rs "
+        "(the second reading: 7 of 296 attributes). The seven crates have no bin, example or bench, and five of them have test targets that run on the host. "
+        "Rows 272 and 273 stay as written, and so does the kept script decide-r25.py.txt. The README of round 25 and the audit say it right now.",
+    ),
+]
+
+for row in ROWS:
+    subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True, cwd=ROOT)
+lines = LOG.read_text(encoding="utf-8").splitlines()
+print(f"appended {len(ROWS)} rows; the log has {len(lines)} lines; the rows are lines {len(lines) - len(ROWS) + 1} to {len(lines)}")
