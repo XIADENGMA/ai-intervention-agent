@@ -1,0 +1,80 @@
+# original first line: #!/usr/bin/env python3
+"""Edit docs/rust-rewrite/audit.md for round 24 (the review of rounds 21 to 23).
+
+usage: audit-r24-edit.py <worktree>
+
+Each edit replaces one exact text and checks that the text occurs once. The script refuses to run twice (it looks for the
+paragraph of round 24). The decision rows are 267 to 271.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+AUDIT = ROOT / "docs" / "rust-rewrite" / "audit.md"
+
+PARAGRAPH = (
+    "**第 24 轮：两位审阅者读了第 21 到 23 轮的答案与记录。** GLM 5.3（Z.ai）与 Muse Wonder 1.0（Meta）在各自只读、隔离、不带子代理的工作树里读了提交 `9c720ae3`"
+    "（第 21 轮的答案 `4dbc9a21`、第 22 轮的探针修改 `f64096c5`、第 21 到 23 轮的记录），问了 7 个问题，都没有运行任何东西。两个任务退出码都是 0（GLM 1,416 秒，Muse 656 秒），"
+    "日志首行写明模型（`GLM 5.3 Max`、`Muse Wonder Max`），两位都愿意签收。共 16 条发现（GLM 7 条，Muse 9 条），全是 P3，合并是 13 个问题，全部属实，没有产品缺陷："
+    "三处在第 22 轮改了探针之后仍写着「`tools` 的差异为空」（证据索引、本文件「取证提交」行、第 15 轮那条限度）；第 19 轮 README 里「探针的 2 条警告留着」；"
+    "第 21 轮 README 里 DeepSeek 的速度与每次调用读的 token 数与任务文件不符；「585 秒」被写成两次运行的长度（那两次是 581 秒与 550 秒）；"
+    "第 22 轮 README 里「没有任何门读 wasm32 代码」写得太宽（CI 会为 wasm32 构建页面，只是不 lint，也不跑 rustdoc）；"
+    "第 23 轮 README 里帧的比较方式（对的是探针启动前的三帧基线，不是「前三帧」）；「4 分钟之内」没有留下时间；第 23 轮两个脚本的头部重复了那一轮自己已证明错的前提；"
+    "第 19 到 21 轮 README 里「没有人看过横幅」没有指向第 23 轮；以及 `system.rs` 里一行注释漏了「读主 bundle 的标识」这条检查路径。"
+    "除这一行注释（提交 `993fd7aa`，文件仍是 240 行，非注释行与 `9c720ae3`、`f6009d8b`、`4dbc9a21` 的逐行相同）外，其余都是记录的更正"
+    "（`evidence/final/scripts/records-fix-r24.py.txt`，15 处文字，每处恰好找到一次）。"
+    "短验证 15 个阶段全部退出码 0（`evidence/final/round24/`）：fmt、clippy、rustdoc 都没有警告，页面三个文件的 sha256 与第 21 轮相同，5 个测试程序共 39 个测试通过，日志里没有 warning 或 error 行。"
+    "阶段 Q05 里发布版二进制的 sha256 与第 21 轮的构建**不同**（`fdb1f2b8` 对 `4905676f`，大小相同）：我在脚本头部写的「会逐字节相同」是错的。"
+    "我从第 21 轮的 wheel 里取回旧二进制逐字节比较：只有 120 个字节不同，全部能解释：构建标识 LC_UUID（16 字节）、10 个被嵌入的页面文件的修改时间（40 字节；`cargo xtask build` 每次都重写这些文件，"
+    "服务器把这个时间发成 `Last-Modified` 并混进 ETag）、签名里两页的哈希（64 字节）；其余每个字节，代码和数据都一样（`evidence/final/product-review24/binary-compare.txt`）。"
+    "所以发布版二进制的 sha256 标识的是一次构建，不是一棵源码树；第 21、23 轮写的 `4905676f` 对它们当时跑的文件仍然成立。我没有改构建。"
+    "这一轮没有请审阅者读 `993fd7aa` 和这一轮的记录。"
+    "（`evidence/final/product-review24/README.md`，决定行 `decisions.tsv:267` 到 `decisions.tsv:271`。）"
+)
+
+TAIL = (
+    "- 第 24 轮：我在短验证脚本的头部和阶段 Q05 里预言发布版二进制会逐字节相同，这是错的（`evidence/final/round24/Q05-build.txt` 的结论行写着 DIFFERENT，"
+    "原因在 `evidence/final/product-review24/binary-compare.txt`）。重建发布版二进制还覆盖了目标目录里第 21 轮的那个文件，我从第 21 轮的 wheel 里把它取了回来。"
+    "审阅者找出的 13 个问题都是我前几轮写的记录里的错话或漏掉的指针；第 21 轮与第 24 轮的审阅只找到 P3 级的东西。"
+    "这一轮没有升级版本号，没有 `git push`，没有碰 `main` 的目录。"
+)
+
+
+def replace_once(text: str, old: str, new: str, what: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to replace occurs {count} times, not once")
+    return text.replace(old, new)
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    if "第 24 轮：两位审阅者读了第 21 到 23 轮" in text:
+        raise SystemExit("the edits of round 24 are in audit.md already")
+
+    # 1. The row of the evidence commits: round 24 changes one doc line of the product and is no full run.
+    text = replace_once(
+        text,
+        "第 23 轮没有改任何产品文件，只补了屏幕上的证据（`evidence/final/product-review23/`），同样不计入。 |",
+        "第 23 轮没有改任何产品文件，只补了屏幕上的证据（`evidence/final/product-review23/`），同样不计入。"
+        "第 24 轮改了 `system.rs` 里的一行文档注释（提交 `993fd7aa`，文件仍是 240 行），只跑了短验证（`evidence/final/round24/`），同样不计入。 |",
+        "evidence commits, round 24",
+    )
+
+    # 2. The paragraph of round 24, after the paragraph of round 23.
+    marker = "<!-- round4-blocks:begin -->"
+    text = replace_once(text, "\n\n" + marker, "\n\n" + PARAGRAPH + "\n\n" + marker, "paragraph of round 24")
+
+    # 3. The list at the end.
+    if not text.endswith("\n"):
+        text += "\n"
+    text += TAIL + "\n"
+    AUDIT.write_text(text, encoding="utf-8")
+    print("edited", AUDIT)
+
+
+if __name__ == "__main__":
+    main()

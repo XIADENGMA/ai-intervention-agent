@@ -1,0 +1,19 @@
+ crates/ai-intervention-agent/src/notify/providers/system.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+--- all files changed since 9c720ae3 (the commit that the reviewers of round 24 read), the names (expected: system.rs only):
+crates/ai-intervention-agent/src/notify/providers/system.rs
+files: 1  (expected 1)
+--- the change:
+diff --git a/crates/ai-intervention-agent/src/notify/providers/system.rs b/crates/ai-intervention-agent/src/notify/providers/system.rs
+index cd00814d..064c3cb3 100644
+--- a/crates/ai-intervention-agent/src/notify/providers/system.rs
++++ b/crates/ai-intervention-agent/src/notify/providers/system.rs
+@@ -54,7 +54,7 @@ static NAMED: OnceLock<Result<(), String>> = OnceLock::new();
+ /// Name [`MACOS_SENDER`] as the sender, once for the process. The crate takes one name, and it
+ /// must come before the first banner. The result of the first call is the result of every call.
+ /// No test sees which call this hands to [`name_the_macos_sender_through`], so a change to that
+-/// line needs a real banner to check.
++/// line needs a real banner, or a read of the main bundle identifier, to check.
+ ///
+ /// # Errors
+ ///

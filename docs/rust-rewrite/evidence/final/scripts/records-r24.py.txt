@@ -1,0 +1,58 @@
+# original first line: #!/usr/bin/env python3
+"""Round 24: the two index edits of the records (the index of the raw logs, and the index of the reports of the panel).
+
+usage: records-r24.py <repo root>
+
+The README of the review, the stage logs and the copies of the two reports are files that were put in the tree directly; this script
+only adds the two rows to the index of the raw logs (`evidence/final/README.md`) and one paragraph to the index of the reports
+(`evidence/reviews/README.md`). Every edit is an exact text, found once. If a text is not there exactly once, the script stops before it
+writes anything, and it refuses to run twice.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+EVIDENCE = ROOT / "docs/rust-rewrite/evidence"
+INDEX = EVIDENCE / "final/README.md"
+REVIEWS = EVIDENCE / "reviews/README.md"
+
+ROW_ROUND23 = (
+    "| `product-review23/` | `2c0f43b3` | Round 23: the banner on the screen. Two runs of the real desktop channel with frames of the screen, "
+    "the log of the program and the log of the notification daemons, which agree; where the banner comes from; and one correction of the header "
+    "of a script of round 18. `README.md` first. |"
+)
+ROWS_ROUND24 = (
+    "| `round24/` | `993fd7aa` | The short Mac verification after the doc line of `name_the_macos_sender` (one doc line of one source file): "
+    "15 stages, all with exit code 0. The stage log `round24/Q05-build.txt` says DIFFERENT for the sha256 of the release binary, and "
+    "`product-review24/binary-compare.txt` explains all 120 bytes that differ. The full verification stays the one of round 21 (`4dbc9a21`). |\n"
+    "| `product-review24/` | `993fd7aa` | Round 24: the review of rounds 21 to 23 by GLM 5.3 and Muse Wonder 1.0, what was true and what changed, "
+    "the job files of the reviews, the file times of the outputs of round 23, and the byte-by-byte comparison of two release binaries. `README.md` first. |"
+)
+
+PARAGRAPH_ANCHOR = "\n\nA report of the first round (Muse Wonder, area D)"
+PARAGRAPH = (
+    "The reports of round 24 are a sixth set in the series: `round24-glm.md` and `round24-muse.md`. They read commit `9c720ae3`: the answer of round 21 "
+    "(`4dbc9a21`), the probe fix of round 22 (`f64096c5`) and the records of rounds 21 to 23. The README of that review is "
+    "`docs/rust-rewrite/evidence/final/product-review24/README.md`. GLM and Muse were asked, and DeepSeek and Gemini were not. Both jobs finished with "
+    "exit code 0 (GLM 1,416 s, Muse 656 s). They ran read only and isolated, without subagents, in a worktree at that commit, and ran nothing. The first "
+    "line of the log of each job names the model: `GLM 5.3 Max` and `Muse Wonder Max`. Both would sign off. GLM has 7 findings and Muse has 9, all P3. "
+    "The 16 findings are 13 problems, all true. The answers are in commit `993fd7aa` (one doc line) and in the records of round 24. Both reports are as "
+    "the workers returned them: the copy changed no pipe in a table row, and no other byte (`review-jobs.txt` in the folder of the README compares each "
+    "copy with the file of its job)."
+)
+
+index_text = INDEX.read_text(encoding="utf-8")
+reviews_text = REVIEWS.read_text(encoding="utf-8")
+if "| `round24/` |" in index_text or "The reports of round 24 are a sixth set" in reviews_text:
+    raise SystemExit("the edits of round 24 are in the indexes already")
+for name, text, old in (("index row", index_text, ROW_ROUND23), ("reviews paragraph", reviews_text, PARAGRAPH_ANCHOR)):
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{name}: the text to find occurs {count} times, not once")
+INDEX.write_text(index_text.replace(ROW_ROUND23, ROW_ROUND23 + "\n" + ROWS_ROUND24), encoding="utf-8")
+REVIEWS.write_text(reviews_text.replace(PARAGRAPH_ANCHOR, "\n\n" + PARAGRAPH + PARAGRAPH_ANCHOR), encoding="utf-8")
+print("edited", INDEX.relative_to(ROOT))
+print("edited", REVIEWS.relative_to(ROOT))

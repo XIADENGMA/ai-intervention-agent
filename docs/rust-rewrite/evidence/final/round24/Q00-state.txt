@@ -1,0 +1,16 @@
+993fd7aa686fee02c7b807835ab93deeefd179f6
+2026-12-07T19:27:27+08:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Darwin Sigma 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031 arm64
+16
+19:29  up 10 days,  1:52, 2 users, load averages: 4.20 5.45 6.38
+--- the commits after the commit that the reviewers of round 24 read (9c720ae3):
+993fd7aa docs(notify): the doc comment of name_the_macos_sender names both ways to check the call
+--- the commits after the last full verification (4dbc9a21, round 21):
+993fd7aa docs(notify): the doc comment of name_the_macos_sender names both ways to check the call
+9c720ae3 docs(rust-rewrite): correct seven places of the records of round 23 before a reviewer reads them
+fb94333d docs(rust-rewrite): record round 23, the banner on the screen
+2c0f43b3 docs(rust-rewrite): record round 22, the last two rustdoc warnings
+f64096c5 fix(tools): the two rustdoc warnings of the Lottie parity probe
+69786a66 docs(rust-rewrite): record round 21, the re-read of the answer to round 19 and the answer to it

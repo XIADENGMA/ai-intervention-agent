@@ -1,0 +1,33 @@
+old: /private/tmp/review-out/r24/wheel21/ai_intervention_agent-1.9.2.data/scripts/ai-intervention-agent  20378832 bytes  sha256 4905676ffa716687e0957431a262e681c3c3d4db213026e1963f2fa80a437829
+new: /private/tmp/review-out/r24/release-at-993fd7aa  20378832 bytes  sha256 fdb1f2b89749d75a777656dd234bce500e3f397315d8480e8c329639e576795c
+differing bytes: 120
+ranges (each is the first and the last differing offset, within 64 bytes of each other): 13
+LC_UUID: offsets 3224 to 3239
+code signature: offset 20220704, 158128 bytes
+CodeDirectory: 4937 code slots of 32 bytes (hash type 2), page 4096 bytes, code limit 20220704, first code slot at offset 20220848
+
+LC_UUID: 1 ranges, 16 differing bytes
+  3224..3239
+code-signature hash slots: 2 ranges, 64 differing bytes
+  20220848..20220879  slot 0, the hash of the page at file offsets 0 to 4095
+  20375056..20375087  slot 4819, the hash of the page at file offsets 19738624 to 19742719
+embedded file times: 10 ranges, 40 differing bytes
+  19738800..19738817  old 1796632397 = 2026-12-07 16:33:17   new 1796642970 = 2026-12-07 19:29:30
+  19738904..19738921  old 1796632398 = 2026-12-07 16:33:18   new 1796642970 = 2026-12-07 19:29:30
+  19739008..19739025  old 1796632398 = 2026-12-07 16:33:18   new 1796642970 = 2026-12-07 19:29:30
+  19739112..19739129  old 1796632398 = 2026-12-07 16:33:18   new 1796642970 = 2026-12-07 19:29:30
+  19739216..19739233  old 1796632405 = 2026-12-07 16:33:25   new 1796642975 = 2026-12-07 19:29:35
+  19739320..19739337  old 1796632405 = 2026-12-07 16:33:25   new 1796642975 = 2026-12-07 19:29:35
+  19739424..19739441  old 1796632397 = 2026-12-07 16:33:17   new 1796642970 = 2026-12-07 19:29:30
+  19739528..19739545  old 1796632397 = 2026-12-07 16:33:17   new 1796642970 = 2026-12-07 19:29:30
+  19739632..19739649  old 1796632397 = 2026-12-07 16:33:17   new 1796642970 = 2026-12-07 19:29:30
+  19739736..19739753  old 1796632405 = 2026-12-07 16:33:25   new 1796642975 = 2026-12-07 19:29:35
+unexplained: 0 ranges, 0 differing bytes
+
+pages of the file that hold a difference outside the signature: [0, 4819]
+slots of the signature that differ: [0, 4819]
+the slots that differ are exactly the slots of the pages that hold a difference: the signature carries no other change
+page 0: sha256 of the page in the new file equals the slot of the new signature
+page 4819: sha256 of the page in the new file equals the slot of the new signature
+
+verdict: every one of the 120 differing bytes is explained (the build identifier, the times of the embedded files, and the hashes of the pages that hold them); every other byte of the file, code and data alike, is the same

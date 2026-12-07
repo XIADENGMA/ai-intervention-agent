@@ -1,0 +1,76 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 24 (the review of rounds 21 to 23 by GLM and Muse, its answer, the short verification, and two findings).
+
+usage: decide-r24.py <worktree>
+
+The script appends five rows through tools/decide.sh and refuses to run twice (it looks for the first row).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+
+FIRST = "Round 24: GLM 5.3 and Muse Wonder 1.0 read the answer to the re-read of round 21, the probe fix and the records of rounds 21 to 23 (commit 9c720ae3)"
+assert FIRST not in LOG.read_text(encoding="utf-8"), "the rows of round 24 are in the log already"
+
+ROWS = [
+    (
+        "review",
+        FIRST,
+        "After round 23 the answer of round 21 (4dbc9a21), the probe fix (f64096c5) and the records of rounds 21 to 23 had been read by me only. The owner is away, so I decided to ask again. "
+        "Options: (a) stop reviewing and report; (b) ask all five vendors; (c) ask GLM and Muse, who finish their jobs (DeepSeek and Gemini ended at their time limits in rounds 6, 7, 15 and 21). "
+        "I took (c), with seven questions, in a worktree at 9c720ae3, read only, isolated, without subagents.",
+        "evidence/reviews/round24-glm.md; evidence/reviews/round24-muse.md; evidence/final/product-review24/README.md; evidence/final/product-review24/review-jobs.txt; evidence/final/scripts/make-brief-r24.py.txt",
+        "Both jobs ended with exit code 0 (GLM 1,416 s, Muse 656 s). Both would sign off. GLM has 7 findings and Muse has 9, all P3. They are 13 problems, all true: twelve in records and one in a doc comment of system.rs. "
+        "No P1 or P2, and no defect in the product.",
+    ),
+    (
+        "fix",
+        "Answer the review of round 24: one doc line of system.rs (commit 993fd7aa) and the corrections of twelve places of the records",
+        "All 13 problems are true. The doc line says that a change to the call handed to the seam needs a real banner or a read of the main bundle identifier, the two ways that the records name. "
+        "The records said that the tools folder is empty after round 22 changed it (three places), that the two warnings of the probe stay (round 19), a speed and a number of tokens that the job file does not support, "
+        "a sum called the length of two runs, a gate that never reads wasm32 code, the way that a frame is compared, a time without a record, and they had screen sentences without a pointer to round 23. "
+        "The headers of the two scripts of round 23 repeat a premise that the round proved wrong. Options for the scripts: edit them, or keep them as they ran and correct the README. I kept them.",
+        "evidence/final/product-review24/README.md; evidence/final/scripts/records-fix-r24.py.txt; crates/ai-intervention-agent/src/notify/providers/system.rs",
+        "Commit 993fd7aa changes one doc line, and the file keeps its 240 lines. The 15 text edits of the records ran in one script, each text found once. No version bump, no push.",
+    ),
+    (
+        "final verification",
+        "Short Mac verification of round 24 on 993fd7aa",
+        "One doc line of one source file changed after the last full verification (4dbc9a21, round 21) and the short one of round 22. A full run would repeat 29 stages for a comment. "
+        "I ran 15 stages: the diffs since 4dbc9a21 and since 9c720ae3, the comment-only check against three commits, fmt, clippy, rustdoc, the build with the page hashes, five test programs of the desktop channel, the warning scan and the state after. "
+        "Not run again: the other tests of the workspace, the contract check, the MCP check, the end-to-end run, the wheel, the browser scripts, the wasm32 lints and the Python suite (it runs on the staged tree of the records commit).",
+        "evidence/final/round24/summary.txt; evidence/final/round24/Q00e-comment-only.txt; evidence/final/round24/Q05-build.txt; evidence/final/scripts/final-rerun24.sh.txt",
+        "All 15 stages have exit code 0 (2 min 29 s). Only comment lines of system.rs differ from 9c720ae3, f6009d8b and 4dbc9a21 (171 lines that are not comment lines each time). fmt, clippy and rustdoc print no warning, 39 tests pass, "
+        "the three page files have the same sha256 as in round 21, and the scan finds no warning or error line. The sha256 of the release binary is not the one of round 21 (fdb1f2b8 against 4905676f). "
+        "My expectation in the script was wrong, and decision row 271 explains it.",
+    ),
+    (
+        "correction",
+        "The screen check of round 23 compares each frame with the three baseline frames, and not with the three frames before it",
+        "GLM R24-7: the README of round 23 said that each frame is compared with the three frames before it. The driver takes the first three frames, which it took before it started the probe, "
+        "counts for each frame the rows that differ from each of the three, and keeps the smallest count. Row 265 and the header of the two timeline files use the words the frames before.",
+        "evidence/final/product-review24/README.md; evidence/final/scripts/banner-screen-run.py.txt; evidence/final/product-review23/README.md",
+        "Three places of the README of round 23 say baseline frames now. Row 265 and the timeline files stay as they were written, and both mean the three baseline frames. The method and the numbers of round 23 did not change.",
+    ),
+    (
+        "finding",
+        "The sha256 of a release binary names one build: the embedded page files carry a new time at each cargo xtask build",
+        "Stage Q05 of round 24 found a sha256 that is not the one of round 21, with the same size. I took the old binary from the wheel of round 21 and compared the two files byte by byte. "
+        "Options: (a) fix the times of the embedded files to a constant, which makes a build reproducible but changes the Last-Modified and the ETag that the server sends (the ETag mixes the time, the size and a checksum of the path, as the original does); "
+        "(b) leave it and write it down. I took (b), because reproducible builds are not a criterion of the goal, and I did not check what a constant time does to conditional requests.",
+        "evidence/final/product-review24/binary-compare.txt; evidence/final/product-review24/old-binary-from-wheel.txt; evidence/final/scripts/binary-compare-r24.py.txt; crates/ai-intervention-agent/src/assets/serve.rs",
+        "120 bytes differ: 16 of LC_UUID, 40 of the times of 10 embedded page files, and 64 of two hashes of the code signature. No other byte differs, code and data alike. "
+        "The sha256 of a release binary names one build and not one source tree. Rounds 21 and 23 name 4905676f for the file that they ran, and that is still true.",
+    ),
+]
+
+for row in ROWS:
+    subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True, cwd=ROOT)
+lines = LOG.read_text(encoding="utf-8").splitlines()
+print(f"appended {len(ROWS)} rows; the log has {len(lines)} lines; the rows are lines {len(lines) - len(ROWS) + 1} to {len(lines)}")

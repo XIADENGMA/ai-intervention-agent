@@ -1,0 +1,63 @@
+# original first line: #!/usr/bin/env python3
+"""Round 24: keep the file times of the outputs of round 23, so that "within 4 minutes" can be checked.
+
+usage: file-times-r24.py <out file> <repo root>
+
+Muse Wonder 1.0 (R24-09) pointed out that the README of round 23 says it read the unified log of macOS "within 4 minutes" of each run,
+and that no kept file shows the time. The originals of the outputs of round 23 are in /private/tmp/review-out/r23, outside the tree. A
+file time is the time of the last write, so the time of an extract file is a limit: the read was done before it. The script prints the
+file times (to the second) of the outputs, and the time from each request of the self-test (the line "the request of the self-test"
+of the two timeline files in the tree) to the write of the extract.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+import sys
+from pathlib import Path
+
+OUT = Path(sys.argv[1])
+ROOT = Path(sys.argv[2])
+ORIGINALS = Path("/private/tmp/review-out/r23")
+NAMES = [
+    "run1/probe.err.txt",
+    "run1/probe.txt",
+    "run1/timeline.txt",
+    "daemon-run1.log",
+    "daemon-run1.txt",
+    "run2/probe.err.txt",
+    "run2/probe.txt",
+    "run2/timeline.txt",
+    "daemon-run2.log",
+    "daemon-run2.txt",
+]
+
+lines = [
+    "File times of the outputs of round 23. The originals are in /private/tmp/review-out/r23, outside the tree.",
+    "The file time is the time of the last write: an extract of the unified log was read before the time of its file.",
+    "",
+]
+for name in NAMES:
+    path = ORIGINALS / name
+    stat = path.stat()
+    moment = dt.datetime.fromtimestamp(stat.st_mtime)
+    lines.append(f"{moment:%Y-%m-%d %H:%M:%S}  {stat.st_size:>5} bytes  {name}")
+lines.append("")
+
+for run in ("1", "2"):
+    timeline = (ROOT / f"docs/rust-rewrite/evidence/final/product-review23/timeline-run{run}.txt").read_text(encoding="utf-8")
+    match = re.search(r"the request of the self-test: (\d\d):(\d\d):(\d\d)\.(\d\d\d)", timeline)
+    if match is None:
+        raise SystemExit(f"no request time in timeline-run{run}.txt")
+    hour, minute, second, millisecond = (int(group) for group in match.groups())
+    extract = dt.datetime.fromtimestamp((ORIGINALS / f"daemon-run{run}.txt").stat().st_mtime)
+    request = extract.replace(hour=hour, minute=minute, second=second, microsecond=millisecond * 1000)
+    elapsed = (extract - request).total_seconds()
+    lines.append(
+        f"run {run}: the request of the self-test at {request:%H:%M:%S}.{millisecond:03d}, "
+        f"the extract of the log written at {extract:%H:%M:%S}, {int(elapsed // 60)} min {elapsed % 60:.0f} s later ({elapsed:.1f} s)"
+    )
+OUT.parent.mkdir(parents=True, exist_ok=True)
+OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print("\n".join(lines))
