@@ -1,0 +1,44 @@
+# original first line: #!/bin/bash
+# usage: r20-click-window.sh <outdir>
+# Round 20, finding F7 of GLM: what does a click on the body of the banner do? Run 1 of round 18 holds two clicks
+# (13:40:18.140 and 13:40:19.419, "Received response ... action: contents"). I did not make them. The program had ended
+# by then. This script asks the unified log of the Mac for everything in the nine seconds around them that names the
+# Terminal app or comes from the launch service, so that a launch or an activation of Terminal would show.
+# It reads the log. It changes nothing. Each query takes a few seconds.
+#   query 1: any message that names com.apple.Terminal, and every message of launchservicesd.
+#   query 2: any message that names Terminal.app, and any message with the word terminal from the processes that
+#            start, activate or notify (launchservicesd, runningboardd, usernoted, NotificationCenter, coreservicesd,
+#            launchd).
+# The third file says, for each process that the launch service put in the front in those seconds, whether it is the
+# Terminal app. The names of the other applications stay out of the record.
+set -u
+OUT=${1:?usage: r20-click-window.sh <outdir>}
+mkdir -p "$OUT"
+START='2026-12-07 13:40:17'
+END='2026-12-07 13:40:26'
+LOG=/usr/bin/log
+{
+  echo "window: $START to $END (local time of the Mac)"
+  echo "macOS: $(sw_vers -productVersion)"
+} > "$OUT/window.txt"
+$LOG show --info --debug --start "$START" --end "$END" \
+  --predicate 'eventMessage CONTAINS[c] "com.apple.Terminal" OR process == "launchservicesd"' \
+  --style compact > "$OUT/query1-terminal-or-launchservices.txt" 2> "$OUT/query1.stderr.txt"
+echo "query 1 exit $?" >> "$OUT/window.txt"
+$LOG show --info --debug --start "$START" --end "$END" \
+  --predicate 'eventMessage CONTAINS[c] "Terminal.app" OR (eventMessage CONTAINS[c] "terminal" AND (process == "launchservicesd" OR process == "runningboardd" OR process == "usernoted" OR process == "NotificationCenter" OR process == "coreservicesd" OR process == "launchd"))' \
+  --style compact > "$OUT/query2-terminal-launch.txt" 2> "$OUT/query2.stderr.txt"
+echo "query 2 exit $?" >> "$OUT/window.txt"
+{
+  echo "the processes that the launch service put in the front (SETFRONT) in the window:"
+  for pid in 44671 53876 56323; do
+    name=$(ps -p "$pid" -o comm= 2>/dev/null)
+    case "$name" in
+      "") echo "pid $pid: no longer running, so it is not the Terminal app of this check" ;;
+      */Terminal.app/*) echo "pid $pid: THE TERMINAL APP" ;;
+      *) echo "pid $pid: running, and not the Terminal app" ;;
+    esac
+  done
+  if pgrep -x Terminal > /dev/null; then echo "a process called Terminal runs now"; else echo "no process called Terminal runs now"; fi
+} > "$OUT/front-processes.txt"
+echo "done" >> "$OUT/window.txt"

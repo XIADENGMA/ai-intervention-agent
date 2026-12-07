@@ -1,0 +1,36 @@
+ .../src/notify/bark_options.rs                     |   2 +-
+ .../src/notify/providers/bark.rs                   |  18 +-
+ .../src/notify/providers/system.rs                 | 120 ++++++-
+ crates/ai-intervention-agent/src/skills/mod.rs     |   6 +-
+ crates/ai-intervention-agent/src/web/limiter.rs    |   2 +-
+ crates/ai-intervention-agent/src/web/pipeline.rs   |   2 +-
+ crates/ai-intervention-agent/src/web/probe.rs      |   4 +-
+ crates/ai-intervention-agent/src/web/sse/mod.rs    |   2 +-
+ .../ai-intervention-agent/src/web/system_health.rs |   2 +-
+ .../tests/gap_notify_bark_failure_log.rs           | 399 +++++++++++++++++++++
+ .../tests/gap_notify_system_macos_sender.rs        |  74 ++++
+ .../tests/gap_notify_system_macos_show.rs          |  35 ++
+ .../tests/gap_notify_system_show_through.rs        |  53 +++
+ crates/aiia-ui-core/src/options_dock.rs            |   2 +-
+ crates/aiia-ui-core/src/slash/mod.rs               |   2 +-
+ crates/aiia-ui/src/animations.rs                   |   4 +-
+ crates/aiia-ui/src/settings/manager.rs             |   2 +-
+ crates/aiia-ui/src/tabs/mod.rs                     |   2 +-
+ 18 files changed, 699 insertions(+), 32 deletions(-)
+files: 18  (expected 18: the 6 of round 19, which are bark.rs, gap_notify_bark_failure_log.rs, system.rs and the three test files gap_notify_system_macos_sender.rs, gap_notify_system_macos_show.rs and gap_notify_system_show_through.rs, and 12 files with doc comments that round 20 fixed)
+--- product source (src folders of the crates), the names:
+crates/ai-intervention-agent/src/notify/bark_options.rs
+crates/ai-intervention-agent/src/notify/providers/bark.rs
+crates/ai-intervention-agent/src/notify/providers/system.rs
+crates/ai-intervention-agent/src/skills/mod.rs
+crates/ai-intervention-agent/src/web/limiter.rs
+crates/ai-intervention-agent/src/web/pipeline.rs
+crates/ai-intervention-agent/src/web/probe.rs
+crates/ai-intervention-agent/src/web/sse/mod.rs
+crates/ai-intervention-agent/src/web/system_health.rs
+crates/aiia-ui-core/src/options_dock.rs
+crates/aiia-ui-core/src/slash/mod.rs
+crates/aiia-ui/src/animations.rs
+crates/aiia-ui/src/settings/manager.rs
+crates/aiia-ui/src/tabs/mod.rs
+--- tools folder against round 8 (5402a2f0 is the commit that holds the tools of round 8): 0 files

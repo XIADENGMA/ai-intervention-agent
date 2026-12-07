@@ -1,0 +1,175 @@
+# original first line: #!/usr/bin/env python3
+"""Edit docs/rust-rewrite/audit.md for round 20 (the review of round 19, and what it changed).
+
+usage: audit-r20-edit.py <worktree>
+
+Each edit replaces one exact text and checks that the text occurs once. The script refuses to run twice (it looks for the
+paragraph of round 20). The decision rows are 252 to 256.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+AUDIT = ROOT / "docs" / "rust-rewrite" / "audit.md"
+
+N = {
+    "TESTS": "4,420",
+    "CONTRACT": "284/284",
+    "MCP": "122/122",
+    "E2E": "13/13",
+    "PYTEST": "6,440 通过、3 跳过",
+}
+
+PARAGRAPH_20 = (
+    "**第 20 轮：两位异厂商审阅者读了第 19 轮，我按发现改了产品里的一处缝、测试、文档和记录。** "
+    "GLM 5.3（Z.ai）与 Muse Wonder 1.0（Meta）读了 `7667138e`（第 4 部分，`evidence/final/product-review20/README.md`）："
+    "GLM 可以签收，8 条 P3；Muse 不签收，10 条（2 条 P2，8 条 P3），条件有两个：关掉 F01 的缺口（或收窄说法并记下剩余），"
+    "改正 F03 并把 F02 的警告写进文档。18 条是 16 个不同的问题：13 个属实，1 个部分属实（Muse F03：那次改变在另一个文件里，我引错了文件），"
+    "1 个不属实（GLM F6：用户信息由 `httpx_url.rs` 搬进请求头，GLM 只查了 `bark.rs`），1 个靠读代码定不了（GLM F7：点击横幅会怎样）。"
+    "主要的缺口是第 19 轮的锁只到包装函数为止：把对库的调用换成什么都不做，六个桌面测试照样是绿的。"
+    "第 20 轮在 `system.rs` 里让 `name_the_macos_sender_through` 接收库的调用，加两个测试（库收到的名字、拒绝时的文字），"
+    "并让「第二次调用」的测试在产品返回后亲手问库一次。变异证明：10 次检查，14 次还原都对；六个变异里五个各让恰好预期的测试变红，"
+    "J（`DesktopNotifier::show` 里真正发送的那个调用不见了）仍然是绿的，因为只有真实的横幅看得见它。"
+    "拒绝时的文字改成「macOS 没有接受……，所以不发送横幅。库说：……」；注释按源码改正；"
+    "两种语言的 troubleshooting 说明第一条横幅在 macOS 27.2.1 上被归入通知中心的历史，没有出现在屏幕上。"
+    "Bark 撤回那一行的原因现在也有断言。16 行文档注释改成了 rustdoc 能解析的写法，`cargo doc` 加 `-D warnings` 与私有项，"
+    "在除 `tools/` 下的探针之外的每个 crate 上通过（探针的 2 条警告留着，因为 `tools/` 不改）。"
+    "点击横幅会怎样：我在统一日志里查了第 18 轮那两次点击前后的九秒（只读），只有点击的两条响应提到 Terminal，"
+    "启动服务没有记录 Terminal 的启动或激活；这只是一次运行、不是我点的、只靠日志，我没有看屏幕。"
+    "第 20 轮 Mac 在 `d08ab105`：27 个阶段，退出码全是 0；`Q06-test` {TESTS} 个测试通过、0 个失败；契约 {CONTRACT}，MCP（慢速）{MCP}，e2e {E2E}；"
+    "pytest {PYTEST}；`Q21` 的扫描没有 warning 或 error 行。页面的 wasm 与第 19 轮相同，胶水文件 app.js 只差一行文档注释（有检查为证）。"
+    "Linux 容器与 Windows 目标没有重跑，原因同第 19 轮。证据在 `evidence/final/round20/` 与 `evidence/final/product-review20/`；"
+    "决定行 `decisions.tsv:252` 到 `decisions.tsv:256`。"
+)
+
+ROW_GLM = (
+    "| 15 | 第 4 部分：对第 18、19 轮的产品改动、测试和第 15 到 19 轮记录的审阅（`7667138e`） | GLM 5.3 | 可以签收。8 条，都是 P3。"
+    "F1 与 F2：锁只到包装函数为止，把库的调用换成什么都不做、或改写 `OsNotifier::show` 的函数体，测试都不变红"
+    "（属实：F1 已用缝和两个新测试补上；`show` 的函数体仍是缺口，因为运行它要发出真横幅）；"
+    "F3：审计说探针「弹出了一条横幅」，没有人看过屏幕（属实，已改）；F4：键盘空闲时间的三次采样没有留存（属实，已写明）；"
+    "F5：rustdoc 的 19 条警告没有原始日志（属实，已留日志并清掉）；"
+    "F6：口令测试的注释把搬用户信息的事记在 reqwest 名下（不属实：产品里 `httpx_url.rs` 的 `connect_url` 与 `basic_authorization` 做这件事，GLM 只查了 `bark.rs`）；"
+    "F7：点击横幅会怎样没有记录（读代码定不了；查了日志，见 `evidence/final/product-review20/README.md`）；"
+    "F8：`APP_NAME` 的注释在 macOS 上不对（属实，已改） | `decisions.tsv:252`，`evidence/reviews/round19-glm.md` |"
+)
+ROW_MUSE = (
+    "| 15 | 同上 | Muse Wonder | 不签收，条件两个：关掉 F01 的缺口（或收窄说法并记下剩余），改正 F03 并把 F02 的警告写进文档。"
+    "10 条：F01、F02 是 P2，F03 到 F10 是 P3。F01 属实（见上）；F02 属实（第一条横幅被归入历史，没有出现；两种语言的 troubleshooting 已写明）；"
+    "F03 部分属实（13:05:02.985 的改变在 `after-fix-run1` 的窗口文件里，Muse 只读了探针文件；第 18 轮的说明引错了文件，"
+    "已改成两个文件各给确切时间）；F04 到 F10 属实：拒绝时的文字自相矛盾，三个跨平台测试在 macOS 上有隐含前提，"
+    "「失败做不出来」说得太满，「每个进程问一次」应是「Terminal 对用户问一次」，撤回那一行的原因没有断言，"
+    "默认发送者的机制写得太简，探针没有自己的 run loop。已在 `d08ab105` 里改（`evidence/final/product-review20/README.md`） "
+    "| `decisions.tsv:252`，`evidence/reviews/round19-muse.md` |"
+)
+
+TAIL = (
+    "- 第 20 轮：这一轮没有再跑探针，通知服务没有再放出横幅；我只读了统一日志（点击前后九秒），不改任何东西。"
+    "我在一条启动命令里又写了一次 `sleep 0`，后来在一条看进度的命令里写了 `sleep 1`（规则是用 AwaitShell 等待；它睡了一秒，没有影响结果），并在 zsh 的一条命令里写了 `=======`（报错，没有副作用）。"
+    "`final-rerun20.sh.txt` 的头部把「三个 crate」写成了「四个」，脚本按运行时的样子留着，`evidence/final/product-review20/README.md` 里有更正。"
+    "我对 Muse F03 的第一次更正引用了一个当时还不存在的文件（`evidence/final/product-review20/README.md`），提交前自己发现，改成只引用同一个提交里有的文件。"
+    "我还多次用 `git checkout` 恢复过我刚改过的记录文件（先是四个，后来有这份审计和两个索引 README；它们当时只含我自己的改动）。"
+    "我曾在 README 草稿里写了一句不实的话：说审阅报告里有些行以数字和竖线开头，是工作进程的工具加的。"
+    "那是我的读文件工具的显示标记；`rg` 在两份报告里查到 0 行，提交前已删掉。"
+    "这一轮没有升级版本号，没有 `git push`，没有碰 `main` 的目录。"
+)
+
+
+def replace_once(text: str, old: str, new: str, what: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to replace occurs {count} times, not once")
+    return text.replace(old, new)
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    if "第 20 轮：两位异厂商审阅者" in text:
+        raise SystemExit("the edits of round 20 are in audit.md already")
+    numbers = {key: value for key, value in N.items()}
+    paragraph = PARAGRAPH_20.format(**numbers)
+    if "@@" in paragraph:
+        raise SystemExit("a number is still missing")
+
+    # 1. The row of the evidence commits.
+    text = replace_once(
+        text,
+        "`git diff --name-only 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` 现在列出这六个文件"
+        "（`bark.rs`、`system.rs` 与四个测试文件），`git diff --name-only 5402a2f0 HEAD -- tools` 仍是空的。Mac 的终版验证因此又跑了五遍：",
+        "第 20 轮改了第四处产品源码：`system.rs` 里加了 `name_the_macos_sender_through`（提交 `d08ab105`），它接收库的调用，"
+        "让测试看得到库收到的名字和拒绝时的文字；程序的行为不变，只有拒绝时的文字变了。同一个提交在 12 个文件里改了 16 行文档注释"
+        "（只有注释，没有一行代码移动），并改了已有的三个测试文件，没有新增测试文件。"
+        "`git diff --name-only 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` 现在列出 18 个文件"
+        "（上面的六个，加 12 个只改了文档注释的文件），`git diff --name-only 5402a2f0 HEAD -- tools` 仍是空的。Mac 的终版验证因此又跑了六遍：",
+        "evidence commits, product diff",
+    )
+    text = replace_once(
+        text,
+        "第 19 轮 Mac 在 `64ce1d53`，日志在 `evidence/final/round15/`、`evidence/final/round16/`、`evidence/final/round17/`、"
+        "`evidence/final/round18/` 与 `evidence/final/round19/`。 |",
+        "第 19 轮 Mac 在 `64ce1d53`，第 20 轮 Mac 在 `d08ab105`，日志在 `evidence/final/round15/`、`evidence/final/round16/`、"
+        "`evidence/final/round17/`、`evidence/final/round18/`、`evidence/final/round19/` 与 `evidence/final/round20/`。 |",
+        "evidence commits, rounds",
+    )
+
+    # 2. The paragraph of round 19 says that rustdoc was not changed. Round 20 changed it.
+    text = replace_once(
+        text,
+        "不在这一轮的文件里，CI 也不跑 `cargo doc`；这一轮没有改它们。",
+        "不在这一轮的文件里，CI 也不跑 `cargo doc`；这一轮没有改它们（第 20 轮改了，见下一段）。",
+        "round 19 paragraph, rustdoc",
+    )
+
+    # 3. The paragraph of round 20, after the paragraph of round 19.
+    marker = "<!-- round4-blocks:begin -->"
+    text = replace_once(text, "\n\n" + marker, "\n\n" + paragraph + "\n\n" + marker, "paragraph of round 20")
+
+    # 4. The count of the reviews.
+    text = replace_once(
+        text,
+        "和对第 2 部分的回应（第 3 部分，`a9967801`）。",
+        "和对第 2 部分的回应（第 3 部分，`a9967801`）；再之后它们读了第 18 与 19 轮的产品改动、测试和第 15 到 19 轮的记录（第 4 部分，`7667138e`）。",
+        "review count",
+    )
+
+    # 5. The rows of the table of the reviews, after the last row of part 3.
+    lines = text.split("\n")
+    index = max(i for i, line in enumerate(lines) if line.startswith("| 15 | 同上 | Muse Wonder | 可以签收，条件是 F1 与 F2 改正或接受"))
+    lines[index + 1 : index + 1] = [ROW_GLM, ROW_MUSE]
+    text = "\n".join(lines)
+
+    # 6. Criterion 16.
+    text = replace_once(
+        text,
+        "新的测试会红（变异证明在 `evidence/final/product-review19/mutation-proof-system.txt`）。",
+        "新的测试会红（变异证明在 `evidence/final/product-review19/mutation-proof-system.txt`）。第 20 轮的两位审阅者指出，这把锁只到包装函数为止；"
+        "第 20 轮补了缝和两个测试（变异证明在 `evidence/final/product-review20/mutation-proof-r20.txt`），"
+        "但 `DesktopNotifier::show` 里真正发送的那一行仍没有测试看得见（变异 J 存活），因为运行它要发出真横幅。",
+        "criterion 16, lock",
+    )
+    text = replace_once(
+        text,
+        "还没有人看过的：屏幕本身（我没有看，也没有截图）、别的 macOS 版本（只有 27.2.1）、用户自己的 Mac 上第一条横幅的权限提示",
+        "还没有人看过的：屏幕本身（我没有看，也没有截图；第一条横幅在 macOS 27.2.1 上被归入通知中心的历史，没有出现在屏幕上，"
+        "`docs/troubleshooting.md` 已写明）、别的 macOS 版本（只有 27.2.1）、用户自己的 Mac 上第一条横幅的权限提示",
+        "criterion 16, not seen",
+    )
+    text = replace_once(
+        text,
+        "`decisions.tsv:243` 到 `decisions.tsv:246`、`decisions.tsv:248` 到 `decisions.tsv:251`。",
+        "`decisions.tsv:243` 到 `decisions.tsv:246`、`decisions.tsv:248` 到 `decisions.tsv:251`、`decisions.tsv:252` 到 `decisions.tsv:256`。",
+        "criterion 16, rows",
+    )
+
+    # 7. The list at the end.
+    if not text.endswith("\n"):
+        text += "\n"
+    text += TAIL + "\n"
+    AUDIT.write_text(text, encoding="utf-8")
+    print("edited", AUDIT)
+
+
+if __name__ == "__main__":
+    main()

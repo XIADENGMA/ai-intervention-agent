@@ -1,0 +1,64 @@
+# original first line: #!/usr/bin/env python3
+"""Add the index rows and the paragraph of the reports for round 20.
+
+usage: index-r20-edit.py <worktree>
+
+Two files change, and each edit replaces one exact text and checks that it occurs once:
+  docs/rust-rewrite/evidence/final/README.md     two rows (round20/ and product-review20/), after the row of product-review19/
+  docs/rust-rewrite/evidence/reviews/README.md   one paragraph on the reports of round 19, before the paragraph on the reports that are not here
+The script refuses to run twice.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FINAL_README = ROOT / "docs/rust-rewrite/evidence/final/README.md"
+REVIEWS_README = ROOT / "docs/rust-rewrite/evidence/reviews/README.md"
+
+ROW_ROUND = (
+    "| `round20/` | `d08ab105` | The Mac verification after the answer to the review of round 19 (a seam for the call of the library, "
+    "16 lines of doc comments, three test files): 27 stages, all with exit code 0, 4,420 tests passed. `Q06-test.txt` has the lines "
+    "`test <name> ... ok` cut, as in the rounds before. |"
+)
+ROW_REVIEW = (
+    "| `product-review20/` | `d08ab105` | Round 20: the review of round 19 by GLM 5.3 and Muse Wonder 1.0, what was true and what changed, "
+    "the mutation proof of the new tests (with the one survivor), the click window, the check of the glue of the page, and the two runs of "
+    "`cargo doc`. `README.md` first. |"
+)
+PARAGRAPH = (
+    "The reports of round 19 are a fourth set in the series that began with the review of round 15: `round19-glm.md` and `round19-muse.md`. "
+    "They read commit `7667138e`: the fix of the macOS banner sender of round 18, the lock of round 19, and the records of rounds 15 to 19. "
+    "The README of that review is `docs/rust-rewrite/evidence/final/product-review20/README.md`. GLM and Muse were asked, and DeepSeek and Gemini were not. "
+    "Both jobs finished with exit code 0 (GLM 1,539 s, Muse 651 s). They ran read only and isolated, without subagents, in a worktree at that commit, and ran nothing. "
+    "The first line of the log of each job names the model: `GLM 5.3 Max` and `Muse Wonder Max`. GLM would sign off and has 8 findings, all P3. "
+    "Muse would not, on two conditions, and has 10 findings (F01 and F02 P2, F03 to F10 P3). The 18 findings are 16 problems: 13 true, 1 partly true (Muse F03), "
+    "1 wrong (GLM F6) and 1 that reading cannot settle (GLM F7). The answers are in commit `d08ab105`. Both reports are as the workers returned them: "
+    "the copy changed no pipe in a table row, and no other byte."
+)
+
+
+def replace_once(text: str, old: str, new: str, what: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"{what}: the text to replace occurs {count} times, not once")
+    return text.replace(old, new)
+
+
+final = FINAL_README.read_text(encoding="utf-8")
+if "`round20/`" in final:
+    raise SystemExit("the rows of round 20 are in the index already")
+lines = final.split("\n")
+index = next(i for i, line in enumerate(lines) if line.startswith("| `product-review19/` |"))
+lines[index + 1 : index + 1] = [ROW_ROUND, ROW_REVIEW]
+FINAL_README.write_text("\n".join(lines), encoding="utf-8")
+
+reviews = REVIEWS_README.read_text(encoding="utf-8")
+if "The reports of round 19 are a fourth set" in reviews:
+    raise SystemExit("the paragraph of round 19 is in the README of the reports already")
+marker = "A report of the first round (Muse Wonder, area D), the partial report of DeepSeek on area C and\n"
+reviews = replace_once(reviews, marker, PARAGRAPH + "\n\n" + marker, "paragraph of the reports")
+REVIEWS_README.write_text(reviews, encoding="utf-8")
+print("edited", FINAL_README.name, "and", REVIEWS_README.name)

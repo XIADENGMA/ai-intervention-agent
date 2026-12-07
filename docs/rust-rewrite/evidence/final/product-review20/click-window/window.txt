@@ -1,0 +1,5 @@
+window: 2026-12-07 13:40:17 to 2026-12-07 13:40:26 (local time of the Mac)
+macOS: 27.2.1
+query 1 exit 0
+query 2 exit 0
+done

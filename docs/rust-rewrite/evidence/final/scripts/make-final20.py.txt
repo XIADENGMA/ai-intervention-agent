@@ -1,0 +1,68 @@
+# original first line: #!/usr/bin/env python3
+"""Make final-rerun20.sh from final-rerun19.sh: a new header, the expected files of the diff stages, the names of the
+outputs, and one new stage (the rustdoc check). Everything else stays as it was in round 19, so that the two rounds run
+the same 26 stages and round 20 runs one more."""
+
+from pathlib import Path
+
+src = Path("/private/tmp/k02/final-rerun19.sh").read_text(encoding="utf-8")
+head_end = src.index("set -u\n")
+body = src[head_end:]
+
+header = '''#!/bin/bash
+# usage: final-rerun20.sh <outdir>
+# The twentieth round of the final verification, on the Mac, a full one. Round 19 (64ce1d53) locked the call that names
+# the sender of the macOS banner. Two reviewers read it (GLM 5.3 and Muse Wonder 1.0, see the records of round 20).
+# Their findings changed product source and tests again, so every stage runs again:
+#   - crates/ai-intervention-agent/src/notify/providers/system.rs: name_the_macos_sender_through takes the call of the
+#     library, so that a test sees the name that the library gets and the words of a refusal; the words of a refusal
+#     now say that no banner is sent and mark the library's own text as the library's; the comments are exact.
+#   - tests: gap_notify_system_macos_sender.rs has two new tests and asks the library by hand after the product has
+#     returned; gap_notify_bark_failure_log.rs checks the reason of the line "withdrawing a Bark push failed";
+#     gap_notify_system_show_through.rs has an exact comment.
+#   - twelve files of four crates have doc comments with links that rustdoc could not resolve. Only comments change, and
+#     the lines keep their number. Stage Q04b runs rustdoc with warnings denied.
+#   - docs: the System row of troubleshooting.md (both languages) says that the first banner is held.
+# Raw output of each stage goes to <outdir>/<stage>.txt, one line per stage to <outdir>/summary.txt. The tree must be
+# clean, so that the evidence names a commit.
+# Not run again, and why: cargo audit (Cargo.lock is the same as in round 9; the yanked check of the same lock ran in
+# Linux run 9), the Linux container and the Windows cross-check (OrbStack is off and stays off, and this Mac has no
+# mingw compiler for the C code of the TLS crate). The macOS-only code has one cfg gate on every item and every caller.
+'''
+
+body = body.replace("WHEELS=/private/tmp/aiia-wheels-r19-", "WHEELS=/private/tmp/aiia-wheels-r20-")
+body = body.replace("bark-key2-final19", "bark-key2-final20")
+body = body.replace("OUT=${1:?usage: final-rerun18.sh <outdir>}", "OUT=${1:?usage: final-rerun20.sh <outdir>}")
+
+old_b = "(expected 6: bark.rs, gap_notify_bark_failure_log.rs, system.rs and the three test files gap_notify_system_macos_sender.rs, gap_notify_system_macos_show.rs and gap_notify_system_show_through.rs)"
+new_b = (
+    "(expected 18: the 6 of round 19, which are bark.rs, gap_notify_bark_failure_log.rs, system.rs and the three test files "
+    "gap_notify_system_macos_sender.rs, gap_notify_system_macos_show.rs and gap_notify_system_show_through.rs, "
+    "and 12 files with doc comments that round 20 fixed)"
+)
+assert body.count(old_b) == 1
+body = body.replace(old_b, new_b)
+
+start = body.index("stage Q00c-product-since-round-18 ")
+end = body.index("\n", start)
+new_c = (
+    "stage Q00c-product-since-round-19 'git diff --stat 64ce1d53 HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging tools | cat; "
+    'echo "--- product source, lock files, xtask, packaging, contract and tools since 64ce1d53 (round 19), the names '
+    '(expected: system.rs, three test files and 12 files with doc comments; nothing under tools):"; '
+    "git diff --name-only 64ce1d53 HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging tools | cat; "
+    'echo "files: $(git diff --name-only 64ce1d53 HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging tools | wc -l | tr -d " ")  (expected 16)"; '
+    'echo "files under tools: $(git diff --name-only 64ce1d53 HEAD -- tools | wc -l | tr -d " ")  (expected 0)"; '
+    'echo "--- all files changed since 64ce1d53:"; git diff --name-only 64ce1d53 HEAD | cat\''
+)
+body = body[:start] + new_c + body[end:]
+
+anchor = "stage Q05-build "
+rustdoc = (
+    "stage Q04b-rustdoc 'RUSTDOCFLAGS=\"-D warnings\" cargo doc --workspace --exclude aiia-lottie-probe --no-deps --document-private-items; "
+    'echo "rustdoc exit: $?"\'\n'
+)
+assert body.count(anchor) == 1
+body = body.replace(anchor, rustdoc + anchor)
+
+Path("/private/tmp/k02/final-rerun20.sh").write_text(header + body, encoding="utf-8")
+print("written", len(header + body), "bytes")
