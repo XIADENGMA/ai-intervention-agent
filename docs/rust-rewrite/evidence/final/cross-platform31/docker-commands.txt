@@ -1,0 +1,27 @@
+Commands of the Linux and Windows runs at d9ab5bc3 (see README.md in this folder).
+The tracked product files that these runs used are the same as at d9ab5bc3 (crates, contract, xtask,
+Cargo.lock, Cargo.toml, rust-toolchain.toml, packaging, tools). Only docs changed after it. The copy also held git-ignored build output: see README.md.
+
+Source copy, made on the Mac. It leaves out the Mac build output and the .git directory:
+  rsync -a --delete --exclude 'target/' --exclude '.git/' --exclude '.venv/' --exclude 'node_modules/' --exclude '__pycache__/' <worktree>/ /private/tmp/aiia-linux-src/
+
+Linux run 1 (exit 101, one failure: this_checkout_reports_a_commit, see README.md):
+  docker run --rm -v /private/tmp/aiia-linux-src:/src -v aiia-linux-target:/cargo-target -v /private/tmp/aiia-linux-out:/out -e CARGO_TARGET_DIR=/cargo-target -w /src rust:1.100.1-bookworm bash -c 'rustc --version > /out/toolchain.txt 2>&1; cargo --version >> /out/toolchain.txt 2>&1; cargo test --workspace --locked --no-fail-fast > /out/linux-test.txt 2>&1; echo $? > /out/linux-test-exit.txt; echo finished'
+
+Repair of the copy, not of the product: the copy's .git was a file that pointed at the Mac repository. The copy got its own repository with the same files committed:
+  cd /private/tmp/aiia-linux-src && rm -f .git && git init -q -b main && git add -A && git -c user.name=copy -c user.email=copy@example.com commit -q -m "verification copy"
+
+Linux run 2 (exit 0):
+  docker run --rm -v /private/tmp/aiia-linux-src:/src -v aiia-linux-target:/cargo-target -v /private/tmp/aiia-linux-out:/out -e CARGO_TARGET_DIR=/cargo-target -w /src rust:1.100.1-bookworm bash -c 'cargo test --workspace --locked --no-fail-fast > /out/linux-test-r2.txt 2>&1; echo $? > /out/linux-test-r2-exit.txt; echo finished'
+
+Windows target check (exit 0). The container installs MinGW and the Windows target first, because a container is removed after each run:
+  docker run --rm -v /private/tmp/aiia-linux-src:/src -v aiia-linux-target:/cargo-target -v /private/tmp/aiia-linux-out:/out -e CARGO_TARGET_DIR=/cargo-target -w /src rust:1.100.1-bookworm bash -c 'apt-get update -qq > /out/windows-setup.txt 2>&1 && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc-mingw-w64-x86-64 >> /out/windows-setup.txt 2>&1; echo "apt rc=$?" >> /out/windows-setup.txt; rustup target add x86_64-pc-windows-gnu >> /out/windows-setup.txt 2>&1; echo "target rc=$?" >> /out/windows-setup.txt; cargo check -p ai-intervention-agent --all-targets --target x86_64-pc-windows-gnu > /out/windows-check.txt 2>&1; echo $? > /out/windows-check-exit.txt; echo finished'
+
+Linux clippy (exit 0), run in the container of the Windows clippy run 1:
+  cargo clippy --workspace --all-targets --locked -- -D warnings > /out/linux-clippy.txt 2>&1; echo $? > /out/linux-clippy-exit.txt
+
+Windows clippy run 1 (exit 101: the container had no Windows target, so the run stopped at the start, see README.md):
+  cargo clippy --workspace --all-targets --locked --target x86_64-pc-windows-gnu -- -D warnings > /out/windows-clippy.txt 2>&1; echo $? > /out/windows-clippy-exit.txt
+
+Windows clippy run 2 (exit 0). It installs the same MinGW package and target first:
+  apt-get update -qq > /out/windows-clippy-setup-r2.txt 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc-mingw-w64-x86-64 >> /out/windows-clippy-setup-r2.txt 2>&1; echo "apt rc=$?" >> /out/windows-clippy-setup-r2.txt; rustup target add x86_64-pc-windows-gnu >> /out/windows-clippy-setup-r2.txt 2>&1; echo "target rc=$?" >> /out/windows-clippy-setup-r2.txt; cargo clippy --workspace --all-targets --locked --target x86_64-pc-windows-gnu -- -D warnings > /out/windows-clippy-r2.txt 2>&1; echo $? > /out/windows-clippy-r2-exit.txt
