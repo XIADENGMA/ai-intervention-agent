@@ -117,7 +117,7 @@ Each script reports 0 errors, 0 warnings and 0 page errors that no check allowed
 - No run on Linux or Windows, and no run on a GitHub runner. As in round 29, no Linux or Windows target was built or tested here.
 - No reviewer read `d9ab5bc3`. The round-32 changes are small, tested and mutation-checked, but not reviewed.
 - `TOTAL` (600 seconds) is a proposal. Nothing in this round measures it against a real client, and the trickle test uses its own limits.
-- Three limits are accepted, not fixed: a pipelined request behind a refused one is not answered; the contract harness ignores the `connection` header; `Transfer-Encoding: chunked, gzip` closes at once.
+- Four limits are accepted, not fixed (item 20 in `docs/rust-rewrite/audit.md`): a pipelined request behind a refused one is not answered; a handler that answers while it still reads a body is marked `Connection: close` (no handler does this now); the contract harness ignores the `connection` header; `Transfer-Encoding: chunked, gzip` closes at once.
 - The golden `contract/golden/gap_transport_refused_upload.json` says `"recorded_with": "python oracle @ 1e78d406"`, and the oracle tag is `a1ce4af2`. `git rev-list --count 1e78d406..a1ce4af2 -- src/ai_intervention_agent` is 0, so the Python product is the same at both commits. The golden was not recorded again.
 - The cold build of round 28 was not repeated. The three page files are byte-identical to round 28, and the release binary was built in this tree.
 
