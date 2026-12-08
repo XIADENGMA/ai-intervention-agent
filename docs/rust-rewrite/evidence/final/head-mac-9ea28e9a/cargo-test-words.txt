@@ -1,0 +1,6 @@
+     Running tests/gap_notify_click_warning.rs (target/debug/build/ai-intervention-agent/597b61ee85a21169/out/gap_notify_click_warning-597b61ee85a21169)
+     Running tests/service_gap_warnings_once.rs (target/debug/build/ai-intervention-agent/8204c78c46cd161d/out/service_gap_warnings_once-8204c78c46cd161d)
+     Running tests/tasks_gap_web_errors.rs (target/debug/build/ai-intervention-agent/0c0ca9ba3a447e62/out/tasks_gap_web_errors-0c0ca9ba3a447e62)
+     Running tests/vectors_mcp_pyerror.rs (target/debug/build/ai-intervention-agent/703a7a3e9cc1f149/out/vectors_mcp_pyerror-703a7a3e9cc1f149)
+     Running tests/vectors_service_gap_warnings_once.rs (target/debug/build/ai-intervention-agent/eecbdddc1b8e5420/out/vectors_service_gap_warnings_once-eecbdddc1b8e5420)
+     Running tests/web_agent_errors.rs (target/debug/build/ai-intervention-agent/b74e71f2233a7656/out/web_agent_errors-b74e71f2233a7656)
