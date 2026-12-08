@@ -553,7 +553,7 @@ mod tests {
         drop(held);
         // Another test in this process may fork while the listener is still open. The child keeps
         // its copy of the socket until it execs, so the port is free only a moment after the drop.
-        // The probe waits for that moment, for at most five seconds.
+        // The probe tries again every 10 ms, at most 500 times, and then gives up.
         let mut freed = false;
         for _ in 0..500 {
             if is_port_available("127.0.0.1", port).await {
