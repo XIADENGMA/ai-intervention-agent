@@ -19,6 +19,8 @@ use tokio::sync::mpsc;
 
 use crate::clock::Clock;
 
+use super::linger::{Lingering, MOST_LINGERING, Places};
+
 /// The first byte of a TLS record that starts a handshake. No HTTP request starts with it: a
 /// request line starts with a letter. (An old SSLv2 hello starts with `0x80`, which no browser
 /// sends any more.)
@@ -65,14 +67,16 @@ async fn starts_a_tls_handshake(stream: &TcpStream) -> bool {
 }
 
 /// The listener that the server takes connections from. A connection arrives here after its first
-/// byte was seen and was not the start of a TLS handshake.
+/// byte was seen and was not the start of a TLS handshake. Each connection is a
+/// [`Lingering`] stream: when the server closes it while the client still sends an upload, the
+/// stream reads the rest of the upload before it closes, so the client can finish sending it.
 pub struct VettedListener {
-    connections: mpsc::Receiver<(TcpStream, SocketAddr)>,
+    connections: mpsc::Receiver<(Lingering<TcpStream>, SocketAddr)>,
     local: SocketAddr,
 }
 
 impl Listener for VettedListener {
-    type Io = TcpStream;
+    type Io = Lingering<TcpStream>;
     type Addr = SocketAddr;
 
     async fn accept(&mut self) -> (Self::Io, Self::Addr) {
@@ -95,6 +99,7 @@ pub fn vet(listener: TcpListener, clock: Arc<dyn Clock>) -> io::Result<VettedLis
     let local = listener.local_addr()?;
     let (sender, connections) = mpsc::channel(BACKLOG);
     let gate = Arc::new(HintGate::new(clock));
+    let places = Places::new(MOST_LINGERING);
     tokio::spawn(async move {
         let mut listener = listener;
         loop {
@@ -105,6 +110,7 @@ pub fn vet(listener: TcpListener, clock: Arc<dyn Clock>) -> io::Result<VettedLis
             };
             let sender = sender.clone();
             let gate = Arc::clone(&gate);
+            let places = Arc::clone(&places);
             tokio::spawn(async move {
                 if starts_a_tls_handshake(&stream).await {
                     if gate.time_to_say() {
@@ -120,7 +126,7 @@ pub fn vet(listener: TcpListener, clock: Arc<dyn Clock>) -> io::Result<VettedLis
                     return;
                 }
                 // A closed receiver means the server stopped. The connection is dropped.
-                let _ = sender.send((stream, peer)).await;
+                let _ = sender.send((Lingering::new(stream, places), peer)).await;
             });
         }
     });

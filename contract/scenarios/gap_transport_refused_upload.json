@@ -1,0 +1,69 @@
+{
+  "name": "gap_transport_refused_upload",
+  "about": "A request that the server refuses before it reads the body, with a body of one megabyte or more: a task that is gone (404), a method that the path does not take (405, on a path that is unknown and on one that is known), a page of another origin (403). The client sends all of it and reads the answer. Werkzeug reads what is left of the body before it closes the connection, and it says `Connection: close` in the answer, so the client does not reuse the connection. A server that closes at once resets the upload, and the client can see a broken pipe in place of the answer. The last step shows that the server still answers after them.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "task_is_gone_1_mb",
+      "method": "POST",
+      "path": "/api/tasks/gone/submit",
+      "multipart": [
+        {"name": "feedback_text", "value": "a reply to a task that was answered already"},
+        {"name": "image_0", "filename": "one.png", "content_type": "image/png", "generate": {"kind": "bytes", "size": 1000000}}
+      ]
+    },
+    {
+      "op": "request",
+      "id": "task_is_gone_8_mb",
+      "method": "POST",
+      "path": "/api/tasks/gone/submit",
+      "multipart": [
+        {"name": "image_0", "filename": "eight.png", "content_type": "image/png", "generate": {"kind": "bytes", "size": 8000000}}
+      ]
+    },
+    {
+      "op": "request",
+      "id": "task_is_gone_32_mb",
+      "method": "POST",
+      "path": "/api/tasks/gone/submit",
+      "multipart": [
+        {"name": "image_0", "filename": "big.png", "content_type": "image/png", "generate": {"kind": "bytes", "size": 16000000}},
+        {"name": "image_1", "filename": "big2.png", "content_type": "image/png", "generate": {"kind": "bytes", "size": 16000000}}
+      ]
+    },
+    {
+      "op": "request",
+      "id": "method_not_known_8_mb",
+      "method": "PUT",
+      "path": "/api/tasks",
+      "multipart": [
+        {"name": "image_0", "filename": "eight.png", "content_type": "image/png", "generate": {"kind": "bytes", "size": 8000000}}
+      ]
+    },
+    {
+      "op": "request",
+      "id": "wrong_method_on_a_known_route_8_mb",
+      "method": "POST",
+      "path": "/api/config",
+      "multipart": [
+        {"name": "image_0", "filename": "eight.png", "content_type": "image/png", "generate": {"kind": "bytes", "size": 8000000}}
+      ]
+    },
+    {
+      "op": "request",
+      "id": "page_of_another_origin_8_mb",
+      "method": "POST",
+      "path": "/api/tasks/gone/submit",
+      "headers": {"Origin": "https://evil.example", "Sec-Fetch-Site": "cross-site"},
+      "multipart": [
+        {"name": "image_0", "filename": "eight.png", "content_type": "image/png", "generate": {"kind": "bytes", "size": 8000000}}
+      ]
+    },
+    {
+      "op": "request",
+      "id": "the_server_still_answers",
+      "method": "GET",
+      "path": "/api/health"
+    }
+  ]
+}
