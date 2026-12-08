@@ -1,0 +1,7 @@
+  not checked (scratch folder of an earlier round): /private/tmp/aiia-venv-cutover-ci/bin/python
+  not checked (scratch folder of an earlier round): /private/tmp/portrace
+  not checked (scratch folder of an earlier round): /private/tmp/final-rerun7-out
+  not checked (scratch folder of an earlier round): /private/tmp/aiia-target-lead-1100/debug/
+  not checked (scratch folder of an earlier round): /private/tmp/audit-dry
+  not checked (scratch folder of an earlier round): /private/tmp/aiia-round8-copy
+checked 1491 distinct backtick tokens (6 scratch paths not checked); 0 problems

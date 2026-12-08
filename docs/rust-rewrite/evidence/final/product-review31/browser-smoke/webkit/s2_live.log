@@ -1,0 +1,78 @@
+[webkit] -- start
+[webkit] S2-start pass  both pages show connected
+[webkit] S2-start pass  the Rust page starts without console noise  ({"noise":[],"failed":[],"refused":[]})
+[webkit] S2-start pass  the Rust page asks for the same API paths in the same order as the old page at the start  (rust ["config","get-feedback-prompts","get-feedback-prompts","get-feedback-prompts","tasks","tasks","events","tasks"] at [0,0,2,40,41,50,215,216] ms, old ["config","get-feedback-prompts","tasks","get-feedback-prompts","get-feedback-prompts","tasks","events","tasks"] at [0,16,16,31,34,44,200,205] ms, the config was answered after 39 ms and 15 ms)
+[webkit] H-08 pass  one stream request per page  (rust 1 old 1)
+[webkit] S2-start pass  the prompts answer fills the config path field and drops its translation key  ({"expected":"/private/tmp/final-r31-browser/work-webkit/webkit/s2_live/oracle-state/config.toml","fresh":{"value":"/private/tmp/final-r31-browser/work-webkit/webkit/s2_live/oracle-state/config.toml","key":null},"old":{"value":"/private/tmp/final-r31-browser/work-webkit/webkit/s2_live/oracle-state/config.toml","key":null}})
+[webkit] A-03 pass  the config, prompts and list requests carry the same headers as the old page  ([{"route":"/api/config","fresh":{"accept":"*/*","accept-language":"en","cache-control":null,"pragma":null},"old":{"accept":"*/*","accept-language":"en","cache-control":null,"pragma":null}},{"route":"/api/get-feedback-prompts","fresh":{"accept":"*/*","accept-language":"en","cache-control":"no-cache","pragma":"no-cache"},"old":{"accept":"*/*","accept-language":"en","cache-control":"no-cache","pragma":"no-cache"}},{"route":"/api/tasks","fresh":{"accept":"*/*","accept-language":"en","cache-control":"no-cache","pragma":"no-cache"},"old":{"accept":"*/*","accept-language":"en","cache-control":"no-cache","pragma":"no-cache"}}])
+[webkit] -- events
+[webkit] H-07 pass  a task event makes one list read after about 80 ms  ({"fresh":{"first":84,"count":1},"old":{"first":82,"count":1}})
+[webkit] G-06 pass  no toast within 5 s of the own save  (rust 0 old 0)
+[webkit] G-06 pass  a change of another client shows the toast  ({"fresh":["The config file changed. Refresh the page to see the latest content."],"old":["The config file changed. Refresh the page to see the latest content."]})
+[webkit] H-07 pass  a config event shows the toast with the hint  ({"fresh":["The config file changed. Refresh the page to see the latest content."],"old":["The config file changed. Refresh the page to see the latest content."]})
+[webkit] -- gap
+[webkit] H-07 pass  a gap warning makes a full list read at once, as in the old page  ({"fresh":{"reads":2,"first":4},"old":{"reads":2,"first":5}})
+[webkit] -- tabs
+[webkit] H-08 pass  two tabs make one stream request, and both show connected  ({"fresh":1,"old":1,"pills":["connected","connected"]})
+[webkit] H-08 pass  closing the leader hands the stream to the other tab  (rust 197 ms, old 54 ms)
+[webkit] H-08 pass  a leader that vanishes without a word is replaced after the 5 s of silence  (rust 5203 ms, old 5163 ms)
+[webkit] H-09 pass  the channel carries the same message kinds  (rust ["hello","leader","leader_gone","open"] (13), old ["hello","leader","leader_gone","open"] (13))
+[webkit] -- heartbeat
+[webkit] F-040 pass  the leader hands the heartbeat to the other tab with the same data fields  ({"fresh":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30005]},"old":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30002]}})
+[webkit] F-040 pass  no list read follows the heartbeat and one stream stays open  ({"fresh":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30005]},"old":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30002]}})
+[webkit] F-042 pass  with a stream the list is read once more about 30 s after the last read, as in the old page  ({"fresh":[30005],"old":[30002]})
+[webkit] -- replay
+[webkit] F-040 pass  after the cut both pages are connected again
+[webkit] F-040 pass  every stream request after the cut names the id of the last task event  ({"fresh":["?last_event_id=5","?last_event_id=5"],"old":["?last_event_id=5","?last_event_id=5"]})
+[webkit] F-040 pass  the page takes the id of the replayed event, as the old page does  ({"before":{"fresh":5,"old":5},"after":{"fresh":6,"old":6}})
+[webkit] -- evicted
+[webkit] H-07 pass  a stream that asks after an evicted id gets the gap warning from the oracle  ({"events":144,"rounds":48,"warnings":2,"history":128,"asked":[8,8],"before":8})
+[webkit] H-07 pass  after the warning and the replay each page reads the list a few times, as the old page does  ({"fresh":1,"old":3})
+[webkit] F-040 pass  after a gap each page holds the id of the last event that the oracle replayed  ({"held":{"fresh":87,"old":87},"expected":87})
+[webkit] -- blocked
+[webkit] H-10 pass  with the stream refused the attempts come after 1 s, 2 s, 4 s and then every 5 s  ({"fresh":[1027,2009,4007,5008,5007],"old":[1005,2005,4006,5007]})
+[webkit] H-10 pass  with the stream refused the list is read at the same pace as the old page  ({"rust":8,"old":8,"rustAt":[2,1034,3042,5061,7057,9075,11094,12058],"rustTries":[0,1027,3036,7043,12051,17058],"oldAt":[2,1010,3016,5037,7021,9041,11051,12029],"oldTries":[0,1005,3010,7016,12023]})
+[webkit] H-10 pass  with the stream refused the badge goes to reconnecting and then to disconnected  ({"rust":["connected","reconnecting","disconnected"],"old":["connected","reconnecting","disconnected"]})
+[webkit] -- seen
+[webkit] B-14 pass  the ids of new tasks are remembered as seen while the page is visible  ({"fresh":6,"old":6})
+[webkit] B-16 pass  a reload with tasks present keeps the seen ids and sets no recovery mark  ({"fresh":6,"old":6})
+[webkit] B-16 pass  after the recovery the unseen tasks are recorded and the mark is spent  ({"fresh":7,"old":7,"marks":[null,null]})
+[webkit] -- polling
+[webkit] H-10 pass  without a stream the list is read every 2 s  ({"fresh":[2016,2017,2016],"old":[2012,2011,2017,2016]})
+[webkit] H-10 pass  a hidden tab does not poll  ({"fresh":0,"old":0})
+[webkit] H-10 pass  after failed reads the interval grows by 1.7 with a jitter of up to 10 percent  ({"fresh":[31,3664,6327,11649],"old":[17,3,3720,6855,12783]})
+[webkit] -- sign-in
+[webkit] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"settled":true,"created":200,"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":424,"old":221},"reads":{"fresh":[96,228,258,424],"old":[93,192,207,372]},"state":{"fresh":null,"old":null}})
+[webkit] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+[webkit] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+[webkit] -- restart
+[webkit] H-06 pass  both pages show connected before the restart
+[webkit] H-06 pass  both pages show connected again after the restart  (1687 ms after the start)
+[webkit] H-06 pass  the badge goes to reconnecting and then to connected  ({"rust":["reconnecting","disconnected","connected"],"old":["reconnecting","disconnected","connected"]})
+[webkit] H-06 pass  the delays between the attempts match the old page  ({"rust":[1066,2009,4008,5012],"old":[1065,2007,4010,5012]})
+[webkit] H-12 pass  a full list read follows the first open after the restart  ({"rust":1,"old":1})
+[webkit] -- offline
+[webkit] H-04 pass  the Rust page starts while the server is down and does not claim to be connected  (starts 2, pill reconnecting, errors 0)
+[webkit] H-04 pass  the Rust page connects the stream by itself when the server is back  (1849 ms after the start)
+[webkit] H-04 pass  a good list read follows the return of the server  (1804 ms after the start)
+[webkit] H-04 pass  a reload after the return of the server shows the task and connects
+
+45 of 45 checks pass.
+K-02 allowed x24 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x13 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/tasks
+K-02 allowed x10 (the polling and sign-in sections make the list route answer 500 and 401): error: Failed to load resource: the server responded with a status of # (Unauthorized) @ /api/tasks
+K-02 allowed x6 (no gesture has unlocked audio in a headless page, and the old page prints the same line): warning: Audio context not initialized; trying fallback
+K-02 allowed x5 (the polling and sign-in sections make the list route answer 500 and 401): error: Failed to load resource: the server responded with a status of # (Internal Server Error) @ /api/tasks
+K-02 allowed x5 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/get-feedback-prompts
+K-02 allowed x4 (a section cuts the event stream or aborts the request for it): error: Failed to load resource: The network connection was lost. @ /api/events
+K-02 allowed x2 (a section cuts the event stream or aborts the request for it): error: Failed to load resource: The network connection was lost. @ /api/events?last_event_id=#
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/tasks/seen-#-b/submit
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/tasks/seen-#-c/submit
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/get-notification-config
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/config
+K-02 allowed x1 (a section answers the config route with an empty body, which is not the JSON that the page expects): warning: Config load failed: the answer is not the JSON that was expected: EOF while parsing a value at line # column #
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /static/lottie/sprout.json
+K-02 allowed x1 (a section makes the server fail, and the request for the animation of the empty page fails with it): warning: Sprout animation data failed to load: HTTP #
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/system/open-config-file/info
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/system/network-base-url-status
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 78 lines allowed; 18 Rust pages

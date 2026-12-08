@@ -1,0 +1,83 @@
+tree before: 0 changed paths; HEAD d9ab5bc3
+
+== M1 the hand-over keeps no byte that was dropped before it (seen = 0)
+   diff: 659c659
+   diff: <             }) => (_place, seen, deadline.deadline()),
+   diff: ---
+   diff: >             }) => (_place, 0, deadline.deadline()),
+test web::linger::tests::a_handed_over_wait_keeps_the_bytes_already_dropped ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 704 filtered out; finished in 0.01s
+   restored byte for byte
+
+== M2 the hand-over starts a new total from the hand-over (restart)
+   diff: 659c659
+   diff: <             }) => (_place, seen, deadline.deadline()),
+   diff: ---
+   diff: >             }) => (_place, seen, Instant::now() + self.limits.total),
+test web::linger::tests::a_handed_over_wait_keeps_the_time_that_is_left ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 704 filtered out; finished in 0.00s
+   restored byte for byte
+
+== M3 the hand-over task ends at once (expired deadline)
+   diff: 659c659
+   diff: <             }) => (_place, seen, deadline.deadline()),
+   diff: ---
+   diff: >             }) => (_place, seen, Instant::now()),
+test web::linger::tests::a_handed_over_wait_keeps_the_time_that_is_left ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 704 filtered out; finished in 0.00s
+   restored byte for byte
+
+== M4 vectored writes reach the stream as its first slice only
+   diff: 545c545
+   diff: <             Some(inner) => Pin::new(inner).poll_write_vectored(cx, bufs),
+   diff: ---
+   diff: >             Some(inner) => Pin::new(inner).poll_write_vectored(cx, &bufs[..1]),
+test web::linger::tests::vectored_writes_reach_the_client ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 704 filtered out; finished in 0.00s
+   restored byte for byte
+
+== M5 the end of a drain does not end the wait for good (wait_over not set)
+   diff: 620d619
+   diff: <             this.wait_over = true;
+test web::linger::tests::a_shutdown_that_waits_does_not_start_the_wait_again ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 704 filtered out; finished in 0.00s
+   restored byte for byte
+
+== M6 a connection without a free place does not set wait_over
+   diff: 579c579
+   diff: <                 None => this.wait_over = true,
+   diff: ---
+   diff: >                 None => {}
+test web::linger::tests::a_connection_without_a_place_does_not_take_one_later ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 704 filtered out; finished in 0.00s
+   restored byte for byte
+
+== M7 a size or trailer line has no length limit
+   diff: 328c328
+   diff: <     (line.len() <= MAX_LINE).then_some(ended)
+   diff: ---
+   diff: >     Some(ended)
+test web::linger::tests::a_size_line_that_passes_the_limit_before_its_lf_is_refused ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 704 filtered out; finished in 0.00s
+test web::linger::tests::a_trailer_line_is_limited_wherever_its_lf_comes ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 704 filtered out; finished in 0.00s
+   restored byte for byte
+
+== M8 a head that ends past MAX_HEAD is followed
+   diff: 212d211
+   diff: <                         Some(end) if end > MAX_HEAD => return,
+test web::linger::tests::a_head_that_ends_past_the_limit_is_not_followed ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 704 filtered out; finished in 0.00s
+   restored byte for byte
+
+== M9 a chunk size may begin with white space (trim_ascii)
+   diff: 310c310
+   diff: <     let digits = line.split(|b| *b == b';').next()?.trim_ascii_end();
+   diff: ---
+   diff: >     let digits = line.split(|b| *b == b';').next()?.trim_ascii();
+test web::linger::tests::a_chunk_size_with_a_leading_space_is_not_followed ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 704 filtered out; finished in 0.00s
+   restored byte for byte
+
+tree after: 0 changed paths (0 expected)
+mutations done 00:49:05

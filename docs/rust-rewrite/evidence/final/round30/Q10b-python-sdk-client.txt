@@ -1,0 +1,7 @@
+binary /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/target/release/ai-intervention-agent
+ok   initialize: protocol 2025-11-25, server AI Intervention Agent MCP 1.9.2
+ok   tools/list: ['interactive_feedback'], 22 parameters
+ok   resources/read: ['aiia://server/info'], keys ['build', 'error_stats', 'fastmcp', 'interactive_feedback', 'middleware']
+ok   empty message: code -32602: Invalid params: Invalid argument: message is empty (a blank message co
+ok   tools/call: ['answered with status 200'], '用户输入: typed in the page\n请积极调用 interactive_feedback'
+every check holds

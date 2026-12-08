@@ -1,0 +1,83 @@
+# original first line: #!/bin/bash
+# usage: mutations-r31.sh <outfile>
+# Round 31 (commit d9ab5bc3): each test that this round adds or changes in the drain (linger.rs) is run
+# against the code with one change that it must catch. The file is restored after each change, and the
+# restore is checked byte for byte with cmp. The tree is clean at the end, which is checked.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+cd "$repo" || exit 2
+out=${1:?usage: mutations-r31.sh <outfile>}
+f=crates/ai-intervention-agent/src/web/linger.rs
+base=/private/tmp/linger-r31-base.rs
+cp "$f" "$base" || exit 2
+: > "$out"
+echo "tree before: $(git status --porcelain | wc -l | tr -d ' ') changed paths; HEAD $(git rev-parse --short=8 HEAD)" >> "$out"
+
+check() { # test name
+  timeout 240 cargo test -p ai-intervention-agent --lib -- "$1" 2>&1 | grep -E "^test |test result" >> "$out"
+}
+mutate() { # description, then perl expression for the file
+  echo "" >> "$out"
+  echo "== $1" >> "$out"
+  shift
+  perl -0pi -e "$1" "$f"
+  if cmp -s "$base" "$f"; then
+    echo "   MUTATION NOT APPLIED: the file is unchanged" >> "$out"
+    return
+  fi
+  diff "$base" "$f" | sed 's/^/   diff: /' >> "$out"
+}
+restore() {
+  cp "$base" "$f"
+  if cmp -s "$base" "$f"; then echo "   restored byte for byte" >> "$out"; else echo "   RESTORE FAILED" >> "$out"; exit 3; fi
+}
+
+mutate "M1 the hand-over keeps no byte that was dropped before it (seen = 0)" \
+  's/\(_place, seen, deadline\.deadline\(\)\)/(_place, 0, deadline.deadline())/'
+check a_handed_over_wait_keeps_the_bytes_already_dropped
+restore
+
+mutate "M2 the hand-over starts a new total from the hand-over (restart)" \
+  's/\(_place, seen, deadline\.deadline\(\)\)/(_place, seen, Instant::now() + self.limits.total)/'
+check a_handed_over_wait_keeps_the_time_that_is_left
+restore
+
+mutate "M3 the hand-over task ends at once (expired deadline)" \
+  's/\(_place, seen, deadline\.deadline\(\)\)/(_place, seen, Instant::now())/'
+check a_handed_over_wait_keeps_the_time_that_is_left
+restore
+
+mutate "M4 vectored writes reach the stream as its first slice only" \
+  's/Some\(inner\) => Pin::new\(inner\)\.poll_write_vectored\(cx, bufs\),/Some(inner) => Pin::new(inner).poll_write_vectored(cx, &bufs[..1]),/'
+check vectored_writes_reach_the_client
+restore
+
+mutate "M5 the end of a drain does not end the wait for good (wait_over not set)" \
+  's/this\.closing = None;\n\s*this\.wait_over = true;/this.closing = None;/'
+check a_shutdown_that_waits_does_not_start_the_wait_again
+restore
+
+mutate "M6 a connection without a free place does not set wait_over" \
+  's/None => this\.wait_over = true,/None => {}/'
+check a_connection_without_a_place_does_not_take_one_later
+restore
+
+mutate "M7 a size or trailer line has no length limit" \
+  's/\(line\.len\(\) <= MAX_LINE\)\.then_some\(ended\)/Some(ended)/'
+check a_size_line_that_passes_the_limit_before_its_lf_is_refused
+check a_trailer_line_is_limited_wherever_its_lf_comes
+restore
+
+mutate "M8 a head that ends past MAX_HEAD is followed" \
+  's/ *Some\(end\) if end > MAX_HEAD => return,\n//'
+check a_head_that_ends_past_the_limit_is_not_followed
+restore
+
+mutate "M9 a chunk size may begin with white space (trim_ascii)" \
+  's/\.trim_ascii_end\(\);/.trim_ascii();/'
+check a_chunk_size_with_a_leading_space_is_not_followed
+restore
+
+echo "" >> "$out"
+echo "tree after: $(git status --porcelain | wc -l | tr -d ' ') changed paths (0 expected)" >> "$out"
+echo "mutations done $(date +%T)" >> "$out"

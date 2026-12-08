@@ -1,0 +1,27 @@
+      Loaded 1629 security advisories (from /private/tmp/aiia-advisory-db-r27)
+    Scanning /private/tmp/k02/Cargo.lock.before-e9 for vulnerabilities (452 crate dependencies)
+Crate:     serde_json
+Version:   1.0.154
+Title:     Parsing Value from untrusted input can overflow stack
+Date:      2026-12-06
+ID:        RUSTSEC-2026-0650
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0650
+Solution:  Upgrade to >=1.0.157 (patched)
+
+Crate:     serde_json
+Version:   1.0.154
+Title:     Deserializing RawValue from Map skips JSON validation
+Date:      2026-12-06
+ID:        RUSTSEC-2026-0649
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0649
+Solution:  Upgrade to >=1.0.157 (patched)
+
+Crate:     serde_json
+Version:   1.0.154
+Title:     Deserialization of `bool` in a map key can produce non-UTF-8 error message
+Date:      2026-12-06
+ID:        RUSTSEC-2026-0659
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0659
+Solution:  Upgrade to >=1.0.156 (patched)
+
+error: 3 vulnerabilities found!

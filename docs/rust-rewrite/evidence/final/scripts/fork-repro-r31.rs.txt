@@ -1,0 +1,39 @@
+// Scratch reproduction (outside the repo): does a child that is forked while a listener is open
+// keep the port bound until it execs?
+use std::net::TcpListener;
+use std::os::unix::process::CommandExt;
+use std::process::Command;
+use std::thread;
+use std::time::{Duration, Instant};
+
+fn main() {
+    let held = TcpListener::bind("127.0.0.1:0").expect("bind");
+    let port = held.local_addr().expect("address").port();
+    let spawner = thread::spawn(move || {
+        let mut command = Command::new("/usr/bin/true");
+        // The child runs this closure after fork and before exec, while it holds a copy of
+        // every descriptor the parent had open, including the listener.
+        unsafe {
+            command.pre_exec(|| {
+                thread::sleep(Duration::from_millis(400));
+                Ok(())
+            });
+        }
+        let mut child = command.spawn().expect("spawn");
+        child.wait().expect("wait");
+    });
+    // Let the fork happen (the spawn call blocks until the child execs, so it is in the thread).
+    thread::sleep(Duration::from_millis(100));
+    drop(held);
+    let started = Instant::now();
+    let during = TcpListener::bind(("127.0.0.1", port));
+    println!(
+        "while the forked child has not execed: bind={:?} after {:?}",
+        during.as_ref().err().map(|e| e.kind()),
+        started.elapsed()
+    );
+    drop(during);
+    spawner.join().expect("join");
+    let after = TcpListener::bind(("127.0.0.1", port));
+    println!("after the child execed: bind ok={}", after.is_ok());
+}

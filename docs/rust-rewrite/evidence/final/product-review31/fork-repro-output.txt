@@ -1,0 +1,6 @@
+while the forked child has not execed: bind=Some(AddrInUse) after 64.458µs
+after the child execed: bind ok=true
+while the forked child has not execed: bind=Some(AddrInUse) after 62.583µs
+after the child execed: bind ok=true
+while the forked child has not execed: bind=Some(AddrInUse) after 57.375µs
+after the child execed: bind ok=true

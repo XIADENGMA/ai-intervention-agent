@@ -1,0 +1,6 @@
+contract/golden/gap_transport_refused_upload.json
+contract/scenarios/gap_transport_refused_upload.json
+crates/ai-intervention-agent/src/web/linger.rs
+crates/ai-intervention-agent/src/web/mod.rs
+crates/ai-intervention-agent/src/web/pipeline.rs
+crates/ai-intervention-agent/src/web/tls.rs

@@ -1,0 +1,10 @@
+start 00:51:40
+d9ab5bc319410881eae0683f0b9af0209b8fea0b
+tree before: 0 changed paths (0 expected)
+ 0:51  up 15:07, 2 users, load averages: 3.57 3.57 3.85
+wasm-opt version 134
+0b84f4ac3e14e1ba8f3bc4a0a5ea8da952d8ae3a050021b8564e514ed636708b  crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+ee17081bb76043748206fea64efe7c08eb666a760cab04c090b0b2459fa03b11  crates/ai-intervention-agent/assets/wasm/app.js
+a63f8b6e3507e3424a65526aa5ae52c398e78f49cdda9a07f2e6f028349bdf4f  crates/ai-intervention-agent/assets/wasm/boot.js
+ 1285584 crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+d652f188223c209a39b6e518a1f091ca8a7a991c7171a3017e9228fc506f7f49  /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/target/release/ai-intervention-agent
