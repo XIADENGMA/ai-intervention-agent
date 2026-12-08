@@ -1,0 +1,66 @@
+# Review brief: commit edbe1f4c of the AI Intervention Agent (Rust rewrite)
+
+You review one commit of a Rust program. Your working directory is a git worktree of the repository at commit `edbe1f4c` (detached HEAD). You have read-only tools: read files, grep, glob and list. You cannot run commands, and you must not change any file. Work from the files in the worktree and from this brief only. Nobody is present to answer questions: decide for yourself, and say what you could not check.
+
+## What the program is
+
+AI Intervention Agent is an MCP server with a small web page. A Python program (the oracle: Flask on Werkzeug, tag `python-oracle-final`, commit `a1ce4af2`) is being rewritten in Rust on this branch. The Rust program must behave like the Python program on the wire. The behaviour is pinned by contract scenarios (`contract/scenarios/*.json`), whose expected answers were recorded from the Python program (`contract/golden/*.json`).
+
+## Background: the first review of this change
+
+The file `crates/ai-intervention-agent/src/web/linger.rs` was introduced in commit `6224099d`. While the server closes a connection, the connection stays open until the request body that the client still sends has been read to its end. Two models reviewed `6224099d`. Their findings were:
+
+- (a) The drain has an idle gap (`IDLE`) but no total time. A client that sends one byte before each gap holds its place for as long as the byte limit takes to fill.
+- (b) A chunked request with `Expect: 100-continue` was not followed.
+- (c) A `Transfer-Encoding` split over several lines was decided by its first line.
+- (d) A head that ends in LF CRLF was not recognised.
+- (e) A chunk size with leading zeros was refused.
+- (f) The byte limit could be passed by up to one read, and a drain that was handed to a task started its count from zero.
+- (g) A body-stream error counted as "read", so the answer did not say `Connection: close`.
+- (h) Some tests were weak. For example, the byte-limit test did not check how many bytes were consumed.
+
+## The change under review
+
+Commit `edbe1f4c`, "fix(web): bound the drain of a refused upload in time, and frame it as hyper does". It changes one file, `crates/ai-intervention-agent/src/web/linger.rs`, relative to `6224099d`. The commit claims to fix (a) to (h). Verify each claim in the code. Do not accept it as written.
+
+What the commit does:
+
+1. `TOTAL` (600 s) is a new limit on the whole drain. `Closing.deadline` is a `Sleep` of `limits.total`, and `poll_shutdown` checks it before each read. `read_to_the_end` runs its loop inside `tokio::time::timeout_at(deadline, ...)`. In `Drop`, a drain that is handed over keeps its place, the bytes already dropped (`seen`) and the time left (`deadline.deadline()`). A drain that starts in `Drop` without a `Closing` gets `Instant::now() + limits.total`.
+2. `room(limit, seen)` returns the size of the next read: one chunk, or less when the limit is nearer. Both read loops read into `chunk[..room]`.
+3. `head_end` finds an LF that is followed by an LF or by a CRLF. So it accepts the four line-break combinations LF LF, LF CRLF, CRLF LF and CRLF CRLF. It searches from `known - 3`, where `known` is the length of the head before the new bytes.
+4. `after_head` decides the body from the last `Transfer-Encoding` line. `chunked: Option<bool>` is overwritten by each such line. `Some(false)` gives `State::Unknown`, so nothing is followed. The `Expect` branch and the `waiting` field are removed, so a body announced with `Expect: 100-continue` is owed from the head.
+5. `chunk_size` refuses a size with more than 16 significant hexadecimal digits. Leading zeros are not counted.
+6. `Counted::poll_next`: a stream error no longer sets `ended`.
+7. Tests in `mod tests` were changed or added. `small()` has a `total`. `the_byte_limit_ends_the_wait` writes 60,000 bytes and checks the 55,904 bytes left in the pipe. New tests: `a_client_that_trickles_is_cut_off_at_the_total_time` (paused time), `a_body_that_fails_is_not_taken_as_read`, `vectored_writes_reach_the_client`, `a_chunked_body_with_expect_is_owed_from_the_head`, `the_last_transfer_encoding_line_decides_the_framing`, `a_head_that_ends_in_lf_crlf_is_read`, `a_head_that_ends_in_lf_lf_is_read`, `a_chunk_size_may_carry_leading_zeros`, `a_chunk_size_with_seventeen_significant_digits_is_not_followed`. The test `a_client_that_waits_for_100_continue_is_owed_its_body_from_the_head` replaces the old test of the same name, and `when_all_places_are_taken_the_connection_closes_at_once` waits for the state of the places, not for 10 ms.
+
+Facts from the dependency sources. These sources are outside the worktree. The author read them in the local cargo registry, so check the claims against these facts, not against memory:
+
+- hyper 1.13.0, `src/proto/h1/role.rs` (about lines 262-296 and 344-358): for each `Transfer-Encoding` header line, `is_te_chunked` is set from that line with `headers::is_chunked_(&value)`. After the loop, `if is_te && !is_te_chunked` returns a 400 (`transfer_encoding_invalid`). So the last line decides.
+- hyper 1.13.0, `src/headers.rs` (about lines 144-156): `transfer_encoding_is_chunked` looks at the last coding of the header value.
+- hyper 1.13.0, `src/proto/h1/decode.rs` (about lines 356-400): chunk sizes are accumulated with `checked_mul(16)` and `checked_add`. A leading zero keeps the value at 0.
+- httparse 1.10.1, `src/lib.rs` (about lines 1080-1115): after a header line, a line that starts with CR must continue with LF, and a line that starts with LF ends the head. So the blank line may be CRLF or LF after a header line that ended in LF or in CRLF.
+
+## What to review
+
+Read the changed file completely. Look for real defects, not style. In particular:
+
+1. The new code. Check `TOTAL` with `IDLE`, `LIMIT` and `MOST_LINGERING`: can a client hold a place, a task or memory for longer than the constants say? Check `room`: can the limit be passed, and can a read of 0 bytes be taken for the end of the body by mistake? Check `head_end` with a head that arrives in pieces, including the claim that `end - known` cannot underflow. Check `after_head` and `chunk_size`. Check the `Drop` hand-over: `Sleep::deadline`, the `Instant` arithmetic, `timeout_at` in `read_to_the_end`, the `shutdown` after it, and the release of the `Place` on every exit.
+2. Can the drain end too early (a miscount of the body), or too late?
+3. Panics and arithmetic: `unwrap`, `expect`, indexing, slicing, integer conversions, `saturating_sub`, `unsafe`.
+4. The `AsyncRead` and `AsyncWrite` impls must keep the behaviour of a plain stream: flush, shutdown, vectored writes and errors.
+5. Tests: a test that is weak, or that would still pass if the drain or the `Connection: close` marking were removed. Name the test and give the reason. Also check that each new test tests what its name says.
+6. Anything that this commit broke and that worked at `6224099d`.
+
+Documented limits. Do not report these as defects, unless the code contradicts the limit as stated: a request that the client sent behind a refused request (pipelining) is not answered, and the client must retry on a new connection, because the answer says `Connection: close`; the contract harness ignores the `connection` header; a handler that starts an answer while it still reads the body is marked `close`, although the body is read later (no such handler exists).
+
+## How to report
+
+Write the report as Markdown. The first line is `# Review of edbe1f4c by <your model name>`. Then:
+
+- A table with the columns `| ID | Severity | Where | Claim | Evidence |`. Severity is P1 (a client can lose an answer, a connection or memory can be held without bound, or the server can panic), P2 (wrong behaviour in a case a client can reach), P3 (a weak test, unclear code, or a wrong comment), or nit. Where is the file and the line. Evidence is a short quote of the lines.
+- `## Earlier claims`: one line for each of (a) to (h). Write `fixed`, `not fixed` or `unverified`, with the lines that show it.
+- `## Checked and correct`: a short list of what you checked and found right.
+- `## Could not check`: anything that needed a command or a file outside the worktree.
+- `## Verdict`: one of "sign off", "sign off with notes" or "do not sign off", and one sentence why.
+
+Every claim must be a fact you read in the files. If you are not sure, write "unverified" and say why. Check every line number before you write it. Keep the report under 2,500 words. Your final message is the report.

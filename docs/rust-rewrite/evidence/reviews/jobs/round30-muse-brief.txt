@@ -1,0 +1,45 @@
+# Review brief: commit 6224099d of the AI Intervention Agent (Rust rewrite)
+
+You review one commit of a Rust program. Your working directory is a git worktree of the repository at commit `6224099d` (detached HEAD). You have read-only tools: read files, grep, glob and list. You cannot run commands, and you must not change any file. Work from the files in the worktree and from this brief only. Nobody is present to answer questions: decide for yourself, and say what you could not check.
+
+## What the program is
+
+AI Intervention Agent is an MCP server with a small web page. A Python program (the oracle: Flask on Werkzeug, tag `python-oracle-final`, commit `a1ce4af2`) is being rewritten in Rust on this branch. The Rust program must behave like the Python program on the wire. The behaviour is pinned by contract scenarios (`contract/scenarios/*.json`), whose expected answers were recorded from the Python program (`contract/golden/*.json`).
+
+## The change under review
+
+Commit `6224099d`, "fix(web): keep a connection open until a refused upload is read, and say close". Six files:
+
+- `crates/ai-intervention-agent/src/web/linger.rs` (new, 1062 lines). `Lingering<S>` wraps an accepted TCP stream. `Framing` follows the request bytes (Content-Length, chunked bodies, `100 Continue`, pipelined requests, bare-LF heads). When the server closes while a request body is still owed, the connection reads and drops the owed bytes, for at most `IDLE` (30 s without a byte) and at most `LIMIT` (1 GiB). At most `MOST_LINGERING` (256) connections do this at the same time (`Places`). `answer_and_mark_unread` marks an answer `Connection: close` when the handler did not read the whole body.
+- `crates/ai-intervention-agent/src/web/tls.rs`: wraps each accepted plain-HTTP stream in `Lingering`.
+- `crates/ai-intervention-agent/src/web/pipeline.rs`: the fallback handler wraps each request in `answer_and_mark_unread`.
+- `crates/ai-intervention-agent/src/web/mod.rs`: declares the module.
+- `contract/scenarios/gap_transport_refused_upload.json` and `contract/golden/gap_transport_refused_upload.json` (new). The client sends uploads of 1 MB, 8 MB and 32 MB to a task that does not exist, an 8 MB PUT, an 8 MB POST and an 8 MB cross-origin submit, then a health check, over one connection. The golden holds the seven exchanges that the Python program gave.
+
+The reason for the change: hyper closes a connection after an early answer (404, 405, 403, 429) without saying so. When the client still sends a large body, the operating system resets the connection, and the client can lose the answer (it sees a broken pipe). The Python program read the rest of the body, so its client finished the upload and read the answer. Before this commit, a client that sent an 8 MB body to a refused route got "send failed because receiver is gone". The author's negative control: the old binary fails the scenario at step 1; the new binary passed 10 of 10 runs. You do not have to trust these numbers. Read the code.
+
+## What to review
+
+Read the changed files completely, then look for real defects, not style. In particular:
+
+1. `Framing`: can it miscount a body? Consider Content-Length with a `+` sign, leading zeros or a huge value; Transfer-Encoding with other codings; chunk extensions; trailers; spaces around chunk sizes; bare-LF heads; a head that arrives in pieces. A miscount either keeps a connection open for ever, or closes it too early.
+2. `Lingering`: `poll_read`, `poll_write`, `poll_write_vectored`, `poll_flush` and `poll_shutdown` must keep the behaviour of a plain stream (flush, shutdown, vectored writes, errors). Can `Drop` panic? For example, does it spawn a task where no Tokio runtime is running? Does `read_to_the_end` always finish, and does it always release its `Place`?
+3. Resource bounds: `IDLE`, `LIMIT` and `MOST_LINGERING`. Can a client hold a place, a task or memory for longer than the constants say? Is the byte limit enforced at the right point and with the right arithmetic?
+4. `answer_and_mark_unread` and `Counted`: can it say `close` when the body was read (a cost, a reconnect), or leave the connection open when the body was not read (a defect: the client reuses the socket and fails)? Check chunked bodies, a body that ends exactly at the answer, and a handler that drops the body without reading it.
+5. Pipelining: after an early answer, what happens to a request that the client already sent behind the refused one? The commit does not follow requests beyond the owed body. Say whether that is a defect or a documented limit, and what a client could observe.
+6. The TLS path (`tls.rs`): is the wrapper applied to plain HTTP only, and is the TLS path unchanged? Check the type change of `Io` and any effect on the handshake.
+7. Tests: `linger.rs` has 23 tests in `mod tests`, plus the scenario. For each test you judge weak, say whether it would still pass on the old code (no drain, no `Connection: close`). Name the test and give the reason.
+8. Panics: `unwrap`, `expect`, indexing and integer overflow in the non-test code of the changed files. Any `unsafe`.
+9. Divergence from the Python behaviour: any status, header or body detail that the golden file does not pin and that a Werkzeug server would send differently.
+
+## How to report
+
+Write the report as Markdown. The first line is `# Review of 6224099d by <your model name>`. Then:
+
+- A table with the columns `| ID | Severity | Where | Claim | Evidence |`. Severity is P1 (a client can lose an answer, a connection or memory can be held without bound, or the server can panic), P2 (wrong behaviour in a case a client can reach), P3 (a weak test, unclear code, or a wrong comment), or nit. Where is the file and the line. Evidence is a short quote of the lines.
+- Every claim must be a fact you read in the files. If you are not sure, write "unverified" and say why. Check every line number before you write it.
+- `## Checked and correct`: a short list of what you checked and found right.
+- `## Could not check`: anything that needed a command or a file outside the worktree.
+- `## Verdict`: one of "sign off", "sign off with notes" or "do not sign off", and one sentence why.
+
+Keep the report under 2,500 words. Your final message is the report.

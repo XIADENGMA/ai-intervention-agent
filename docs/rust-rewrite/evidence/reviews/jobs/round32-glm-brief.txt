@@ -1,0 +1,72 @@
+# Review brief: commits 3a59200c and 197ed1b9 of the AI Intervention Agent (Rust rewrite)
+
+You review two commits of a Rust program. Your working directory is a git worktree of the repository at commit `197ed1b9` (detached HEAD). The commit before it is `3a59200c`, and before that `edbe1f4c`. You have read-only tools: read files, grep, glob and list. You cannot run commands, and you must not change any file. Work from the files in the worktree and from this brief only. Nobody is present to answer questions: decide for yourself, and say what you could not check.
+
+## What the program is
+
+AI Intervention Agent is an MCP server with a small web page. A Python program (the oracle: Flask on Werkzeug, tag `python-oracle-final`, commit `a1ce4af2`) is being rewritten in Rust on this branch. The Rust program must behave like the Python program on the wire. The behaviour is pinned by contract scenarios (`contract/scenarios/*.json`), whose expected answers were recorded from the Python program (`contract/golden/*.json`).
+
+## Background: the connection that waits for a refused upload
+
+The file `crates/ai-intervention-agent/src/web/linger.rs` wraps an accepted plain-HTTP connection (`Lingering<S>`). When the server answers a request before it reads the body (for example 404, 405, 403 or 429), hyper closes the connection. The Python program did not close while the client was still sending: Werkzeug read the rest of the body, so the client finished its upload and read the answer. `Lingering` does the same: while the server closes and a body is owed, the connection reads and drops what is owed, then closes. The answer says `Connection: close` when it went out before the body was read.
+
+The limits are `IDLE` (30 s without a byte), `LIMIT` (1 GiB), `TOTAL` (600 s, the whole wait), a per-read chunk of 16 KiB, `MAX_HEAD` (64 KiB), `MAX_LINE` (1 KiB, for chunked size and trailer lines), and `MOST_LINGERING` (256 connections that wait at once). A "wait" is one episode of reading the owed body.
+
+## Background: the reviews of earlier commits
+
+- Commit `6224099d` was reviewed. Its findings were fixed in `edbe1f4c`.
+- Commit `edbe1f4c` was reviewed by two models (Muse Wonder 1.0 and GLM 5.3). Both gave "sign off with notes". Their findings, which this commit set `197ed1b9` answers, are listed below. Verify each claim against the code, and do not accept it as written.
+
+Findings on `edbe1f4c`:
+
+- F1 (both reviewers, P3): after a drain ends while a body is still owed, the limits restart on a later `poll_shutdown` or on `Drop`. The drain loop ends with `this.closing = None`, and the next poll or drop builds a new `Closing` with a fresh `seen`, `idle` and `deadline`, and takes a new place. The reviewers judged this unreachable with the shipped `TcpStream`, whose `poll_shutdown` is immediately ready, but latent for a stream whose shutdown can be pending.
+- F2 (GLM, P3; Muse F3, P3): `vectored_writes_reach_the_client` passed even if the vectored write wrote only its first slice, because the duplex stream does not write vectored, so the default writes one slice.
+- F3 (GLM, P3; Muse F4, P3): `a_connection_dropped_with_a_body_owed_is_read_in_a_task` would pass if the task read nothing, because the 20,000-byte body fits in the 64 KiB pipe. The hand-over limits (`seen`, the deadline) had no test.
+- F4 (Muse, P3): `a_head_that_ends_in_lf_lf_is_read` was vacuous: the test passed for an unrecognised head too, because such a head is also in the state that owes nothing.
+- F5 (Muse, nit): the `MAX_LINE` check ran only when the LF was not in the same read. A size or trailer line longer than the limit, whose LF arrived in the same read, was accepted, so acceptance depended on how the bytes were split.
+- F6 (GLM, nit): the `significant > 16` check in `chunk_size` is redundant, since `u64::from_str_radix` already refuses a value that does not fit.
+- F7 (GLM, nit, no change): a request that the framing cannot follow closes at once, and `Transfer-Encoding: chunked, gzip` is now `State::Unknown`. This is documented as a trade-off.
+
+## The changes under review
+
+Commit `197ed1b9` changes `linger.rs` only. It claims:
+
+1. A new field `wait_over: bool`. `poll_shutdown` starts a wait only when `!wait_over`. When no place is free, `wait_over` is set (the connection closes at once). When the drain loop ends for any reason (the body was read, `bytes` reached, `IDLE` or `TOTAL` passed, the client closed, or a read failed), `this.closing = None` and `this.wait_over = true`. `Drop` returns at once when `wait_over` is set. This is the fix for F1.
+2. `take_line(line, bytes)` checks the length of a size or trailer line after the bytes are added, whether or not the LF is in the same read. It returns `None` when the line, CR included, is longer than `MAX_LINE`. The caller returns `Step::Broken`. This is the fix for F5.
+3. `chunk_size` no longer counts significant digits. It refuses an empty or non-hexadecimal size and any size that `from_str_radix` cannot parse. This is the fix for F6.
+4. Tests: a test wrapper `Probe` (counts the bytes read and the vectored writes, and can make the first shutdown pending). New tests: `a_shutdown_that_waits_does_not_start_the_wait_again` (F1), `a_connection_whose_wait_is_over_does_not_wait_again_on_drop` (F1), `a_size_line_is_limited_wherever_its_lf_comes` (F5), `a_trailer_line_is_limited_wherever_its_lf_comes` (F5), `a_handed_over_wait_keeps_the_bytes_already_dropped` (F3), `a_handed_over_wait_keeps_the_time_that_is_left` (F3). Changed tests: `a_head_that_ends_in_lf_lf_is_read` gained an intermediate assertion (F4); `vectored_writes_reach_the_client` now uses `Probe`, requires `written == 4`, and requires one vectored call on the stream (F2); `a_connection_dropped_with_a_body_owed_is_read_in_a_task` now uses a 4 KiB pipe, so the write finishes only as the task reads (F3).
+
+Commit `3a59200c` changes `crates/ai-intervention-agent/src/service/spawn.rs` (a test only). The test `a_port_that_is_held_is_not_available` binds a port, drops the listener, and probed the port at once. It failed about one run in ten under load. The author's explanation: another test in the same process forks while the listener is open, and the child keeps its copy of the socket until it execs (a scratch program showed the port stays bound until the child execs). The commit makes the probe retry for up to five seconds (500 probes, 10 ms apart) after the drop. The check that a held port is not available is unchanged.
+
+Facts from the dependency sources. These sources are outside the worktree. The author read them in the local cargo registry, so check the claims against these facts, not against memory:
+
+- hyper 1.13.0, `src/proto/h1/role.rs` (about lines 262-296 and 344-358): for each `Transfer-Encoding` header line, `is_te_chunked` is set from that line. After the loop, `if is_te && !is_te_chunked` returns a 400. So the last line decides.
+- hyper 1.13.0, `src/proto/h1/decode.rs` (about lines 356-400): chunk sizes are accumulated with `checked_mul(16)` and `checked_add`. A leading zero keeps the value at 0.
+- httparse 1.10.1, `src/lib.rs` (about lines 1080-1115): after a header line, a line that starts with CR must continue with LF, and a line that starts with LF ends the head.
+
+## What to review
+
+Read `linger.rs` completely, and the changed test in `spawn.rs`. Look for real defects, not style. In particular:
+
+1. Does `wait_over` stop every restart of the wait? Is there a path where it is set too early, so that a body that the connection should read is not read? Think about a body whose drain ended on a limit, a pipelined second request, `Drop` after `poll_shutdown` returned pending, and a connection with no place. The pipelining limit is documented: a request behind a refused request is not answered.
+2. `take_line`: is the length rule the same whether the LF arrives in the same read or later? Does the CR count as the document says? Is there an off-by-one at `MAX_LINE`? Does the caller handle `None` on every path, and does the `Step` returned match the framing state?
+3. `chunk_size`: is it equivalent to the old version for every input? Consider leading zeros, sixteen and seventeen digits, `;` extensions, and a leading `+`.
+4. The `Probe` test wrapper: is every trait method right, and does it test what its name says?
+5. Each new or changed test: does it fail if the behaviour it names is broken? Name any test that would still pass, and say why. You cannot run the tests, so reason from the code.
+6. The `spawn.rs` change: is the bounded wait honest? Does it still fail when the port really is held? Does it hide any other failure?
+7. Panics, arithmetic and indexing in the changed code. Any `unwrap`, `expect` or `unsafe` in non-test code?
+8. Anything that this pair of commits broke, compared with `edbe1f4c`.
+
+Documented limits. Do not report these as defects, unless the code contradicts the limit as stated: a request that the client sent behind a refused request (pipelining) is not answered, and the client must retry on a new connection, because the answer says `Connection: close`; the contract harness ignores the `connection` header; a handler that starts an answer while it still reads the body is marked `close`, although the body is read later (no such handler exists); a request that the framing cannot follow closes at once (F7 above).
+
+## How to report
+
+Write the report as Markdown. The first line is `# Review of 197ed1b9 by <your model name>`. Then:
+
+- A table with the columns `| ID | Severity | Where | Claim | Evidence |`. Severity is P1 (a client can lose an answer, a connection or memory can be held without bound, or the server can panic), P2 (wrong behaviour in a case a client can reach), P3 (a weak test, unclear code, or a wrong comment), or nit. Where is the file and the line. Evidence is a short quote of the lines.
+- `## Earlier claims`: one line for each of F1 to F6 above. Write `fixed`, `not fixed` or `unverified`, with the lines that show it.
+- `## Checked and correct`: a short list of what you checked and found right.
+- `## Could not check`: anything that needed a command or a file outside the worktree.
+- `## Verdict`: one of "sign off", "sign off with notes" or "do not sign off", and one sentence why.
+
+Every claim must be a fact you read in the files. If you are not sure, write "unverified" and say why. Check every line number before you write it. Keep the report under 2,500 words. Your final message is the report.
