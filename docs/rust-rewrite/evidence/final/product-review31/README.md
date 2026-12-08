@@ -114,7 +114,7 @@ Each script reports 0 errors, 0 warnings and 0 page errors that no check allowed
 
 ## What this round does not show
 
-- No run on Linux or Windows, and no run on a GitHub runner. As in round 29, no Linux or Windows target was built or tested here.
+- The chain of this round ran on macOS only. Linux and Windows runs at `d9ab5bc3` came after it, in containers: the Linux tests and clippy, and the Windows check and clippy. Their results are in `evidence/final/cross-platform31/`. No GitHub runner has run this code.
 - No reviewer read `d9ab5bc3`. The round-32 changes are small, tested and mutation-checked, but not reviewed.
 - `TOTAL` (600 seconds) is a proposal. Nothing in this round measures it against a real client, and the trickle test uses its own limits.
 - Four limits are accepted, not fixed (item 20 in `docs/rust-rewrite/audit.md`): a pipelined request behind a refused one is not answered; a handler that answers while it still reads a body is marked `Connection: close` (no handler does this now); the contract harness ignores the `connection` header; `Transfer-Encoding: chunked, gzip` closes at once.

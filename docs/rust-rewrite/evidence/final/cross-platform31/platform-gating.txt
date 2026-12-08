@@ -1,0 +1,23 @@
+Tests that run on one platform only. The macOS names are from round 31 (evidence/final/round31/Q06-test.txt,
+4,462 passed). The Linux names are from linux-test-r2.txt (4,458 passed).
+
+4,462 - 6 + 2 = 4,458
+
+On macOS and not on Linux (6):
+  a_refusal_is_told_with_the_words_of_the_library_marked_as_its_own
+      crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs, whole file: #![cfg(target_os = "macos")]
+  terminal_is_the_sender
+      crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs, whole file: #![cfg(target_os = "macos")]
+  the_library_gets_the_name_of_the_sender
+      crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs, whole file: #![cfg(target_os = "macos")]
+  the_sender_is_taken_on_the_first_call_and_the_answer_holds_on_the_next
+      crates/ai-intervention-agent/tests/gap_notify_system_macos_sender.rs, whole file: #![cfg(target_os = "macos")]
+  a_send_names_the_sender_before_the_banner_leaves
+      crates/ai-intervention-agent/tests/gap_notify_system_macos_show.rs, whole file: #![cfg(target_os = "macos")]
+  a_system_without_proc_says_minus_one_for_the_descriptors
+      crates/ai-intervention-agent/tests/open_b_process_block.rs, line 204: #[cfg(not(target_os = "linux"))], so it does not run on Linux
+
+Only on Linux (2):
+  linux::the_open_fds_count_the_descriptors_of_the_process
+  linux::the_thread_count_counts_the_threads_of_the_process
+      crates/ai-intervention-agent/tests/open_b_process_block.rs, mod linux at line 232: #[cfg(target_os = "linux")]
