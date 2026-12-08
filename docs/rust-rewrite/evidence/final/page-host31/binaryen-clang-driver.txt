@@ -1,0 +1,42 @@
+# Four attempts at the clang build. Each attempt's shell output is below its header.
+# Attempt 1 ran binaryen-clang-build.txt. Attempts 2 to 4 ran the resume script (binaryen-clang-resume.txt) with the packages named in the header.
+
+== attempt 1: build script; configure ok; the link failed for lack of lld
+start 2026-12-08T20:25:56Z
+apt update rc=0
+apt install rc=0
+Debian clang version 14.0.6
+cmake version 3.25.1
+copy rc=0
+configure rc=0
+make rc=2
+bash: line 31: /tools/binaryen-clang-src/build/bin/wasm-opt: No such file or directory
+done 2026-12-08T20:27:33Z
+docker rc=0
+
+== attempt 2: resume, lld only (cmake missing in this container)
+start 2026-12-08T20:27:48Z
+lld install rc=0
+Debian LLD 14.0.6 (compatible with GNU linkers)
+make rc=127
+bash: line 12: /tools/binaryen-clang-src/build/bin/wasm-opt: No such file or directory
+done 2026-12-08T20:27:57Z
+
+== attempt 3: resume, lld and cmake (clang missing in this container)
+start 2026-12-08T20:28:05Z
+lld+cmake install rc=0
+Debian LLD 14.0.6 (compatible with GNU linkers)
+cmake version 3.25.1
+make rc=2
+bash: line 14: /tools/binaryen-clang-src/build/bin/wasm-opt: No such file or directory
+done 2026-12-08T20:28:17Z
+
+== attempt 4: resume, clang, lld and cmake: success
+start 2026-12-08T20:28:25Z
+clang+lld+cmake install rc=0
+Debian clang version 14.0.6
+Debian LLD 14.0.6 (compatible with GNU linkers)
+cmake version 3.25.1
+make rc=0
+wasm-opt version 134
+done 2026-12-08T20:28:59Z

@@ -1,0 +1,97 @@
+Commands of the clang build of binaryen 134, and of the check that its wasm-opt gives the same bytes as the GCC build.
+
+Why: the GCC 12 build of binaryen 134 printed 7 warnings (binaryen-make.txt). The owner's rule is that no warning stays in the results when it can be fixed. Silencing them with flags would hide them, so the source was built with clang instead. The source is the same tree as the GCC build: /tools/binaryen-version_134 in the aiia-r31-tools volume.
+
+CMake settings: the ones in the GCC build's CMakeCache.txt (BUILD_SHARED_LIBS=ON, BUILD_TESTS=OFF, CMAKE_BUILD_TYPE=Release, ENABLE_WERROR=OFF). The compilers changed: clang 14.0.6 (Debian bookworm) and lld 14.0.6, because binaryen's CMakeLists adds -fuse-ld=lld for clang on Linux (not on Apple). cmake 3.25.1.
+
+Attempts, in order (the outcome of each is in binaryen-clang-driver.txt):
+1. binaryen-clang-build.txt: copy, configure and compile ran; the link failed with "clang: error: invalid linker name in argument '-fuse-ld=lld'" because lld was not installed. Log: binaryen-clang-make.txt.
+2. The resume script with lld only: make returned 127, because cmake was not installed in that new container (the apt packages live in each container, not in the volume).
+3. The resume script with lld and cmake: compiling returned 127, because clang was not installed in that container.
+4. The resume script with clang, lld and cmake: make returned 0, and wasm-opt --version printed "wasm-opt version 134". Log: binaryen-clang-make-resume.txt.
+
+Warnings: binaryen-clang-make.txt, binaryen-clang-make-resume.txt and binaryen-clang-configure.txt have no "warning:" line. The configure log has one line with the word "warning" that is a CMake status message ("-- Building with -Wno-unknown-warning-option").
+
+Equivalence: binaryen-clang-equivalence.txt. The script is at the end of this file. On the page's pre-optimization module (app_bg.wasm of the last container page build), the GCC wasm-opt and the clang wasm-opt give byte-identical output, for the strip variant (the page build's variant, 1,288,539 bytes) and for the keep variant (with -g, 1,288,546 bytes). The strip output also equals build B's app_bg.wasm (page-compare.txt: sha256 793d36e2..., 1,288,539 bytes; the volume's app_bg.opt.wasm has the same hash). So the arguments are the page build's arguments, and the clang build reproduces the wasm-opt step of build B.
+
+What this does not show: it is one module, and only the wasm-opt step was run. The other steps of the page build (wasm-bindgen, brotli, gzip, manifest) did not change, and the page was not rebuilt in the container with the clang binaryen.
+
+--- Script 1 (attempt 1), run as: docker run --rm -i -v aiia-r31-tools:/tools rust:1.100.1-bookworm bash -s < script ---
+#!/bin/bash
+# Build binaryen 134 with clang, from a copy of the same source tree as the GCC build.
+# Everything lands in the tools volume, mounted at /tools. The GCC build is not touched.
+set -u
+export DEBIAN_FRONTEND=noninteractive
+echo "start $(date -u +%FT%TZ)"
+apt-get update -qq > /tools/clang-apt-update.log 2>&1
+echo "apt update rc=$?"
+apt-get install -y -qq clang cmake > /tools/clang-apt-install.log 2>&1
+echo "apt install rc=$?"
+clang --version | head -n 1
+cmake --version | head -n 1
+SRC=/tools/binaryen-clang-src
+if [ -e "$SRC" ]; then
+  echo "exists, stop: $SRC"
+  exit 1
+fi
+mkdir -p "$SRC" || exit 1
+cd /tools/binaryen-version_134 || exit 1
+# Copy the source only: leave out the GCC build outputs and the generated files of the old configure.
+tar --exclude=./CMakeCache.txt --exclude=./CMakeFiles --exclude=./bin --exclude=./lib \
+    --exclude=./cmake_install.cmake --exclude=./Makefile --exclude=./config.h \
+    -cf - . | (cd "$SRC" && tar -xf -)
+echo "copy rc=$?"
+cmake -S "$SRC" -B "$SRC/build" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DENABLE_WERROR=OFF \
+  -DBUILD_SHARED_LIBS=ON -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+  > /tools/binaryen-clang-configure.log 2>&1
+echo "configure rc=$?"
+cmake --build "$SRC/build" --target wasm-opt -j 8 > /tools/binaryen-clang-make.log 2>&1
+echo "make rc=$?"
+LD_LIBRARY_PATH="$SRC/build/lib" "$SRC/build/bin/wasm-opt" --version
+echo "done $(date -u +%FT%TZ)"
+
+--- Script 2 (attempt 4, the one that succeeded; attempts 2 and 3 were the same script without clang or without cmake) ---
+#!/bin/bash
+# Resume the clang build: lld is the linker that binaryen's CMake asks for with clang on Linux.
+# clang, lld and cmake are installed in this container only; the volume keeps the build tree and the logs.
+set -u
+export DEBIAN_FRONTEND=noninteractive
+echo "start $(date -u +%FT%TZ)"
+apt-get update -qq > /tools/clang-apt-update2.log 2>&1
+apt-get install -y -qq clang lld cmake > /tools/clang-apt-lld.log 2>&1
+echo "clang+lld+cmake install rc=$?"
+clang --version | head -n 1
+ld.lld --version | head -n 1
+cmake --version | head -n 1
+cmake --build /tools/binaryen-clang-src/build --target wasm-opt -j 8 > /tools/binaryen-clang-make-resume.log 2>&1
+echo "make rc=$?"
+LD_LIBRARY_PATH=/tools/binaryen-clang-src/build/lib /tools/binaryen-clang-src/build/bin/wasm-opt --version
+echo "done $(date -u +%FT%TZ)"
+
+--- Script 3 (equivalence check), run in a container with aiia-r31-tools at /tools and aiia-linux-target at /cargo-target (read only) ---
+#!/bin/bash
+# Same input, same arguments: the GCC-built wasm-opt 134 and the clang-built wasm-opt 134.
+# The input is app_bg.wasm, the pre-optimization module that container build B left in the cargo target volume.
+set -u
+T=/cargo-target/wasm32-unknown-unknown/release-wasm/aiia-ui-bindgen
+IN=/tmp/in.wasm
+cp "$T/app_bg.wasm" "$IN" || exit 1
+ARGS="-Oz --low-memory-unused --one-caller-inline-max-function-size=0 --flexible-inline-max-function-size=0 --always-inline-max-function-size=0 --enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int --enable-reference-types --enable-multivalue --enable-mutable-globals"
+OLD_BIN=/tools/binaryen-version_134/bin/wasm-opt
+OLD_LIB=/tools/binaryen-version_134/lib
+NEW_BIN=/tools/binaryen-clang-src/build/bin/wasm-opt
+NEW_LIB=/tools/binaryen-clang-src/build/lib
+echo "input: $(sha256sum "$IN" | cut -c1-64) $(stat -c %s "$IN") bytes"
+echo "tool volume-side opt file: $(sha256sum "$T/app_bg.opt.wasm" | cut -c1-64) $(stat -c %s "$T/app_bg.opt.wasm") bytes"
+echo "gcc version: $(LD_LIBRARY_PATH=$OLD_LIB $OLD_BIN --version)"
+echo "clang version: $(LD_LIBRARY_PATH=$NEW_LIB $NEW_BIN --version)"
+for variant in strip keep; do
+  if [ "$variant" = keep ]; then G="-g"; else G=""; fi
+  LD_LIBRARY_PATH=$OLD_LIB $OLD_BIN "$IN" $ARGS $G -o /tmp/old-$variant.wasm; echo "gcc $variant rc=$?"
+  LD_LIBRARY_PATH=$NEW_LIB $NEW_BIN "$IN" $ARGS $G -o /tmp/new-$variant.wasm; echo "clang $variant rc=$?"
+  echo "gcc $variant: $(sha256sum /tmp/old-$variant.wasm | cut -c1-64) $(stat -c %s /tmp/old-$variant.wasm) bytes"
+  echo "clang $variant: $(sha256sum /tmp/new-$variant.wasm | cut -c1-64) $(stat -c %s /tmp/new-$variant.wasm) bytes"
+  if cmp -s /tmp/old-$variant.wasm /tmp/new-$variant.wasm; then echo "$variant: gcc and clang outputs are byte-identical"; else echo "$variant: gcc and clang outputs DIFFER"; fi
+  if cmp -s /tmp/old-$variant.wasm "$T/app_bg.opt.wasm"; then echo "$variant: gcc output equals app_bg.opt.wasm in the volume"; else echo "$variant: gcc output does not equal app_bg.opt.wasm"; fi
+done
+echo "done $(date -u +%FT%TZ)"
