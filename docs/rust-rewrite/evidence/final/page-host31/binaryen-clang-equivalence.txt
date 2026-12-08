@@ -1,0 +1,17 @@
+input: e1cb5f18d935ca98afcf644815bb126963cf8db776e8da4fca650ec1c7f95ef4 1435694 bytes
+tool volume-side opt file: 793d36e2116de3faf162acb41d819f51726441c86a8e4e8519670783bc5510ab 1288539 bytes
+gcc version: wasm-opt version 134
+clang version: wasm-opt version 134
+gcc strip rc=0
+clang strip rc=0
+gcc strip: 793d36e2116de3faf162acb41d819f51726441c86a8e4e8519670783bc5510ab 1288539 bytes
+clang strip: 793d36e2116de3faf162acb41d819f51726441c86a8e4e8519670783bc5510ab 1288539 bytes
+strip: gcc and clang outputs are byte-identical
+strip: gcc output equals app_bg.opt.wasm in the volume
+gcc keep rc=0
+clang keep rc=0
+gcc keep: a9bdd4ee9ecc8c3dd4c6ce322e99c44b44f8fbec78b6797984040465e5e97807 1288546 bytes
+clang keep: a9bdd4ee9ecc8c3dd4c6ce322e99c44b44f8fbec78b6797984040465e5e97807 1288546 bytes
+keep: gcc and clang outputs are byte-identical
+keep: gcc output does not equal app_bg.opt.wasm
+done 2026-12-08T20:29:15Z
