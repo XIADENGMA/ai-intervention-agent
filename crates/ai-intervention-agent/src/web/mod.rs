@@ -8,7 +8,8 @@
 //! pass, `auth` and `cookie` are the token wall, `headers`, `cors`, `errors` and `pages` write
 //! the answers, `body` and `json` read request bodies, `limiter` is the fixed-window rate
 //! limiter that routes opt into through a [`limiter::Policy`], `tls` closes a TLS handshake on
-//! the HTTP port, and `sse` is the server-sent-event bus. `state` is what handlers share,
+//! the HTTP port, `linger` keeps a closing connection open until the client has sent the rest of
+//! its upload, and `sse` is the server-sent-event bus. `state` is what handlers share,
 //! `single_task` is the one question that the process was started for, `config_sync` carries a
 //! change of the config to the running parts, and `run` is the life of the process.
 
@@ -30,6 +31,7 @@ pub mod hosts;
 pub mod json;
 pub mod lease;
 pub mod limiter;
+pub mod linger;
 pub mod messages;
 pub mod net;
 pub mod notify_settings;

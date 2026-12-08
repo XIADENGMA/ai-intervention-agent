@@ -39,6 +39,7 @@ use super::headers::{
 };
 use super::hosts::{UntrustedHost, get_host};
 use super::limiter::{Decision, Policy};
+use super::linger::answer_and_mark_unread;
 use super::pages::ErrorPage;
 use super::probe::{self, Matched, NotMatched, Probe};
 use super::routes;
@@ -82,7 +83,7 @@ fn around(state: AppState, routes: Router<AppState>) -> Router {
             state: state.clone(),
             inner: inner.clone(),
         };
-        async move { pipeline.handle(req).await }
+        async move { answer_and_mark_unread(req, |req| pipeline.handle(req)).await }
     })
 }
 
