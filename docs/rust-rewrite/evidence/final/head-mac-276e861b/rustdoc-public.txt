@@ -1,0 +1,11 @@
+ Documenting aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+ Documenting aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+ Documenting aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-render)
+ Documenting aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+ Documenting aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+ Documenting aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+ Documenting aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+ Documenting aiia-lottie-probe v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/lottie-parity/probe)
+ Documenting ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.81s
+   Generated /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/target/doc/ai_intervention_agent/index.html and 9 other files
