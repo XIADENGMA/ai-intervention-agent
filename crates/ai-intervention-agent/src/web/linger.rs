@@ -14,10 +14,12 @@
 //! body is still to come. When the server closes while a body is owed, the connection reads and
 //! drops what is owed, and then it closes. The answer is written at once, as before.
 //!
-//! A connection that owes nothing closes at once, as before: an idle connection, one that the client
-//! closed, and a request whose client waits for `100 Continue` before it sends the body. The wait ends
-//! when the client closes its side, when [`IDLE`] passes without a byte, or when [`LIMIT`] bytes have
-//! been dropped. At most [`MOST_LINGERING`] connections wait at the same time.
+//! A connection that owes nothing closes at once, as before: an idle connection, and one that the
+//! client closed. A client that sends `Expect: 100-continue` may send its body before the
+//! `100 Continue` (RFC 9110, section 10.1.1), so the body of such a request is owed from the head.
+//! The wait ends when the client closes its side, when [`IDLE`] passes without a byte, when
+//! [`LIMIT`] bytes have been dropped, or when [`TOTAL`] has passed. At most [`MOST_LINGERING`]
+//! connections wait at the same time.
 //!
 //! An answer that goes out while the body is still unread says `Connection: close`, as the Python
 //! program's does. Hyper closes the connection after such an answer without saying so, and a client
@@ -46,12 +48,22 @@ pub const IDLE: Duration = Duration::from_secs(30);
 /// The most bytes that one connection reads and drops before it closes.
 pub const LIMIT: u64 = 1 << 30;
 
+/// The longest that one connection waits for the end of a body, however fast or slow the client
+/// sends. A bound on time only: an upload that is still going after this long is cut off.
+pub const TOTAL: Duration = Duration::from_secs(600);
+
 /// The most connections that wait for the end of a body at the same time. A connection that comes
 /// when all places are taken closes at once, as it did before.
 pub const MOST_LINGERING: usize = 256;
 
 /// The size of one read while a body is dropped.
 const CHUNK: usize = 16 * 1024;
+
+/// The most bytes that the next read may take: a chunk, or less when the limit is nearer than that,
+/// so that the limit is never passed.
+fn room(limit: u64, seen: u64) -> usize {
+    limit.saturating_sub(seen).min(CHUNK as u64) as usize
+}
 
 /// The longest head of a request that the framing reads. A longer head is not followed.
 const MAX_HEAD: usize = 64 * 1024;
@@ -64,6 +76,7 @@ const MAX_LINE: usize = 1024;
 pub struct Limits {
     pub idle: Duration,
     pub bytes: u64,
+    pub total: Duration,
 }
 
 impl Default for Limits {
@@ -71,6 +84,7 @@ impl Default for Limits {
         Self {
             idle: IDLE,
             bytes: LIMIT,
+            total: TOTAL,
         }
     }
 }
@@ -139,8 +153,8 @@ pub struct Framing {
 enum State {
     /// The head of a request, with the bytes of it so far.
     Head(Vec<u8>),
-    /// A body of `remaining` bytes. A client that waits for `100 Continue` has sent none of it yet.
-    Length { remaining: u64, waiting: bool },
+    /// A body of `remaining` bytes.
+    Length { remaining: u64 },
     /// A chunked body, in the part that comes next.
     Chunked(Chunk),
     /// A request that the framing cannot follow. Nothing is owed for it.
@@ -177,7 +191,7 @@ impl Framing {
     /// Is the body of the current request still to come? Closing now would cut it off.
     pub fn owes_body(&self) -> bool {
         match &self.state {
-            State::Length { remaining, waiting } => *remaining > 0 && !waiting,
+            State::Length { remaining } => *remaining > 0,
             State::Chunked(_) => true,
             State::Head(_) | State::Unknown => false,
         }
@@ -204,17 +218,14 @@ impl Framing {
                         }
                     }
                 }
-                State::Length { remaining, .. } => {
+                State::Length { remaining } => {
                     let take = remaining.min(bytes.len() as u64) as usize;
                     bytes = &bytes[take..];
                     let remaining = remaining - take as u64;
                     if remaining == 0 {
                         State::Head(Vec::new())
                     } else {
-                        State::Length {
-                            remaining,
-                            waiting: false,
-                        }
+                        State::Length { remaining }
                     }
                 }
                 State::Chunked(mut chunk) => match chunk.feed(&mut bytes) {
@@ -228,29 +239,27 @@ impl Framing {
 }
 
 /// The end of the blank line that closes a head, searched from `known` on. `None` while the head
-/// is not complete. A head may end in CRLF CRLF, or in LF LF for a client that sends bare LFs.
+/// is not complete. The head ends at an LF that is followed by an LF or by a CRLF, so it may end in
+/// LF LF, LF CRLF, CRLF LF or CRLF CRLF. httparse, which hyper uses, accepts all four.
 fn head_end(head: &[u8], known: usize) -> Option<usize> {
     let start = known.saturating_sub(3);
-    let window = &head[start..];
-    let crlf = window
-        .windows(4)
-        .position(|w| w == b"\r\n\r\n")
-        .map(|at| start + at + 4);
-    let lf = window
-        .windows(2)
-        .position(|w| w == b"\n\n")
-        .map(|at| start + at + 2);
-    match (crlf, lf) {
-        (Some(a), Some(b)) => Some(a.min(b)),
-        (a, b) => a.or(b),
-    }
+    (start..head.len()).find_map(|at| {
+        if head[at] != b'\n' {
+            return None;
+        }
+        match &head[at + 1..] {
+            [b'\n', ..] => Some(at + 2),
+            [b'\r', b'\n', ..] => Some(at + 3),
+            _ => None,
+        }
+    })
 }
 
 /// The state after a head: the body that the head announces.
 fn after_head(head: &[u8]) -> State {
     let mut length: Option<u64> = None;
-    let mut chunked = false;
-    let mut waiting = false;
+    // Whether the last `Transfer-Encoding` line ends in `chunked`. hyper decides by that line.
+    let mut chunked: Option<bool> = None;
     for line in head.split(|b| *b == b'\n').skip(1) {
         let line = line.strip_suffix(b"\r").unwrap_or(line);
         let Some(colon) = line.iter().position(|b| *b == b':') else {
@@ -268,29 +277,18 @@ fn after_head(head: &[u8]) -> State {
             length = Some(n);
         } else if name.eq_ignore_ascii_case(b"transfer-encoding") {
             let last = value.rsplit(|b| *b == b',').next().unwrap_or_default();
-            if !last.trim_ascii().eq_ignore_ascii_case(b"chunked") {
-                return State::Unknown;
-            }
-            chunked = true;
-        } else if name.eq_ignore_ascii_case(b"expect")
-            && value
-                .windows(b"100-continue".len())
-                .any(|w| w.eq_ignore_ascii_case(b"100-continue"))
-        {
-            waiting = true;
+            chunked = Some(last.trim_ascii().eq_ignore_ascii_case(b"chunked"));
         }
     }
-    if chunked {
-        // Clients that wait for `100 Continue` before a chunked body are not followed.
-        return if waiting {
-            State::Unknown
-        } else {
-            State::Chunked(Chunk::Size(Vec::new()))
-        };
-    }
-    match length {
-        None | Some(0) => State::Head(Vec::new()),
-        Some(remaining) => State::Length { remaining, waiting },
+    match chunked {
+        Some(true) => State::Chunked(Chunk::Size(Vec::new())),
+        // A request whose last coding is not `chunked` has no length that can be read. hyper
+        // answers it with 400 Bad Request and closes the connection.
+        Some(false) => State::Unknown,
+        None => match length {
+            None | Some(0) => State::Head(Vec::new()),
+            Some(remaining) => State::Length { remaining },
+        },
     }
 }
 
@@ -305,7 +303,9 @@ fn decimal(text: &[u8]) -> Option<u64> {
 /// The size of a chunk: hexadecimal digits, before any `;` extension.
 fn chunk_size(line: &[u8]) -> Option<u64> {
     let digits = line.split(|b| *b == b';').next()?.trim_ascii();
-    if digits.is_empty() || digits.len() > 16 || !digits.iter().all(u8::is_ascii_hexdigit) {
+    // Leading zeros do not count, since they cannot overflow hyper's checked arithmetic.
+    let significant = digits.iter().skip_while(|b| **b == b'0').count();
+    if digits.is_empty() || significant > 16 || !digits.iter().all(u8::is_ascii_hexdigit) {
         return None;
     }
     u64::from_str_radix(std::str::from_utf8(digits).ok()?, 16).ok()
@@ -390,6 +390,7 @@ where
 
 struct Closing {
     idle: Pin<Box<Sleep>>,
+    deadline: Pin<Box<Sleep>>,
     seen: u64,
     _place: Place,
 }
@@ -471,7 +472,9 @@ impl Stream for Counted {
             Some(Ok(chunk)) => {
                 this.seen.fetch_add(chunk.len() as u64, Ordering::AcqRel);
             }
-            Some(Err(_)) | None => this.ended.store(true, Ordering::Release),
+            // A body that fails has not ended: the rest of it was not read.
+            Some(Err(_)) => {}
+            None => this.ended.store(true, Ordering::Release),
         }
         Poll::Ready(next)
     }
@@ -554,6 +557,7 @@ where
             // With no place free, the connection closes at once, as it did before.
             this.closing = this.places.take().map(|place| Closing {
                 idle: Box::pin(sleep(this.limits.idle)),
+                deadline: Box::pin(sleep(this.limits.total)),
                 seen: 0,
                 _place: place,
             });
@@ -564,8 +568,14 @@ where
             };
             let mut chunk = [0u8; CHUNK];
             while this.framing.owes_body() && closing.seen < this.limits.bytes {
+                // The total time is checked before every read, so that a client which sends fast,
+                // and never lets the idle time pass, is cut off as well.
+                if closing.deadline.as_mut().poll(cx).is_ready() {
+                    break;
+                }
                 let count = {
-                    let mut buffer = ReadBuf::new(&mut chunk);
+                    let room = room(this.limits.bytes, closing.seen);
+                    let mut buffer = ReadBuf::new(&mut chunk[..room]);
                     match Pin::new(&mut *inner).poll_read(cx, &mut buffer) {
                         Poll::Ready(Ok(())) => buffer.filled().len(),
                         Poll::Ready(Err(_)) => break,
@@ -618,34 +628,57 @@ where
         let Ok(runtime) = tokio::runtime::Handle::try_current() else {
             return;
         };
-        let place = match self.closing.take() {
-            Some(closing) => closing._place,
+        // The task takes over the place, the bytes already dropped and the time that is left, so
+        // that the limits of the connection hold across the hand-over.
+        let (place, seen, deadline) = match self.closing.take() {
+            Some(Closing {
+                _place,
+                seen,
+                deadline,
+                ..
+            }) => (_place, seen, deadline.deadline()),
             None => match self.places.take() {
-                Some(place) => place,
+                Some(place) => (place, 0, Instant::now() + self.limits.total),
                 None => return,
             },
         };
         let framing = std::mem::take(&mut self.framing);
-        runtime.spawn(read_to_the_end(stream, framing, self.limits, place));
+        runtime.spawn(read_to_the_end(
+            stream,
+            framing,
+            self.limits,
+            place,
+            (deadline, seen),
+        ));
     }
 }
 
-/// Read and drop what the client still sends, then close the stream.
-async fn read_to_the_end<S>(mut stream: S, mut framing: Framing, limits: Limits, place: Place)
-where
+/// Read and drop what the client still sends, then close the stream. `(deadline, seen)` is the time
+/// by which the reading must end, and the number of bytes that were dropped before the hand-over.
+async fn read_to_the_end<S>(
+    mut stream: S,
+    mut framing: Framing,
+    limits: Limits,
+    place: Place,
+    (deadline, mut seen): (Instant, u64),
+) where
     S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
 {
     let mut chunk = vec![0u8; CHUNK];
-    let mut seen = 0u64;
-    while framing.owes_body() && seen < limits.bytes {
-        match tokio::time::timeout(limits.idle, stream.read(&mut chunk)).await {
-            Ok(Ok(count)) if count > 0 => {
-                seen += count as u64;
-                framing.feed(&chunk[..count]);
+    // The deadline ends the reading, however fast the client sends.
+    let _ = tokio::time::timeout_at(deadline, async {
+        while framing.owes_body() && seen < limits.bytes {
+            let room = room(limits.bytes, seen);
+            match tokio::time::timeout(limits.idle, stream.read(&mut chunk[..room])).await {
+                Ok(Ok(count)) if count > 0 => {
+                    seen += count as u64;
+                    framing.feed(&chunk[..count]);
+                }
+                _ => break,
             }
-            _ => break,
         }
-    }
+    })
+    .await;
     let _ = stream.shutdown().await;
     drop(place);
 }
@@ -666,6 +699,7 @@ mod tests {
         Limits {
             idle: Duration::from_secs(2),
             bytes: 64 * 1024,
+            total: Duration::from_secs(60),
         }
     }
 
@@ -714,13 +748,80 @@ mod tests {
     }
 
     #[test]
-    fn a_client_that_waits_for_100_continue_owes_nothing_until_it_sends_the_body() {
+    fn a_client_that_waits_for_100_continue_is_owed_its_body_from_the_head() {
+        // RFC 9110 lets a client send its body before the `100 Continue`, so the body is owed.
         let mut framing =
             framed(b"POST /x HTTP/1.1\r\nExpect: 100-continue\r\nContent-Length: 10\r\n\r\n");
-        assert!(!framing.owes_body());
-        framing.feed(b"a");
         assert!(framing.owes_body());
         framing.feed(&[0u8; 9]);
+        assert!(framing.owes_body());
+        framing.feed(&[0u8; 1]);
+        assert!(!framing.owes_body());
+    }
+
+    #[test]
+    fn a_chunked_body_with_expect_is_owed_from_the_head() {
+        let framing = framed(
+            b"POST /x HTTP/1.1\r\nExpect: 100-continue\r\nTransfer-Encoding: chunked\r\n\r\n",
+        );
+        assert!(framing.owes_body());
+    }
+
+    #[test]
+    fn the_last_transfer_encoding_line_decides_the_framing() {
+        // hyper reads the last `Transfer-Encoding` line, and a body is followed only when its last
+        // coding is `chunked`.
+        assert!(
+            framed(b"POST /x HTTP/1.1\r\nTransfer-Encoding: gzip, chunked\r\n\r\n").owes_body()
+        );
+        assert!(
+            !framed(b"POST /x HTTP/1.1\r\nTransfer-Encoding: chunked, gzip\r\n\r\nabc").owes_body()
+        );
+        assert!(
+            !framed(
+                b"POST /x HTTP/1.1\r\nTransfer-Encoding: chunked\r\nTransfer-Encoding: gzip\r\n\r\n"
+            )
+            .owes_body()
+        );
+        assert!(
+            framed(
+                b"POST /x HTTP/1.1\r\nTransfer-Encoding: gzip\r\nTransfer-Encoding: chunked\r\n\r\n"
+            )
+            .owes_body()
+        );
+    }
+
+    #[test]
+    fn a_head_that_ends_in_lf_crlf_is_read() {
+        let mut framing = Framing::default();
+        framing.feed(b"POST /x HTTP/1.1\nContent-Length: 3\n\r\nab");
+        assert!(framing.owes_body());
+        framing.feed(b"c");
+        assert!(!framing.owes_body());
+    }
+
+    #[test]
+    fn a_head_that_ends_in_lf_lf_is_read() {
+        let mut framing = Framing::default();
+        framing.feed(b"POST /x HTTP/1.1\nContent-Length: 3\n\nabc");
+        assert!(!framing.owes_body());
+    }
+
+    #[test]
+    fn a_chunk_size_may_carry_leading_zeros() {
+        let mut framing = framed(
+            b"POST /x HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n00000000000000000003\r\nab",
+        );
+        assert!(framing.owes_body());
+        framing.feed(b"c\r\n0\r\n\r\n");
+        assert!(!framing.owes_body());
+    }
+
+    #[test]
+    fn a_chunk_size_with_seventeen_significant_digits_is_not_followed() {
+        let framing = framed(
+            b"POST /x HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n10000000000000000\r\nabc",
+        );
         assert!(!framing.owes_body());
     }
 
@@ -872,18 +973,81 @@ mod tests {
         let limits = Limits {
             idle: Duration::from_secs(3600),
             bytes: 4096,
+            total: Duration::from_secs(3600),
         };
         let (mut client, mut server, places) = pair(limits);
         let head = b"POST /x HTTP/1.1\r\nContent-Length: 1000000\r\n\r\n";
         client.write_all(head).await.expect("head");
         let mut buffer = vec![0u8; head.len()];
         server.read_exact(&mut buffer).await.expect("read");
-        client.write_all(&[3u8; 10_000]).await.expect("part");
+        client.write_all(&[3u8; 60_000]).await.expect("part");
         timeout(Duration::from_secs(5), server.shutdown())
             .await
             .expect("the byte limit ends the wait")
             .expect("shutdown");
         assert_eq!(places.in_use(), 0);
+        // The connection read the limit and no more, so the rest of the bytes that the client sent
+        // are still in the pipe.
+        client.shutdown().await.expect("the client closes its side");
+        let mut rest = Vec::new();
+        server.read_to_end(&mut rest).await.expect("read");
+        assert_eq!(rest.len(), 60_000 - 4096);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_client_that_trickles_is_cut_off_at_the_total_time() {
+        let limits = Limits {
+            idle: Duration::from_secs(2),
+            bytes: 1 << 30,
+            total: Duration::from_secs(10),
+        };
+        let (mut client, mut server, places) = pair(limits);
+        client.write_all(HEAD_20K).await.expect("head");
+        let mut head = vec![0u8; HEAD_20K.len()];
+        server.read_exact(&mut head).await.expect("read");
+        // One byte a second: the idle time never passes, so only the total time can end the wait.
+        let trickle = tokio::spawn(async move {
+            while client.write_all(&[5u8]).await.is_ok() {
+                tokio::time::sleep(Duration::from_secs(1)).await;
+            }
+        });
+        let before = Instant::now();
+        timeout(Duration::from_secs(60), server.shutdown())
+            .await
+            .expect("the total time ends the wait")
+            .expect("shutdown");
+        let waited = Instant::now() - before;
+        assert!(
+            waited >= limits.total && waited < limits.total + Duration::from_secs(2),
+            "waited {waited:?}"
+        );
+        assert_eq!(places.in_use(), 0);
+        trickle.abort();
+    }
+
+    #[tokio::test]
+    async fn a_body_that_fails_is_not_taken_as_read() {
+        let parts = futures_util::stream::iter(vec![
+            Ok::<_, std::io::Error>(Bytes::from_static(b"abcd")),
+            Err(std::io::Error::other("the body broke")),
+        ]);
+        let request = Request::builder()
+            .method("POST")
+            .uri("/x")
+            .header("content-length", "10")
+            .body(Body::from_stream(parts))
+            .expect("request");
+        let response = answer_and_mark_unread(request, |req| async move {
+            let mut stream = req.into_body().into_data_stream();
+            while let Some(part) = stream.next().await {
+                if part.is_err() {
+                    break;
+                }
+            }
+            Response::new(Body::empty())
+        })
+        .await;
+        assert_eq!(connection_of(&response), Some(&b"close"[..]));
     }
 
     #[tokio::test]
@@ -901,8 +1065,16 @@ mod tests {
         let first_closing = tokio::spawn(async move {
             first.shutdown().await.expect("shutdown");
         });
-        // The first close must take the only place before the second one asks for it.
-        tokio::time::sleep(Duration::from_millis(10)).await;
+        // The first close must take the only place before the second one asks for it. The spawned
+        // close runs while this task yields, so the wait is for the state itself, not for a time.
+        let started = Instant::now();
+        while places.in_use() == 0 {
+            assert!(
+                started.elapsed() < Duration::from_secs(5),
+                "the first close took no place"
+            );
+            tokio::task::yield_now().await;
+        }
         assert_eq!(places.in_use(), 1, "the first connection took the place");
         // The first connection waits for its body; the second one has no place and closes at once.
         timeout(Duration::from_secs(1), second.shutdown())
@@ -1058,5 +1230,16 @@ mod tests {
         server.flush().await.expect("flush");
         client.read_exact(&mut four).await.expect("read");
         assert_eq!(&four, b"pong");
+    }
+
+    #[tokio::test]
+    async fn vectored_writes_reach_the_client() {
+        let (mut client, mut server, _places) = pair(small());
+        let parts = [IoSlice::new(b"ab"), IoSlice::new(b"cd")];
+        let written = server.write_vectored(&parts).await.expect("write");
+        assert!(written > 0, "the write took no bytes");
+        let mut received = vec![0u8; written];
+        client.read_exact(&mut received).await.expect("read");
+        assert_eq!(received, &b"abcd"[..written]);
     }
 }
