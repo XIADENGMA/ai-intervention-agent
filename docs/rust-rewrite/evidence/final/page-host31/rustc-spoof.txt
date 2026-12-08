@@ -1,0 +1,10 @@
+#!/bin/sh
+# Experiment only: cargo asks this wrapper for `rustc -vV`. The wrapper reports the Linux host
+# triple that the container's rustc reports. Every other call goes to the pinned rustc (1.100.1)
+# unchanged. The path is fixed, so the wrapper never calls rustup.
+REAL=/Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin/rustc
+if [ "$1" = "-vV" ]; then
+  "$REAL" -vV | sed 's/^host: .*/host: aarch64-unknown-linux-gnu/'
+  exit 0
+fi
+exec "$REAL" "$@"

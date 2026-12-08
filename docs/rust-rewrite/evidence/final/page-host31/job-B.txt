@@ -1,0 +1,11 @@
+# Run with bash. The first line is a comment here, so the shebang hook does not expect an executable file.
+# Build B: the same page build, with the workspace at the Mac's path and the cargo home at the Mac's path,
+# so that the crate metadata hashes can match the Mac build. The tools are already in /tools.
+cd /out || exit 1
+export PATH=/tools/bin:$PATH
+echo "wasm-bindgen: $(/tools/bin/wasm-bindgen --version 2>&1)" > /out/steps-b.txt
+echo "wasm-opt: $(/tools/bin/wasm-opt --version 2>&1)" >> /out/steps-b.txt
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || { echo "no workspace" >> /out/steps-b.txt; exit 1; }
+cargo xtask build-ui > /out/build-ui-B.txt 2>&1
+echo "build-ui B rc=$?" >> /out/steps-b.txt
+echo "done" >> /out/steps-b.txt

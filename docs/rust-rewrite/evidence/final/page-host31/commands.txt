@@ -1,0 +1,24 @@
+Commands of the page-host follow-up, in order. The scratch folders are outside the repository and are not named here. No credential is used or printed.
+
+1. Unit hashes of the page graph on the Mac. The hash of each unit is the part of its file name after the dash. The compiler-artifact messages were read from the JSON output.
+   cargo build --package aiia-ui --target wasm32-unknown-unknown --profile release-wasm --message-format=json-render-diagnostics
+
+2. The same command in the container, rust:1.100.1-bookworm. The worktree and the Mac cargo home were mounted at their Mac paths. CARGO_TARGET_DIR pointed at a volume and CARGO_HOME at the Mac cargo home path.
+   sh -c 'cargo build --package aiia-ui --target wasm32-unknown-unknown --profile release-wasm --message-format=json-render-diagnostics'
+
+3. Compiler identity on both sides.
+   rustc -vV, with the pinned toolchain 1.100.1 on the Mac and in rust:1.100.1-bookworm
+   cargo -V on both
+
+4. Probe crate wasm-bindgen-shared, built alone for the page target. The hashed file names were read from the target directories.
+   cargo build --package wasm-bindgen-shared --target wasm32-unknown-unknown --profile release-wasm --message-format=json-render-diagnostics
+   run three times: on the Mac with no wrapper; on the Mac with RUSTC set to the wrapper in rustc-spoof.txt, and a separate target directory; in the container with the same command
+
+5. Spoofed page build on the Mac.
+   cargo build -p xtask (no wrapper, a separate target directory)
+   RUSTC=<the wrapper in rustc-spoof.txt> CARGO_TARGET_DIR=<a separate target directory> <that target directory>/debug/xtask build-ui --out-dir <a separate output directory>
+   The xtask binary runs cargo build --package aiia-ui --target wasm32-unknown-unknown --profile release-wasm, then wasm-bindgen 0.2.130 and wasm-opt 134, both from /opt/homebrew/bin on the Mac. It writes the four files into the output directory and checks the budget.
+
+6. Container page builds A and B. The scripts are job-A.txt and job-B.txt. Each runs inside rust:1.100.1-bookworm: rustup target add wasm32-unknown-unknown; wasm-bindgen 0.2.130 from crates.io; binaryen 134 built from its source (BUILD_TESTS=OFF, ENABLE_WERROR=OFF); then cargo xtask build-ui. Build A used /src as the workspace. Build B used the Mac path, mounted. The exact docker run lines of A and B are not kept in this folder.
+
+7. Comparison. For each build: the manifest version, the size, and the sha256 of app.js, app_bg.wasm, boot.js and manifest.json (page-compare.txt). The byte comparison of the spoofed build with build B used cmp.
