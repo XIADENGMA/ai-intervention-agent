@@ -1,0 +1,35 @@
+Page files of the four builds: sha256 and size in bytes. Each build wrote the same four names.
+mac      = the committed files under crates/ai-intervention-agent/assets/wasm/ (normal Mac build, host aarch64-apple-darwin)
+spoof    = the Mac build with the host line of rustc -vV changed to aarch64-unknown-linux-gnu (page-build-spoof.txt)
+contB    = container build B, Mac workspace path mounted (page-build-container-B.txt)
+contA    = container build A, workspace at /src (page-build-container-A.txt)
+
+app.js
+  mac      ee17081bb76043748206fea64efe7c08eb666a760cab04c090b0b2459fa03b11  136345
+  spoof    a4f154bc2e8440b1d9ee0a061766ee97ebfe2c457e550fe97d53d4b298e06fc3  136345
+  contB    a4f154bc2e8440b1d9ee0a061766ee97ebfe2c457e550fe97d53d4b298e06fc3  136345
+  contA    a4f154bc2e8440b1d9ee0a061766ee97ebfe2c457e550fe97d53d4b298e06fc3  136345
+
+app_bg.wasm
+  mac      0b84f4ac3e14e1ba8f3bc4a0a5ea8da952d8ae3a050021b8564e514ed636708b  1285584
+  spoof    793d36e2116de3faf162acb41d819f51726441c86a8e4e8519670783bc5510ab  1288539
+  contB    793d36e2116de3faf162acb41d819f51726441c86a8e4e8519670783bc5510ab  1288539
+  contA    5f1d677e3cbdb3ecef2ed885b4c6a8e4f48ef63426b68ecd9e095699478805c4  1288083
+
+boot.js
+  mac      a63f8b6e3507e3424a65526aa5ae52c398e78f49cdda9a07f2e6f028349bdf4f  1698
+  spoof    a63f8b6e3507e3424a65526aa5ae52c398e78f49cdda9a07f2e6f028349bdf4f  1698
+  contB    a63f8b6e3507e3424a65526aa5ae52c398e78f49cdda9a07f2e6f028349bdf4f  1698
+  contA    a63f8b6e3507e3424a65526aa5ae52c398e78f49cdda9a07f2e6f028349bdf4f  1698
+
+manifest.json
+  mac      20ed5e7b975a260b639fc3c7d665408c5473c2e0701f2ab6531a3c5ea8bdbfda  670
+  spoof    8d6216b39cb4e2d0b82a1696c89250407ee917d200556addd29ba2934bba8e1b  670
+  contB    8d6216b39cb4e2d0b82a1696c89250407ee917d200556addd29ba2934bba8e1b  670
+  contA    57dfa7ec3b0ccd6e92dc20396e4cac3f2ae940d1d1a9b959fbf7690e24269afe  670
+
+Manifest version (the field "version" of manifest.json):
+  mac      28626affc49c
+  spoof    ce11d894c3e5
+  contB    ce11d894c3e5
+  contA    8194355a022c

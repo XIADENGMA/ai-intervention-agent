@@ -1,0 +1,20 @@
+Unit hashes of the aiia-ui page graph, from `cargo build --package aiia-ui --target wasm32-unknown-unknown --profile release-wasm --message-format=json-render-diagnostics` (commands.txt, item 1 and 2). The hash is the part of each file name after the dash.
+
+unit                          Mac (aarch64-apple-darwin)      container (aarch64-unknown-linux-gnu)
+aiia_ui                       aiia_ui.wasm (no hash)          aiia_ui.wasm (no hash)
+js_sys                        8557ce34ab41f6b4                d46dea6855acee42
+wasm_bindgen                  72d6583e3151207c                5cf2f92001db3c74
+wasm_bindgen_shared, unit 1   3c980cdb3a335c5a                79303cc2829a4f3c
+wasm_bindgen_shared, unit 2   5b12e7f762e52421                cda41860588cd8cf
+web_sys                       a98c7d0f95e1c30a                4ee14dbce5111b56
+
+The two wasm_bindgen_shared units are listed in the sort order of their file names on each side. This run does not show which unit on one side matches which unit on the other.
+
+Probe: `cargo build --package wasm-bindgen-shared --target wasm32-unknown-unknown --profile release-wasm` (commands.txt, item 4). One unit, so the hash is the one in the file name of its rlib.
+
+case                                                     hash
+Mac, host as rustc reports it (aarch64-apple-darwin)     d860f281d639a29f
+Mac, host line changed to aarch64-unknown-linux-gnu      874c824b309959de
+container, same command                                  874c824b309959de
+
+The rustc in all three runs was 1.100.1, commit 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf. The Mac runs used the same source, and the same cargo home path as the container.

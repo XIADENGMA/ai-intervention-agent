@@ -17,7 +17,7 @@ All four ran in the `rust:1.100.1-bookworm` container, which is the toolchain pi
 
 The copy was made from the Mac worktree with `rsync`, and its `.git` was replaced by a scratch repository (`docker-commands.txt`). Compared with `git archive d9ab5bc3`, no tracked file differs: `crates/`, `contract/`, `xtask/`, `packaging/`, `tools/`, `Cargo.lock`, `Cargo.toml` and `rust-toolchain.toml` are the same. The copy also has files that git ignores:
 
-- `crates/ai-intervention-agent/assets/wasm/` holds 10 files that git ignores: the page script, the page module, the loader and the manifest, each with a Brotli and a gzip copy. The round-31 chain built them on the Mac at `d9ab5bc3` (`evidence/final/round31/Q05-build.txt`: wasm-bindgen 0.2.130, wasm-opt 134). The containers did not rebuild them. `wasm-bindgen` and `wasm-opt` are not in the Rust image, and the bytes they write depend on their versions. So these runs test the Rust code of `d9ab5bc3`, compiled on Linux, next to the Mac-built page files.
+- `crates/ai-intervention-agent/assets/wasm/` holds 10 files that git ignores: the page script, the page module, the loader and the manifest, each with a Brotli and a gzip copy. The round-31 chain built them on the Mac at `d9ab5bc3` (`evidence/final/round31/Q05-build.txt`: wasm-bindgen 0.2.130, wasm-opt 134). The containers did not use them. A page built in a container has other bytes, because the host triple that rustc reports is part of the build: a Mac build with only that line changed gives the container's bytes exactly (`evidence/final/page-host31/`, decision row 335). The tool versions were tested and did not change the bytes (row 336). So these runs test the Rust code of `d9ab5bc3`, compiled on Linux, next to the committed Mac-built page files.
 - The `aiia-ui` crate also has a `dist` folder, with 4 files from an older trunk build. Git ignores it, and no code reads it.
 - The repository root has an `artifacts` folder that git ignores. It holds an old tmp folder, and no Rust code reads it.
 
@@ -54,4 +54,4 @@ The repository's `.gitattributes` sets `* text=auto eol=lf`. The two apt setup l
 - The Windows test binary was not run. The Windows runs compile and lint the code, so the behavior on Windows is not covered.
 - No GitHub runner has run this code. The workflows of this repository run only after a push, and no push has been made.
 - The Linux runs used aarch64 in a container on an Apple silicon Mac. An x86_64 Linux machine was not used.
-- The page files under `assets/wasm/` were built on the Mac, not in a container (see "What the copy contained").
+- The page files under `assets/wasm/` are the committed Mac-built files. A page built in a container has other bytes (see "What the copy contained" and `evidence/final/page-host31/`). None of the runs in this folder used a container-built page.

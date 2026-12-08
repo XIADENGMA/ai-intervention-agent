@@ -1,0 +1,674 @@
+info: syncing channel updates for 1.100.1-aarch64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 3 components
+    Updating `ustc` index
+ Downloading crates ...
+  Downloaded memchr v2.8.3 (registry `ustc`)
+  Downloaded adler2 v2.0.1 (registry `ustc`)
+  Downloaded lru-slab v0.1.3 (registry `ustc`)
+  Downloaded mime_guess v2.0.5 (registry `ustc`)
+  Downloaded mime v0.3.18 (registry `ustc`)
+  Downloaded once_cell v1.21.4 (registry `ustc`)
+  Downloaded mio v1.2.5 (registry `ustc`)
+  Downloaded openssl-probe v0.2.2 (registry `ustc`)
+  Downloaded percent-encoding v2.3.2 (registry `ustc`)
+  Downloaded miniz_oxide v0.9.1 (registry `ustc`)
+  Downloaded pkg-config v0.3.34 (registry `ustc`)
+  Downloaded potential_utf v0.1.6 (registry `ustc`)
+  Downloaded pin-project-lite v0.2.19 (registry `ustc`)
+  Downloaded proc-macro2 v1.0.107 (registry `ustc`)
+  Downloaded sha2 v0.11.3 (registry `ustc`)
+  Downloaded quinn v0.11.12 (registry `ustc`)
+  Downloaded quinn-proto v0.11.19 (registry `ustc`)
+  Downloaded shlex v2.0.1 (registry `ustc`)
+  Downloaded quinn-udp v0.5.16 (registry `ustc`)
+  Downloaded quote v1.0.47 (registry `ustc`)
+  Downloaded slab v0.4.12 (registry `ustc`)
+  Downloaded similar v3.2.1 (registry `ustc`)
+  Downloaded rand v0.10.4 (registry `ustc`)
+  Downloaded rand_core v0.10.1 (registry `ustc`)
+  Downloaded simd-adler32 v0.3.10 (registry `ustc`)
+  Downloaded smallvec v1.16.6 (registry `ustc`)
+  Downloaded regex v1.13.2 (registry `ustc`)
+  Downloaded rand_pcg v0.10.3 (registry `ustc`)
+  Downloaded regex-automata v0.4.19 (registry `ustc`)
+  Downloaded regex-syntax v0.8.12 (registry `ustc`)
+  Downloaded socket2 v0.6.5 (registry `ustc`)
+  Downloaded stable_deref_trait v1.2.1 (registry `ustc`)
+  Downloaded ring v0.17.14 (registry `ustc`)
+  Downloaded rustix v1.1.6 (registry `ustc`)
+  Downloaded reqwest v0.13.5 (registry `ustc`)
+  Downloaded rustls v0.23.46 (registry `ustc`)
+  Downloaded rustc-hash v2.1.3 (registry `ustc`)
+  Downloaded strsim v0.11.1 (registry `ustc`)
+  Downloaded rustls-native-certs v0.8.5 (registry `ustc`)
+  Downloaded subtle v2.6.1 (registry `ustc`)
+  Downloaded syn v3.0.10 (registry `ustc`)
+  Downloaded rustls-pki-types v1.16.0 (registry `ustc`)
+  Downloaded rustls-webpki v0.103.17 (registry `ustc`)
+  Downloaded synstructure v0.14.0 (registry `ustc`)
+  Downloaded sync_wrapper v1.0.2 (registry `ustc`)
+  Downloaded rustls-platform-verifier v0.7.1 (registry `ustc`)
+  Downloaded ryu v1.0.23 (registry `ustc`)
+  Downloaded serde v1.0.229 (registry `ustc`)
+  Downloaded tempfile v3.27.0 (registry `ustc`)
+  Downloaded ruzstd v0.9.1 (registry `ustc`)
+  Downloaded serde_core v1.0.229 (registry `ustc`)
+  Downloaded serde_derive v1.0.229 (registry `ustc`)
+  Downloaded thiserror v2.0.21 (registry `ustc`)
+  Downloaded tinystr v0.8.5 (registry `ustc`)
+  Downloaded tinyvec v1.13.3 (registry `ustc`)
+  Downloaded serde_urlencoded v0.7.1 (registry `ustc`)
+  Downloaded serde_json v1.0.157 (registry `ustc`)
+  Downloaded thiserror-impl v2.0.21 (registry `ustc`)
+  Downloaded tokio v1.54.1 (registry `ustc`)
+  Downloaded toml_datetime v1.1.3+spec-1.1.0 (registry `ustc`)
+  Downloaded tokio-rustls v0.26.6 (registry `ustc`)
+  Downloaded toml_edit v0.25.21+spec-1.1.0 (registry `ustc`)
+  Downloaded tower v0.5.3 (registry `ustc`)
+  Downloaded toml_writer v1.2.0+spec-1.1.0 (registry `ustc`)
+  Downloaded toml_parser v1.1.7+spec-1.1.0 (registry `ustc`)
+  Downloaded tower-layer v0.3.3 (registry `ustc`)
+  Downloaded tower-http v0.6.11 (registry `ustc`)
+  Downloaded tower-service v0.3.3 (registry `ustc`)
+  Downloaded tracing v0.1.44 (registry `ustc`)
+  Downloaded tracing-core v0.1.36 (registry `ustc`)
+  Downloaded try-lock v0.2.5 (registry `ustc`)
+  Downloaded twox-hash v2.1.5 (registry `ustc`)
+  Downloaded typenum v1.20.1 (registry `ustc`)
+  Downloaded unicode-ident v1.0.27 (registry `ustc`)
+  Downloaded unicase v2.10.0 (registry `ustc`)
+  Downloaded untrusted v0.9.0 (registry `ustc`)
+  Downloaded url v2.5.9 (registry `ustc`)
+  Downloaded utf8_iter v1.1.0 (registry `ustc`)
+  Downloaded utf8parse v0.2.2 (registry `ustc`)
+  Downloaded utf_types v1.0.0 (registry `ustc`)
+  Downloaded yoke-derive v0.8.4 (registry `ustc`)
+  Downloaded zerotrie v0.2.5 (registry `ustc`)
+  Downloaded zmij v1.0.23 (registry `ustc`)
+  Downloaded want v0.3.2 (registry `ustc`)
+  Downloaded anstream v1.0.0 (registry `ustc`)
+  Downloaded anyhow v1.0.105 (registry `ustc`)
+  Downloaded cfg-if v1.0.5 (registry `ustc`)
+  Downloaded brotli-decompressor v6.4.1 (registry `ustc`)
+  Downloaded clap_builder v4.6.10 (registry `ustc`)
+  Downloaded base64 v0.23.1 (registry `ustc`)
+  Downloaded colorchoice v1.0.5 (registry `ustc`)
+  Downloaded dunce v1.0.5 (registry `ustc`)
+  Downloaded crypto-common v0.2.2 (registry `ustc`)
+  Downloaded flate2 v1.1.11 (registry `ustc`)
+  Downloaded hashbrown v0.17.2 (registry `ustc`)
+  Downloaded heck v0.5.0 (registry `ustc`)
+  Downloaded futures-channel v0.3.34 (registry `ustc`)
+  Downloaded futures-task v0.3.34 (registry `ustc`)
+  Downloaded icu_normalizer v2.4.0 (registry `ustc`)
+  Downloaded hyper-rustls v0.27.10 (registry `ustc`)
+  Downloaded icu_provider v2.4.0 (registry `ustc`)
+  Downloaded libc v0.2.191 (registry `ustc`)
+  Downloaded writeable v0.6.4 (registry `ustc`)
+  Downloaded ipnet v2.12.3 (registry `ustc`)
+  Downloaded winnow v1.0.5 (registry `ustc`)
+  Downloaded anstyle v1.0.14 (registry `ustc`)
+  Downloaded zlib-rs v0.6.9 (registry `ustc`)
+  Downloaded cfg_aliases v0.2.2 (registry `ustc`)
+  Downloaded aws-lc-rs v1.19.0 (registry `ustc`)
+  Downloaded clap_lex v1.1.2 (registry `ustc`)
+  Downloaded brotli v9.1.3 (registry `ustc`)
+  Downloaded crc32fast v1.5.6 (registry `ustc`)
+  Downloaded form_urlencoded v1.2.3 (registry `ustc`)
+  Downloaded errno v0.3.15 (registry `ustc`)
+  Downloaded icu_locale_core v2.4.0 (registry `ustc`)
+  Downloaded idna v1.1.0 (registry `ustc`)
+  Downloaded http v1.6.0 (registry `ustc`)
+  Downloaded itoa v1.0.19 (registry `ustc`)
+  Downloaded hybrid-array v0.4.15 (registry `ustc`)
+  Downloaded log v0.4.35 (registry `ustc`)
+  Downloaded alloc-no-stdlib v3.0.0 (registry `ustc`)
+  Downloaded atomic-waker v1.1.2 (registry `ustc`)
+  Downloaded futures-sink v0.3.34 (registry `ustc`)
+  Downloaded bstr v1.14.0 (registry `ustc`)
+  Downloaded clap v4.6.10 (registry `ustc`)
+  Downloaded zeroize v1.9.2 (registry `ustc`)
+  Downloaded futures-core v0.3.34 (registry `ustc`)
+  Downloaded cpufeatures v0.3.1 (registry `ustc`)
+  Downloaded fastrand v2.5.0 (registry `ustc`)
+  Downloaded icu_properties v2.4.0 (registry `ustc`)
+  Downloaded getrandom v0.4.3 (registry `ustc`)
+  Downloaded is_terminal_polyfill v1.70.2 (registry `ustc`)
+  Downloaded hyper v1.13.0 (registry `ustc`)
+  Downloaded yoke v0.8.4 (registry `ustc`)
+  Downloaded zerovec-derive v0.11.7 (registry `ustc`)
+  Downloaded anstyle-query v1.1.5 (registry `ustc`)
+  Downloaded bytes v1.12.2 (registry `ustc`)
+  Downloaded equivalent v1.0.3 (registry `ustc`)
+  Downloaded cmake v0.1.58 (registry `ustc`)
+  Downloaded icu_normalizer_data v2.4.0 (registry `ustc`)
+  Downloaded jobserver v0.1.35 (registry `ustc`)
+  Downloaded futures-io v0.3.34 (registry `ustc`)
+  Downloaded zerofrom-derive v0.1.8 (registry `ustc`)
+  Downloaded http-body-util v0.1.5 (registry `ustc`)
+  Downloaded anstyle-parse v1.0.0 (registry `ustc`)
+  Downloaded cc v1.12.0 (registry `ustc`)
+  Downloaded fs_extra v1.3.0 (registry `ustc`)
+  Downloaded httparse v1.10.1 (registry `ustc`)
+  Downloaded idna_adapter v1.2.2 (registry `ustc`)
+  Downloaded digest v0.11.3 (registry `ustc`)
+  Downloaded zerofrom v0.1.8 (registry `ustc`)
+  Downloaded clap_derive v4.6.9 (registry `ustc`)
+  Downloaded linux-raw-sys v0.12.1 (registry `ustc`)
+  Downloaded getrandom v0.2.17 (registry `ustc`)
+  Downloaded alloc-stdlib v0.3.0 (registry `ustc`)
+  Downloaded hyper-util v0.1.21 (registry `ustc`)
+  Downloaded indexmap v2.14.2 (registry `ustc`)
+  Downloaded bitflags v2.13.2 (registry `ustc`)
+  Downloaded find-msvc-tools v0.1.16 (registry `ustc`)
+  Downloaded icu_properties_data v2.4.0 (registry `ustc`)
+  Downloaded foldhash v0.2.0 (registry `ustc`)
+  Downloaded const-oid v0.10.3 (registry `ustc`)
+  Downloaded aho-corasick v1.1.5 (registry `ustc`)
+  Downloaded http-body v1.1.0 (registry `ustc`)
+  Downloaded icu_collections v2.4.0 (registry `ustc`)
+  Downloaded block-buffer v0.12.1 (registry `ustc`)
+  Downloaded displaydoc v0.2.7 (registry `ustc`)
+  Downloaded zerovec v0.11.9 (registry `ustc`)
+  Downloaded litemap v0.8.3 (registry `ustc`)
+  Downloaded chacha20 v0.10.2 (registry `ustc`)
+  Downloaded futures-util v0.3.34 (registry `ustc`)
+  Downloaded aws-lc-sys v0.47.0 (registry `ustc`)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling stable_deref_trait v1.2.1
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling fs_extra v1.3.0
+   Compiling dunce v1.0.5
+   Compiling pkg-config v0.3.34
+   Compiling itoa v1.0.19
+   Compiling pin-project-lite v0.2.19
+   Compiling bytes v1.12.2
+   Compiling memchr v2.8.3
+   Compiling futures-core v0.3.34
+   Compiling smallvec v1.16.6
+   Compiling aws-lc-rs v1.19.0
+   Compiling utf_types v1.0.0
+   Compiling zeroize v1.9.2
+   Compiling once_cell v1.21.4
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling rustls-pki-types v1.16.0
+   Compiling serde_core v1.0.229
+   Compiling percent-encoding v2.3.2
+   Compiling utf8_iter v1.1.0
+   Compiling futures-sink v0.3.34
+   Compiling futures-io v0.3.34
+   Compiling untrusted v0.9.0
+   Compiling slab v0.4.12
+   Compiling httparse v1.10.1
+   Compiling futures-task v0.3.34
+   Compiling rustls v0.23.46
+   Compiling tower-service v0.3.3
+   Compiling typenum v1.20.1
+   Compiling zmij v1.0.23
+   Compiling http v1.6.0
+   Compiling serde v1.0.229
+   Compiling futures-util v0.3.34
+   Compiling subtle v2.6.1
+   Compiling try-lock v0.2.5
+   Compiling cfg-if v1.0.5
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.2
+   Compiling want v0.3.2
+   Compiling form_urlencoded v1.2.3
+   Compiling tracing-core v0.1.36
+   Compiling unicase v2.10.0
+   Compiling bitflags v2.13.2
+   Compiling atomic-waker v1.1.2
+   Compiling serde_json v1.0.157
+   Compiling futures-channel v0.3.34
+   Compiling sync_wrapper v1.0.2
+   Compiling mime_guess v2.0.5
+   Compiling foldhash v0.2.0
+   Compiling openssl-probe v0.2.2
+   Compiling syn v3.0.10
+   Compiling tracing v0.1.44
+   Compiling crc32fast v1.5.6
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling base64 v0.23.1
+   Compiling tower-layer v0.3.3
+   Compiling utf8parse v0.2.2
+   Compiling http-body v1.1.0
+   Compiling indexmap v2.14.2
+   Compiling hybrid-array v0.4.15
+   Compiling alloc-no-stdlib v3.0.0
+   Compiling ipnet v2.12.3
+   Compiling anstyle-parse v1.0.0
+   Compiling alloc-stdlib v0.3.0
+   Compiling rustls-native-certs v0.8.5
+   Compiling aho-corasick v1.1.5
+   Compiling colorchoice v1.0.5
+   Compiling linux-raw-sys v0.12.1
+   Compiling anyhow v1.0.105
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling const-oid v0.10.3
+   Compiling anstyle v1.0.14
+   Compiling simd-adler32 v0.3.10
+   Compiling winnow v1.0.5
+   Compiling jobserver v0.1.35
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling mime v0.3.18
+   Compiling adler2 v2.0.1
+   Compiling anstyle-query v1.1.5
+   Compiling regex-syntax v0.8.12
+   Compiling thiserror v2.0.21
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling log v0.4.35
+   Compiling ryu v1.0.23
+   Compiling cc v1.12.0
+   Compiling tokio v1.54.1
+   Compiling miniz_oxide v0.9.1
+   Compiling anstream v1.0.0
+   Compiling cpufeatures v0.3.1
+   Compiling brotli-decompressor v6.4.1
+   Compiling http-body-util v0.1.5
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling twox-hash v2.1.5
+   Compiling digest v0.11.3
+   Compiling strsim v0.11.1
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling fastrand v2.5.0
+   Compiling heck v0.5.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling clap_lex v1.1.2
+   Compiling sha2 v0.11.3
+   Compiling ruzstd v0.9.1
+   Compiling clap_builder v4.6.10
+   Compiling similar v3.2.1
+   Compiling flate2 v1.1.11
+   Compiling toml_edit v0.25.21+spec-1.1.0
+   Compiling cmake v0.1.58
+   Compiling regex-automata v0.4.19
+   Compiling brotli v9.1.3
+   Compiling tempfile v3.27.0
+   Compiling aws-lc-sys v0.47.0
+   Compiling synstructure v0.14.0
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling clap_derive v4.6.9
+   Compiling hyper v1.13.0
+   Compiling tower v0.5.3
+   Compiling regex v1.13.2
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling hyper-util v0.1.21
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling clap v4.6.10
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling serde_urlencoded v0.7.1
+   Compiling aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling tower-http v0.6.11
+   Compiling rustls-webpki v0.103.17
+   Compiling tokio-rustls v0.26.6
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+   Compiling aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+   Compiling xtask v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/xtask)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.80s
+     Running `/cargo-target/debug/xtask build-ui`
+==> check the tools
+  wasm-bindgen 0.2.130 (matches Cargo.lock)
+  wasm-opt version 134
+==> cargo build (release-wasm)
+ Downloading crates ...
+  Downloaded async-once-cell v0.5.4 (registry `ustc`)
+  Downloaded async-trait v0.1.92 (registry `ustc`)
+  Downloaded attribute-derive v0.11.0 (registry `ustc`)
+  Downloaded async-lock v3.5.0 (registry `ustc`)
+  Downloaded any_spawner v0.3.0 (registry `ustc`)
+  Downloaded base64 v0.22.1 (registry `ustc`)
+  Downloaded attribute-derive-macro v0.11.0 (registry `ustc`)
+  Downloaded block-buffer v0.10.4 (registry `ustc`)
+  Downloaded base16 v0.2.1 (registry `ustc`)
+  Downloaded camino v1.2.6 (registry `ustc`)
+  Downloaded bumpalo v3.20.4 (registry `ustc`)
+  Downloaded caseless v0.2.2 (registry `ustc`)
+  Downloaded codee v0.3.5 (registry `ustc`)
+  Downloaded collection_literals v1.0.3 (registry `ustc`)
+  Downloaded comrak v1.2.0 (registry `ustc`)
+  Downloaded config v0.15.27 (registry `ustc`)
+  Downloaded const_format v0.2.37 (registry `ustc`)
+  Downloaded const-str v1.1.0 (registry `ustc`)
+  Downloaded const_format_proc_macros v0.2.37 (registry `ustc`)
+  Downloaded const_str_slice_concat v0.1.0 (registry `ustc`)
+  Downloaded convert_case v0.6.0 (registry `ustc`)
+  Downloaded convert_case v0.11.0 (registry `ustc`)
+  Downloaded cpufeatures v0.2.17 (registry `ustc`)
+  Downloaded crypto-common v0.1.7 (registry `ustc`)
+  Downloaded convert_case_extras v0.2.0 (registry `ustc`)
+  Downloaded digest v0.10.7 (registry `ustc`)
+  Downloaded derive-where v1.7.0 (registry `ustc`)
+  Downloaded drain_filter_polyfill v0.1.3 (registry `ustc`)
+  Downloaded either v1.19.0 (registry `ustc`)
+  Downloaded either_of v0.1.9 (registry `ustc`)
+  Downloaded erased v0.1.2 (registry `ustc`)
+  Downloaded entities v1.0.1 (registry `ustc`)
+  Downloaded event-listener v5.4.2 (registry `ustc`)
+  Downloaded event-listener-strategy v0.5.4 (registry `ustc`)
+  Downloaded fearless_simd v1.3.0 (registry `ustc`)
+  Downloaded fearless_simd_macros v0.1.0 (registry `ustc`)
+  Downloaded futures v0.3.34 (registry `ustc`)
+  Downloaded finl_unicode v1.5.1 (registry `ustc`)
+  Downloaded futures-executor v0.3.34 (registry `ustc`)
+  Downloaded futures-macro v0.3.34 (registry `ustc`)
+  Downloaded same-file v1.0.6 (registry `ustc`)
+  Downloaded semver v1.0.28 (registry `ustc`)
+  Downloaded typed-arena v2.0.2 (registry `ustc`)
+  Downloaded serde_qs v0.15.0 (registry `ustc`)
+  Downloaded send_wrapper v0.6.0 (registry `ustc`)
+  Downloaded serde_spanned v1.1.3 (registry `ustc`)
+  Downloaded server_fn v0.8.13 (registry `ustc`)
+  Downloaded server_fn_macro v0.8.12 (registry `ustc`)
+  Downloaded sha2 v0.10.9 (registry `ustc`)
+  Downloaded server_fn_macro_default v0.8.6 (registry `ustc`)
+  Downloaded siphasher v1.0.4 (registry `ustc`)
+  Downloaded slotmap v1.1.1 (registry `ustc`)
+  Downloaded syn v2.0.119 (registry `ustc`)
+  Downloaded thiserror v1.0.69 (registry `ustc`)
+  Downloaded tachys v0.2.19 (registry `ustc`)
+  Downloaded thiserror-impl v1.0.69 (registry `ustc`)
+  Downloaded toml v1.2.3+spec-1.1.0 (registry `ustc`)
+  Downloaded typed-builder v0.23.2 (registry `ustc`)
+  Downloaded unicode-normalization v0.1.26 (registry `ustc`)
+  Downloaded throw_error v0.3.1 (registry `ustc`)
+  Downloaded typed-builder-macro v0.23.2 (registry `ustc`)
+  Downloaded uuid v1.29.3 (registry `ustc`)
+  Downloaded unicode-xid v0.2.6 (registry `ustc`)
+  Downloaded version_check v0.9.5 (registry `ustc`)
+  Downloaded unicode-segmentation v1.13.3 (registry `ustc`)
+  Downloaded walkdir v2.5.1 (registry `ustc`)
+  Downloaded wasm-bindgen-futures v0.4.80 (registry `ustc`)
+  Downloaded wasm-bindgen v0.2.130 (registry `ustc`)
+  Downloaded wasm-bindgen-macro-support v0.2.130 (registry `ustc`)
+  Downloaded wasm-bindgen-macro v0.2.130 (registry `ustc`)
+  Downloaded wasm-bindgen-shared v0.2.130 (registry `ustc`)
+  Downloaded wasm_split_helpers v0.2.3 (registry `ustc`)
+  Downloaded wasm-streams v0.5.0 (registry `ustc`)
+  Downloaded wasm_split_macros v0.2.2 (registry `ustc`)
+  Downloaded web-sys v0.3.107 (registry `ustc`)
+  Downloaded generic-array v0.14.7 (registry `ustc`)
+  Downloaded xxhash-rust v0.8.21 (registry `ustc`)
+  Downloaded gloo-net v0.6.0 (registry `ustc`)
+  Downloaded gloo-utils v0.2.0 (registry `ustc`)
+  Downloaded guardian v1.3.0 (registry `ustc`)
+  Downloaded rustversion v1.0.23 (registry `ustc`)
+  Downloaded leptos v0.8.23 (registry `ustc`)
+  Downloaded leptos_config v0.8.10 (registry `ustc`)
+  Downloaded leptos_dom v0.8.8 (registry `ustc`)
+  Downloaded leptos_server v0.8.8 (registry `ustc`)
+  Downloaded manyhow-macros v0.14.1 (registry `ustc`)
+  Downloaded memchr-n v0.1.10 (registry `ustc`)
+  Downloaded leptos_hot_reload v0.8.7 (registry `ustc`)
+  Downloaded next_tuple v0.1.0 (registry `ustc`)
+  Downloaded leptos_macro v0.8.20 (registry `ustc`)
+  Downloaded oco_ref v0.2.1 (registry `ustc`)
+  Downloaded manyhow v0.14.1 (registry `ustc`)
+  Downloaded parking v2.2.1 (registry `ustc`)
+  Downloaded or_poisoned v0.1.0 (registry `ustc`)
+  Downloaded paste v1.0.15 (registry `ustc`)
+  Downloaded pathdiff v0.2.3 (registry `ustc`)
+  Downloaded phf v0.14.0 (registry `ustc`)
+  Downloaded phf_codegen v0.14.0 (registry `ustc`)
+  Downloaded phf_generator v0.14.0 (registry `ustc`)
+  Downloaded phf_shared v0.14.0 (registry `ustc`)
+  Downloaded prettyplease v0.3.0 (registry `ustc`)
+  Downloaded pin-project-internal v1.2.0 (registry `ustc`)
+  Downloaded pin-project v1.2.0 (registry `ustc`)
+  Downloaded proc-macro2-diagnostics v0.11.0 (registry `ustc`)
+  Downloaded proc-macro-utils v0.10.0 (registry `ustc`)
+  Downloaded quote-use v0.9.0 (registry `ustc`)
+  Downloaded quote-use-macros v0.9.0 (registry `ustc`)
+  Downloaded reactive_graph v0.2.16 (registry `ustc`)
+  Downloaded reactive_stores v0.4.4 (registry `ustc`)
+  Downloaded reactive_stores_macro v0.4.4 (registry `ustc`)
+  Downloaded rstml v0.13.1 (registry `ustc`)
+  Downloaded rustc_version v0.4.1 (registry `ustc`)
+  Downloaded html-escape v0.2.15 (registry `ustc`)
+  Downloaded hydration_context v0.3.2 (registry `ustc`)
+  Downloaded interpolator v0.5.0 (registry `ustc`)
+  Downloaded itertools v0.14.0 (registry `ustc`)
+  Downloaded js-sys v0.3.107 (registry `ustc`)
+  Downloaded konst v0.2.20 (registry `ustc`)
+  Downloaded konst_macro_rules v0.2.19 (registry `ustc`)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling memchr v2.8.3
+   Compiling version_check v0.9.5
+   Compiling pin-project-lite v0.2.19
+   Compiling serde_core v1.0.229
+   Compiling wasm-bindgen-shared v0.2.130
+   Compiling thiserror v2.0.21
+   Compiling semver v1.0.28
+   Compiling futures-core v0.3.34
+   Compiling futures-sink v0.3.34
+   Compiling serde v1.0.229
+   Compiling rustversion v1.0.23
+   Compiling futures-io v0.3.34
+   Compiling slab v0.4.12
+   Compiling futures-task v0.3.34
+   Compiling futures-channel v0.3.34
+   Compiling bumpalo v3.20.4
+   Compiling hashbrown v0.17.2
+   Compiling rustc_version v0.4.1
+   Compiling cfg-if v1.0.5
+   Compiling equivalent v1.0.3
+   Compiling stable_deref_trait v1.2.1
+   Compiling zmij v1.0.23
+   Compiling unicode-segmentation v1.13.3
+   Compiling serde_json v1.0.157
+   Compiling itoa v1.0.19
+   Compiling foldhash v0.2.0
+   Compiling proc-macro2-diagnostics v0.11.0
+   Compiling libc v0.2.191
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling generic-array v0.14.7
+   Compiling smallvec v1.16.6
+   Compiling unicode-xid v0.2.6
+   Compiling icu_normalizer_data v2.4.0
+   Compiling or_poisoned v0.1.0
+   Compiling convert_case v0.11.0
+   Compiling icu_properties_data v2.4.0
+   Compiling paste v1.0.15
+   Compiling slotmap v1.1.1
+   Compiling utf8_iter v1.1.0
+   Compiling event-listener v5.4.2
+   Compiling throw_error v0.3.1
+   Compiling rstml v0.13.1
+   Compiling typenum v1.20.1
+   Compiling indexmap v2.14.2
+   Compiling konst_macro_rules v0.2.19
+   Compiling rustc-hash v2.1.3
+   Compiling anyhow v1.0.105
+   Compiling camino v1.2.6
+   Compiling konst v0.2.20
+   Compiling event-listener-strategy v0.5.4
+   Compiling wasm-bindgen v0.2.130
+   Compiling server_fn_macro v0.8.12
+   Compiling reactive_graph v0.2.16
+   Compiling send_wrapper v0.6.0
+   Compiling siphasher v1.0.4
+   Compiling async-lock v3.5.0
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling proc-macro-utils v0.10.0
+   Compiling phf_shared v0.14.0
+   Compiling xxhash-rust v0.8.21
+   Compiling fastrand v2.5.0
+   Compiling guardian v1.3.0
+   Compiling const_format_proc_macros v0.2.37
+   Compiling thiserror v1.0.69
+   Compiling either v1.19.0
+   Compiling percent-encoding v2.3.2
+   Compiling phf_generator v0.14.0
+   Compiling tachys v0.2.19
+   Compiling itertools v0.14.0
+   Compiling prettyplease v0.3.0
+   Compiling getrandom v0.4.3
+   Compiling bytes v1.12.2
+   Compiling manyhow-macros v0.14.1
+   Compiling winnow v1.0.5
+   Compiling cpufeatures v0.2.17
+   Compiling phf_codegen v0.14.0
+   Compiling form_urlencoded v1.2.3
+   Compiling either_of v0.1.9
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling server_fn v0.8.13
+   Compiling aho-corasick v1.1.5
+   Compiling drain_filter_polyfill v0.1.3
+   Compiling tinyvec v1.13.3
+   Compiling http v1.6.0
+   Compiling const_format v0.2.37
+   Compiling next_tuple v0.1.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling collection_literals v1.0.3
+   Compiling regex-syntax v0.8.12
+   Compiling entities v1.0.1
+   Compiling same-file v1.0.6
+   Compiling interpolator v0.5.0
+   Compiling html-escape v0.2.15
+   Compiling erased v0.1.2
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling const_str_slice_concat v0.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling convert_case v0.6.0
+   Compiling comrak v1.2.0
+   Compiling walkdir v2.5.1
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling unicode-normalization v0.1.26
+   Compiling sha2 v0.10.9
+   Compiling leptos_macro v0.8.20
+   Compiling pathdiff v0.2.3
+   Compiling const-str v1.1.0
+   Compiling fearless_simd v1.3.0
+   Compiling base16 v0.2.1
+   Compiling base64 v0.22.1
+   Compiling config v0.15.27
+   Compiling uuid v1.29.3
+   Compiling regex-automata v0.4.19
+   Compiling synstructure v0.14.0
+   Compiling wasm-bindgen-macro-support v0.2.130
+   Compiling manyhow v0.14.1
+   Compiling caseless v0.2.2
+   Compiling phf v0.14.0
+   Compiling convert_case_extras v0.2.0
+   Compiling leptos v0.8.23
+   Compiling async-once-cell v0.5.4
+   Compiling finl_unicode v1.5.1
+   Compiling typed-arena v2.0.2
+   Compiling reactive_stores_macro v0.4.4
+   Compiling thiserror-impl v1.0.69
+   Compiling typed-builder-macro v0.23.2
+   Compiling wasm_split_macros v0.2.2
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling futures-macro v0.3.34
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling derive-where v1.7.0
+   Compiling pin-project-internal v1.2.0
+   Compiling futures-util v0.3.34
+   Compiling quote-use-macros v0.9.0
+   Compiling async-trait v0.1.92
+   Compiling zerofrom v0.1.8
+   Compiling fearless_simd_macros v0.1.0
+   Compiling yoke v0.8.4
+   Compiling server_fn_macro_default v0.8.6
+   Compiling regex v1.13.2
+   Compiling wasm_split_helpers v0.2.3
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling quote-use v0.9.0
+   Compiling attribute-derive-macro v0.11.0
+   Compiling typed-builder v0.23.2
+   Compiling pin-project v1.2.0
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling memchr-n v0.1.10
+   Compiling wasm-bindgen-macro v0.2.130
+   Compiling attribute-derive v0.11.0
+   Compiling icu_provider v2.4.0
+   Compiling leptos_hot_reload v0.8.7
+   Compiling futures-executor v0.3.34
+   Compiling oco_ref v0.2.1
+   Compiling serde_qs v0.15.0
+   Compiling codee v0.3.5
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+   Compiling futures v0.3.34
+   Compiling hydration_context v0.3.2
+   Compiling leptos_config v0.8.10
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+   Compiling aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-render)
+   Compiling js-sys v0.3.107
+   Compiling web-sys v0.3.107
+   Compiling wasm-bindgen-futures v0.4.80
+   Compiling any_spawner v0.3.0
+   Compiling gloo-utils v0.2.0
+   Compiling aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+   Compiling aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+   Compiling gloo-net v0.6.0
+   Compiling reactive_stores v0.4.4
+   Compiling wasm-streams v0.5.0
+   Compiling leptos_server v0.8.8
+   Compiling leptos_dom v0.8.8
+   Compiling aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Finished `release-wasm` profile [optimized] target(s) in 24.58s
+  4619651 bytes
+==> wasm-bindgen --target web
+  app_bg.wasm 1435694 bytes, app.js 136345 bytes
+==> wasm-opt -Oz
+  app_bg.wasm 1288539 bytes
+==> write the files
+  /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent/assets/wasm
+  version ce11d894c3e5
+
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           136345       20148       16590
+app_bg.wasm     1288539      505224      401872
+total           1426582      526278      419163
+budget 430 KB = 430000 bytes brotli: ok
+run `cargo xtask size-gate` to enforce the budget

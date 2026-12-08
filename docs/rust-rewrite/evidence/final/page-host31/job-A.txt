@@ -1,0 +1,39 @@
+# Run with bash. The first line is a comment here, so the shebang hook does not expect an executable file.
+# Clean-room page build for d9ab5bc3, run inside rust:1.100.1-bookworm.
+# Tools go to /tools (a volume): wasm-bindgen 0.2.130 from crates.io, and binaryen 134 built from its source
+# with BUILD_TESTS=OFF (the GitHub source archive has no googletest submodule) and ENABLE_WERROR=OFF
+# (GCC 12 reports false positives under -Werror in binaryen). The wasm-opt in /tools/bin is a wrapper that
+# sets LD_LIBRARY_PATH to the build's lib folder, where libbinaryen.so is.
+# Step results are appended to /out/steps.txt. The build itself writes into /src (a scratch copy).
+cd /out || exit 1
+log() { echo "$1" >> /out/steps.txt; }
+export PATH=/tools/bin:$PATH
+
+rustup target add wasm32-unknown-unknown > /out/rustup-target.txt 2>&1
+log "rustup target add wasm32-unknown-unknown rc=$?"
+
+if ! /tools/bin/wasm-bindgen --version 2>/dev/null | grep -q '0.2.130'; then
+  cargo install wasm-bindgen-cli --version 0.2.130 --locked --root /tools > /out/install-wasm-bindgen.txt 2>&1
+  log "cargo install wasm-bindgen-cli 0.2.130 rc=$?"
+fi
+log "wasm-bindgen: $(/tools/bin/wasm-bindgen --version 2>&1)"
+
+if [ ! -x /tools/binaryen-version_134/bin/wasm-opt ]; then
+  apt-get update -qq > /out/apt.txt 2>&1 && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq cmake >> /out/apt.txt 2>&1
+  log "apt cmake rc=$?"
+  cd /tools && rm -rf /tools/binaryen-version_134 && curl -sL https://github.com/WebAssembly/binaryen/archive/refs/tags/version_134.tar.gz | tar xz
+  log "binaryen version_134 source rc=$?"
+  cd /tools/binaryen-version_134 && cmake . -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DENABLE_WERROR=OFF > /out/binaryen-cmake.txt 2>&1
+  log "binaryen cmake rc=$?"
+  make -j16 wasm-opt > /out/binaryen-make.txt 2>&1
+  log "binaryen make wasm-opt rc=$?"
+  cd /out
+fi
+printf '%s\n' '#!/bin/sh' 'LD_LIBRARY_PATH=/tools/binaryen-version_134/lib exec /tools/binaryen-version_134/bin/wasm-opt "$@"' > /tools/bin/wasm-opt
+chmod +x /tools/bin/wasm-opt
+log "wrapper /tools/bin/wasm-opt written rc=$?"
+log "wasm-opt: $(/tools/bin/wasm-opt --version 2>&1)"
+
+cd /src && cargo xtask build-ui > /out/build-ui.txt 2>&1
+log "cargo xtask build-ui rc=$?"
+echo "done" >> /out/steps.txt
