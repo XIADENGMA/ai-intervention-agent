@@ -207,6 +207,9 @@ impl Framing {
                     let known = head.len();
                     head.extend_from_slice(bytes);
                     match head_end(&head, known) {
+                        // A head that ends past the limit is not followed, even when its end came
+                        // in the read that passed the limit.
+                        Some(end) if end > MAX_HEAD => return,
                         Some(end) => {
                             bytes = &bytes[end - known..];
                             after_head(&head[..end])
@@ -300,10 +303,11 @@ fn decimal(text: &[u8]) -> Option<u64> {
     std::str::from_utf8(text).ok()?.parse().ok()
 }
 
-/// The size of a chunk: hexadecimal digits, before any `;` extension. A size that does not fit in
-/// 64 bits is refused. Leading zeros do not overflow, as in hyper's checked arithmetic.
+/// The size of a chunk: hexadecimal digits, before any `;` extension, with white space allowed only
+/// after them, as hyper reads it. A size that does not fit in 64 bits is refused. Leading zeros do
+/// not overflow, as in hyper's checked arithmetic.
 fn chunk_size(line: &[u8]) -> Option<u64> {
-    let digits = line.split(|b| *b == b';').next()?.trim_ascii();
+    let digits = line.split(|b| *b == b';').next()?.trim_ascii_end();
     if digits.is_empty() || !digits.iter().all(u8::is_ascii_hexdigit) {
         return None;
     }
@@ -950,16 +954,68 @@ mod tests {
 
     #[test]
     fn a_trailer_line_is_limited_wherever_its_lf_comes() {
+        let head = b"POST /x HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n";
         let mut trailer = vec![b'X'; MAX_LINE];
         trailer.extend_from_slice(b"\r\n");
-        let bytes = [
-            &b"POST /x HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n"[..],
-            &trailer[..],
-        ]
-        .concat();
         assert!(
-            !framed(&bytes).owes_body(),
-            "a trailer line that is too long is refused"
+            !framed(&[&head[..], &trailer[..]].concat()).owes_body(),
+            "in one feed, with its LF"
+        );
+        // The line passes the limit in pieces, before its LF comes, and it is refused there.
+        let long = vec![b'X'; MAX_LINE + 100];
+        let mut framing = framed(head);
+        for piece in long.chunks(100) {
+            framing.feed(piece);
+        }
+        framing.feed(b"\r\n");
+        assert!(!framing.owes_body(), "in pieces, before its LF");
+    }
+
+    #[test]
+    fn a_size_line_that_passes_the_limit_before_its_lf_is_refused() {
+        let head = b"POST /x HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n";
+        let long = vec![b'0'; MAX_LINE + 100];
+        let mut framing = framed(head);
+        for piece in long.chunks(100) {
+            framing.feed(piece);
+        }
+        assert!(!framing.owes_body(), "refused before its LF");
+        framing.feed(b"3\r\nabc\r\n");
+        assert!(
+            !framing.owes_body(),
+            "nothing is followed after the refusal"
+        );
+    }
+
+    #[test]
+    fn a_head_that_ends_past_the_limit_is_not_followed() {
+        // The blank line of this head comes in the same feed as the bytes that pass the limit.
+        let mut head = b"POST /x HTTP/1.1\r\nX-Pad: ".to_vec();
+        head.extend_from_slice(&vec![b'a'; MAX_HEAD]);
+        head.extend_from_slice(b"\r\nContent-Length: 3\r\n\r\n");
+        assert!(
+            !framed(&head).owes_body(),
+            "the body that this head announces is not owed"
+        );
+        let within = b"POST /x HTTP/1.1\r\nContent-Length: 3\r\n\r\n";
+        assert!(
+            framed(within).owes_body(),
+            "a head within the limit is followed"
+        );
+    }
+
+    #[test]
+    fn a_chunk_size_with_a_leading_space_is_not_followed() {
+        let head = b"POST /x HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n";
+        // hyper reads white space only after the digits of a size: a size with a trailing space is
+        // followed, and one that begins with a space is refused.
+        assert!(
+            framed(&[&head[..], &b"3 \r\nabc\r\n"[..]].concat()).owes_body(),
+            "a trailing space is followed"
+        );
+        assert!(
+            !framed(&[&head[..], &b" 3\r\nabc\r\n"[..]].concat()).owes_body(),
+            "a leading space is refused"
         );
     }
 
@@ -1410,6 +1466,38 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_connection_without_a_place_does_not_take_one_later() {
+        let limits = Limits {
+            idle: Duration::from_secs(3600),
+            bytes: 4096,
+            total: Duration::from_secs(3600),
+        };
+        let (mut client, server) = duplex(64 * 1024);
+        let mut probe = Probe::new(server);
+        probe.shutdown_waits = true;
+        let places = Places::new(1);
+        let holder = places.take().expect("the holder takes the only place");
+        let mut server = Lingering::with_limits(probe, Arc::clone(&places), limits);
+        let head = b"POST /x HTTP/1.1\r\nContent-Length: 1000000\r\n\r\n";
+        client.write_all(head).await.expect("head");
+        let mut buffer = vec![0u8; head.len()];
+        server.read_exact(&mut buffer).await.expect("read");
+        // No place is free, so the connection does not wait. Its shutdown is pending once.
+        let first =
+            std::future::poll_fn(|cx| Poll::Ready(Pin::new(&mut server).poll_shutdown(cx))).await;
+        assert!(first.is_pending());
+        // A place is free now, but the wait was given up for want of one, so Drop must not take it.
+        drop(holder);
+        assert_eq!(places.in_use(), 0, "the place is free");
+        drop(server);
+        assert_eq!(
+            places.in_use(),
+            0,
+            "no task starts on drop, even with a place free"
+        );
+    }
+
+    #[tokio::test]
     async fn a_handed_over_wait_keeps_the_bytes_already_dropped() {
         let limits = Limits {
             idle: Duration::from_secs(3600),
@@ -1470,9 +1558,16 @@ mod tests {
         tokio::time::advance(Duration::from_secs(6)).await;
         drop(server);
         assert_eq!(places.in_use(), 1, "the task holds the place");
+        // Before the time that was left runs out, the task still holds the place. A task that
+        // ended as soon as it ran would pass the last check alone.
+        tokio::time::advance(Duration::from_secs(3)).await;
+        for _ in 0..10 {
+            tokio::task::yield_now().await;
+        }
+        assert_eq!(places.in_use(), 1, "the task still waits at nine seconds");
         // The total time ends at ten seconds, which is the time that was left. A new total from
         // six seconds would end at sixteen.
-        tokio::time::advance(Duration::from_secs(5)).await;
+        tokio::time::advance(Duration::from_secs(2)).await;
         for _ in 0..10 {
             tokio::task::yield_now().await;
         }
