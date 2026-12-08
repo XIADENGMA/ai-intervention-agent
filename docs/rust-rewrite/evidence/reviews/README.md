@@ -4,7 +4,7 @@ Each file is the final report of one review worker, as the worker returned it. T
 through `agent-worker` (the launcher is called `model-relay` now, and the two reports of round 4 ran
 through it), each in a worktree of its own at the commit that the table names, and
 without Max Mode. The first line of the log of each job names the model that answered; the
-`Model` column copies it.
+`Model` column copies it. From round 30 on, `jobs/` holds the brief, the run script, the log and the exit code of each job, as `.txt` files (for example `jobs/round30-glm-log.txt`).
 
 The findings and what was done about each are in `docs/rust-rewrite/decisions.tsv`, in the rows
 whose phase starts with `review`. `docs/rust-rewrite/audit.md` summarises the rounds in

@@ -129,3 +129,4 @@ Each script reports 0 errors, 0 warnings and 0 page errors that no check allowed
 - `mutations.txt`, `stress-lib-r31.txt` and `fork-repro-output.txt` in this folder.
 - `evidence/final/scripts/`: `final-rerun30b.sh.txt`, `final-rerun31.sh.txt`, `browser-r31.sh.txt`, `mutations-r31.sh.txt`, `stress-lib-r31.sh.txt`, `fork-repro-r31.rs.txt` and `links-r30.py.txt`.
 - `evidence/reviews/round30-glm.md`, `round30-muse.md`, `round31-glm.md`, `round31-muse.md`, `round32-glm.md` and `round32-muse.md`.
+- `evidence/reviews/jobs/`: for each of the six jobs, the brief (`*-brief.txt`), the run script (`*-run.sh.txt`: its command lines, without the shebang line, which the first line of each file says), the launcher's log (`*-log.txt`) and the exit code (`*-exit.txt`). Every log starts with the model line, and every exit code is 0.
