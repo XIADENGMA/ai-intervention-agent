@@ -1,0 +1,19 @@
+# original first line: #!/bin/bash
+# usage: stress-lib-r31.sh <outfile> <runs>
+# Round 31 (commit d9ab5bc3): the whole library suite of ai-intervention-agent, run again and again with 64 test
+# threads, as the earlier runs of this round were. It writes one line per run: the exit code, the time, and the
+# result line of the run. A run that fails keeps its first failing lines in the output file.
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 2
+out=${1:?usage: stress-lib-r31.sh <outfile> <runs>}
+runs=${2:-10}
+: > "$out"
+echo "HEAD $(git rev-parse --short=8 HEAD); tree $(git status --porcelain | wc -l | tr -d ' ') changed paths before" >> "$out"
+for i in $(seq 1 "$runs"); do
+  start=$SECONDS
+  cargo test -p ai-intervention-agent --lib -- --test-threads=64 > /private/tmp/stress-lib-run.txt 2>&1
+  rc=$?
+  echo "run $i exit $rc after $((SECONDS - start)) s: $(grep -E '^test result' /private/tmp/stress-lib-run.txt | tail -n 1)" >> "$out"
+  if [ "$rc" -ne 0 ]; then rg -n "FAILED|panicked" /private/tmp/stress-lib-run.txt | head -n 8 >> "$out"; fi
+done
+echo "HEAD $(git rev-parse --short=8 HEAD); tree $(git status --porcelain | wc -l | tr -d ' ') changed paths after" >> "$out"
+echo "done $(date +%T)" >> "$out"

@@ -1,0 +1,4 @@
+Q06-test.txt:706:thread 'service::spawn::tests::a_port_that_is_held_is_not_available' (1991467) panicked at crates/ai-intervention-agent/src/service/spawn.rs:554:9:
+Q06-test.txt:716:error: test failed, to rerun pass `-p ai-intervention-agent --lib`
+Q06-test.txt:6936:error: 1 target failed:
+matches: found (0 expected)

@@ -1,0 +1,8 @@
+ contract/golden/gap_transport_refused_upload.json  |  285 +++++
+ .../scenarios/gap_transport_refused_upload.json    |   69 ++
+ crates/ai-intervention-agent/src/web/linger.rs     | 1245 ++++++++++++++++++++
+ crates/ai-intervention-agent/src/web/mod.rs        |    4 +-
+ crates/ai-intervention-agent/src/web/pipeline.rs   |    3 +-
+ crates/ai-intervention-agent/src/web/tls.rs        |   14 +-
+ 6 files changed, 1614 insertions(+), 6 deletions(-)
+files in crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging tools that differ from round 29 (47a7853d): 6  (expected 6, the same list as Q00b)

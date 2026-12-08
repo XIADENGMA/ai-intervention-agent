@@ -1,0 +1,13 @@
+HEAD: edbe1f4cb742e119352826540cd2efe0820d9e38
+2026-12-08T23:03:24+08:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+v24.22.1
+uv 0.13.13 (Homebrew 2026-12-04 aarch64-apple-darwin)
+Darwin Sigma 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031 arm64
+16
+23:04  up 13:20, 2 users, load averages: 12.02 5.27 4.34
+--- the commits since the last full run (round 29, 47a7853d):
+edbe1f4c fix(web): bound the drain of a refused upload in time, and frame it as hyper does
+6224099d fix(web): keep a connection open until a refused upload is read, and say close
+changed paths in the tree: 0  (expected 0)

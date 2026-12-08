@@ -1,0 +1,130 @@
+# original first line: #!/bin/bash
+# usage: final-rerun30.sh <outdir>
+# The thirtieth round of the final verification, on the Mac, a full one, at 6224099d, the first commit after the full run of round 29.
+# That commit changes the server, not the page: a refused upload is answered with `Connection: close`, and the rest of its body is read
+# before the socket closes (crates/ai-intervention-agent/src/web/linger.rs, tls.rs, pipeline.rs, mod.rs), with one new contract scenario
+# (gap_transport_refused_upload) and its oracle golden. So the page assets are compared with round 28 (Q05d), the release binary is built
+# again (Q05), and the whole chain runs again on that binary. The browser smoke is not in this script: it runs on the same binary as a
+# separate step (tools/browser/run-all.sh), one engine after another, with nothing else running.
+# Changes from final-rerun29.sh:
+#   - Q00b, Q00d and Q00c prove that the files changed since round 27 and since round 29 are exactly the six files of 6224099d.
+#   - Q07 expects 285 scenarios (284 and the new one). Q16 pins the exact pytest line of round 29 instead of a pattern.
+#   - Q11 demands the advisory IDs of the control in its output, not only exit code 1. The control is the lock from before round 27
+#     (21960f85), which names RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+#   - Q21 separates a match (rg exit 0), no match (1) and an error (any other code). Round 29 read an error as no match.
+#   - OUT must be an absolute path, so the stages that change directory still find their output files.
+#   - `AIIA_HARNESS_SELFTEST=1 bash final-rerun30.sh` checks the harness itself (the verdict window, pipefail, the expected codes) and exits.
+#   - The release binary and the cargo target are in <repo>/target (ignored by git), not in /private/tmp, which a reboot had wiped.
+# Raw output of each stage goes to <outdir>/<stage>.txt, one line per stage to <outdir>/summary.txt. The tree must be clean at the start,
+# so that the evidence names a commit, and the outdir must be outside the tree (or the tree is not clean at the end, Q22 fails).
+set -u
+: "${EXPECT_HEAD:?set EXPECT_HEAD to the short hash of the commit under test}"
+export EXPECT_HEAD
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+cd "$repo" || exit 1
+
+verdict() {
+  local re=$1
+  shift 2
+  local out rc
+  out=$("$@" 2>&1)
+  rc=$?
+  printf '%s\n' "$out"
+  if [ "$rc" -ne 0 ]; then echo "verdict: the command exited $rc"; return "$rc"; fi
+  if ! printf '%s\n' "$out" | tail -n 5 | rg -q -e "$re"; then echo "verdict: none of the last five lines matches: $re"; return 1; fi
+  return 0
+}
+export -f verdict
+
+BAD=0
+stage() {
+  local name=$1 expect=$2
+  shift 2
+  local start=$SECONDS
+  echo "== $name $(date +%T)" >> "$OUT/summary.txt"
+  bash -o pipefail -c "$*" > "$OUT/$name.txt" 2>&1
+  local rc=$?
+  local state=ok
+  if [ "$rc" -ne "$expect" ]; then state=UNEXPECTED; BAD=$((BAD + 1)); fi
+  echo "   exit $rc, expected $expect, $state, after $((SECONDS - start)) s" >> "$OUT/summary.txt"
+  return 0
+}
+
+# The harness checks itself when asked: a window of five lines, a failing command under verdict, pipefail, and the expected codes.
+if [ "${AIIA_HARNESS_SELFTEST:-0}" = 1 ]; then
+  fails=0
+  t=$(mktemp -d /private/tmp/aiia-harness-selftest.XXXXXX) || exit 1
+  check() { if [ "$1" = yes ]; then echo "pass  $2"; else echo "FAIL  $2"; fails=$((fails + 1)); fi; }
+  verdict '^ok$' -- bash -c 'echo one; echo ok' > /dev/null 2>&1 && r=yes || r=no; check "$r" "verdict: a matching last line passes"
+  verdict '^ok$' -- bash -c 'echo ok; exit 3' > /dev/null 2>&1 && r=no || r=yes; check "$r" "verdict: a command that exits 3 fails"
+  verdict '^ok$' -- bash -c 'echo nope' > /dev/null 2>&1 && r=no || r=yes; check "$r" "verdict: no matching line fails"
+  verdict '^m$' -- bash -c 'echo m; echo a; echo b; echo c; echo d' > /dev/null 2>&1 && r=yes || r=no; check "$r" "verdict: a match on the fifth line from the end passes"
+  verdict '^m$' -- bash -c 'echo m; echo a; echo b; echo c; echo d; echo e' > /dev/null 2>&1 && r=no || r=yes; check "$r" "verdict: a match on the sixth line from the end is outside the window"
+  ( OUT=$t; BAD=0; stage S1 0 'false'; [ "$BAD" = 1 ] && grep -q UNEXPECTED "$t/summary.txt" ) && r=yes || r=no; check "$r" "stage: a failing command with expected 0 is UNEXPECTED"
+  ( OUT=$t; BAD=0; stage S2 0 'false | cat'; [ "$BAD" = 1 ] ) && r=yes || r=no; check "$r" "stage: pipefail makes a failing pipe fail"
+  ( OUT=$t; BAD=0; stage S3 1 'false'; [ "$BAD" = 0 ] ) && r=yes || r=no; check "$r" "stage: an expected non-zero exit is ok"
+  ( OUT=$t; BAD=0; stage S4 0 'true'; [ "$BAD" = 0 ] && grep -q ', ok, ' "$t/summary.txt" ) && r=yes || r=no; check "$r" "stage: a passing command is recorded as ok"
+  echo "harness self-test failures: $fails  (0 expected)"
+  exit "$fails"
+fi
+
+OUT=${1:?usage: final-rerun30.sh <outdir>}
+case "$OUT" in /*) ;; *) OUT="$repo/$OUT" ;; esac
+mkdir -p "$OUT"
+: > "$OUT/summary.txt"
+if [ -n "$(git status --porcelain)" ]; then echo "the tree is not clean" >&2; git status --porcelain >&2; exit 1; fi
+
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$TOOLCHAIN/lib:$HOME/lib:/usr/local/lib:/usr/lib"
+hash -r
+export CARGO_TARGET_DIR=${AIIA_TARGET:-$repo/target}
+export CARGO_BUILD_JOBS=8
+export CARGO_TERM_COLOR=never NO_COLOR=1
+export UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1
+export OUT
+export ORACLE_PY=$repo/.venv/bin/python
+export RELEASE=$CARGO_TARGET_DIR/release/ai-intervention-agent
+export WHEELS=/private/tmp/aiia-wheels-r30-$(date +%s)
+export ADVISORY_DB=/private/tmp/aiia-advisory-db-r27
+export ROUND28=docs/rust-rewrite/evidence/final/round28
+export PAGE=crates/ai-intervention-agent/assets/wasm
+export PRODUCT_PATHS="crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging tools"
+# The Rust checks run with no Python variable: a test that needs the oracle must skip, never pass.
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_CANDIDATE_BIN AIIA_RUST_BINARY
+
+stage Q00-state 0 'echo "HEAD: $(git rev-parse HEAD)"; git log -1 --format=%cI; rustc -V; cargo -V; node -v; uv --version; uname -a; sysctl -n hw.ncpu; uptime; echo "--- the commits since the last full run (round 29, 47a7853d):"; git log --oneline 47a7853d..HEAD; echo "changed paths in the tree: $(git status --porcelain | wc -l | tr -d " ")  (expected 0)"; [ "$(git rev-parse --short=8 HEAD)" = "$EXPECT_HEAD" ] && [ -z "$(git status --porcelain)" ]'
+stage Q00b-product-since-round-27 0 'git diff --stat 40812485 HEAD -- $PRODUCT_PATHS | cat; git diff --name-only 40812485 HEAD -- $PRODUCT_PATHS | sort > "$OUT/product-since-27.list" || exit 1; git show --name-only --format= 6224099d -- $PRODUCT_PATHS | sort > "$OUT/commit-product.list" || exit 1; n=$(wc -l < "$OUT/product-since-27.list" | tr -d " "); echo "files in $PRODUCT_PATHS that differ from round 27 (40812485): $n  (expected 6: exactly the product files of 6224099d)"; diff "$OUT/product-since-27.list" "$OUT/commit-product.list" && [ "$n" = 6 ]'
+stage Q00d-product-since-round-29 0 'git diff --stat 47a7853d HEAD -- $PRODUCT_PATHS | cat; git diff --name-only 47a7853d HEAD -- $PRODUCT_PATHS | sort > "$OUT/product-since-29.list" || exit 1; n=$(wc -l < "$OUT/product-since-29.list" | tr -d " "); echo "files in $PRODUCT_PATHS that differ from round 29 (47a7853d): $n  (expected 6, the same list as Q00b)"; diff "$OUT/product-since-29.list" "$OUT/commit-product.list" && [ "$n" = 6 ]'
+stage Q00c-nondocs-since-round-29 0 'git diff --name-only 47a7853d HEAD | rg -v "^docs/" | cat; n=$(git diff --name-only 47a7853d HEAD | rg -v "^docs/" | wc -l | tr -d " "); echo "files outside docs/ that differ from 47a7853d: $n  (expected 6: the six files of 6224099d)"; echo "--- the workflows that differ (expected none):"; git diff --stat 47a7853d HEAD -- .github | cat; [ "$n" = 6 ] && [ -z "$(git diff --name-only 47a7853d HEAD -- .github)" ]'
+stage Q01-main-untouched 0 'tools/check-main-untouched.sh'
+stage Q02-no-python-files 0 'n=$(git ls-files src crates | rg -c "\.py$" || true); echo "python files under src and crates: ${n:-0}  (expected 0)"; [ "${n:-0}" = 0 ]'
+stage Q03-fmt 0 'cargo fmt --all -- --check'
+stage Q04-clippy 0 'cargo clippy --workspace --all-targets -- -D warnings'
+stage Q04b-clippy-wasm32 0 'cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --lib -- -D warnings; rc=$?; echo "clippy wasm32 exit: $rc"; exit $rc'
+stage Q04c-rustdoc-host 0 'RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items; rc=$?; echo "rustdoc host exit: $rc"; exit $rc'
+stage Q04d-rustdoc-wasm32 0 'RUSTDOCFLAGS="-D warnings" cargo doc --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --no-deps --document-private-items; rc=$?; echo "rustdoc wasm32 exit: $rc"; exit $rc'
+stage Q05-build 0 'cargo xtask build; rc=$?; echo "build exit: $rc"; ls -l "$RELEASE"; shasum -a 256 "$RELEASE"; echo "symbols: $(nm "$RELEASE" 2>/dev/null | wc -l)"; exit $rc'
+stage Q05b-lottie-scan 0 'cargo xtask lottie-scan'
+stage Q05c-size-gate 0 'cargo xtask size-gate; rc=$?; cat $PAGE/manifest.json; exit $rc'
+stage Q05d-page-hashes 0 'shasum -a 256 $PAGE/app_bg.wasm $PAGE/app.js $PAGE/boot.js | tee "$OUT/page-now.txt"; wc -c $PAGE/app_bg.wasm; wasm-opt --version; echo "--- the three hashes of round 28 (first three lines of its Q05d file):"; head -n 3 $ROUND28/Q05d-page-hashes.txt; if diff "$OUT/page-now.txt" <(head -n 3 $ROUND28/Q05d-page-hashes.txt) > /dev/null; then echo "verdict: the three page files have the same sha256 as in round 28"; else echo "verdict: the three page files DIFFER from round 28"; exit 1; fi'
+stage Q06-test 0 'cargo test --workspace --no-fail-fast'
+stage Q07-contract-verify-release 0 'verdict "^285 scenarios: 285 pass, 0 pending, 0 fail$" -- cargo xtask contract verify --binary "$RELEASE"'
+stage Q08-contract-coverage 0 'verdict "^0 of 60 routes have no scenario$" -- cargo xtask contract coverage'
+stage Q09-mcp-verify-release 0 'verdict "^122 scenarios: 122 pass, 0 pending, 0 fail$" -- cargo xtask contract mcp-verify --slow --binary "$RELEASE"'
+stage Q10-e2e 0 'verdict "^total 13: 13 pass, 0 fail, 0 skip$" -- cargo xtask e2e'
+stage Q10b-python-sdk-client 0 'verdict "^every check holds$" -- "$ORACLE_PY" tools/mcp-clients/python_sdk.py "$RELEASE"'
+stage Q10c-bark-key-matrix 0 'mkdir -p /private/tmp/review-out/own15/bark-key2-final30 && cd /private/tmp/k02 && verdict "^secrets that the Rust program writes and the oracle does not: 0$" -- env AIIA_ORACLE_PYTHON="$ORACLE_PY" AIIA_RUST_BIN="$RELEASE" /private/tmp/aiia-tools-venv/bin/python -B own-r15-bark-key2.py /private/tmp/review-out/own15/bark-key2-final30 $((20000 + RANDOM % 5000))'
+stage Q11-cargo-audit 0 'cargo-audit --version; git -C $ADVISORY_DB pull --ff-only 2>&1 | tail -n 2; git -C $ADVISORY_DB log -1 --format="advisory database at %h, committed %cI"; date; echo "--- Cargo.lock of this commit:"; cargo-audit audit --db $ADVISORY_DB --no-fetch --no-yanked; rc1=$?; echo "exit: $rc1  (0 expected)"; echo "--- the control: the lock from before round 27 (21960f85) must fail and name RUSTSEC-2026-0649 and RUSTSEC-2026-0650:"; mkdir -p /private/tmp/k02; git show 21960f85:Cargo.lock > /private/tmp/k02/Cargo.lock.before-e9 || exit 1; cargo-audit audit --db $ADVISORY_DB --no-fetch --no-yanked -f /private/tmp/k02/Cargo.lock.before-e9 > "$OUT/control-cargo-audit-before.txt" 2>&1; rc2=$?; echo "control exit: $rc2  (1 expected)"; rg -o "RUSTSEC-[0-9]{4}-[0-9]{4}" "$OUT/control-cargo-audit-before.txt" | sort -u; rc3=0; rg -q "RUSTSEC-2026-0649" "$OUT/control-cargo-audit-before.txt" && rg -q "RUSTSEC-2026-0650" "$OUT/control-cargo-audit-before.txt" || rc3=1; echo "control names both advisories: $([ "$rc3" = 0 ] && echo yes || echo no)"; [ "$rc1" = 0 ] && [ "$rc2" = 1 ] && [ "$rc3" = 0 ]'
+stage Q11b-yanked-live 0 'verdict "YANKED 0, CHECKSUM DIFFERS 0, NOT IN INDEX 0, NO CHECKSUM IN LOCK 0, FETCH FAILED 0" -- /private/tmp/aiia-tools-venv/bin/python -B /private/tmp/k02/yanked-live-r27.py Cargo.lock'
+stage Q12-wheel-macos-arm64 0 'mkdir -p "$WHEELS" && (cd packaging/pypi && uvx --from "maturin==1.16.0" maturin build --release --locked --out "$WHEELS") && ls -l "$WHEELS" && verdict "every check holds" -- /private/tmp/aiia-tools-venv/bin/python packaging/pypi/smoke_wheel.py "$WHEELS"/*.whl --expect-version 1.9.2 --mcp-client tools/mcp-clients/python_sdk.py'
+stage Q14-cutover-evidence 0 'rc=0; uv run python tools/cutover/check_evidence.py --all || rc=1; uv run python tools/cutover/run.py files-check || rc=1; uv run python tools/cutover/run.py stats || rc=1; echo "the three commands: exit code of the stage $rc"; exit $rc'
+stage Q15-ci-tools 0 'verdict "^failed commands: 0$" -- bash /private/tmp/ci-tools.sh'
+stage Q16-pytest 0 'verdict "^6475 passed, 3 skipped, 1342 subtests passed in [0-9.]+s$" -- uv run pytest -q -o log_cli=false -n 4 --dist=loadfile'
+stage Q17-pre-commit 0 'uv run pre-commit run --all-files'
+stage Q20-audit-links 0 'verdict "; 0 problems$" -- python3 /private/tmp/audit-check/links-r30.py'
+stage Q21-warning-scan 0 'cd "$OUT" && rg -n -e "^\s*(warning|error)(\[[A-Za-z0-9_]+\])?:" -e "panicked at" -e "warnings summary" -e "Traceback \(most recent call last\)" -e "level switched" -e "DeprecationWarning" -e "SIGABRT" Q*.txt; rc=$?; case $rc in 0) echo "matches: found (0 expected)"; exit 1;; 1) echo "matches: none"; exit 0;; *) echo "rg failed with exit $rc, so the scan did not run"; exit 1;; esac'
+stage Q22-state-after 0 'git status --porcelain; git rev-parse HEAD; uptime; echo "changed paths in the tree: $(git status --porcelain | wc -l | tr -d " ")  (expected 0)"; [ -z "$(git status --porcelain)" ]'
+echo "== all stages ended $(date +%T)" >> "$OUT/summary.txt"
+echo "stages with an unexpected exit code: $BAD  ($(grep -c '^== Q' "$OUT/summary.txt") stages)" >> "$OUT/summary.txt"
+exit "$BAD"

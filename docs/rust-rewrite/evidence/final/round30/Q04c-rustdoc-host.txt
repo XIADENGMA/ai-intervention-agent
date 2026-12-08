@@ -1,0 +1,4 @@
+ Documenting ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.09s
+   Generated /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/target/doc/ai_intervention_agent/index.html and 9 other files
+rustdoc host exit: 0

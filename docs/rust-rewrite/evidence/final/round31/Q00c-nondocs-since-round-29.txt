@@ -1,0 +1,9 @@
+contract/golden/gap_transport_refused_upload.json
+contract/scenarios/gap_transport_refused_upload.json
+crates/ai-intervention-agent/src/service/spawn.rs
+crates/ai-intervention-agent/src/web/linger.rs
+crates/ai-intervention-agent/src/web/mod.rs
+crates/ai-intervention-agent/src/web/pipeline.rs
+crates/ai-intervention-agent/src/web/tls.rs
+files outside docs/ that differ from 47a7853d: 7  (expected 7: the six files of 6224099d and spawn.rs of 3a59200c)
+--- the workflows that differ (expected none):
