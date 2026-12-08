@@ -300,15 +300,28 @@ fn decimal(text: &[u8]) -> Option<u64> {
     std::str::from_utf8(text).ok()?.parse().ok()
 }
 
-/// The size of a chunk: hexadecimal digits, before any `;` extension.
+/// The size of a chunk: hexadecimal digits, before any `;` extension. A size that does not fit in
+/// 64 bits is refused. Leading zeros do not overflow, as in hyper's checked arithmetic.
 fn chunk_size(line: &[u8]) -> Option<u64> {
     let digits = line.split(|b| *b == b';').next()?.trim_ascii();
-    // Leading zeros do not count, since they cannot overflow hyper's checked arithmetic.
-    let significant = digits.iter().skip_while(|b| **b == b'0').count();
-    if digits.is_empty() || significant > 16 || !digits.iter().all(u8::is_ascii_hexdigit) {
+    if digits.is_empty() || !digits.iter().all(u8::is_ascii_hexdigit) {
         return None;
     }
     u64::from_str_radix(std::str::from_utf8(digits).ok()?, 16).ok()
+}
+
+/// Takes the bytes of one line of a chunked body from `bytes`, up to its LF or to the end of
+/// `bytes`. `Some(true)` when the line ended, `Some(false)` when it did not, and `None` when the
+/// line is longer than [`MAX_LINE`], whether or not its LF has come. The CR counts.
+fn take_line(line: &mut Vec<u8>, bytes: &mut &[u8]) -> Option<bool> {
+    let data: &[u8] = bytes;
+    let (content, rest, ended) = match data.iter().position(|b| *b == b'\n') {
+        Some(at) => (&data[..at], &data[at + 1..], true),
+        None => (data, &data[data.len()..], false),
+    };
+    line.extend_from_slice(content);
+    *bytes = rest;
+    (line.len() <= MAX_LINE).then_some(ended)
 }
 
 impl Chunk {
@@ -335,17 +348,12 @@ impl Chunk {
                     None => *bytes = &[],
                 },
                 Chunk::Size(line) => {
-                    let Some(at) = bytes.iter().position(|b| *b == b'\n') else {
-                        line.extend_from_slice(bytes);
-                        *bytes = &[];
-                        return if line.len() > MAX_LINE {
-                            Step::Broken
-                        } else {
-                            Step::More
-                        };
+                    let Some(ended) = take_line(line, bytes) else {
+                        return Step::Broken;
                     };
-                    line.extend_from_slice(&bytes[..at]);
-                    *bytes = &bytes[at + 1..];
+                    if !ended {
+                        return Step::More;
+                    }
                     match chunk_size(line.as_slice()) {
                         Some(0) => *self = Chunk::Trailer(Vec::new()),
                         Some(size) => *self = Chunk::Data(size),
@@ -353,17 +361,12 @@ impl Chunk {
                     }
                 }
                 Chunk::Trailer(line) => {
-                    let Some(at) = bytes.iter().position(|b| *b == b'\n') else {
-                        line.extend_from_slice(bytes);
-                        *bytes = &[];
-                        return if line.len() > MAX_LINE {
-                            Step::Broken
-                        } else {
-                            Step::More
-                        };
+                    let Some(ended) = take_line(line, bytes) else {
+                        return Step::Broken;
                     };
-                    line.extend_from_slice(&bytes[..at]);
-                    *bytes = &bytes[at + 1..];
+                    if !ended {
+                        return Step::More;
+                    }
                     if line.trim_ascii().is_empty() {
                         return Step::Done;
                     }
@@ -385,6 +388,10 @@ where
     limits: Limits,
     places: Arc<Places>,
     closing: Option<Closing>,
+    /// Set once the wait for the body is over: the body was read, a limit was reached, the client
+    /// went, or no place was free. The wait is never started again on the same connection, so its
+    /// limits do not start over.
+    wait_over: bool,
     closed: bool,
 }
 
@@ -410,6 +417,7 @@ where
             limits,
             places,
             closing: None,
+            wait_over: false,
             closed: false,
         }
     }
@@ -553,14 +561,19 @@ where
         if this.inner.is_none() {
             return gone();
         }
-        if this.closing.is_none() && this.framing.owes_body() {
-            // With no place free, the connection closes at once, as it did before.
-            this.closing = this.places.take().map(|place| Closing {
-                idle: Box::pin(sleep(this.limits.idle)),
-                deadline: Box::pin(sleep(this.limits.total)),
-                seen: 0,
-                _place: place,
-            });
+        if this.closing.is_none() && !this.wait_over && this.framing.owes_body() {
+            match this.places.take() {
+                Some(place) => {
+                    this.closing = Some(Closing {
+                        idle: Box::pin(sleep(this.limits.idle)),
+                        deadline: Box::pin(sleep(this.limits.total)),
+                        seen: 0,
+                        _place: place,
+                    });
+                }
+                // With no place free, the connection closes at once, as it did before.
+                None => this.wait_over = true,
+            }
         }
         if let Some(closing) = this.closing.as_mut() {
             let Some(inner) = this.inner.as_mut() else {
@@ -597,7 +610,10 @@ where
                     .as_mut()
                     .reset(Instant::now() + this.limits.idle);
             }
+            // The loop has ended: the body was read, a limit was reached, or the client went. A
+            // body that is still owed is not waited for again.
             this.closing = None;
+            this.wait_over = true;
         }
         let Some(inner) = this.inner.as_mut() else {
             return gone();
@@ -619,7 +635,7 @@ where
     fn drop(&mut self) {
         // Hyper dropped the connection without closing it, while a body is still owed. A task of
         // its own reads the rest, so that the client does not see a reset.
-        if self.closed || !self.framing.owes_body() {
+        if self.closed || self.wait_over || !self.framing.owes_body() {
             return;
         }
         let Some(stream) = self.inner.take() else {
@@ -717,6 +733,83 @@ mod tests {
         framing
     }
 
+    /// A stream for the tests. It counts the bytes that are read and the vectored writes that
+    /// reach it, and its first shutdown can be made pending, as a stream may be.
+    struct Probe {
+        inner: DuplexStream,
+        shutdown_waits: bool,
+        read: Arc<AtomicU64>,
+        vectored: Arc<AtomicUsize>,
+    }
+
+    impl Probe {
+        fn new(inner: DuplexStream) -> Self {
+            Self {
+                inner,
+                shutdown_waits: false,
+                read: Arc::new(AtomicU64::new(0)),
+                vectored: Arc::new(AtomicUsize::new(0)),
+            }
+        }
+    }
+
+    impl AsyncRead for Probe {
+        fn poll_read(
+            self: Pin<&mut Self>,
+            cx: &mut Context<'_>,
+            buf: &mut ReadBuf<'_>,
+        ) -> Poll<io::Result<()>> {
+            let this = self.get_mut();
+            let before = buf.filled().len();
+            let ready = Pin::new(&mut this.inner).poll_read(cx, buf);
+            if matches!(ready, Poll::Ready(Ok(()))) {
+                this.read
+                    .fetch_add((buf.filled().len() - before) as u64, Ordering::SeqCst);
+            }
+            ready
+        }
+    }
+
+    impl AsyncWrite for Probe {
+        fn poll_write(
+            self: Pin<&mut Self>,
+            cx: &mut Context<'_>,
+            buf: &[u8],
+        ) -> Poll<io::Result<usize>> {
+            Pin::new(&mut self.get_mut().inner).poll_write(cx, buf)
+        }
+
+        /// Writes every slice, and says that it does, so that a vectored write is seen as one.
+        fn poll_write_vectored(
+            self: Pin<&mut Self>,
+            cx: &mut Context<'_>,
+            bufs: &[IoSlice<'_>],
+        ) -> Poll<io::Result<usize>> {
+            let this = self.get_mut();
+            this.vectored.fetch_add(1, Ordering::SeqCst);
+            let joined: Vec<u8> = bufs.iter().flat_map(|buf| buf.iter().copied()).collect();
+            Pin::new(&mut this.inner).poll_write(cx, &joined)
+        }
+
+        fn is_write_vectored(&self) -> bool {
+            true
+        }
+
+        fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+            Pin::new(&mut self.get_mut().inner).poll_flush(cx)
+        }
+
+        fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+            let this = self.get_mut();
+            if this.shutdown_waits {
+                this.shutdown_waits = false;
+                cx.waker().wake_by_ref();
+                return Poll::Pending;
+            }
+            Pin::new(&mut this.inner).poll_shutdown(cx)
+        }
+    }
+
     #[test]
     fn a_length_body_is_owed_until_all_of_it_is_fed() {
         let mut framing = framed(HEAD_20K);
@@ -803,7 +896,12 @@ mod tests {
     #[test]
     fn a_head_that_ends_in_lf_lf_is_read() {
         let mut framing = Framing::default();
-        framing.feed(b"POST /x HTTP/1.1\nContent-Length: 3\n\nabc");
+        framing.feed(b"POST /x HTTP/1.1\nContent-Length: 3\n\n");
+        assert!(
+            framing.owes_body(),
+            "the announced body is owed after LF LF"
+        );
+        framing.feed(b"abc");
         assert!(!framing.owes_body());
     }
 
@@ -823,6 +921,46 @@ mod tests {
             b"POST /x HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n10000000000000000\r\nabc",
         );
         assert!(!framing.owes_body());
+    }
+
+    #[test]
+    fn a_size_line_is_limited_wherever_its_lf_comes() {
+        let head = b"POST /x HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n";
+        // The limit counts the bytes before the LF, the CR included: this line is MAX_LINE bytes.
+        let mut fits = vec![b'0'; MAX_LINE - 2];
+        fits.extend_from_slice(b"3\r\nabc");
+        let mut framing = framed(&[&head[..], &fits].concat());
+        assert!(framing.owes_body(), "a size line of the limit is followed");
+        framing.feed(b"\r\n0\r\n\r\n");
+        assert!(!framing.owes_body());
+        // One byte more is refused, whether the line comes in one feed or in pieces. The body is
+        // not ended here, so a line that is wrongly followed leaves the body owed.
+        let mut too_long = vec![b'0'; MAX_LINE - 1];
+        too_long.extend_from_slice(b"3\r\nabc");
+        assert!(
+            !framed(&[&head[..], &too_long].concat()).owes_body(),
+            "in one feed"
+        );
+        let mut framing = framed(head);
+        for piece in too_long.chunks(100) {
+            framing.feed(piece);
+        }
+        assert!(!framing.owes_body(), "in pieces");
+    }
+
+    #[test]
+    fn a_trailer_line_is_limited_wherever_its_lf_comes() {
+        let mut trailer = vec![b'X'; MAX_LINE];
+        trailer.extend_from_slice(b"\r\n");
+        let bytes = [
+            &b"POST /x HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n"[..],
+            &trailer[..],
+        ]
+        .concat();
+        assert!(
+            !framed(&bytes).owes_body(),
+            "a trailer line that is too long is refused"
+        );
     }
 
     #[test]
@@ -1191,16 +1329,19 @@ mod tests {
 
     #[tokio::test]
     async fn a_connection_dropped_with_a_body_owed_is_read_in_a_task() {
-        let (mut client, mut server, places) = pair(small());
+        // A pipe that holds less than the body, so that the body gets through only as it is read.
+        let (mut client, server) = duplex(4 * 1024);
+        let places = Places::new(MOST_LINGERING);
+        let mut server = Lingering::with_limits(server, Arc::clone(&places), small());
         client.write_all(HEAD_20K).await.expect("head");
         let mut buffer = vec![0u8; HEAD_20K.len()];
         server.read_exact(&mut buffer).await.expect("read");
         drop(server);
         assert_eq!(places.in_use(), 1, "a task reads the rest");
-        client
-            .write_all(&[4u8; 20_000])
+        timeout(Duration::from_secs(5), client.write_all(&[4u8; 20_000]))
             .await
-            .expect("the task reads the body");
+            .expect("the task reads the body as it is sent")
+            .expect("write");
         client.shutdown().await.expect("the client closes its side");
         let started = Instant::now();
         while places.in_use() > 0 {
@@ -1210,6 +1351,132 @@ mod tests {
             );
             tokio::time::sleep(Duration::from_millis(5)).await;
         }
+    }
+
+    #[tokio::test]
+    async fn a_shutdown_that_waits_does_not_start_the_wait_again() {
+        let limits = Limits {
+            idle: Duration::from_secs(3600),
+            bytes: 4096,
+            total: Duration::from_secs(3600),
+        };
+        let (mut client, server) = duplex(64 * 1024);
+        let mut probe = Probe::new(server);
+        probe.shutdown_waits = true;
+        let places = Places::new(MOST_LINGERING);
+        let mut server = Lingering::with_limits(probe, Arc::clone(&places), limits);
+        let head = b"POST /x HTTP/1.1\r\nContent-Length: 1000000\r\n\r\n";
+        client.write_all(head).await.expect("head");
+        let mut buffer = vec![0u8; head.len()];
+        server.read_exact(&mut buffer).await.expect("read");
+        client.write_all(&[3u8; 60_000]).await.expect("part");
+        timeout(Duration::from_secs(5), server.shutdown())
+            .await
+            .expect("the shutdown ends")
+            .expect("shutdown");
+        assert_eq!(places.in_use(), 0);
+        client.shutdown().await.expect("the client closes its side");
+        let mut rest = Vec::new();
+        server.read_to_end(&mut rest).await.expect("read");
+        // The limit was read once. The shutdown that was pending did not start a second wait.
+        assert_eq!(rest.len(), 60_000 - 4096);
+    }
+
+    #[tokio::test]
+    async fn a_connection_whose_wait_is_over_does_not_wait_again_on_drop() {
+        let limits = Limits {
+            idle: Duration::from_secs(3600),
+            bytes: 4096,
+            total: Duration::from_secs(3600),
+        };
+        let (mut client, server) = duplex(64 * 1024);
+        let mut probe = Probe::new(server);
+        probe.shutdown_waits = true;
+        let places = Places::new(MOST_LINGERING);
+        let mut server = Lingering::with_limits(probe, Arc::clone(&places), limits);
+        let head = b"POST /x HTTP/1.1\r\nContent-Length: 1000000\r\n\r\n";
+        client.write_all(head).await.expect("head");
+        let mut buffer = vec![0u8; head.len()];
+        server.read_exact(&mut buffer).await.expect("read");
+        client.write_all(&[3u8; 60_000]).await.expect("part");
+        // The first shutdown reads the limit, and then it is pending.
+        let first =
+            std::future::poll_fn(|cx| Poll::Ready(Pin::new(&mut server).poll_shutdown(cx))).await;
+        assert!(first.is_pending());
+        assert_eq!(places.in_use(), 0, "the wait gave its place back");
+        // Hyper drops the connection now. The wait is over, so no task waits for the rest.
+        drop(server);
+        assert_eq!(places.in_use(), 0, "no task starts on drop");
+    }
+
+    #[tokio::test]
+    async fn a_handed_over_wait_keeps_the_bytes_already_dropped() {
+        let limits = Limits {
+            idle: Duration::from_secs(3600),
+            bytes: 4096,
+            total: Duration::from_secs(3600),
+        };
+        let (mut client, server) = duplex(64 * 1024);
+        let probe = Probe::new(server);
+        let read = Arc::clone(&probe.read);
+        let places = Places::new(MOST_LINGERING);
+        let mut server = Lingering::with_limits(probe, Arc::clone(&places), limits);
+        let head = b"POST /x HTTP/1.1\r\nContent-Length: 1000000\r\n\r\n";
+        client.write_all(head).await.expect("head");
+        let mut buffer = vec![0u8; head.len()];
+        server.read_exact(&mut buffer).await.expect("read");
+        // 3000 bytes are dropped before the hand-over. The task may then drop 1096 more, which is
+        // the rest of the limit, and no more, although 2000 more are in the pipe.
+        client.write_all(&[3u8; 3000]).await.expect("part");
+        let first =
+            std::future::poll_fn(|cx| Poll::Ready(Pin::new(&mut server).poll_shutdown(cx))).await;
+        assert!(first.is_pending());
+        client.write_all(&[3u8; 2000]).await.expect("more");
+        client.shutdown().await.expect("the client closes its side");
+        drop(server);
+        assert_eq!(places.in_use(), 1, "the task holds the place");
+        let started = Instant::now();
+        while places.in_use() > 0 {
+            assert!(
+                started.elapsed() < Duration::from_secs(5),
+                "the task did not finish"
+            );
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        assert_eq!(
+            read.load(Ordering::SeqCst),
+            head.len() as u64 + 4096,
+            "the limit counts the bytes dropped before the hand-over"
+        );
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_handed_over_wait_keeps_the_time_that_is_left() {
+        let limits = Limits {
+            idle: Duration::from_secs(3600),
+            bytes: LIMIT,
+            total: Duration::from_secs(10),
+        };
+        let (mut client, server) = duplex(64 * 1024);
+        let places = Places::new(MOST_LINGERING);
+        let mut server = Lingering::with_limits(server, Arc::clone(&places), limits);
+        client.write_all(HEAD_20K).await.expect("head");
+        let mut buffer = vec![0u8; HEAD_20K.len()];
+        server.read_exact(&mut buffer).await.expect("read");
+        // The wait starts now, and no byte comes for six seconds.
+        let first =
+            std::future::poll_fn(|cx| Poll::Ready(Pin::new(&mut server).poll_shutdown(cx))).await;
+        assert!(first.is_pending());
+        tokio::time::advance(Duration::from_secs(6)).await;
+        drop(server);
+        assert_eq!(places.in_use(), 1, "the task holds the place");
+        // The total time ends at ten seconds, which is the time that was left. A new total from
+        // six seconds would end at sixteen.
+        tokio::time::advance(Duration::from_secs(5)).await;
+        for _ in 0..10 {
+            tokio::task::yield_now().await;
+        }
+        assert_eq!(places.in_use(), 0, "the wait ended at its first deadline");
     }
 
     #[tokio::test]
@@ -1234,12 +1501,24 @@ mod tests {
 
     #[tokio::test]
     async fn vectored_writes_reach_the_client() {
-        let (mut client, mut server, _places) = pair(small());
+        let (mut client, server) = duplex(64 * 1024);
+        let probe = Probe::new(server);
+        let vectored = Arc::clone(&probe.vectored);
+        let mut server = Lingering::with_limits(probe, Places::new(MOST_LINGERING), small());
+        assert!(
+            server.is_write_vectored(),
+            "the stream says that it writes vectored"
+        );
         let parts = [IoSlice::new(b"ab"), IoSlice::new(b"cd")];
         let written = server.write_vectored(&parts).await.expect("write");
-        assert!(written > 0, "the write took no bytes");
-        let mut received = vec![0u8; written];
+        assert_eq!(written, 4, "every slice is written");
+        assert_eq!(
+            vectored.load(Ordering::SeqCst),
+            1,
+            "one vectored write reaches the stream"
+        );
+        let mut received = [0u8; 4];
         client.read_exact(&mut received).await.expect("read");
-        assert_eq!(received, &b"abcd"[..written]);
+        assert_eq!(&received, b"abcd");
     }
 }
