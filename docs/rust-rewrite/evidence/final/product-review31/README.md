@@ -130,3 +130,9 @@ Each script reports 0 errors, 0 warnings and 0 page errors that no check allowed
 - `evidence/final/scripts/`: `final-rerun30b.sh.txt`, `final-rerun31.sh.txt`, `browser-r31.sh.txt`, `mutations-r31.sh.txt`, `stress-lib-r31.sh.txt`, `fork-repro-r31.rs.txt` and `links-r30.py.txt`.
 - `evidence/reviews/round30-glm.md`, `round30-muse.md`, `round31-glm.md`, `round31-muse.md`, `round32-glm.md` and `round32-muse.md`.
 - `evidence/reviews/jobs/`: for each of the six jobs, the brief (`*-brief.txt`), the run script (`*-run.sh.txt`: its command lines, without the shebang line, which the first line of each file says), the launcher's log (`*-log.txt`) and the exit code (`*-exit.txt`). Every log starts with the model line, and every exit code is 0.
+
+## Attention
+
+- The Rust rewrite stays open until the user signs off through `ai-intervention-agent`.
+- Q1 is still open: the default toolchain stays at `1.100.1` unless the user asks to restore `1.94.0`.
+- The worktree is clean at `cd99f7de`, and the native Linux arm64 checks pass.
