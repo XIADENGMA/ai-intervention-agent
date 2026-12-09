@@ -52,3 +52,5 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `INDEX.md` is the short reading order for this folder.
 - `r1127-fixture-index.md` lists the R1127 test method names for later golden ports.
 - `gate-recheck/ui-core-and-types-lib-tests.txt` is `aiia-ui-core` + `aiia-types` lib tests (242 passed).
+- `gate-recheck/cargo-audit-no-yanked.txt` is `cargo-audit` 0.23.0 `--no-yanked` on the frozen lock (exit 0).
+- `gate-recheck/audit-and-more-lib-tests.txt` holds `aiia-ui-render` 11 + `aiia-ui-web` 51 lib tests (and notes the earlier missing-audit attempt).

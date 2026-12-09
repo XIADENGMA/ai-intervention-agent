@@ -1,0 +1,11 @@
+captured_at_utc=2026-12-09T20:25:16Z
+rust_rewrite_head=be83e04d
+cargo_audit=cargo-audit 0.23.0
+=== cargo audit --no-yanked (host Mac gate style) ===
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1630 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+audit_no_yanked_rc=0
+=== earlier render/web lib tests (copied summary) ===
+aiia-ui-render: 11 passed
+aiia-ui-web: 51 passed
