@@ -1,16 +1,16 @@
 1225	docs/rust-rewrite/evidence/final/completion-audit-20261209/INDEX.md
 2010	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.md
-5560	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
+5961	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
 7377	docs/rust-rewrite/evidence/final/completion-audit-20261209/README.md
 1522	docs/rust-rewrite/evidence/final/completion-audit-20261209/RETURN-BRIEF.md
-811	docs/rust-rewrite/evidence/final/completion-audit-20261209/STATUS.md
+1116	docs/rust-rewrite/evidence/final/completion-audit-20261209/STATUS.md
 383	docs/rust-rewrite/evidence/final/completion-audit-20261209/check-main-untouched.txt
 5	docs/rust-rewrite/evidence/final/completion-audit-20261209/commit-counts.txt
 544	docs/rust-rewrite/evidence/final/completion-audit-20261209/freshness-recheck-2.txt
 525	docs/rust-rewrite/evidence/final/completion-audit-20261209/freshness-recheck-3.txt
 591	docs/rust-rewrite/evidence/final/completion-audit-20261209/freshness-recheck.txt
 3690	docs/rust-rewrite/evidence/final/completion-audit-20261209/gap-analysis-main-wip.md
-2400	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/MATRIX.md
+2652	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/MATRIX.md
 9367	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/agent-check-and-contract-lib.txt
 8615	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/audit-and-more-lib-tests.txt
 504	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/cargo-audit-no-yanked.txt
@@ -31,6 +31,7 @@
 685	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/serde-yank-probe/report.txt
 396	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/serde-yank-probe/size-gate.txt
 19684	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/ui-core-and-types-lib-tests.txt
+3041	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/ui-size-lottie.txt
 1610	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/wasm-clippy-and-doc.txt
 59611	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/wasm-doc-and-ui-lib-tests.txt
 5515	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/windows-clippy.txt

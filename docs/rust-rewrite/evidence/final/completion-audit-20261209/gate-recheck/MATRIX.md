@@ -16,6 +16,8 @@ All rows below are rechecks after the product freeze at `d9ab5bc3`. They do not 
 | `cargo-audit` 0.23.0 `--no-yanked` | `cargo-audit-no-yanked.txt` | exit 0, 452 crates scanned, no vulns printed |
 | `ai-intervention-agent` check + `aiia-contract` lib tests | `agent-check-and-contract-lib.txt` | check exit 0; 108 passed |
 | `lottie-scan` + `build-ui` + `size-gate` | `lottie-build-ui-size-gate.txt` | all exit 0; brotli total 418803 / 430000 |
+| fresh `build-ui` + `size-gate` + `lottie-scan` | `ui-size-lottie.txt` | all exit 0; brotli total 418803 / 430000; 2 Lottie files scanned, 0 failed |
+| fresh `cargo audit --no-yanked` | `dependency-audit-noyanked.txt` | exit 0; 452 crates; no vulns |
 | release build + agent lib tests | `release-build-and-agent-lib.txt` | build exit 0; 705 lib tests passed |
 | `make dependency-audit` | `dependency-audit.txt` + `dependency-audit-notes.md` | npm PASS; full `cargo audit` exit 0 but yanked-timeout `error:` lines + 3 yanked serde warnings; see notes |
 | `cargo test --workspace --lib` | `workspace-lib-tests.txt` | exit 0; 1742 passed across crates |
