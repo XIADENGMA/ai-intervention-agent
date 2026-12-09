@@ -17,3 +17,9 @@ Tip: run `git rev-parse --short HEAD` in the rust-rewrite worktree.
 3. Authorize committing the 83-path `main` WIP.
 
 Read `RETURN-BRIEF.md` first. File list: `INVENTORY.md`.
+
+## Residual loop note (2026-12-09T23:10Z)
+
+- Tip after docs: see `git rev-parse HEAD` on `rust-rewrite`.
+- Fresh: R1126 locale/DOM sketches; R1127 stripMarkdown excerpt; `cargo audit --no-yanked` EXIT 0; fmt+clippy clean.
+- Still blocked without authorize: serde lock bump, main WIP apply, release/push.
