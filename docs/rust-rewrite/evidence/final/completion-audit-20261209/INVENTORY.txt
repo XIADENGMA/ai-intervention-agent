@@ -1,6 +1,6 @@
 1225	docs/rust-rewrite/evidence/final/completion-audit-20261209/INDEX.md
 2010	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.md
-5961	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
+6058	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
 7377	docs/rust-rewrite/evidence/final/completion-audit-20261209/README.md
 1522	docs/rust-rewrite/evidence/final/completion-audit-20261209/RETURN-BRIEF.md
 1116	docs/rust-rewrite/evidence/final/completion-audit-20261209/STATUS.md
@@ -10,10 +10,11 @@
 525	docs/rust-rewrite/evidence/final/completion-audit-20261209/freshness-recheck-3.txt
 591	docs/rust-rewrite/evidence/final/completion-audit-20261209/freshness-recheck.txt
 3690	docs/rust-rewrite/evidence/final/completion-audit-20261209/gap-analysis-main-wip.md
-2652	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/MATRIX.md
+2831	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/MATRIX.md
 9367	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/agent-check-and-contract-lib.txt
 8615	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/audit-and-more-lib-tests.txt
 504	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/cargo-audit-no-yanked.txt
+13874	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/contract-verify.txt
 1406	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/dependency-audit-notes.md
 330	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/dependency-audit-noyanked.txt
 6695	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/dependency-audit.txt
@@ -34,6 +35,7 @@
 3041	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/ui-size-lottie.txt
 1610	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/wasm-clippy-and-doc.txt
 59611	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/wasm-doc-and-ui-lib-tests.txt
+324	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/windows-clippy-refresh.txt
 5515	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/windows-clippy.txt
 1746	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/workspace-doc-tests.txt
 148904	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/workspace-lib-tests.txt
@@ -42,7 +44,7 @@
 1185	docs/rust-rewrite/evidence/final/completion-audit-20261209/main-wip-freshness.txt
 1570	docs/rust-rewrite/evidence/final/completion-audit-20261209/main-wip-untracked-freshness.txt
 2544	docs/rust-rewrite/evidence/final/completion-audit-20261209/merge-prep-main-wip.md
-2259	docs/rust-rewrite/evidence/final/completion-audit-20261209/open-findings.md
+2292	docs/rust-rewrite/evidence/final/completion-audit-20261209/open-findings.md
 2049	docs/rust-rewrite/evidence/final/completion-audit-20261209/owner-decisions-status.md
 4293	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-checklist-main-wip.md
 1653	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-sketch-r1126-permission-bar.md
