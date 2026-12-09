@@ -1,0 +1,165 @@
+captured_at_utc=2026-12-09T20:15:00Z
+rust_rewrite_head=be83e04d
+=== cargo audit (if installed) ===
+cargo-audit not on PATH; trying cargo install --list
+error: no such command: `audit`
+
+help: a command with a similar name exists: `add`
+
+help: view all installed commands with `cargo --list`
+help: find a package to install `audit` with `cargo search cargo-audit`
+audit_rc=0
+=== cargo test -p aiia-ui-render --lib ===
+   Compiling syn v2.0.119
+   Compiling string_cache_codegen v0.11.2
+   Compiling parking_lot_core v0.9.12
+   Compiling yoke v0.8.4
+   Compiling fearless_simd_macros v0.1.0
+   Compiling parking_lot v0.12.5
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling web_atoms v0.3.0
+   Compiling string_cache v0.11.0
+   Compiling memchr-n v0.1.10
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling phf_macros v0.14.0
+   Compiling cssparser-macros v0.7.1
+   Compiling derive_more-impl v2.1.1
+   Compiling url v2.5.9
+   Compiling phf v0.14.0
+   Compiling cssparser v0.38.0
+   Compiling comrak v1.2.0
+   Compiling derive_more v2.1.1
+   Compiling tower-http v0.6.11
+   Compiling reqwest v0.13.5
+   Compiling markup5ever v0.40.0
+   Compiling selectors v0.41.0
+   Compiling html5ever v0.40.1
+   Compiling scraper v0.29.0
+   Compiling aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+   Compiling aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-render)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.56s
+     Running unittests src/lib.rs (target/debug/build/aiia-ui-render/b117f0bd2e3769ef/out/aiia_ui_render-b117f0bd2e3769ef)
+
+running 11 tests
+test escape::tests::unescape_borrows_text_without_an_ampersand ... ok
+test escape::tests::unescape_reads_numbers_and_leaves_unknown_names ... ok
+test escape::tests::an_ampersand_that_starts_no_reference_is_escaped ... ok
+test escape::tests::complete_references_stay_as_they_are ... ok
+test escape::tests::angle_brackets_are_escaped_beside_references ... ok
+test escape::tests::unescape_reads_one_level ... ok
+test escape::tests::text_escapes_the_characters_that_make_markup ... ok
+test escape::tests::an_attribute_escapes_the_quotes_too ... ok
+test raw_html::tests::the_markup_is_the_one_of_the_old_renderer ... ok
+test limits::tests::text_with_no_long_run_is_not_copied ... ok
+test limits::tests::a_run_of_1024_spaces_or_more_is_cut_to_1023 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+render_rc=0
+=== cargo test -p aiia-ui-web --lib ===
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling syn v3.0.10
+   Compiling synstructure v0.14.0
+   Compiling wasm-bindgen-macro-support v0.2.130
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling thiserror v2.0.21
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling serde v1.0.229
+   Compiling icu_provider v2.4.0
+   Compiling serde_urlencoded v0.7.1
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling wasm-bindgen-macro v0.2.130
+   Compiling wasm-bindgen v0.2.130
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling tower-http v0.6.11
+   Compiling js-sys v0.3.107
+   Compiling reqwest v0.13.5
+   Compiling aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+   Compiling web-sys v0.3.107
+   Compiling wasm-bindgen-futures v0.4.80
+   Compiling aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.49s
+     Running unittests src/lib.rs (target/debug/build/aiia-ui-web/319884816bdac41d/out/aiia_ui_web-319884816bdac41d)
+
+running 51 tests
+test clock::tests::the_monotonic_clock_never_goes_back ... ok
+test clock::tests::both_clocks_advance_together ... ok
+test clock::tests::a_wall_clock_jump_leaves_the_monotonic_clock_alone ... ok
+test events::tests::a_composing_key_and_the_code_229_belong_to_the_input_method ... ok
+test dom::tests::trusted_html_keeps_the_string_it_was_given ... ok
+test els::tests::one_missing_id_reads_in_the_singular ... ok
+test els::tests::the_error_names_every_problem_it_found ... ok
+test http::tests::a_routed_answer_repeats_and_an_unknown_url_is_a_network_error ... ok
+test audio::tests::a_host_without_a_context_says_so ... ok
+test els::tests::no_id_is_in_the_table_twice ... ok
+test http::tests::header_lookup_ignores_case ... ok
+test http::tests::own_api_urls_need_the_api_prefix_and_the_page_origin ... ok
+test http::tests::a_scripted_failure_comes_back_as_a_value ... ok
+test audio::tests::a_context_that_waits_for_a_gesture_never_answers ... ok
+test http::tests::json_answers_parse_and_bad_json_is_an_error ... ok
+test http::tests::a_request_out_of_order_is_a_network_error ... ok
+test audio::tests::a_resume_that_runs_moves_the_state_and_tells_the_listeners ... ok
+test audio::tests::the_labels_of_buffers_count_what_the_world_made ... ok
+test http::tests::an_aborted_request_ends_with_the_abort_error_while_it_is_held_and_before_it_is_sent ... ok
+test http::tests::post_json_writes_the_body_and_leaves_the_content_type_to_fetch ... ok
+test audio::tests::decodes_follow_the_script_and_the_last_answer_repeats ... ok
+test http::tests::a_held_answer_waits_until_it_is_released ... ok
+test http::tests::the_script_answers_in_order_and_records_what_it_saw ... ok
+test http::tests::the_script_keeps_its_answer_for_a_request_that_was_aborted_before_it_went ... ok
+test notify::tests::a_permission_word_that_is_unknown_counts_as_default ... ok
+test notify::tests::a_listener_added_with_once_runs_once_and_leaves_no_remove_line ... ok
+test notify::tests::a_prompt_that_stays_open_answers_every_waiting_call_when_a_test_says_so ... ok
+test notify::tests::dropping_the_guard_removes_a_listener_that_is_still_on ... ok
+test spawn::tests::a_task_runs_when_polled_and_a_gated_task_waits ... ok
+test notify::tests::the_listing_of_the_worker_decides_whether_the_notification_counts_as_shown ... ok
+test spawn::tests::a_task_that_starts_a_task_as_it_is_dropped_does_not_break_the_stop ... ok
+test spawn::tests::a_task_that_starts_another_task_is_run_too ... ok
+test spawn::tests::a_task_that_stops_the_spawner_from_inside_ends_without_a_panic ... ok
+test spawn::tests::a_task_that_was_never_stopped_runs_to_the_end ... ok
+test spawn::tests::a_task_waits_for_one_that_finishes_in_the_same_pass ... ok
+test spawn::tests::stopping_drops_a_waiting_task_at_once_with_what_it_holds ... ok
+test spawn::tests::stopping_the_web_spawner_is_seen_by_its_clones ... ok
+test spawn::tests::the_record_forgets_tasks_that_have_ended ... ok
+test sse::tests::ready_state_codes_follow_the_eventsource_constants ... ok
+test storage::tests::a_blocked_store_misses_every_read_and_refuses_every_write ... ok
+test storage::tests::a_full_store_still_reads_what_it_has ... ok
+test storage::tests::a_value_comes_back_and_a_removed_key_is_gone ... ok
+test timers::tests::a_frame_comes_16_ms_after_the_call_and_can_be_cancelled ... ok
+test timers::tests::a_task_may_schedule_another_while_it_runs ... ok
+test timers::tests::a_timeout_runs_once_when_its_time_comes ... ok
+test timers::tests::an_interval_runs_for_every_period_that_advance_covers ... ok
+test timers::tests::an_interval_that_cancels_itself_does_not_run_again ... ok
+test timers::tests::dropping_the_token_cancels_the_timeout ... ok
+test timers::tests::tasks_that_fall_due_together_run_in_the_order_they_were_made ... ok
+test els::tests::an_id_without_a_handle_is_in_the_shell_and_has_a_reason ... ok
+test els::tests::the_table_matches_the_ids_that_the_baseline_serves ... ok
+
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+web_rc=0
+NOTE: the cargo audit attempt above failed because cargo-audit was not installed yet; audit_rc after `|| true` is not a pass. See cargo-audit-no-yanked.txt for the real run after installing 0.23.0.
