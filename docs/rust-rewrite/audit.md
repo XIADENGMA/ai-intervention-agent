@@ -2438,3 +2438,4 @@ test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 - 第 24 轮：我在短验证脚本的头部和阶段 Q05 里预言发布版二进制会逐字节相同，这是错的（`evidence/final/round24/Q05-build.txt` 的结论行写着 DIFFERENT，原因在 `evidence/final/product-review24/binary-compare.txt`）。重建发布版二进制还覆盖了目标目录里第 21 轮的那个文件，我从第 21 轮的 wheel 里把它取了回来。审阅者找出的 13 个问题都是我前几轮写的记录里的错话或漏掉的指针；第 21 轮与第 24 轮的审阅只找到 P3 级的东西。这一轮没有升级版本号，没有 `git push`，没有碰 `main` 的目录。
 - 第 30 至 32 轮：第 30 轮的整套验证在 `edbe1f4c` 上失败。我修了端口测试，并在最后的提交 `d9ab5bc3` 上重跑整套验证；失败的那一次留在 `evidence/final/round30/`，没有删。验证脚本的 Q00b、Q00c、Q00d 原先期待六个产品文件（第 30 轮的 `6224099d`），而 `3a59200c` 之后是七个，所以改成期待两个提交文件的并集；这一改动写在脚本的文件头里（`evidence/final/scripts/final-rerun31.sh.txt`），它是仪器的改动，不是为了让结果变绿。一次读文件用错了路径，失败，什么都没改。
 - 备注：在这份报告写成时，HEAD 是 `4dc02f57`，这个提交只改了文档；真正证明代码状态的是原生 arm64 Linux 的验证，结果见 `evidence/final/linux-arm64-native-20261209/README.md`。
+- 备注：用户已通过 `ai-intervention-agent` 签收最终报告；此后只补了签收记录本身。工具链默认版本（Q1，`1.100.1`）仍留给用户另做决定。
