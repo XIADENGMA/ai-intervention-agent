@@ -4,7 +4,7 @@ Read this first when you come back.
 
 ## Verdict
 
-The rust-rewrite technical goal is complete and signed off. Product code has not moved since `d9ab5bc3`. Later commits on `rust-rewrite` are docs/evidence only. Current tip at the time of this brief: see `git rev-parse --short HEAD` in the rust-rewrite worktree.
+The rust-rewrite technical goal is complete and signed off. Product code has not moved since `d9ab5bc3`. Later commits on `rust-rewrite` are docs/evidence only. Parent tip before this note: `b33db672`.
 
 ## Proven now
 
