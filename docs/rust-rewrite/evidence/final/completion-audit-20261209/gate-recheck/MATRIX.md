@@ -15,6 +15,7 @@ All rows below are rechecks after the product freeze at `d9ab5bc3`. They do not 
 | `aiia-ui-render` + `aiia-ui-web` lib tests | `audit-and-more-lib-tests.txt` | 11 + 51 passed |
 | `cargo-audit` 0.23.0 `--no-yanked` | `cargo-audit-no-yanked.txt` | exit 0, 452 crates scanned, no vulns printed |
 | `ai-intervention-agent` check + `aiia-contract` lib tests | `agent-check-and-contract-lib.txt` | check exit 0; 108 passed |
+| `lottie-scan` + `build-ui` + `size-gate` | `lottie-build-ui-size-gate.txt` | all exit 0; brotli total 418803 / 430000 |
 | host toolchain proxies | `host-toolchain-path.txt` | repaired to Homebrew libexec rustup |
 | `check-main-untouched.sh` | re-run with each docs commit | 5/5 ok, `main` still `084c664f` / 83 paths |
 

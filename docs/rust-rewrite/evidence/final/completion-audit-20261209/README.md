@@ -56,3 +56,4 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `gate-recheck/audit-and-more-lib-tests.txt` holds `aiia-ui-render` 11 + `aiia-ui-web` 51 lib tests (and notes the earlier missing-audit attempt).
 - `gate-recheck/MATRIX.md` is the one-page matrix of post-sign-off host gate rechecks.
 - `gate-recheck/agent-check-and-contract-lib.txt` is product-crate check + `aiia-contract` 108 lib tests.
+- `gate-recheck/lottie-build-ui-size-gate.txt` is lottie-scan + build-ui + size-gate (brotli 418803 ≤ 430000).
