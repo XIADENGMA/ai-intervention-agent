@@ -37,4 +37,6 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `verify-commands.md` lists the copy-paste checks that re-prove the verification without touching `main`.
 - `port-checklist-main-wip.md` now includes a concrete file map on this tree (still read-only until the WIP is committed).
 - `freshness-recheck.txt` is a timestamped re-run of the product-delta and main-untouched checks after the return brief.
+- `gap-analysis-main-wip.md` compares the packed R1124–R1127 WIP to the signed-off Rust tree (read-only).
+- `gate-recheck/fmt-clippy.txt` is a host fmt + clippy `-D warnings` recheck (exit 0, no warning/error lines).
 - The full 31-stage Mac chain was not re-run at `3084a5f5`. Product paths are unchanged since `d9ab5bc3`, so the code proof stays that earlier chain plus the later Mac and native Linux arm64 docs-only rechecks.

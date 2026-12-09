@@ -22,8 +22,10 @@ The rust-rewrite technical goal is complete and signed off. Product code has not
 
 `docs/rust-rewrite/evidence/final/completion-audit-20261209/`
 
+Also useful in that folder: `verify-commands.md`, `gap-analysis-main-wip.md`, `gate-recheck/fmt-clippy.txt`.
+
 ## Still blocked on an explicit owner ask
 
 1. Commit the 83-path WIP on `main` (dry-run plan: `main-wip-commit-plan.md`).
-2. Port R1124–R1127 into Rust (`port-checklist-main-wip.md`).
+2. Port R1124–R1127 into Rust (`port-checklist-main-wip.md` and `gap-analysis-main-wip.md`).
 3. Publish / version bump / first GitHub release dry-run (audit items 3 and 12).
