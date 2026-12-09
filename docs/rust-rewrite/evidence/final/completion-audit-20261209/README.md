@@ -1,6 +1,6 @@
 # Completion audit at `3084a5f5`
 
-This folder records a post-sign-off check of the rust-rewrite goal against the current tree. It does not replace the full verification at `d9ab5bc3`. It proves that the branch state still holds, that product code is unchanged since that verification, and that the residual record gaps found after sign-off were closed.
+This folder records a post-sign-off check of the rust-rewrite goal. The commands below were run at `3084a5f5`. The commit that adds this folder is docs-only. It does not replace the full verification at `d9ab5bc3`. It proves that the branch state still holds, that product code is unchanged since that verification, and that the residual record gaps found after sign-off were closed.
 
 ## Commands run here
 
