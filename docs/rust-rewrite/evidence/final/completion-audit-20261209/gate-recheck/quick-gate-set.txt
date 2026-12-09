@@ -1,0 +1,26 @@
+captured_at_utc=2026-12-09T22:06:16Z
+rust_rewrite_head=0396fccd
+=== quick gate set ===
+fmt_rc=0
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.05s
+clippy_rc=0
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1630 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+audit_rc=0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running `target/debug/xtask size-gate`
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           136345       20150       16588
+app_bg.wasm     1285584      504800      401514
+total           1423627      525856      418803
+budget 430 KB = 430000 bytes brotli: ok
+size_gate_rc=0
+ok    this tree is the worktree of branch rust-rewrite (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust)
+ok    main is on the commit the rewrite started from (084c664f)
+ok    main has the same number of changed paths (83)
+ok    the patch of the text files equals the packed patch (sha256 00b885b4f66d1b8d)
+ok    the untracked source files equal the packed copies (8 of 8)
+main_guard_rc=0
