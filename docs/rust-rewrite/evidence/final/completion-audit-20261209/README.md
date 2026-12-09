@@ -73,3 +73,4 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `STATUS.md` is a one-page snapshot of done vs waiting-on-authorize items.
 - `gate-recheck/workspace-doc-tests.txt` is workspace doctests excluding `aiia-lottie-probe` (avoids the cdylib doc-test warning).
 - `INVENTORY.md` lists every file currently in this completion-audit folder.
+- `freshness-recheck-3.txt` is another product-freeze / main-untouched stamp after the inventory commit.
