@@ -11,7 +11,7 @@ Start here if you only want the short path: [`RETURN-BRIEF.md`](RETURN-BRIEF.md)
 ## Read order
 
 1. `RETURN-BRIEF.md` — verdict
-2. `verify-commands.md` — copy-paste re-proof
+2. `verify-commands.md` / `open-findings.md` — copy-paste re-proof
 3. `owner-decisions-status.md` — audit list 1–20 after sign-off
 4. `gap-analysis-main-wip.md` — what the WIP still adds vs Rust
 5. `main-wip-commit-plan.md` — only if authorizing commits on `main`
