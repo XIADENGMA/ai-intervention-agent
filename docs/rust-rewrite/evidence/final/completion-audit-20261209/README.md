@@ -70,3 +70,4 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `r1126-permission-bar-contract.json` captures the R1126 bar DOM/i18n/event contract from the packed tests.
 - `gate-recheck/serde-yank-probe/` measures a throwaway serde 1.0.230 bump: brotli +833 to 419636; the page script and `app_bg.wasm` change; tip unchanged.
 - `gate-recheck/quick-gate-set.txt` is a later fmt/clippy/`cargo audit --no-yanked`/size-gate/main-untouched stamp (all exit 0).
+- `STATUS.md` is a one-page snapshot of done vs waiting-on-authorize items.
