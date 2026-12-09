@@ -12,6 +12,10 @@ This is not the audit list item 1 (sign-off). That item is closed. This brief is
 2. Restoring `1.94.0` would change the compiler and lints. That needs a fresh full verification, not a docs edit.
 3. Older page-size notes that mention `1.94.0` are historical measurements, not a reason to roll the pin back after the later accepted runs.
 
+## Maintainer interim decision
+
+Keep `1.100.1`. Do not edit `rust-toolchain.toml` in this pass. If the owner later asks for `1.94.0`, treat that as a product change and re-run the full verification before claiming the branch still holds.
+
 ## What is not done here
 
-This brief does not change `rust-toolchain.toml`. Changing the pin is left for an explicit owner decision, because it would invalidate the current product proof until the full gates are re-run.
+This brief does not change `rust-toolchain.toml`. Changing the pin would invalidate the current product proof until the full gates are re-run.
