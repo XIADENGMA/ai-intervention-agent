@@ -1,0 +1,6 @@
+# windows-clippy-refresh 2026-12-09T23:30:24Z
+tip=a020fa59651995a398042615ffecdd9f0e0e57a3
+x86_64-pc-windows-gnu
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.58s
+EXIT:0

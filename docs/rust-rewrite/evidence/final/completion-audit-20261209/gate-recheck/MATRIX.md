@@ -26,5 +26,7 @@ All rows below are rechecks after the product freeze at `d9ab5bc3`. They do not 
 | `cargo test --workspace --doc` (exclude lottie probe) | `workspace-doc-tests.txt` | exit 0; no warning/error lines |
 | host toolchain proxies | `host-toolchain-path.txt` | repaired to Homebrew libexec rustup |
 | `check-main-untouched.sh` | re-run with each docs commit | 5/5 ok, `main` still `084c664f` / 83 paths |
+| Windows-gnu clippy refresh | `windows-clippy-refresh.txt` | exit 0 |
+| `cargo xtask contract verify` + `mcp-verify` | `contract-verify.txt` | 285 + 118 scenarios pass, 0 fail |
 
 When a new row is added in this folder, update this table in the same commit.
