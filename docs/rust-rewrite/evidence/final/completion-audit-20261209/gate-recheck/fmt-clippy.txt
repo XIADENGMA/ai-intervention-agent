@@ -1,0 +1,11 @@
+captured_at_utc=2026-12-09T19:25:59Z
+rust_rewrite_head=003b7127
+cargo=/Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin/cargo
+rustc=rustc 1.100.1 (20ddd0171 2026-11-25)
+rustfmt=rustfmt 1.11.0-stable (20ddd01716 2026-11-25)
+clippy=clippy 0.1.100 (20ddd01716 2026-11-25)
+=== cargo fmt --check ===
+fmt_rc=0
+=== cargo clippy workspace -D warnings ===
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.16s
+clippy_rc=0
