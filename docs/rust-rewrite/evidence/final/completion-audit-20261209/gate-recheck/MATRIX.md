@@ -21,6 +21,7 @@ All rows below are rechecks after the product freeze at `d9ab5bc3`. They do not 
 | `cargo test --workspace --lib` | `workspace-lib-tests.txt` | exit 0; 1742 passed across crates |
 | serde 1.0.230 probe (throwaway worktree) | `serde-yank-probe/` | brotli 419636; page hashes change; not applied to tip |
 | quick gate set (fmt/clippy/audit --no-yanked/size-gate/main) | `quick-gate-set.txt` | all exit 0 |
+| `cargo test --workspace --doc` (exclude lottie probe) | `workspace-doc-tests.txt` | exit 0; no warning/error lines |
 | host toolchain proxies | `host-toolchain-path.txt` | repaired to Homebrew libexec rustup |
 | `check-main-untouched.sh` | re-run with each docs commit | 5/5 ok, `main` still `084c664f` / 83 paths |
 

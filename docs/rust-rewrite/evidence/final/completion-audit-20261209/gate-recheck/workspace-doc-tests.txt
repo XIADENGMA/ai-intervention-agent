@@ -1,0 +1,57 @@
+captured_at_utc=2026-12-09T22:24:57Z
+rust_rewrite_head=cde0c28b
+=== cargo test --workspace --doc --exclude aiia-lottie-probe ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+   Doc-tests ai_intervention_agent
+
+running 2 tests
+test crates/ai-intervention-agent/src/logging/layer.rs - logging::layer::warning_once (line 32) ... ok
+test crates/ai-intervention-agent/src/logging/event.rs - logging::event::event (line 156) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.38s; merged doctests compilation took 0.37s
+   Doc-tests aiia_contract
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_types
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_ui
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_ui_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_ui_lottie
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_ui_render
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_ui_web
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+workspace_doc_excl_rc=0
+NOTE: without the exclude, cargo prints: warning: doc tests are not supported for crate type(s) `cdylib` in package `aiia-lottie-probe`

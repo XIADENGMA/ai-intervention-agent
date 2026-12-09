@@ -71,3 +71,4 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `gate-recheck/serde-yank-probe/` measures a throwaway serde 1.0.230 bump: brotli +833 to 419636; the page script and `app_bg.wasm` change; tip unchanged.
 - `gate-recheck/quick-gate-set.txt` is a later fmt/clippy/`cargo audit --no-yanked`/size-gate/main-untouched stamp (all exit 0).
 - `STATUS.md` is a one-page snapshot of done vs waiting-on-authorize items.
+- `gate-recheck/workspace-doc-tests.txt` is workspace doctests excluding `aiia-lottie-probe` (avoids the cdylib doc-test warning).

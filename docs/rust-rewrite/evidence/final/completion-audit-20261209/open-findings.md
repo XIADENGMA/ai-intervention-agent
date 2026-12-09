@@ -13,6 +13,8 @@ Severity and confidence are for triage. Nothing here was applied to product code
 | F7 | R1124–R1127 not ported into Rust | medium (product gap vs main WIP) | high | Expected until F6 lands; sketches/checklist ready |
 | F8 | Publish / version bump / first GitHub release dry-run still open (audit items 3, 12) | medium | high | Owner decision; not started |
 
+| F9 | `cargo test --workspace --doc` warns that `aiia-lottie-probe` (cdylib) cannot run doc tests | low | high | Noise from cargo; exclude the probe for a clean doc-test run (`workspace-doc-tests.txt`) |
+
 ## Closed for this verification
 
 - Technical rust-rewrite goal signed off; product frozen since `d9ab5bc3`.
