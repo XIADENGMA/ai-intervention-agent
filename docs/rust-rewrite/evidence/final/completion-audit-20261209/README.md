@@ -34,4 +34,6 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `owner-decisions-status.md` summarizes audit list items 1–20 after sign-off.
 - `main-wip-commit-plan.md` is a dry-run split for the 83-path `main` WIP. It was not executed.
 - `RETURN-BRIEF.md` is the short note to read first on return.
+- `verify-commands.md` lists the copy-paste checks that re-prove the verification without touching `main`.
+- `port-checklist-main-wip.md` now includes a concrete file map on this tree (still read-only until the WIP is committed).
 - The full 31-stage Mac chain was not re-run at `3084a5f5`. Product paths are unchanged since `d9ab5bc3`, so the code proof stays that earlier chain plus the later Mac and native Linux arm64 docs-only rechecks.

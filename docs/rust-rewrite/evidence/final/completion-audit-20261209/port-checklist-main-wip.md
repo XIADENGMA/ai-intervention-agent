@@ -20,6 +20,28 @@ On 2026-12-09 the live `main` text diff (excluding `.br`, `.gz`, `.min.js`, `.mi
 | R1126 permission bar | bar under the header while permission is not granted; refresh on Permissions API change, focus, and visibility | `aiia-ui` notifications / template / CSS / locales |
 | R1127 plain notification text | notification body has no Markdown | notification send path in `aiia-ui` / notifier seams and any i18n strings that currently rely on markup |
 
+## Concrete files on this tree (read-only map)
+
+Do not edit these until the `main` WIP is committed. This list is only so the port does not start from a blank search.
+
+### R1124 / R1125
+
+- `crates/aiia-ui/src/animations.rs` — page start, fetch, and board hooks. Module docs already say only `sprout.json` is here and that a random pick among more files is unfinished work.
+- `crates/aiia-ui-lottie` — `ANIMATION_URL` is the single constant that names the served file today (`/static/lottie/sprout.json`).
+- `src/ai_intervention_agent/static/lottie/` — currently `sprout.json` and `hourglass.json` only.
+- `packages/vscode/lottie/sprout.json` — VS Code copy today.
+- `packages/vscode/webview.ts` — still exposes singular `data-no-content-lottie-json-url` (one URL). The WIP on `main` switches to a plural URL list for the five loops.
+- `packages/vscode/webview-ui.js` — no-content Lottie load / retry path for the panel (still singular URL).
+
+### R1126
+
+- `crates/aiia-ui/src/settings/manager.rs` — already renders `notification-permission-status` and related rows in settings. The WIP bar under the header is a separate surface, not this settings row.
+- Expect new UI / CSS / locale keys next to the header shell and the notification manager seams (search those crates when the port starts; do not invent paths here).
+
+### R1127
+
+- Trace the task-prompt → OS / web Notification body path in `aiia-ui` notify seams and any server notify providers that still format Markdown for the browser path. Bark markdown options are a different channel and are out of this slice unless the R1127 tests on `main` name them.
+
 ## Suggested verification after the port
 
 1. Asset identity: both copies of each of the five new loops match, and `optimize_lottie.py --check` is green if the script is kept.
