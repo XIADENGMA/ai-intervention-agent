@@ -1,6 +1,6 @@
 # Status snapshot
 
-Generated at tip `ab81f5a5`.
+Tip: run `git rev-parse --short HEAD` in the rust-rewrite worktree.
 
 ## Done
 
