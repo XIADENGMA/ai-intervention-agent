@@ -134,5 +134,5 @@ Each script reports 0 errors, 0 warnings and 0 page errors that no check allowed
 ## Attention
 
 - The owner signed off through `ai-intervention-agent` on the final report. The rewrite goal is closed.
-- The toolchain pin (`1.100.1` vs restore `1.94.0`) remains a separate owner decision. It is not audit list item 1; that sign-off item is closed. The maintainer brief recommends keeping `1.100.1` without changing the pin yet (`evidence/final/completion-audit-20261209/q1-toolchain-brief.md`).
+- The toolchain pin stays at `1.100.1` by maintainer interim decision. It is not audit list item 1; that sign-off item is closed. Restoring `1.94.0` would need an explicit owner ask plus a full re-verification (`evidence/final/completion-audit-20261209/q1-toolchain-brief.md`).
 - At the time the pre-sign-off report was written, HEAD was `4dc02f57`; it was docs-only, and the native Linux arm64 checks still pass. Later docs-only commits only update records.

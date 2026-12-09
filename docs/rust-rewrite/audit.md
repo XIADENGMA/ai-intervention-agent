@@ -2363,7 +2363,7 @@ test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 每一项后面是我的推荐。
 
 1. **签收（已完成）。** 用户已通过 `ai-intervention-agent` 签收最终报告。之后的提交只补记录，不改产品代码。
-2. **合并时机，以及 `main` 上 83 条未提交改动。** 这批改动（r1124 到 r1127：无任务动画、通知权限条、通知文本去 Markdown）在 `main` 的 Python 与 JS 里，分支没有它们。补丁与 8 个未跟踪文件打包在 `wip-main/`。推荐：用户先在 `main` 上提交这批改动，再另开分支把它们移植到 Rust，`rust-rewrite` 在那之后并入。
+2. **合并时机，以及 `main` 上 83 条未提交改动。** 这批改动（r1124 到 r1127：无任务动画、通知权限条、通知文本去 Markdown）在 `main` 的 Python 与 JS 里，分支没有它们。补丁与 8 个未跟踪文件打包在 `wip-main/`。预备说明写在 `evidence/final/completion-audit-20261209/merge-prep-main-wip.md`；没有改 `main` 目录，也没有开始移植。推荐：用户先在 `main` 上提交这批改动，再另开分支把它们移植到 Rust，`rust-rewrite` 在那之后并入。
 3. **发布。** `.github/workflows/release.yml` 已改写为 Rust 二进制的流程（见判据 10）：五个平台各一个 wheel，tag 推送时发 PyPI 与 Open VSX，再建 GitHub Release；不发 sdist；`workflow_dispatch` 只构建。它还没有在 GitHub 上跑过，macOS Intel 与 Windows 两格在别处也没跑过。PyPI 与 Open VSX 上的 1.9.2 是 Python 时代的发布，这个版本号已被占用，第一个 Rust 发布要用新的版本号；VS Code 扩展的发布路径没有动。推荐：并入之前不发布；先手动跑一次 `gh workflow run release.yml --ref <分支>`（不会发布任何东西），全绿并读过两个 macOS wheel 的文件名之后，再升版本号、打 tag。
 4. **有意差异的清单。** 见上表。推荐：全部接受。要追平的话，先看三项：超出 64 位的整数（JSON 里的 MCP 请求 id；第 3 轮审阅又找到 TOML 配置与任务快照里的同类情形，见第 9 项。要换掉解析路径或自写读取，收益近乎零）、动态响应压缩（扩展不需要）、`/apidocs` 的固定回退页（用户已选）。
 5. **死钩子（已决定保留）。** 页面里还有 `window.AIIA_LOTTIE_JS_URL`，嵌入的静态文件里还有 305 KB 的 `lottie.min.js`，Rust 页面不再用它们，只有 `tools/lottie-parity` 拿它画帧做对比。我原本打算在证明没有东西需要它们之后删掉。结果契约 `contract/golden/static_js_encodings.json` 列着 `lottie.min.js`，VSIX 也带它，删掉会改变「行为不变」的证据所固定的内容（`decisions.tsv:167`）。推荐（已照办）：保留，等 Lottie 对照不再需要时，连同契约一起删。
