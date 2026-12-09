@@ -1,0 +1,33 @@
+{
+  "source": [
+    "test_notification_permission_bar_r1126.py",
+    "test_notification_permission_change_seen_r1126.py"
+  ],
+  "element_id": "notif-permission-bar",
+  "classes": {
+    "root": "notif-permission-bar",
+    "text": "notif-permission-bar__text",
+    "action": "notif-permission-bar__action",
+    "dismiss": "notif-permission-bar__dismiss"
+  },
+  "i18n_keys": [
+    "notify.permissionBar.blocked",
+    "notify.permissionBar.dismiss",
+    "notify.permissionBar.enable",
+    "notify.permissionBar.enableButton"
+  ],
+  "placement": "inside main.container immediately after .header",
+  "initial": {
+    "hidden": true,
+    "role": "status"
+  },
+  "events": [
+    "notification-permission-changed"
+  ],
+  "refresh_triggers": [
+    "Permissions API change",
+    "window focus",
+    "visibilitychange"
+  ],
+  "sync_entry": "notificationManager.syncPermissionState()"
+}
