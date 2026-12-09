@@ -1,0 +1,34 @@
+{
+  "source": "wip-main-pack/untracked/optimize_lottie.py + test_no_task_animation_draw_r1124.py",
+  "pool_order": [
+    "sprout.json",
+    "confetti.json",
+    "fireworks.json",
+    "shapes.json",
+    "windows.json",
+    "checkmark.json"
+  ],
+  "web_urls": [
+    "/static/lottie/sprout.json",
+    "/static/lottie/confetti.json",
+    "/static/lottie/fireworks.json",
+    "/static/lottie/shapes.json",
+    "/static/lottie/windows.json",
+    "/static/lottie/checkmark.json"
+  ],
+  "storage_key": "aiia-no-task-animation",
+  "rules": [
+    "Draw one of six on each no-task open; never the previous index when storage works.",
+    "VS Code keeps singular data-no-content-lottie-json-url and adds plural data-no-content-lottie-json-urls.",
+    "Without the singular URL, load nothing even if the plural list exists.",
+    "Failed load on open falls back to sprout, then SVG."
+  ],
+  "vscode_files": [
+    "sprout.json",
+    "confetti.json",
+    "fireworks.json",
+    "shapes.json",
+    "windows.json",
+    "checkmark.json"
+  ]
+}
