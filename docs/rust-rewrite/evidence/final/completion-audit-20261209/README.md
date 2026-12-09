@@ -67,3 +67,4 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `gate-recheck/workspace-lib-tests.txt` is `cargo test --workspace --lib` (1742 passed).
 - `r1127-golden-extract.json` holds 154 stripMarkdown input/expected rows extracted from the packed R1127 test (docs-only oracle for the Rust port).
 - `r1124-animation-pool.json` lists the six no-task loop names/URLs and draw rules from the packed R1124/R1125 sources.
+- `r1126-permission-bar-contract.json` captures the R1126 bar DOM/i18n/event contract from the packed tests.
