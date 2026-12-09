@@ -57,3 +57,4 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `gate-recheck/MATRIX.md` is the one-page matrix of post-sign-off host gate rechecks.
 - `gate-recheck/agent-check-and-contract-lib.txt` is product-crate check + `aiia-contract` 108 lib tests.
 - `gate-recheck/lottie-build-ui-size-gate.txt` is lottie-scan + build-ui + size-gate (brotli 418803 ≤ 430000).
+- `gate-recheck/release-build-and-agent-lib.txt` is `cargo build --release --locked` for the agent plus 705 lib tests.
