@@ -32,4 +32,6 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - The toolchain pin stays at `1.100.1` by maintainer interim decision. See `q1-toolchain-brief.md`.
 - Audit list item 2 (merge timing for the 83-path `main` WIP) has prep notes only: `merge-prep-main-wip.md` and `port-checklist-main-wip.md`. The live text patch, the eight untracked tests/scripts, and the five Lottie pairs still match. The `main` worktree was not changed.
 - `owner-decisions-status.md` summarizes audit list items 1–20 after sign-off.
+- `main-wip-commit-plan.md` is a dry-run split for the 83-path `main` WIP. It was not executed.
+- `RETURN-BRIEF.md` is the short note to read first on return.
 - The full 31-stage Mac chain was not re-run at `3084a5f5`. Product paths are unchanged since `d9ab5bc3`, so the code proof stays that earlier chain plus the later Mac and native Linux arm64 docs-only rechecks.
