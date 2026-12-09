@@ -135,4 +135,4 @@ Each script reports 0 errors, 0 warnings and 0 page errors that no check allowed
 
 - The Rust rewrite stays open until the user signs off through `ai-intervention-agent`.
 - Q1 is still open: the default toolchain stays at `1.100.1` unless the user asks to restore `1.94.0`.
-- The worktree is clean at `cd99f7de`, and the native Linux arm64 checks pass.
+- At the time this report was written, HEAD was `4dc02f57`; it was docs-only, and the native Linux arm64 checks still pass.
