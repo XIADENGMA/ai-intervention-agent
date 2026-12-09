@@ -4,7 +4,7 @@ Read this first when you come back. Then `INDEX.md` if you need the folder map.
 
 ## Verdict
 
-The rust-rewrite technical goal is complete and signed off. Product code has not moved since `d9ab5bc3`. Later commits on `rust-rewrite` are docs/evidence only. Tip when this brief was refreshed: `68ae590c`.
+The rust-rewrite technical goal is complete and signed off. Product code has not moved since `d9ab5bc3`. Later commits on `rust-rewrite` are docs/evidence only. Tip when this brief was refreshed: `ee5c3251`.
 
 ## Proven on this host (post-sign-off rechecks)
 
