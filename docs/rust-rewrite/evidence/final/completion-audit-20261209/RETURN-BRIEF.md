@@ -4,7 +4,7 @@ Read this first when you come back. Then `INDEX.md` if you need the folder map.
 
 ## Verdict
 
-The rust-rewrite technical goal is complete and signed off. Product code has not moved since `d9ab5bc3`. Later commits on `rust-rewrite` are docs/evidence only. Tip when this brief was refreshed: `65cec384`.
+The rust-rewrite technical goal is complete and signed off. Product code has not moved since `d9ab5bc3`. Later commits on `rust-rewrite` are docs/evidence only. Tip when this brief was refreshed: `7c6bb1f5`.
 
 ## Proven on this host (post-sign-off rechecks)
 
@@ -22,9 +22,9 @@ See `gate-recheck/MATRIX.md` for the full table. Highlights:
 
 Listed in `open-findings.md`. The important ones:
 
-1. Yanked `serde` 1.0.229 → playbook `serde-yank-bump-playbook.md` (not applied).
+1. Yanked `serde` 1.0.229 → playbook + measured probe (`gate-recheck/serde-yank-probe/`: brotli +833 to 419636; page script/wasm change). Not applied.
 2. Commit the 83-path `main` WIP → `main-wip-commit-plan.md`.
-3. Port R1124–R1127 → sketches + `r1127-golden-extract.json` (154 rows) + `r1124-animation-pool.json`.
+3. Port R1124–R1127 → sketches + `r1127-golden-extract.json` (154 rows) + `r1124-animation-pool.json` + `r1126-permission-bar-contract.json`.
 
 ## Hard stops still in force
 
