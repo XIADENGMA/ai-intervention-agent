@@ -12,6 +12,14 @@ git rev-parse --short HEAD
 
 Expect: clean `rust-rewrite` branch, and five `ok` lines from the guard (`main` still `084c664f`, 83 WIP paths, packed text patch and untracked copies match).
 
+## PATH for this Mac
+
+```bash
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/share/fnm/aliases/default/bin:/opt/homebrew/bin:$PATH"
+```
+
+Needed so `cargo` proxies, `uv`, and `npm` (for `make dependency-audit`) all resolve. Windows-gnu clippy also needs Homebrew `mingw-w64` (`x86_64-w64-mingw32-gcc`).
+
 ## Evidence guards
 
 ```bash
@@ -30,9 +38,24 @@ git diff --name-only d9ab5bc3 HEAD -- \
 
 Expect: empty (docs/evidence-only after the code head). If this prints files, stop and re-check before claiming the product is still frozen.
 
+## Host gate quick set
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+RUSTUP_TOOLCHAIN=stable cargo audit --no-yanked
+cargo xtask lottie-scan
+cargo xtask size-gate
+./tools/check-main-untouched.sh
+```
+
+See `gate-recheck/MATRIX.md` for the fuller recheck log set.
+
 ## Read first on return
 
 1. `RETURN-BRIEF.md`
-2. `owner-decisions-status.md`
-3. `main-wip-commit-plan.md` (only if you authorize committing the WIP)
-4. `port-checklist-main-wip.md` (only after that commit exists)
+2. `INDEX.md`
+3. `owner-decisions-status.md`
+4. `serde-yank-bump-playbook.md` (only if authorizing the lock bump)
+5. `main-wip-commit-plan.md` (only if authorizing the WIP commit)
+6. `port-checklist-main-wip.md` (only after that commit exists)

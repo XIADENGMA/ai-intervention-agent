@@ -60,3 +60,6 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `gate-recheck/release-build-and-agent-lib.txt` is `cargo build --release --locked` for the agent plus 705 lib tests.
 - `gate-recheck/windows-clippy.txt` is Windows-gnu workspace clippy after installing mingw (exit 0).
 - `gate-recheck/dependency-audit.txt` / `dependency-audit-notes.md` cover npm PASS and the yanked-serde / yanked-timeout noise on full `cargo audit`.
+- `serde-yank-bump-playbook.md` is the authorized-only plan to clear yanked serde 1.0.229.
+- `freshness-recheck-2.txt` is a later product-freeze / main-untouched stamp.
+- `verify-commands.md` now includes PATH and a host gate quick set.
