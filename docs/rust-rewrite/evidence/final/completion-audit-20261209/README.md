@@ -29,5 +29,5 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 
 ## Residual notes kept open on purpose
 
-- Q1 remains a separate owner decision: default toolchain `1.100.1` unless the owner asks to restore `1.94.0`.
+- The toolchain pin remains a separate owner decision. See `q1-toolchain-brief.md`. The maintainer recommendation is to keep `1.100.1` and not change the pin without a full re-verification.
 - The full 31-stage Mac chain was not re-run at `3084a5f5`. Product paths are unchanged since `d9ab5bc3`, so the code proof stays that earlier chain plus the later Mac and native Linux arm64 docs-only rechecks.
