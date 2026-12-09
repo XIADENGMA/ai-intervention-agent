@@ -1,0 +1,33 @@
+# Completion audit at `3084a5f5`
+
+This folder records a post-sign-off check of the rust-rewrite goal against the current tree. It does not replace the full verification at `d9ab5bc3`. It proves that the branch state still holds, that product code is unchanged since that verification, and that the residual record gaps found after sign-off were closed.
+
+## Commands run here
+
+| Command | Result file | Result |
+| --- | --- | --- |
+| `tools/check-main-untouched.sh` | `check-main-untouched.txt` | 5 of 5 ok; `main` still `084c664f` |
+| `git diff --name-only d9ab5bc3 HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging tools` | `product-paths-since-d9ab5bc3.txt` | empty |
+| `git rev-list --count d9ab5bc3..HEAD -- docs` then the same for product paths | `commit-counts.txt` | 16 docs commits, 0 product commits |
+| `uv run --frozen pytest -q tests/test_rewrite_audit_has_no_repeated_prose.py tests/test_rust_rewrite_evidence_is_tracked.py` | `guards.txt` | 11 passed |
+
+## PLAN criteria map
+
+| Criterion | Verdict | Evidence used |
+| --- | --- | --- |
+| 1 Branch / `main` untouched | pass | `check-main-untouched.txt`; clean worktree at `3084a5f5` |
+| 2 Build / clippy / tests | pass by ancestry | full chain at `d9ab5bc3` in `../round31/`; Mac gates at `9ea28e9a` in `../head-mac-9ea28e9a/`; native arm64 in `../linux-arm64-native-20261209/` |
+| 3 No Python at runtime | pass by ancestry | round-31 Q02 / e2e with no usable Python on PATH |
+| 4 MCP | pass by ancestry | round-31 Q09 (`mcp-verify --slow` 122/122) |
+| 5 HTTP contract | pass by ancestry | round-31 Q07 (285/285) |
+| 6 SSE contract | pass by ancestry | covered by the contract replay and browser smoke of round 31 |
+| 7 Config / task files | pass by ancestry | contract and workspace tests of round 31 |
+| 8 Process coordination | pass by ancestry | workspace tests of round 31 |
+| 9 Frontend / browsers | pass by ancestry | round-31 three-engine browser smoke in `../product-review31/browser-smoke/` |
+| 10 Cutover / packaging / VS Code connect | pass by ancestry | round-31 Q12, Q14, Q15 and earlier vscode-connect evidence |
+| 11 Records and sign-off | pass | `../../decisions.tsv` rows from `2026-12-09T16:46:11Z`; Attention section of `../product-review31/README.md`; this folder |
+
+## Residual notes kept open on purpose
+
+- Q1 remains a separate owner decision: default toolchain `1.100.1` unless the owner asks to restore `1.94.0`.
+- The full 31-stage Mac chain was not re-run at `3084a5f5`. Product paths are unchanged since `d9ab5bc3`, so the code proof stays that earlier chain plus the later Mac and native Linux arm64 docs-only rechecks.
