@@ -42,6 +42,38 @@ Include:
 
 If a file mixes A+B+C (for example `CHANGELOG.md`, locale files, `settings-manager.js`), put it in the earliest commit that needs it, or make a fourth docs/chore commit after the three feature commits. Prefer keeping generated `.min` / `.br` / `.gz` copies with their source file in the same commit.
 
+## Exact tracked-path assignment (from packed `main-wip.patch`)
+
+Read from the pack on 2026-12-09. Untracked Lottie JSON pairs still go with Commit A.
+
+| Path | Commit |
+| --- | --- |
+| `.gitattributes` | A |
+| `.pre-commit-config.yaml` | A |
+| `scripts/optimize_lottie.py` (untracked) | A |
+| `scripts/ci_gate.py` | A |
+| `scripts/README.md` | A |
+| `docs/performance.md` / `.zh-CN.md` | A |
+| `docs/release-checklist.md` | A |
+| `docs/workflow.md` / `.zh-CN.md` | A (Lottie check wording) |
+| `packages/vscode/webview.ts` / `webview-ui.js` | A |
+| `src/.../static/js/app.js` (+ `.min` / compress copies) | A |
+| `tests/test_*r1124*.py`, `test_*r1125*.py`, `test_optimize_lottie_r1125.py` (untracked) | A |
+| `tests/test_build_artifact_freshness_matrix_invariant_r246.py` | A |
+| `tests/test_vscode_heavy_asset_budget_r452.py` | A |
+| `tests/test_lottie_canvas_lifecycle_r727.py` | A (draw-queue helper for the six-loop draw) |
+| five new Lottie files × web + vscode (+ `.br`/`.gz`) | A |
+| `src/.../templates/web_ui.html` | B (permission bar markup; keep with A only if HTML also lists the six loops — check live diff before staging) |
+| `src/.../static/css/main.css` (+ copies) | B |
+| locales `en` / `zh-CN` / `zh-TW` / `_pseudo` (+ copies) | B (and C keys if any land in the same JSON objects — prefer one locales commit with B if inseparable) |
+| `docs/troubleshooting.md` / `.zh-CN.md` | B |
+| `src/.../static/js/settings-manager.js` (+ copies) | B (`syncPermissionState` call) |
+| `tests/test_notification_permission_*r1126.py` (untracked) | B |
+| `src/.../static/js/notification-manager.js` (+ copies) | **split carefully**: permission refresh / bar → B; `stripMarkdown` → C. If the live diff cannot split cleanly, land the whole file in B and put only the R1127 test + changelog note in C, or make C a follow-up that edits the same file again. |
+| `tests/test_notification_text_has_no_markdown_r1127.py` (untracked) | C |
+| `tests/test_notification_electron_webview_fallback_r714.py` | C-adjacent / banner-tag fix: either its own small commit after B, or with C if the owner wants fewer commits. It is not Markdown stripping; it is the one-banner / unique-tag fix described in `CHANGELOG.md`. |
+| `CHANGELOG.md` | Prefer a fourth docs commit after A–C, or split bullets by feature if staging allows. |
+
 ## Pre-commit commands to run on `main` after authorization
 
 ```bash
