@@ -1,0 +1,36 @@
+{
+  "purpose": "R1126 permissionBar locale strings extracted from main WIP patch for Rust port (docs only; no product apply).",
+  "nesting": "notify.permissionBar.*",
+  "locales": {
+    "en": {
+      "enable": "Desktop notifications are not allowed yet, so new questions show only in the page.",
+      "enableButton": "Allow notifications",
+      "blocked": "Your browser blocked notifications for this site, so new questions show only in the page. To get desktop notifications, allow them in the site settings of your browser.",
+      "dismiss": "Dismiss this notice"
+    },
+    "zh-CN": {
+      "enable": "还没有允许桌面通知，新提问只在页面内显示。",
+      "enableButton": "允许通知",
+      "blocked": "浏览器已阻止这个网站发送通知，新提问只在页面内显示。要收到桌面通知，请在浏览器的网站设置里允许。",
+      "dismiss": "关闭此提示"
+    },
+    "zh-TW": {
+      "enable": "還沒有允許桌面通知，新提問只在頁面內顯示。",
+      "enableButton": "允許通知",
+      "blocked": "瀏覽器已阻止這個網站傳送通知，新提問只在頁面內顯示。要收到桌面通知，請在瀏覽器的網站設定裡允許。",
+      "dismiss": "關閉此提示"
+    },
+    "_pseudo": {
+      "enable": "[!! Đé·šķ·ŧö·þ ñ·öŧ·íƒ·íç·áŧ·íö·ñš· ář·é ñ·öŧ· áł·łö·ŵé·đ ý·éŧ·, š·ö ñ·éŵ· ǫů·éš·ŧí·öñ·š š·ĥö·ŵ ö·ñł·ý í·ñ ŧ·ĥé· þá·ğé·. !!]",
+      "enableButton": "[!! Áł·łö·ŵ ñ·öŧ·íƒ·íç·áŧ·íö·ñš· !!]",
+      "blocked": "[!! Ýö·ůř· ƀř·öŵ·šé·ř ƀ·łö·çķ·éđ· ñö·ŧí·ƒí·çá·ŧí·öñ·š ƒ·öř· ŧĥ·íš· ší·ŧé·, š·ö ñ·éŵ· ǫů·éš·ŧí·öñ·š š·ĥö·ŵ ö·ñł·ý í·ñ ŧ·ĥé· þá·ğé·. Ŧ·ö ğ·éŧ· đé·šķ·ŧö·þ ñ·öŧ·íƒ·íç·áŧ·íö·ñš·, á·łł·öŵ· ŧĥ·éɱ· íñ· ŧĥ·é š·íŧ·é š·éŧ·ŧí·ñğ·š ö·ƒ ý·öů·ř ƀ·řö·ŵš·éř·. !!]",
+      "dismiss": "[!! Đí·šɱ·íš·š ŧ·ĥí·š ñ·öŧ·íç·é !!]"
+    }
+  },
+  "i18n_keys": [
+    "notify.permissionBar.enable",
+    "notify.permissionBar.enableButton",
+    "notify.permissionBar.blocked",
+    "notify.permissionBar.dismiss"
+  ]
+}
