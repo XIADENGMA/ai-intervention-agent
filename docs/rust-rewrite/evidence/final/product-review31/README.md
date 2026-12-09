@@ -133,6 +133,6 @@ Each script reports 0 errors, 0 warnings and 0 page errors that no check allowed
 
 ## Attention
 
-- The Rust rewrite stays open until the user signs off through `ai-intervention-agent`.
-- Q1 is still open: the default toolchain stays at `1.100.1` unless the user asks to restore `1.94.0`.
-- At the time this report was written, HEAD was `4dc02f57`; it was docs-only, and the native Linux arm64 checks still pass.
+- The owner signed off through `ai-intervention-agent` on the final report. The rewrite goal is closed.
+- Q1 remains open as a separate owner decision: the default toolchain stays at `1.100.1` unless the owner asks to restore `1.94.0`.
+- At the time the pre-sign-off report was written, HEAD was `4dc02f57`; it was docs-only, and the native Linux arm64 checks still pass. Later docs-only commits only update records.
