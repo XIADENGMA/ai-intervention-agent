@@ -36,3 +36,11 @@ Record before/after page brotli totals and whether `assets/wasm` hashes changed.
 - Committing the 83-path `main` WIP
 - Porting R1124–R1127
 - Ignoring yanked crates in `.cargo/audit.toml` (that hides the signal; prefer the version bump)
+
+## Measured probe (docs only, not applied)
+
+Isolated worktree from `c3734170` (`gate-recheck/serde-yank-probe/`):
+
+- Lock-only change of the three crates to `1.0.230`
+- Brotli total rose by 833 bytes to `419636` (still under budget)
+- the page script / `app_bg.wasm` changed; `boot.js` did not

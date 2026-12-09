@@ -19,6 +19,7 @@ All rows below are rechecks after the product freeze at `d9ab5bc3`. They do not 
 | release build + agent lib tests | `release-build-and-agent-lib.txt` | build exit 0; 705 lib tests passed |
 | `make dependency-audit` | `dependency-audit.txt` + `dependency-audit-notes.md` | npm PASS; full `cargo audit` exit 0 but yanked-timeout `error:` lines + 3 yanked serde warnings; see notes |
 | `cargo test --workspace --lib` | `workspace-lib-tests.txt` | exit 0; 1742 passed across crates |
+| serde 1.0.230 probe (throwaway worktree) | `serde-yank-probe/` | brotli 419636; page hashes change; not applied to tip |
 | host toolchain proxies | `host-toolchain-path.txt` | repaired to Homebrew libexec rustup |
 | `check-main-untouched.sh` | re-run with each docs commit | 5/5 ok, `main` still `084c664f` / 83 paths |
 

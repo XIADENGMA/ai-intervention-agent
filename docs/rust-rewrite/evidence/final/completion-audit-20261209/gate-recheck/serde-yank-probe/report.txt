@@ -1,0 +1,16 @@
+probe_head=c3734170
+before_serde=3132:name = "serde"
+3133-version = "1.0.229"
+    Updating `ustc` index
+     Locking 3 packages to highest Rust 1.90 compatible versions
+    Updating serde v1.0.229 -> v1.0.230
+    Updating serde_core v1.0.229 -> v1.0.230
+    Updating serde_derive v1.0.229 -> v1.0.230
+note: pass `--verbose` to see 41 unchanged dependencies behind latest
+after_serde=serde 1.0.230
+serde_core 1.0.230
+serde_derive 1.0.230
+=== wasm file sha256 compare vs frozen tip tree ===
+boot.js origin=a63f8b6e3507e342 probe=a63f8b6e3507e342 equal=yes
+app.js origin=ee17081bb7604374 probe=57eb399b4621be06 equal=no
+app_bg.wasm origin=0b84f4ac3e14e1ba probe=9cd07190ee98ba19 equal=no
