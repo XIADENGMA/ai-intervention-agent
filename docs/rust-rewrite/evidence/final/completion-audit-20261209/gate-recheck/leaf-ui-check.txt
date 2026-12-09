@@ -1,0 +1,87 @@
+captured_at_utc=2026-12-09T19:47:50Z
+rust_rewrite_head=58757def
+=== cargo check leaf UI crates ===
+    Checking libc v0.2.191
+    Checking serde_json v1.0.157
+    Checking log v0.4.35
+    Checking subtle v2.6.1
+    Checking tracing-core v0.1.36
+    Checking regex-automata v0.4.19
+    Checking digest v0.11.3
+   Compiling syn v2.0.119
+    Checking idna v1.1.0
+    Checking tracing v0.1.44
+    Checking url v2.5.9
+    Checking socket2 v0.6.5
+    Checking mio v1.2.5
+    Checking security-framework-sys v2.17.0
+    Checking core-foundation v0.10.1
+    Checking errno v0.3.15
+    Checking getrandom v0.4.3
+    Checking cpufeatures v0.3.1
+    Checking parking_lot_core v0.9.12
+   Compiling jobserver v0.1.35
+   Compiling cpufeatures v0.2.17
+    Checking aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+    Checking gloo-utils v0.2.0
+    Checking aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+    Checking sha2 v0.11.3
+    Checking rustix v1.1.6
+    Checking codee v0.3.5
+   Compiling sha2 v0.10.9
+   Compiling uuid v1.29.3
+    Checking aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+    Checking parking_lot v0.12.5
+    Checking security-framework v3.7.0
+   Compiling cc v1.12.0
+    Checking tokio v1.54.1
+    Checking string_cache v0.11.0
+   Compiling leptos_macro v0.8.20
+    Checking regex v1.13.2
+    Checking tempfile v3.27.0
+   Compiling cmake v0.1.58
+    Checking aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+   Compiling aws-lc-sys v0.47.0
+   Compiling phf_macros v0.14.0
+   Compiling reactive_stores_macro v0.4.4
+   Compiling thiserror-impl v1.0.69
+   Compiling typed-builder-macro v0.23.2
+   Compiling wasm_split_macros v0.2.2
+   Compiling derive_more-impl v2.1.1
+   Compiling cssparser-macros v0.7.1
+    Checking wasm_split_helpers v0.2.3
+    Checking phf v0.14.0
+    Checking reactive_stores v0.4.4
+    Checking hyper v1.13.0
+    Checking tower v0.5.3
+    Checking comrak v1.2.0
+    Checking web_atoms v0.3.0
+    Checking cssparser v0.38.0
+    Checking derive_more v2.1.1
+    Checking thiserror v1.0.69
+    Checking gloo-net v0.6.0
+    Checking typed-builder v0.23.2
+    Checking tower-http v0.6.11
+    Checking leptos_config v0.8.10
+    Checking server_fn v0.8.13
+    Checking tachys v0.2.19
+    Checking selectors v0.41.0
+    Checking hyper-util v0.1.21
+    Checking markup5ever v0.40.0
+    Checking html5ever v0.40.1
+    Checking scraper v0.29.0
+    Checking aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-render)
+   Compiling aws-lc-rs v1.19.0
+   Compiling rustls v0.23.46
+    Checking rustls-webpki v0.103.17
+    Checking leptos_server v0.8.8
+    Checking leptos_dom v0.8.8
+    Checking leptos v0.8.23
+    Checking tokio-rustls v0.26.6
+    Checking rustls-platform-verifier v0.7.1
+    Checking hyper-rustls v0.27.10
+    Checking reqwest v0.13.5
+    Checking aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Checking aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.56s
+leaf_check_rc=0

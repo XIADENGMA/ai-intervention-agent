@@ -44,3 +44,5 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `gate-recheck/host-toolchain-path.txt` records the broken `~/.cargo/bin` proxies and the toolchain `PATH` workaround.
 - `main-wip-commit-plan.md` now includes an exact tracked-path assignment table from the packed patch.
 - The full 31-stage Mac chain was not re-run at `3084a5f5`. Product paths are unchanged since `d9ab5bc3`, so the code proof stays that earlier chain plus the later Mac and native Linux arm64 docs-only rechecks.
+- `r1127-plain-text-port-sketch.md` is a docs-only port sketch for plain notification bodies.
+- `gate-recheck/leaf-ui-check.txt` is `cargo check` on the leaf UI crates (exit 0).
