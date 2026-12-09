@@ -1,0 +1,24 @@
+# Host toolchain path note (2026-12-09)
+
+## What broke
+
+`~/.cargo/bin/rustup` is a symlink to `/opt/homebrew/bin/rustup-init`, and that target is missing.
+Every `~/.cargo/bin/cargo` (and friends) proxy therefore fails with `No such file or directory`.
+
+Homebrew still provides a working `/opt/homebrew/bin/rustup`, and the pin for this tree is installed:
+
+`/Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin/`
+
+## What works for gates on this Mac
+
+Put the toolchain `bin` first on `PATH`:
+
+```bash
+export PATH="/Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:/opt/homebrew/bin:$PATH"
+```
+
+Then `cargo fmt`, `cargo clippy`, `cargo test`, and `cargo doc` resolve.
+
+## Repair (machine-level, not done in this audit)
+
+Do not change product code for this. A later owner session can repair the cargo proxy directory, for example by reinstalling rustup proxies so `~/.cargo/bin/rustup` points at a real rustup binary again. This audit only recorded the workaround and kept using the toolchain path.
