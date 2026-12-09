@@ -1,0 +1,27 @@
+# Completion audit index
+
+Start here if you only want the short path: [`RETURN-BRIEF.md`](RETURN-BRIEF.md).
+
+## Status
+
+- Technical rust-rewrite goal: signed off; product frozen since `d9ab5bc3`.
+- `main` worktree: still `084c664f` with 83 WIP paths; not committed in this audit.
+- Recommended next owner action: Accept verification and stop, unless authorizing the `main` WIP commit.
+
+## Read order
+
+1. `RETURN-BRIEF.md` — verdict
+2. `verify-commands.md` — copy-paste re-proof
+3. `owner-decisions-status.md` — audit list 1–20 after sign-off
+4. `gap-analysis-main-wip.md` — what the WIP still adds vs Rust
+5. `main-wip-commit-plan.md` — only if authorizing commits on `main`
+6. Port sketches — only after that commit exists:
+   - `r1124-r1125-animation-port-sketch.md`
+   - `r1126-permission-bar-port-sketch.md`
+   - `r1127-plain-text-port-sketch.md`
+   - `r1127-fixture-index.md`
+   - `port-checklist-main-wip.md`
+
+## Gate recheck folder
+
+`gate-recheck/` holds fmt/clippy/doc/test logs and the host toolchain repair note. All recorded checks in this audit exited 0 with no `warning:` / `error:` lines in the gate logs.
