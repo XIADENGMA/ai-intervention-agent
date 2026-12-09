@@ -46,3 +46,6 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - The full 31-stage Mac chain was not re-run at `3084a5f5`. Product paths are unchanged since `d9ab5bc3`, so the code proof stays that earlier chain plus the later Mac and native Linux arm64 docs-only rechecks.
 - `r1127-plain-text-port-sketch.md` is a docs-only port sketch for plain notification bodies.
 - `gate-recheck/leaf-ui-check.txt` is `cargo check` on the leaf UI crates (exit 0).
+- `r1124-r1125-animation-port-sketch.md` is a docs-only port sketch for the six no-task loops.
+- `r1126-permission-bar-port-sketch.md` is a docs-only port sketch for the header permission bar.
+- `gate-recheck/host-toolchain-path.txt` now records the repaired `~/.cargo/bin/rustup` target.

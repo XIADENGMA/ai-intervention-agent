@@ -1,24 +1,33 @@
-# Host toolchain path note (2026-12-09)
+# Host toolchain path note (2026-12-09, updated after repair)
 
-## What broke
+## What was broken
 
-`~/.cargo/bin/rustup` is a symlink to `/opt/homebrew/bin/rustup-init`, and that target is missing.
-Every `~/.cargo/bin/cargo` (and friends) proxy therefore fails with `No such file or directory`.
+`~/.cargo/bin/rustup` pointed at `/opt/homebrew/bin/rustup-init`, which no longer exists.
+Every `~/.cargo/bin/{cargo,rustc,...}` proxy (symlink to `rustup`) failed with `No such file or directory`.
 
-Homebrew still provides a working `/opt/homebrew/bin/rustup`, and the pin for this tree is installed:
+## Repair applied on this Mac
 
-`/Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin/`
+Relinked the proxy target to the real multirust binary from Homebrew’s rustup formula:
 
-## What works for gates on this Mac
+```bash
+ln -sfn /opt/homebrew/Cellar/rustup/1.29.3/libexec/bin/rustup /Users/xiadengma/.cargo/bin/rustup
+```
 
-Put the toolchain `bin` first on `PATH`:
+Do **not** point it at `/opt/homebrew/bin/rustup` (that is a shell wrapper). Invoked as `cargo`, the wrapper does not dispatch by argv0, so `cargo fmt` / `cargo clippy` break.
+
+## Proof after repair
+
+With `PATH` starting at `~/.cargo/bin`:
+
+- `cargo --version` → `cargo 1.100.1`
+- `rustc --version` → `rustc 1.100.1`
+- `cargo fmt --all -- --check` → exit 0
+- `cargo clippy -p aiia-ui-lottie --lib -- -D warnings` → exit 0
+
+Active pin for this tree remains `rust-toolchain.toml` → `1.100.1`.
+
+## Fallback if proxies break again
 
 ```bash
 export PATH="/Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:/opt/homebrew/bin:$PATH"
 ```
-
-Then `cargo fmt`, `cargo clippy`, `cargo test`, and `cargo doc` resolve.
-
-## Repair (machine-level, not done in this audit)
-
-Do not change product code for this. A later owner session can repair the cargo proxy directory, for example by reinstalling rustup proxies so `~/.cargo/bin/rustup` points at a real rustup binary again. This audit only recorded the workaround and kept using the toolchain path.

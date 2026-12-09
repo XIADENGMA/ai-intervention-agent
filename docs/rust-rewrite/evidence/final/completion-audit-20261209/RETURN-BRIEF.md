@@ -4,7 +4,7 @@ Read this first when you come back.
 
 ## Verdict
 
-The rust-rewrite technical goal is complete and signed off. Product code has not moved since `d9ab5bc3`. Later commits on `rust-rewrite` are docs/evidence only. Latest docs tip when this paragraph was refreshed: `58757def` (product still frozen at `d9ab5bc3`).
+The rust-rewrite technical goal is complete and signed off. Product code has not moved since `d9ab5bc3`. Later commits on `rust-rewrite` are docs/evidence only. Latest docs tip when this paragraph was refreshed: see `git rev-parse --short HEAD` (product still frozen at `d9ab5bc3`).
 
 ## Proven now
 
