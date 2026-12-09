@@ -1,31 +1,31 @@
 # Return brief: completion verification
 
-Read this first when you come back.
+Read this first when you come back. Then `INDEX.md` if you need the folder map.
 
 ## Verdict
 
-The rust-rewrite technical goal is complete and signed off. Product code has not moved since `d9ab5bc3`. Later commits on `rust-rewrite` are docs/evidence only. Latest docs tip when this paragraph was refreshed: see `git rev-parse --short HEAD` (product still frozen at `d9ab5bc3`).
+The rust-rewrite technical goal is complete and signed off. Product code has not moved since `d9ab5bc3`. Later commits on `rust-rewrite` are docs/evidence only. Tip when this brief was refreshed: `68ae590c`.
 
-## Proven now
+## Proven on this host (post-sign-off rechecks)
 
-| Check | Result |
-| --- | --- |
-| Branch / clean tree | `rust-rewrite` clean |
-| `main` untouched | `084c664f`, 83 WIP paths still present, `tools/check-main-untouched.sh` 5/5 |
-| Product delta since `d9ab5bc3` | empty for crates/src/contract/xtask/lock/toolchain/packaging/tools |
-| Code proof | round-31 full chain + later Mac gates + native arm64 Linux |
-| Sign-off | recorded in `decisions.tsv` and Attention |
-| Toolchain pin | interim keep `1.100.1` |
-| main WIP freshness | text patch, 8 untracked files, 5 Lottie pairs all match the pack |
+See `gate-recheck/MATRIX.md` for the full table. Highlights:
 
-## Folder with the audit artifacts
+- fmt / clippy / wasm clippy / rustdoc: exit 0
+- `cargo test --workspace --lib`: 1742 passed
+- release agent build + 705 agent lib tests: exit 0
+- lottie-scan + build-ui + size-gate: brotli 418803 / 430000
+- Windows-gnu clippy: exit 0 (after installing mingw-w64)
+- `cargo audit --no-yanked`: exit 0, no vulns
+- `check-main-untouched.sh`: 5/5 (`main` still `084c664f`, 83 WIP paths)
 
-`docs/rust-rewrite/evidence/final/completion-audit-20261209/`
+## Open (needs owner authorize)
 
-Also useful in that folder: `INDEX.md`, `verify-commands.md`, `gap-analysis-main-wip.md`, and `gate-recheck/MATRIX.md` for the host recheck table.
+Listed in `open-findings.md`. The important ones:
 
-## Still blocked on an explicit owner ask
+1. Yanked `serde` 1.0.229 → playbook `serde-yank-bump-playbook.md` (not applied).
+2. Commit the 83-path `main` WIP → `main-wip-commit-plan.md`.
+3. Port R1124–R1127 → sketches + `r1127-golden-extract.json` (154 rows) + `r1124-animation-pool.json`.
 
-1. Commit the 83-path WIP on `main` (dry-run plan: `main-wip-commit-plan.md`).
-2. Port R1124–R1127 into Rust (`port-checklist-main-wip.md` and `gap-analysis-main-wip.md`).
-3. Publish / version bump / first GitHub release dry-run (audit items 3 and 12).
+## Hard stops still in force
+
+No `main` commits, no version bump/push/release, and no lock bump, until you say so in a feedback reply that is not the away auto-template.
