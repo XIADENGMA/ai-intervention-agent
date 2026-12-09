@@ -1,0 +1,8 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running `target/debug/xtask size-gate`
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137121       20177       16606
+app_bg.wasm     1292429      505891      402329
+total           1431248      526974      419636
+budget 430 KB = 430000 bytes brotli: ok

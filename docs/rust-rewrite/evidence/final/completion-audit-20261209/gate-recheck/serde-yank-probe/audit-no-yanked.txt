@@ -1,0 +1,3 @@
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1630 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
