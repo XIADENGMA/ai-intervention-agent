@@ -1,0 +1,183 @@
+{
+  "purpose": "R1124/R1125 port surface from main WIP pack (docs only).",
+  "pack_gap": "The five new Lottie JSON assets are untracked on the main worktree disk but are NOT inside main-wip.tar.gz. Only tests + optimize_lottie.py are packed under untracked/. An authorized merge must copy assets from the main worktree paths, not from the tar alone.",
+  "main_worktree_asset_paths": [
+    "src/ai_intervention_agent/static/lottie/{checkmark,confetti,fireworks,shapes,windows}.json(+.br/.gz)",
+    "packages/vscode/lottie/{checkmark,confetti,fireworks,shapes,windows}.json"
+  ],
+  "untracked_in_pack": [
+    {
+      "file": "test_no_task_animation_draw_r1124.py",
+      "bytes": 36475,
+      "docstring": "The no-task page draws one of six animations each time it opens, and never the one before.\n\nRuns the real ``app.js`` in a Node ``vm`` (lottie, fetch and storage are stubs, the draw is controlled by\n``draws(...)``). \"Opens\" means a page load, or a return to the no-task page from a question. The VS Code\npanel has the same rule: ``test_vscode_no_task_animation_draw_r1124.py``.",
+      "assert_samples": [
+        "    assert spec is not None and spec.loader is not None",
+        "        assert out[\"urls\"] == EXPECTED_URLS",
+        "        assert '\"/static/lottie/sprout.json\"' in APP_JS.read_text(encoding=\"utf-8\")",
+        "        assert out[\"count\"] == 6",
+        "        assert out[\"bad\"] == []",
+        "        assert out[\"reached\"][\"-1\"] == [0, 1, 2, 3, 4, 5]",
+        "            assert out[\"reached\"][str(previous)] == [",
+        "        assert out[\"hits\"] == [1000] * 6",
+        "        assert out[\"afterThree\"] == [1000, 1000, 1000, 0, 1000, 1000]",
+        "        assert all(isinstance(index, int) and 0 <= index < 6 for index in out[\"got\"])",
+        "        assert 2 not in out[\"got\"][0::2], \"the draw after animation 2 is never 2\"",
+        "        assert out[\"got\"] == [5] * 7, \"nothing to skip: 0.999 of six is the last one\"",
+        "        assert out[\"urls\"] == [EXPECTED_URLS[3]]",
+        "        assert out[\"loads\"] == 1",
+        "        assert out[\"built\"] == EXPECTED_URLS[3]",
+        "        assert out[\"index\"] == 3",
+        "        assert out[\"stored\"] == EXPECTED_URLS[3]",
+        "        assert out[\"warnings\"] == []",
+        "        assert out[\"errors\"] == []",
+        "        assert out[\"urls\"] == [EXPECTED_URLS[3]]"
+      ],
+      "token_mentions": [
+        "ANIMATION",
+        "Animation",
+        "Draw",
+        "HOURGLASS",
+        "Hourglass",
+        "Lottie",
+        "SPROUT",
+        "animation",
+        "draw",
+        "hourglass",
+        "lottie",
+        "sprout"
+      ]
+    },
+    {
+      "file": "test_vscode_no_task_animation_draw_r1124.py",
+      "bytes": 23664,
+      "docstring": "The VS Code panel draws one of six no-task animations each time the page opens, never the one before.\n\nThe functions come out of the real ``webview-ui.js`` and run in Node with a stub DOM, a stub lottie and a stub\nfetch; the draw is controlled by replacing ``Math.random``. \"Opens\" is the no-task block becoming visible (the\npage was left when it is hidden). The Web UI has the same rule: ``test_no_task_animation_draw_r1124.py``.",
+      "assert_samples": [
+        "    assert spec is not None and spec.loader is not None",
+        "    assert match, f\"{name}() not found\"",
+        "        assert out[\"urls\"] == URLS[:4]",
+        "        assert out[\"urls\"] == [URLS[0]]",
+        "        assert out == {\"data\": None, \"fetched\": 0, \"index\": -1}",
+        "        assert re.findall(r'\"([^\"]+\\.json)\"', block) == list(FILES)",
+        "        assert 'data-no-content-lottie-json-url=\"${noContentLottieJsonUri}\"' in ts",
+        "        assert (",
+        "        assert \"data-no-content-lottie-json-urls\" in _source()",
+        "        assert out[\"bad\"] == []",
+        "        assert out[\"reached\"][\"-1\"] == [0, 1, 2, 3, 4, 5]",
+        "            assert out[\"reached\"][str(previous)] == [",
+        "        assert out[\"hits\"] == [1000] * 6",
+        "        assert all(isinstance(index, int) and 0 <= index < 6 for index in out[\"got\"])",
+        "        assert 2 not in out[\"got\"][0::2]",
+        "        assert out[\"index\"] == 0",
+        "        assert len(shown) == 30",
+        "        assert all(a != b for a, b in itertools.pairwise(shown)), shown",
+        "        assert set(shown) == {0, 1, 2, 3, 4, 5}",
+        "        assert out[\"loads\"] == 30"
+      ],
+      "token_mentions": [
+        "Animation",
+        "Draw",
+        "Hourglass",
+        "LOTTIE",
+        "Lottie",
+        "animation",
+        "draw",
+        "hourglass",
+        "lottie",
+        "sprout"
+      ]
+    },
+    {
+      "file": "test_no_task_animations_assets_r1125.py",
+      "bytes": 9218,
+      "docstring": "The six no-task animations as files: where they are and what the page may assume about them.\n\nThe page draws one at random each time it opens (``test_no_task_animation_draw_r1124.py`` and\n``test_vscode_no_task_animation_draw_r1124.py``). The draw cannot know a file from another, so these tests hold\nevery file to what the page does with it: the player must be able to run it, dark mode must be able to invert\nits colours, the server must serve it in every encoding, and the Web UI and the extension ",
+      "assert_samples": [
+        "    assert spec is not None and spec.loader is not None",
+        "    assert isinstance(data, dict)",
+        "        assert (WEB_DIR / name).read_bytes() == (VSCODE_DIR / name).read_bytes()",
+        "        assert isinstance(doc[\"v\"], str)",
+        "        assert 0 < doc[\"fr\"] <= 60",
+        "        assert 0 <= doc[\"ip\"] < doc[\"op\"]",
+        "        assert doc[\"w\"] == doc[\"h\"] > 0, \"the page shows it in a square\"",
+        "        assert 0.5 <= seconds <= 10, \"a loop that is neither a blink nor a film\"",
+        "        assert doc[\"layers\"], \"nothing to draw\"",
+        "        assert all(isinstance(layer, dict) and \"ty\" in layer for layer in doc[\"layers\"])",
+        "        assert {layer[\"ty\"] for layer in _all_layers(doc)} <= {0, 3, 4}, (",
+        "        assert \"fonts\" not in doc and \"chars\" not in doc",
+        "            assert not {\"p\", \"u\", \"e\"} & asset.keys(), \"an asset that is an image file\"",
+        "        assert not any(obj.get(\"ddd\") == 1 for obj in _walk(doc)), \"no 3D layers\"",
+        "        assert not any(\"ef\" in obj for obj in _walk(doc)), \"no effects\"",
+        "        assert optimizer.find_expression(doc) is None, \"no expressions\"",
+        "        assert not any(obj.get(\"ty\") in (\"gf\", \"gs\") for obj in _walk(doc)), (",
+        "        assert painted, \"a file with no fill or stroke draws nothing\"",
+        "            assert isinstance(colour, dict), obj",
+        "            assert isinstance(stops, list) and stops, obj"
+      ],
+      "token_mentions": [
+        "HOURGLASS",
+        "LOTTIE",
+        "animation",
+        "confetti",
+        "draw",
+        "lottie",
+        "shapes",
+        "sprout"
+      ]
+    },
+    {
+      "file": "test_optimize_lottie_r1125.py",
+      "bytes": 19382,
+      "docstring": "``scripts/optimize_lottie.py``: the three lossless steps, the refusals and the command line.\n\nThe steps are tested on small synthetic files, each case being one way the step could change what a file draws\n(or its bytes for no reason). That the five shipped files come out of the script unchanged is checked in\n``test_no_task_animations_assets_r1125.py``.",
+      "assert_samples": [
+        "    assert spec is not None and spec.loader is not None",
+        "        assert opt.strip_editor_meta(doc) == {",
+        "        assert doc == before",
+        "        assert opt.strip_editor_meta(7) == 7",
+        "        assert opt.strip_editor_meta(\"nm\") == \"nm\"",
+        "        assert opt.strip_editor_meta(None) is None",
+        "        assert [",
+        "        assert layers[0][\"ind\"] == 1, \"the first frame of a run is the one that stays\"",
+        "        assert [(layer[\"ip\"], layer[\"op\"]) for layer in layers] == [(0, 100)]",
+        "        assert [(layer[\"ip\"], layer[\"op\"]) for layer in layers] == [(0, 1), (2, 3)]",
+        "        assert opt.merge_hold_frames(doc) == doc",
+        "        assert opt.merge_hold_frames(doc) == doc",
+        "        assert opt.merge_hold_frames(doc) == doc",
+        "        assert [(layer[\"ip\"], layer[\"op\"]) for layer in layers] == [(0, 1), (1, 2)]",
+        "        assert [(layer[\"ip\"], layer[\"op\"]) for layer in layers] == [(0, 2)]",
+        "        assert [",
+        "        assert [",
+        "        assert merged[\"assets\"][1] == overlapping",
+        "        assert merged[\"layers\"] == doc[\"layers\"], (",
+        "            assert opt.merge_hold_frames(doc) == doc"
+      ],
+      "token_mentions": [
+        "LOTTIE",
+        "Lottie",
+        "animation",
+        "draw",
+        "lottie",
+        "shapes"
+      ]
+    },
+    {
+      "file": "optimize_lottie.py",
+      "bytes": 10100,
+      "docstring": "Lottie 动画的无损体积优化器：确定性、幂等，可用 ``--check`` 校验。\n\n空态页随机出现的五个动画（``confetti``、``fireworks``、``shapes``、``windows``、\n``checkmark``）是设计库导出的「逐帧翻页」文件：两个顶层预合成，预合成里每帧一个只活\n一帧的形状图层，没有关键帧、表达式、遮罩、特效或时间重映射。这样的文件，体积几乎全在\n数字和编辑器元数据上，所以只做三步，每一步都不改变渲染结果：\n\n1. 去编辑器元数据：删掉 ``nm``、``mn``、``ix``、``np``、``cix``。只有 After Effects 和\n   表达式会读它们。文件里有表达式（某个属性带字符串 ``x``）时拒绝处理。``ln`` 和\n   ``cl`` 保留：SVG 渲染器把它们写成图层元素的 ``id`` 与 ``class``。\n2. 合并相邻的相同帧：同一预合成里首尾相接、内容完全一样（``ln``、``cl`` 也一样）的帧图层\n   并成一个更长的图层。只处理图层互不重叠、没有 ``parent`` 和遮罩的预合成，",
+      "assert_samples": [],
+      "token_mentions": [
+        "LOTTIE",
+        "Lottie",
+        "checkmark",
+        "confetti",
+        "fireworks",
+        "lottie",
+        "shapes",
+        "sprout",
+        "windows"
+      ]
+    }
+  ],
+  "lottie_paths_in_tar": [
+    "wip-main-pack/untracked/test_optimize_lottie_r1125.py",
+    "wip-main-pack/untracked/optimize_lottie.py"
+  ]
+}

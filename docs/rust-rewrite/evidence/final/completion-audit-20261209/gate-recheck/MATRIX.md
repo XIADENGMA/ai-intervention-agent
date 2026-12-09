@@ -28,5 +28,6 @@ All rows below are rechecks after the product freeze at `d9ab5bc3`. They do not 
 | `check-main-untouched.sh` | re-run with each docs commit | 5/5 ok, `main` still `084c664f` / 83 paths |
 | Windows-gnu clippy refresh | `windows-clippy-refresh.txt` | exit 0 |
 | `cargo xtask contract verify` + `mcp-verify` | `contract-verify.txt` | 285 + 118 scenarios pass, 0 fail |
+| fresh `cargo test --workspace --lib` | `workspace-lib-tests-refresh.txt` | exit 0; 1742 passed; 0 failed; 0 `warning:` / `error:` lines |
 
 When a new row is added in this folder, update this table in the same commit.
