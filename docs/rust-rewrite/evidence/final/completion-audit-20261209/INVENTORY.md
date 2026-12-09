@@ -1,5 +1,7 @@
 # Folder inventory
 
+Regenerated with the tree; open `STATUS.md` for the verdict.
+
 - `INDEX.md`
 - `README.md`
 - `RETURN-BRIEF.md`
@@ -7,6 +9,7 @@
 - `check-main-untouched.txt`
 - `commit-counts.txt`
 - `freshness-recheck-2.txt`
+- `freshness-recheck-3.txt`
 - `freshness-recheck.txt`
 - `gap-analysis-main-wip.md`
 - `gate-recheck/MATRIX.md`
@@ -53,3 +56,4 @@
 - `r1127-plain-text-port-sketch.md`
 - `serde-yank-bump-playbook.md`
 - `verify-commands.md`
+- `INVENTORY.md` (this file)
