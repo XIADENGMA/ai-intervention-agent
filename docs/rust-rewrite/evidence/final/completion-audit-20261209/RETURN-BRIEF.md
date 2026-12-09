@@ -22,7 +22,7 @@ The rust-rewrite technical goal is complete and signed off. Product code has not
 
 `docs/rust-rewrite/evidence/final/completion-audit-20261209/`
 
-Also useful in that folder: `verify-commands.md`, `gap-analysis-main-wip.md`, `gate-recheck/fmt-clippy.txt`.
+Also useful in that folder: `INDEX.md`, `verify-commands.md`, `gap-analysis-main-wip.md`, and `gate-recheck/MATRIX.md` for the host recheck table.
 
 ## Still blocked on an explicit owner ask
 
