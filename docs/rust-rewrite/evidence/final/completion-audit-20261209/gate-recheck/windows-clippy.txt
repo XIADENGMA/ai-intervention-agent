@@ -1,0 +1,142 @@
+captured_at_utc=2026-12-09T21:08:38Z
+rust_rewrite_head=8cb36270
+mingw=x86_64-w64-mingw32-gcc (GCC) 16.2.0
+=== cargo clippy windows-gnu -D warnings (after mingw install) ===
+    Checking tracing v0.1.44
+   Compiling aws-lc-sys v0.47.0
+    Checking hyper v1.13.0
+    Checking windows-numerics v0.3.1
+   Compiling darling_macro v0.24.1
+    Checking tokio-stream v0.1.19
+    Checking tokio-util v0.7.20
+    Checking memchr-n v0.1.10
+    Checking parking v2.2.1
+    Checking or_poisoned v0.1.0
+    Checking typed-arena v2.0.2
+    Checking phf v0.14.0
+    Checking wasm-bindgen v0.2.130
+    Checking finl_unicode v1.5.1
+    Checking throw_error v0.3.1
+   Compiling slotmap v1.1.1
+   Compiling generic-array v0.14.7
+    Checking event-listener v5.4.2
+    Checking send_wrapper v0.6.0
+    Checking tower v0.5.3
+    Checking windows v0.62.2
+    Checking axum-core v0.5.6
+    Checking tracing-subscriber v0.3.23
+   Compiling proc-macro2 v1.0.107
+    Checking hydration_context v0.3.2
+    Checking event-listener-strategy v0.5.4
+   Compiling reactive_graph v0.2.16
+   Compiling darling v0.24.1
+    Checking comrak v1.2.0
+   Compiling quote v1.0.47
+    Checking guardian v1.3.0
+    Checking either v1.19.0
+    Checking async-lock v3.5.0
+   Compiling thiserror v1.0.69
+   Compiling rmcp-macros v3.12.1
+   Compiling reactive_stores_macro v0.4.4
+    Checking tower-http v0.6.11
+    Checking aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+   Compiling thiserror-impl v1.0.69
+    Checking hyper-util v0.1.21
+    Checking itertools v0.14.0
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+    Checking konst_macro_rules v0.2.19
+    Checking pin-project v1.2.0
+   Compiling tachys v0.2.19
+    Checking js-sys v0.3.107
+   Compiling digest v0.10.7
+    Checking syn v3.0.10
+    Checking konst v0.2.20
+    Checking either_of v0.1.9
+   Compiling proc-macro2-diagnostics v0.11.0
+    Checking oco_ref v0.2.1
+   Compiling cpufeatures v0.2.17
+    Checking drain_filter_polyfill v0.1.3
+    Checking erased v0.1.2
+    Checking serde_spanned v1.1.3
+    Checking html-escape v0.2.15
+    Checking unicode-segmentation v1.13.3
+    Checking const_str_slice_concat v0.1.0
+    Checking next_tuple v0.1.0
+    Checking toml v1.2.3+spec-1.1.0
+    Checking const_format v0.2.37
+   Compiling sha2 v0.10.9
+   Compiling getrandom v0.4.3
+   Compiling server_fn v0.8.13
+   Compiling rstml v0.13.1
+   Compiling camino v1.2.6
+    Checking serde_qs v0.15.0
+   Compiling typed-builder-macro v0.23.2
+    Checking convert_case v0.6.0
+    Checking pathdiff v0.2.3
+    Checking xxhash-rust v0.8.21
+    Checking const-str v1.1.0
+    Checking base64 v0.22.1
+    Checking aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-render)
+   Compiling wasm_split_macros v0.2.2
+   Compiling uuid v1.29.3
+    Checking axum v0.8.9
+    Checking config v0.15.27
+    Checking codee v0.3.5
+    Checking async-once-cell v0.5.4
+   Compiling leptos v0.8.23
+    Checking new_debug_unreachable v1.0.6
+   Compiling string_cache_codegen v0.11.2
+    Checking precomputed-hash v0.1.1
+    Checking dtoa v1.0.11
+    Checking tendril v0.5.1
+   Compiling cssparser-macros v0.7.1
+    Checking string_cache v0.11.0
+   Compiling leptos_macro v0.8.20
+   Compiling derive_more-impl v2.1.1
+    Checking dtoa-short v0.3.5
+    Checking servo_arc v0.5.0
+    Checking unicode-width v0.2.3
+    Checking ego-tree v0.11.1
+    Checking aiia-lottie-probe v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/lottie-parity/probe)
+    Checking wasm_split_helpers v0.2.3
+   Compiling web_atoms v0.3.0
+    Checking getopts v0.2.24
+    Checking cssparser v0.38.0
+    Checking derive_more v2.1.1
+    Checking typed-builder v0.23.2
+    Checking selectors v0.41.0
+    Checking tauri-winrt-notification v0.8.1
+    Checking process-wrap v10.0.2
+    Checking notify-rust v4.19.0
+    Checking rmcp v3.12.0
+    Checking leptos_config v0.8.10
+    Checking leptos_hot_reload v0.8.7
+    Checking markup5ever v0.40.0
+    Checking html5ever v0.40.1
+    Checking scraper v0.29.0
+    Checking wasm-bindgen-futures v0.4.80
+    Checking web-sys v0.3.107
+    Checking any_spawner v0.3.0
+    Checking reactive_stores v0.4.4
+   Compiling aws-lc-rs v1.19.0
+   Compiling rustls v0.23.46
+    Checking rustls-webpki v0.103.17
+    Checking tokio-rustls v0.26.6
+    Checking rustls-platform-verifier v0.7.1
+    Checking hyper-rustls v0.27.10
+    Checking reqwest v0.13.5
+    Checking aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+    Checking ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Checking aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+    Checking aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+    Checking xtask v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/xtask)
+    Checking gloo-utils v0.2.0
+    Checking wasm-streams v0.5.0
+    Checking aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+    Checking gloo-net v0.6.0
+    Checking leptos_dom v0.8.8
+    Checking leptos_server v0.8.8
+    Checking aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.86s
+windows_clippy_rc=0
