@@ -16,4 +16,4 @@ Tip: run `git rev-parse --short HEAD` in the rust-rewrite worktree.
 2. Authorize serde 1.0.230 on `rust-rewrite`, and/or
 3. Authorize committing the 83-path `main` WIP.
 
-Read `RETURN-BRIEF.md` first.
+Read `RETURN-BRIEF.md` first. File list: `INVENTORY.md`.
