@@ -1,0 +1,32 @@
+pack_sha256 00b885b4f66d1b8d3c7b1e9b5b218701c63317fecc8b3793b84a38f8d2f11049
+live_sha256 00b885b4f66d1b8d3c7b1e9b5b218701c63317fecc8b3793b84a38f8d2f11049
+equal True
+bytes 99360
+tracked_text_paths 27
+.gitattributes
+.pre-commit-config.yaml
+CHANGELOG.md
+docs/performance.md
+docs/performance.zh-CN.md
+docs/release-checklist.md
+docs/troubleshooting.md
+docs/troubleshooting.zh-CN.md
+docs/workflow.md
+docs/workflow.zh-CN.md
+packages/vscode/webview-ui.js
+packages/vscode/webview.ts
+scripts/README.md
+scripts/ci_gate.py
+src/ai_intervention_agent/static/css/main.css
+src/ai_intervention_agent/static/js/app.js
+src/ai_intervention_agent/static/js/notification-manager.js
+src/ai_intervention_agent/static/js/settings-manager.js
+src/ai_intervention_agent/static/locales/_pseudo/pseudo.json
+src/ai_intervention_agent/static/locales/en.json
+src/ai_intervention_agent/static/locales/zh-CN.json
+src/ai_intervention_agent/static/locales/zh-TW.json
+src/ai_intervention_agent/templates/web_ui.html
+tests/test_build_artifact_freshness_matrix_invariant_r246.py
+tests/test_lottie_canvas_lifecycle_r727.py
+tests/test_notification_electron_webview_fallback_r714.py
+tests/test_vscode_heavy_asset_budget_r452.py
