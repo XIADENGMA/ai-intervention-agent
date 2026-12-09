@@ -63,3 +63,5 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `serde-yank-bump-playbook.md` is the authorized-only plan to clear yanked serde 1.0.229.
 - `freshness-recheck-2.txt` is a later product-freeze / main-untouched stamp.
 - `verify-commands.md` now includes PATH and a host gate quick set.
+- `open-findings.md` lists open verification findings with severity/confidence.
+- `gate-recheck/workspace-lib-tests.txt` is `cargo test --workspace --lib` (1742 passed).

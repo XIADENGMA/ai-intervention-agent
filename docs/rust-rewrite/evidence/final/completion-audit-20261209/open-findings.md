@@ -1,0 +1,19 @@
+# Open findings from the completion verification (coverage dump)
+
+Severity and confidence are for triage. Nothing here was applied to product code without authorize.
+
+| ID | Finding | Severity | Confidence | Status |
+| --- | --- | --- | --- | --- |
+| F1 | `serde` / `serde_core` / `serde_derive` 1.0.229 are yanked; full `cargo audit` prints 3 allowed warnings | medium | high | Playbook ready (`serde-yank-bump-playbook.md`); lock bump not applied (post-sign-off freeze) |
+| F2 | Full `cargo audit` on this Mac prints many `error: couldn't check if the package is yanked` timeout lines while still exiting 0 | low (noise) | high | Known host/proxy behaviour; use `cargo audit --no-yanked` for clean vuln proof (`cargo-audit-no-yanked.txt`) |
+| F3 | `make dependency-audit` needs `npm` on PATH; default shell without fnm fails with `FileNotFoundError: npm` | low | high | Documented in `verify-commands.md`; passes when fnm npm is on PATH |
+| F4 | Windows-gnu clippy needs `x86_64-w64-mingw32-gcc`; was missing, now installed via Homebrew `mingw-w64` | low (env) | high | Fixed on this Mac; `windows-clippy.txt` exit 0 |
+| F5 | `~/.cargo/bin/rustup` was a broken symlink; cargo proxies failed | medium (env) | high | Repaired to Homebrew libexec rustup; see `host-toolchain-path.txt` |
+| F6 | `main` still has 83 uncommitted WIP paths at `084c664f` | medium (process) | high | Blocked on explicit authorize; plans in `main-wip-commit-plan.md` |
+| F7 | R1124–R1127 not ported into Rust | medium (product gap vs main WIP) | high | Expected until F6 lands; sketches/checklist ready |
+| F8 | Publish / version bump / first GitHub release dry-run still open (audit items 3, 12) | medium | high | Owner decision; not started |
+
+## Closed for this verification
+
+- Technical rust-rewrite goal signed off; product frozen since `d9ab5bc3`.
+- Host fmt/clippy/doc/UI lib tests/agent release build/size-gate/lottie-scan/Windows clippy/`cargo audit --no-yanked` all recorded green in `gate-recheck/MATRIX.md`.
