@@ -28,3 +28,5 @@ Test methods (21):
 - `test_the_comment_says_why_code_is_held_back`
 
 Also keep the JS `stripMarkdown` implementation from `notification-manager.js` in the packed patch as the behaviour oracle beside these tests.
+
+The full input/expected table is also serialised in `r1127-golden-extract.json` (154 rows across 9 groups).

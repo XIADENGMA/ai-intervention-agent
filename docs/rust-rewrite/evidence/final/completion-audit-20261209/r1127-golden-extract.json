@@ -1,0 +1,806 @@
+{
+  "source": "wip-main-pack/untracked/test_notification_text_has_no_markdown_r1127.py",
+  "note": "Input/expected table for NotificationManager.stripMarkdown after collapse. Port as Rust golden vectors.",
+  "groups": {
+    "fences": [
+      {
+        "name": "fence-bash",
+        "input": "Run:\n```bash\nnpm test\n```\nDone",
+        "expected": "Run: npm test Done"
+      },
+      {
+        "name": "fence-only",
+        "input": "```python\nprint(1)\n```",
+        "expected": "print(1)"
+      },
+      {
+        "name": "fence-tilde",
+        "input": "~~~\nraw **not bold**\n~~~",
+        "expected": "raw **not bold**"
+      },
+      {
+        "name": "fence-markers-are-code",
+        "input": "```\n**x** _y_ `z`\n```",
+        "expected": "**x** _y_ `z`"
+      },
+      {
+        "name": "fence-unclosed",
+        "input": "Run:\n```bash\nnpm te",
+        "expected": "Run: npm te"
+      },
+      {
+        "name": "fence-cut-in-its-language",
+        "input": "Run:\n```ba",
+        "expected": "Run:"
+      },
+      {
+        "name": "fence-cut-in-its-fence",
+        "input": "Run:\n``",
+        "expected": "Run:"
+      },
+      {
+        "name": "fence-crlf",
+        "input": "a\r\n```\r\ncode\r\n```\r\nb",
+        "expected": "a code b"
+      },
+      {
+        "name": "fence-longer-end",
+        "input": "````\ncode\n`````\nafter",
+        "expected": "code after"
+      },
+      {
+        "name": "fence-indented",
+        "input": "- step\n  ```js\n  x()\n  ```",
+        "expected": "- step x()"
+      },
+      {
+        "name": "fence-inline-triple",
+        "input": "Run ```npm test``` now",
+        "expected": "Run npm test now"
+      },
+      {
+        "name": "fence-empty",
+        "input": "a\n```\n```\nb",
+        "expected": "a b"
+      }
+    ],
+    "code": [
+      {
+        "name": "code-span",
+        "input": "Use `npm test` now",
+        "expected": "Use npm test now"
+      },
+      {
+        "name": "code-markers-are-literal",
+        "input": "`**not bold**` and `a_b_c` and `*x*`",
+        "expected": "**not bold** and a_b_c and *x*"
+      },
+      {
+        "name": "code-double-ticks",
+        "input": "``a`b`` end",
+        "expected": "a`b end"
+      },
+      {
+        "name": "code-lone-at-end",
+        "input": "Use `npm te",
+        "expected": "Use npm te"
+      },
+      {
+        "name": "code-lone-in-the-middle",
+        "input": "a ` b",
+        "expected": "a b"
+      },
+      {
+        "name": "code-lone-after-a-span",
+        "input": "`a` and `",
+        "expected": "a and"
+      },
+      {
+        "name": "code-the-real-banner",
+        "input": "**Muse ...** ... `bash run.sh`",
+        "expected": "Muse ... ... bash run.sh"
+      },
+      {
+        "name": "code-holds-a-closing-marker",
+        "input": "**a `b**` c",
+        "expected": "a b** c"
+      },
+      {
+        "name": "code-holds-an-opening-marker",
+        "input": "a `**b` c**",
+        "expected": "a **b c**"
+      },
+      {
+        "name": "code-with-backslash",
+        "input": "`C:\\x\\y` ok",
+        "expected": "C:\\x\\y ok"
+      },
+      {
+        "name": "code-looks-like-an-escape",
+        "input": "`\\*` ok",
+        "expected": "\\* ok"
+      }
+    ],
+    "links": [
+      {
+        "name": "image",
+        "input": "![diagram](http://x/y.png) after",
+        "expected": "diagram after"
+      },
+      {
+        "name": "image-without-alt",
+        "input": "![](a.png) x",
+        "expected": "x"
+      },
+      {
+        "name": "image-cut-in-its-address",
+        "input": "see ![diag](http://x/y.p",
+        "expected": "see diag"
+      },
+      {
+        "name": "link",
+        "input": "[docs](https://example.com/a) here",
+        "expected": "docs here"
+      },
+      {
+        "name": "links",
+        "input": "[a](b) and [c](d)",
+        "expected": "a and c"
+      },
+      {
+        "name": "link-with-title",
+        "input": "[a](b \"title\") x",
+        "expected": "a x"
+      },
+      {
+        "name": "link-cut-in-its-address",
+        "input": "see [docs](https://exa",
+        "expected": "see docs"
+      },
+      {
+        "name": "link-cut-after-its-bracket",
+        "input": "see [docs](",
+        "expected": "see docs"
+      },
+      {
+        "name": "image-in-a-link",
+        "input": "[![alt](i.png)](http://x) end",
+        "expected": "alt end"
+      },
+      {
+        "name": "link-with-bold-text",
+        "input": "[**docs**](http://x) end",
+        "expected": "docs end"
+      },
+      {
+        "name": "reference-links",
+        "input": "[docs][1] and [x][] and [y]",
+        "expected": "docs and x and [y]"
+      },
+      {
+        "name": "autolink",
+        "input": "<https://example.com/a> ok",
+        "expected": "https://example.com/a ok"
+      },
+      {
+        "name": "autolink-mail",
+        "input": "mail <a@b.co> ok",
+        "expected": "mail a@b.co ok"
+      },
+      {
+        "name": "link-address-with-parentheses",
+        "input": "[Foo (bar)](https://en.wikipedia.org/wiki/Foo_(bar)) end",
+        "expected": "Foo (bar) end"
+      },
+      {
+        "name": "image-address-with-parentheses",
+        "input": "![img](a_(1).png) x",
+        "expected": "img x"
+      },
+      {
+        "name": "link-cut-inside-parentheses",
+        "input": "see [a](b (c)",
+        "expected": "see a"
+      }
+    ],
+    "emphasis": [
+      {
+        "name": "bold-star",
+        "input": "**bold** text",
+        "expected": "bold text"
+      },
+      {
+        "name": "bold-underscore",
+        "input": "__bold__ text",
+        "expected": "bold text"
+      },
+      {
+        "name": "bold-twice",
+        "input": "a **b** c **d**",
+        "expected": "a b c d"
+      },
+      {
+        "name": "bold-words",
+        "input": "**bold and more** end",
+        "expected": "bold and more end"
+      },
+      {
+        "name": "bold-with-dots",
+        "input": "**Muse ...** ... end",
+        "expected": "Muse ... ... end"
+      },
+      {
+        "name": "bold-with-punctuation",
+        "input": "**Done:** yes, **a, b.**",
+        "expected": "Done: yes, a, b."
+      },
+      {
+        "name": "bold-in-brackets",
+        "input": "(**note**) and \"*quoted*\"",
+        "expected": "(note) and \"quoted\""
+      },
+      {
+        "name": "italic-star",
+        "input": "*it* x",
+        "expected": "it x"
+      },
+      {
+        "name": "italic-underscore",
+        "input": "_it_ x",
+        "expected": "it x"
+      },
+      {
+        "name": "bold-italic",
+        "input": "***both*** x",
+        "expected": "both x"
+      },
+      {
+        "name": "nested",
+        "input": "**bold *and* italic** end",
+        "expected": "bold and italic end"
+      },
+      {
+        "name": "strike",
+        "input": "~~gone~~ kept",
+        "expected": "gone kept"
+      },
+      {
+        "name": "emphasis-between-chinese",
+        "input": "这是**重点**，请*注意*。",
+        "expected": "这是重点，请注意。"
+      },
+      {
+        "name": "emphasis-inside-a-chinese-word",
+        "input": "你好*世界*再见",
+        "expected": "你好世界再见"
+      },
+      {
+        "name": "emphasis-around-an-emoji",
+        "input": "😀 **x** 😀",
+        "expected": "😀 x 😀"
+      },
+      {
+        "name": "emphasis-in-a-list",
+        "input": "* **Item**: desc",
+        "expected": "- Item: desc"
+      }
+    ],
+    "open": [
+      {
+        "name": "open-bold",
+        "input": "**Muse and then some",
+        "expected": "Muse and then some"
+      },
+      {
+        "name": "open-bold-in-the-middle",
+        "input": "Do the **thing and",
+        "expected": "Do the thing and"
+      },
+      {
+        "name": "open-after-a-closed-pair",
+        "input": "**a** then **b and",
+        "expected": "a then b and"
+      },
+      {
+        "name": "open-bold-underscore",
+        "input": "Do __this",
+        "expected": "Do this"
+      },
+      {
+        "name": "open-strike",
+        "input": "Do ~~this",
+        "expected": "Do this"
+      },
+      {
+        "name": "open-star",
+        "input": "see *this and",
+        "expected": "see this and"
+      },
+      {
+        "name": "open-bold-at-the-end",
+        "input": "text **",
+        "expected": "text"
+      },
+      {
+        "name": "open-underscore-at-the-end",
+        "input": "text __",
+        "expected": "text"
+      },
+      {
+        "name": "open-strike-at-the-end",
+        "input": "text ~~",
+        "expected": "text"
+      },
+      {
+        "name": "open-bold-then-code",
+        "input": "**Muse `bash ru",
+        "expected": "Muse bash ru"
+      },
+      {
+        "name": "open-link-then-bold",
+        "input": "see [a](b) and **c",
+        "expected": "see a and c"
+      },
+      {
+        "name": "open-bold-after-a-chinese-character",
+        "input": "见**某个很长的粗体文字被截",
+        "expected": "见某个很长的粗体文字被截"
+      },
+      {
+        "name": "open-bold-after-a-chinese-comma",
+        "input": "前文，**未闭合的粗体",
+        "expected": "前文，未闭合的粗体"
+      },
+      {
+        "name": "open-star-after-a-chinese-comma",
+        "input": "前文，*未闭合的斜体",
+        "expected": "前文，未闭合的斜体"
+      },
+      {
+        "name": "open-strike-after-a-chinese-character",
+        "input": "前文~~未闭合",
+        "expected": "前文未闭合"
+      }
+    ],
+    "blocks": [
+      {
+        "name": "heading",
+        "input": "# Title\nbody",
+        "expected": "Title body"
+      },
+      {
+        "name": "heading-closed",
+        "input": "### Title ###",
+        "expected": "Title"
+      },
+      {
+        "name": "heading-six",
+        "input": "###### six",
+        "expected": "six"
+      },
+      {
+        "name": "heading-empty",
+        "input": "#\ntext",
+        "expected": "text"
+      },
+      {
+        "name": "heading-with-bold",
+        "input": "## **Plan**",
+        "expected": "Plan"
+      },
+      {
+        "name": "quote",
+        "input": "> quoted\n> more",
+        "expected": "quoted more"
+      },
+      {
+        "name": "quote-nested",
+        "input": ">> nested",
+        "expected": "nested"
+      },
+      {
+        "name": "quote-without-space",
+        "input": ">no space",
+        "expected": "no space"
+      },
+      {
+        "name": "quote-heading",
+        "input": "> # Title",
+        "expected": "Title"
+      },
+      {
+        "name": "list-dash",
+        "input": "- one\n- two",
+        "expected": "- one - two"
+      },
+      {
+        "name": "list-star",
+        "input": "* one\n* two",
+        "expected": "- one - two"
+      },
+      {
+        "name": "list-plus",
+        "input": "+ one",
+        "expected": "- one"
+      },
+      {
+        "name": "list-numbered",
+        "input": "1. one\n2. two",
+        "expected": "1. one 2. two"
+      },
+      {
+        "name": "list-tasks",
+        "input": "- [ ] todo\n- [x] done\n- [X] also",
+        "expected": "- todo - done - also"
+      },
+      {
+        "name": "list-nested",
+        "input": "- a\n  - b",
+        "expected": "- a - b"
+      },
+      {
+        "name": "rule-dashes",
+        "input": "a\n---\nb",
+        "expected": "a b"
+      },
+      {
+        "name": "rule-stars",
+        "input": "a\n***\nb",
+        "expected": "a b"
+      },
+      {
+        "name": "rule-spaced",
+        "input": "a\n* * *\nb",
+        "expected": "a b"
+      },
+      {
+        "name": "rule-underscores",
+        "input": "a\n___\nb",
+        "expected": "a b"
+      },
+      {
+        "name": "rule-spaced-dashes",
+        "input": "a\n- - -\nb",
+        "expected": "a b"
+      },
+      {
+        "name": "rule-alone",
+        "input": "***",
+        "expected": ""
+      },
+      {
+        "name": "table",
+        "input": "| a | b |\n| --- | --- |\n| 1 | 2 |",
+        "expected": "a b 1 2"
+      },
+      {
+        "name": "table-tight",
+        "input": "|a|b|\n|:-:|-:|\n|1|2|",
+        "expected": "a b 1 2"
+      },
+      {
+        "name": "table-with-bold",
+        "input": "| **a** | b |\n|---|---|",
+        "expected": "a b"
+      }
+    ],
+    "html": [
+      {
+        "name": "html-br",
+        "input": "a<br>b",
+        "expected": "a b"
+      },
+      {
+        "name": "html-br-closed",
+        "input": "a<br/>b and c<BR />d",
+        "expected": "a b and c d"
+      },
+      {
+        "name": "html-inline",
+        "input": "<b>bold</b> <i>it</i> <code>c</code>",
+        "expected": "bold it c"
+      },
+      {
+        "name": "html-attributes",
+        "input": "<div class=\"x\">t</div>",
+        "expected": "t"
+      },
+      {
+        "name": "html-link",
+        "input": "<a href=\"http://x\">link</a>",
+        "expected": "link"
+      },
+      {
+        "name": "html-blocks",
+        "input": "<details><summary>S</summary>body</details>",
+        "expected": "S body"
+      },
+      {
+        "name": "html-image",
+        "input": "<img src=\"a.png\" alt=\"x\"> after",
+        "expected": "after"
+      },
+      {
+        "name": "html-cut",
+        "input": "see <a href=\"http://x",
+        "expected": "see"
+      }
+    ],
+    "escapes": [
+      {
+        "name": "escape-stars",
+        "input": "\\*not bold\\*",
+        "expected": "*not bold*"
+      },
+      {
+        "name": "escape-underscore",
+        "input": "snake\\_case",
+        "expected": "snake_case"
+      },
+      {
+        "name": "escape-hash",
+        "input": "a \\# b",
+        "expected": "a # b"
+      },
+      {
+        "name": "escape-backticks",
+        "input": "\\`x\\`",
+        "expected": "`x`"
+      },
+      {
+        "name": "escape-bracket",
+        "input": "\\[not a link\\](x)",
+        "expected": "[not a link](x)"
+      },
+      {
+        "name": "escape-backslash",
+        "input": "a\\\\b",
+        "expected": "a\\b"
+      },
+      {
+        "name": "escape-keeps-a-code-opener-from-opening",
+        "input": "\\`a `b` c",
+        "expected": "`a b c"
+      },
+      {
+        "name": "backslash-before-a-letter",
+        "input": "C:\\Users\\name",
+        "expected": "C:\\Users\\name"
+      }
+    ],
+    "kept": [
+      {
+        "name": "keep-snake-case",
+        "input": "snake_case_name",
+        "expected": "snake_case_name"
+      },
+      {
+        "name": "keep-snake-case-twice",
+        "input": "my_var_name and other_var",
+        "expected": "my_var_name and other_var"
+      },
+      {
+        "name": "keep-private-name",
+        "input": "call _private_name() now",
+        "expected": "call _private_name() now"
+      },
+      {
+        "name": "keep-product",
+        "input": "2 * 3 = 6",
+        "expected": "2 * 3 = 6"
+      },
+      {
+        "name": "keep-product-tight",
+        "input": "a*b",
+        "expected": "a*b"
+      },
+      {
+        "name": "keep-lone-star",
+        "input": "*",
+        "expected": "*"
+      },
+      {
+        "name": "keep-lone-underscore",
+        "input": "_",
+        "expected": "_"
+      },
+      {
+        "name": "keep-lone-double-star",
+        "input": "**",
+        "expected": "**"
+      },
+      {
+        "name": "keep-stars-between-words",
+        "input": "a * b * c",
+        "expected": "a * b * c"
+      },
+      {
+        "name": "keep-product-chain",
+        "input": "2*3*4",
+        "expected": "2*3*4"
+      },
+      {
+        "name": "keep-power-chain",
+        "input": "2**3**2 and x**y** z",
+        "expected": "2**3**2 and x**y** z"
+      },
+      {
+        "name": "keep-star-pair-glued-to-a-word",
+        "input": "x*y* z",
+        "expected": "x*y* z"
+      },
+      {
+        "name": "keep-underscore-pair-glued-to-a-word",
+        "input": "foo_bar_ baz and foo__bar__ baz",
+        "expected": "foo_bar_ baz and foo__bar__ baz"
+      },
+      {
+        "name": "keep-product-chain-spaced",
+        "input": "value = a * b + c * d",
+        "expected": "value = a * b + c * d"
+      },
+      {
+        "name": "keep-product-of-three",
+        "input": "what is 3*4*5?",
+        "expected": "what is 3*4*5?"
+      },
+      {
+        "name": "keep-power",
+        "input": "x**2",
+        "expected": "x**2"
+      },
+      {
+        "name": "keep-power-spaced",
+        "input": "x ** 2",
+        "expected": "x ** 2"
+      },
+      {
+        "name": "keep-dunder-file",
+        "input": "__init__.py",
+        "expected": "__init__.py"
+      },
+      {
+        "name": "keep-dunder-call",
+        "input": "call __init__() now",
+        "expected": "call __init__() now"
+      },
+      {
+        "name": "keep-glob-double-star",
+        "input": "src/**/*.js",
+        "expected": "src/**/*.js"
+      },
+      {
+        "name": "keep-glob-star",
+        "input": "*.py files",
+        "expected": "*.py files"
+      },
+      {
+        "name": "keep-stars-in-parentheses",
+        "input": "(*) and (*)",
+        "expected": "(*) and (*)"
+      },
+      {
+        "name": "keep-path-unix",
+        "input": "/usr/local/bin/my_script.py",
+        "expected": "/usr/local/bin/my_script.py"
+      },
+      {
+        "name": "keep-path-home",
+        "input": "~/Documents/a_b/c.txt",
+        "expected": "~/Documents/a_b/c.txt"
+      },
+      {
+        "name": "keep-path-windows",
+        "input": "C:\\a\\b_c",
+        "expected": "C:\\a\\b_c"
+      },
+      {
+        "name": "keep-path-relative",
+        "input": "a/b/c.md and ../d_e/f.md",
+        "expected": "a/b/c.md and ../d_e/f.md"
+      },
+      {
+        "name": "keep-url",
+        "input": "https://example.com/a_b_c?x=1&y=2",
+        "expected": "https://example.com/a_b_c?x=1&y=2"
+      },
+      {
+        "name": "keep-percent",
+        "input": "100% done",
+        "expected": "100% done"
+      },
+      {
+        "name": "keep-hash-number",
+        "input": "#1 priority",
+        "expected": "#1 priority"
+      },
+      {
+        "name": "keep-hash-in-names",
+        "input": "C# and F#",
+        "expected": "C# and F#"
+      },
+      {
+        "name": "keep-hash-tag",
+        "input": "#hashtag",
+        "expected": "#hashtag"
+      },
+      {
+        "name": "keep-seven-hashes",
+        "input": "####### seven",
+        "expected": "####### seven"
+      },
+      {
+        "name": "keep-comparison",
+        "input": "a > b and x < y and 5 > 3 && 2 < 4",
+        "expected": "a > b and x < y and 5 > 3 && 2 < 4"
+      },
+      {
+        "name": "keep-pipe",
+        "input": "a | b",
+        "expected": "a | b"
+      },
+      {
+        "name": "keep-dash",
+        "input": "a - b and ordinary - dash",
+        "expected": "a - b and ordinary - dash"
+      },
+      {
+        "name": "keep-dash-without-space",
+        "input": "-no space",
+        "expected": "-no space"
+      },
+      {
+        "name": "keep-brackets",
+        "input": "[INFO] started; arr[0] = 1",
+        "expected": "[INFO] started; arr[0] = 1"
+      },
+      {
+        "name": "keep-generics",
+        "input": "Array<string> and List<int> and <T>",
+        "expected": "Array<string> and List<int> and <T>"
+      },
+      {
+        "name": "keep-unknown-tag",
+        "input": "<unknown>x</unknown>",
+        "expected": "<unknown>x</unknown>"
+      },
+      {
+        "name": "keep-tilde",
+        "input": "about ~5 minutes, ~/x",
+        "expected": "about ~5 minutes, ~/x"
+      },
+      {
+        "name": "keep-plain-sentence",
+        "input": "Please check the build, then reply.",
+        "expected": "Please check the build, then reply."
+      },
+      {
+        "name": "keep-chinese",
+        "input": "这是一个测试。重点在这里，请看「引号」和（括号）！",
+        "expected": "这是一个测试。重点在这里，请看「引号」和（括号）！"
+      },
+      {
+        "name": "keep-chinese-with-names",
+        "input": "路径：src/a_b/c.py，文件名 my_file_name.txt。",
+        "expected": "路径：src/a_b/c.py，文件名 my_file_name.txt。"
+      },
+      {
+        "name": "keep-fullwidth-star",
+        "input": "全角＊星号＊保持",
+        "expected": "全角＊星号＊保持"
+      }
+    ]
+  },
+  "counts": {
+    "fences": 12,
+    "code": 11,
+    "links": 16,
+    "emphasis": 16,
+    "open": 15,
+    "blocks": 24,
+    "html": 8,
+    "escapes": 8,
+    "kept": 44
+  },
+  "total": 154
+}
