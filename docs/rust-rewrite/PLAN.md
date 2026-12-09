@@ -8,7 +8,7 @@
 
 行为不变。HTTP 接口、SSE 事件、MCP 工具、`config.toml`、任务文件、进程协作方式都保持现状。改变的只有实现语言。
 
-状态：Python 后端与手写页面 JS 已经从分支移除。基线保存在标签 `python-oracle-final`，重新录制契约时用它的 worktree（环境变量 `AIIA_ORACLE_ROOT`）。终审记录在 [`audit.md`](audit.md)。
+状态：Python 后端与手写页面 JS 已经从分支移除。基线保存在标签 `python-oracle-final`，重新录制契约时用它的 worktree（环境变量 `AIIA_ORACLE_ROOT`）。终审记录在 [`audit.md`](audit.md)。用户已通过 `ai-intervention-agent` 签收；默认工具链是否保持 `1.100.1` 仍单独待决。
 
 ## 边界
 
