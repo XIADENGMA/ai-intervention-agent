@@ -1,0 +1,349 @@
+{
+  "purpose": "R1126 permission bar CSS/DOM selectors extracted from main WIP for Rust port prep (docs only).",
+  "css_hit_lines": [
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": ".notif-permission-bar {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": ".notif-permission-bar__text {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": ".notif-permission-bar__action {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": ".notif-permission-bar__action:hover {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": ".notif-permission-bar__dismiss {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": ".notif-permission-bar__dismiss:hover {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": ".notif-permission-bar__dismiss svg {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": "[data-theme=\"light\"] .notif-permission-bar {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": "[data-theme=\"light\"] .notif-permission-bar__dismiss {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": "[data-theme=\"light\"] .notif-permission-bar__dismiss:hover {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": "[data-theme=\"light\"] .notif-permission-bar__action {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": "  .notif-permission-bar__action,"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/css/main.css",
+      "line": "  .notif-permission-bar__dismiss {"
+    }
+  ],
+  "js_hit_lines": [
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    this.permissionWatched = false"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    this.permissionStatus = null"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    this.permissionBarWired = null"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    this.permissionHintShown = 'none'"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    this.permissionHintDismissed = false"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "        this.watchPermission()"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      this.renderPermissionHint()"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  // The one place that reads ``Notification.permission``. ``this.permission`` is a copy of it, and the"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    const before = this.permission"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    if (this.permission !== before && !this.permissionRequestPromise) {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "          new CustomEvent('notification-permission-changed', {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "            detail: { permission: this.permission }"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "        console.debug('Announcing the notification permission failed:', error)"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  // The browser tells a page that the permission changed only through the Permissions API's ``change``"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  // and the bar is drawn again by the event that ``syncPermissionState`` raises. It never rejects."
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  async watchPermission() {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    if (this.permissionWatched) return"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    this.permissionWatched = true"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      this.syncPermissionState()"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      this.bindAutoPermissionRequest()"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      window.addEventListener('notification-permission-changed', () => this.renderPermissionHint())"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      if (navigator.permissions && typeof navigator.permissions.query === 'function') {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "        // kept on ``this``: a PermissionStatus nobody references is collected, with its listeners"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "        this.permissionStatus = await navigator.permissions.query({ name: 'notifications' })"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "        this.permissionStatus.addEventListener('change', refresh)"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      console.debug('Watching the notification permission is not possible here:', error)"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  static permissionHintKind(snapshot) {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    if (snapshot.permission === 'default') return 'enable'"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    return snapshot.permission === 'denied' ? 'blocked' : 'none'"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  getPermissionHint() {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    this.syncPermissionState()"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    return NotificationManager.permissionHintKind({"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      permission: this.permission"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  // Draws the bar of the page (``#notif-permission-bar``) for the permission as it is now. The bar"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  // stays until the permission changes, the person dismisses it (until the page is loaded again; a"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  renderPermissionHint() {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      const bar = document.getElementById('notif-permission-bar')"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      const text = bar.querySelector('.notif-permission-bar__text')"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      const action = bar.querySelector('.notif-permission-bar__action')"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      const dismiss = bar.querySelector('.notif-permission-bar__dismiss')"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      if (this.permissionBarWired !== bar) {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "        this.permissionBarWired = bar"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "            this.requestPermission({ requireUserGesture: false }).finally(() => this.renderPermissionHint())"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "            this.permissionHintDismissed = true"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "            this.renderPermissionHint()"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      const kind = this.getPermissionHint()"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      if (kind !== this.permissionHintShown) {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "        this.permissionHintShown = kind"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "        this.permissionHintDismissed = false"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      if (kind === 'none' || this.permissionHintDismissed || !text) {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      text.setAttribute('data-i18n', enable ? 'notify.permissionBar.enable' : 'notify.permissionBar.blocked')"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "            'notify.permissionBar.enable',"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "            'notify.permissionBar.blocked',"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      console.debug('Drawing the notification permission bar failed:', error)"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    this.renderPermissionHint()"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/settings-manager.js",
+      "line": "    // `notificationManager.permission` is a copy; the browser can change the original while the"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/settings-manager.js",
+      "line": "    if (typeof notificationManager.syncPermissionState === \"function\") {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/settings-manager.js",
+      "line": "      notificationManager.syncPermissionState();"
+    }
+  ],
+  "html_hit_lines": [
+    "        class=\"notif-permission-bar\"",
+    "        id=\"notif-permission-bar\"",
+    "          class=\"notif-permission-bar__text\"",
+    "          data-i18n=\"notify.permissionBar.enable\"",
+    "          class=\"notif-permission-bar__action\"",
+    "          data-i18n=\"notify.permissionBar.enableButton\"",
+    "          class=\"notif-permission-bar__dismiss\"",
+    "          data-i18n-title=\"notify.permissionBar.dismiss\"",
+    "          data-i18n-aria-label=\"notify.permissionBar.dismiss\""
+  ],
+  "css_rule_snippets": [
+    ".notif-permission-bar {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 0.6rem 0.75rem;\n  margin: 0.75rem 1.75rem 0;\n  padding: 0.65rem 0.75rem 0.65rem 0.95rem;\n  background: rgba(38, 38, 36, 0.92);\n  color: #f5f5f7;\n  border: 1px solid rgba(217, 119, 87, 0.55);\n  border-radius: 14px;\n  font-size: 0.88rem;\n  line-height: 1.4;\n}",
+    ".notif-permission-bar__text {\n  flex: 1 1 14rem;\n  min-width: 0;\n}",
+    ".notif-permission-bar__action {\n  flex-shrink: 0;\n  padding: 0.4rem 0.95rem;\n  background: var(--primary-700);\n  color: #ffffff;\n  border: 1px solid var(--primary-700);\n  border-radius: 8px;\n  font: inherit;\n  font-weight: 600;\n  cursor: pointer;\n  transition: background 0.2s ease, border-color 0.2s ease;\n}",
+    ".notif-permission-bar__action:hover {\n  background: var(--primary-800);\n  border-color: var(--primary-800);\n}",
+    ".notif-permission-bar__dismiss {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  background: transparent;\n  color: rgba(245, 245, 247, 0.7);\n  border: 1px solid rgba(255, 255, 255, 0.18);\n  border-radius: 8px;\n  cursor: pointer;\n  transition: all 0.2s ease;\n}",
+    ".notif-permission-bar__dismiss:hover {\n  background: rgba(255, 255, 255, 0.08);\n  color: rgba(245, 245, 247, 0.95);\n}",
+    ".notif-permission-bar__dismiss svg {\n  width: 16px;\n  height: 16px;\n}",
+    "[data-theme=\"light\"] .notif-permission-bar {\n  background: rgba(255, 255, 255, 0.94);\n  color: rgba(28, 28, 30, 0.95);\n  border-color: rgba(217, 119, 87, 0.45);\n}",
+    "[data-theme=\"light\"] .notif-permission-bar__dismiss {\n  color: rgba(60, 60, 67, 0.7);\n  border-color: rgba(0, 0, 0, 0.12);\n}",
+    "[data-theme=\"light\"] .notif-permission-bar__dismiss:hover {\n  background: rgba(0, 0, 0, 0.05);\n  color: rgba(28, 28, 30, 0.95);\n}",
+    "[data-theme=\"light\"] .notif-permission-bar__action {\n  color: #ffffff;\n}",
+    "  .notif-permission-bar__dismiss {\n    transition: none;\n  }"
+  ],
+  "token_names": [
+    "#notif-permission-bar",
+    ".bindAutoPermissionRequest",
+    ".getPermissionHint",
+    ".notif-permission-bar",
+    ".notif-permission-bar__action",
+    ".notif-permission-bar__dismiss",
+    ".notif-permission-bar__text",
+    ".permission",
+    ".permissionBar",
+    ".permissionBarWired",
+    ".permissionHintDismissed",
+    ".permissionHintKind",
+    ".permissionHintShown",
+    ".permissionRequestPromise",
+    ".permissionStatus",
+    ".permissionWatched",
+    ".permissions",
+    ".renderPermissionHint",
+    ".requestPermission",
+    ".syncPermissionState",
+    ".watchPermission",
+    "PermissionStatus",
+    "Permissions",
+    "getPermissionHint",
+    "notif-permission-bar",
+    "notification-permission-changed",
+    "permission",
+    "permissionHintKind",
+    "renderPermissionHint",
+    "syncPermissionState",
+    "watchPermission"
+  ]
+}

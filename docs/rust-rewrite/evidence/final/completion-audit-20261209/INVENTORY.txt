@@ -1,6 +1,6 @@
 1225	docs/rust-rewrite/evidence/final/completion-audit-20261209/INDEX.md
 2010	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.md
-150	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
+5679	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
 7377	docs/rust-rewrite/evidence/final/completion-audit-20261209/README.md
 1522	docs/rust-rewrite/evidence/final/completion-audit-20261209/RETURN-BRIEF.md
 811	docs/rust-rewrite/evidence/final/completion-audit-20261209/STATUS.md
@@ -20,7 +20,7 @@
 1170	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/host-toolchain-path.txt
 3333	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/leaf-ui-check.txt
 3031	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/lottie-build-ui-size-gate.txt
-1364	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/quick-gate-set.txt
+221	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/quick-gate-set.txt
 60268	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/release-build-and-agent-lib.txt
 1220	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/serde-yank-probe/Cargo.lock.diff.head.txt
 79	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/serde-yank-probe/Cargo.lock.diffstat.txt
@@ -43,10 +43,12 @@
 2259	docs/rust-rewrite/evidence/final/completion-audit-20261209/open-findings.md
 2049	docs/rust-rewrite/evidence/final/completion-audit-20261209/owner-decisions-status.md
 4293	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-checklist-main-wip.md
+1653	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-sketch-r1126-permission-bar.md
 0	docs/rust-rewrite/evidence/final/completion-audit-20261209/product-paths-since-d9ab5bc3.txt
 1340	docs/rust-rewrite/evidence/final/completion-audit-20261209/q1-toolchain-brief.md
 1024	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1124-animation-pool.json
 1970	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1124-r1125-animation-port-sketch.md
+14966	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1126-dom-css-selectors.json
 2348	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1126-locale-hunks.json
 874	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1126-permission-bar-contract.json
 1622	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1126-permission-bar-port-sketch.md
