@@ -1,0 +1,19 @@
+captured_at_utc=2026-12-09T19:32:30Z
+rust_rewrite_head=2cd14798
+=== wasm32 clippy (workspace libs, exclude host-only crates) ===
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
+wasm_clippy_rc=0
+=== cargo doc host -D warnings ===
+ Documenting aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+ Documenting aiia-ui-render v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-render)
+ Documenting aiia-ui-core v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-core)
+ Documenting aiia-ui-web v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-web)
+ Documenting aiia-types v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-types)
+ Documenting aiia-ui-lottie v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui-lottie)
+ Documenting aiia-lottie-probe v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/lottie-parity/probe)
+ Documenting xtask v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/xtask)
+ Documenting ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+ Documenting aiia-ui v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.65s
+   Generated /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/target/doc/ai_intervention_agent/index.html and 9 other files
+doc_rc=0
