@@ -28,8 +28,11 @@ The five new Lottie assets remain in the live `main` tree under `src/ai_interven
 3. Port only after the commit lands. The rewrite branch should not absorb an uncommitted `main` patch by hand copy.
 4. Keep `rust-rewrite` merge after that port, or rebase/merge according to the then-current history. Do not treat the 2026-12-02 tarball as newer than the live `main` worktree if the live tree has moved.
 
+## Freshness check on 2026-12-09
+
+The live `main` text diff, excluding generated `.br` / `.gz` / `.min.js` / `.min.css` copies, matched `main-wip.patch` byte for byte. Both sha256 prefixes were `00b885b4f66d1b8d`. The 27 tracked text paths matched. The untracked tests/scripts and Lottie assets named by the pack README are still present in the live worktree.
+
 ## What this note does not claim
 
-- It does not say the packed tarball equals the live worktree byte for byte today. The live tree still has 83 paths; the pack is the 2026-12-02 snapshot used by rewrite workers.
-- It does not start the port.
+- It does not start the port. See `port-checklist-main-wip.md` for the Rust touch points.
 - It does not touch `/Users/xiadengma/Downloads/arch/ai-intervention-agent`.
