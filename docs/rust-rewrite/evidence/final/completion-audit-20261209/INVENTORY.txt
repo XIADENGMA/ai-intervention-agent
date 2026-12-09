@@ -1,6 +1,6 @@
 1225	docs/rust-rewrite/evidence/final/completion-audit-20261209/INDEX.md
 2010	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.md
-5679	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
+5560	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
 7377	docs/rust-rewrite/evidence/final/completion-audit-20261209/README.md
 1522	docs/rust-rewrite/evidence/final/completion-audit-20261209/RETURN-BRIEF.md
 811	docs/rust-rewrite/evidence/final/completion-audit-20261209/STATUS.md
@@ -15,6 +15,7 @@
 8615	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/audit-and-more-lib-tests.txt
 504	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/cargo-audit-no-yanked.txt
 1406	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/dependency-audit-notes.md
+330	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/dependency-audit-noyanked.txt
 6695	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/dependency-audit.txt
 450	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/fmt-clippy.txt
 1170	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/host-toolchain-path.txt
@@ -44,6 +45,7 @@
 2049	docs/rust-rewrite/evidence/final/completion-audit-20261209/owner-decisions-status.md
 4293	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-checklist-main-wip.md
 1653	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-sketch-r1126-permission-bar.md
+1192	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-sketch-r1127-markdown-strip.md
 0	docs/rust-rewrite/evidence/final/completion-audit-20261209/product-paths-since-d9ab5bc3.txt
 1340	docs/rust-rewrite/evidence/final/completion-audit-20261209/q1-toolchain-brief.md
 1024	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1124-animation-pool.json
@@ -54,6 +56,8 @@
 1622	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1126-permission-bar-port-sketch.md
 1538	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1127-fixture-index.md
 20228	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1127-golden-extract.json
+2865	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1127-markdown-strip-hunks.json
 2022	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1127-plain-text-port-sketch.md
+13684	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1127-strip-markdown-excerpt.json
 1890	docs/rust-rewrite/evidence/final/completion-audit-20261209/serde-yank-bump-playbook.md
 1839	docs/rust-rewrite/evidence/final/completion-audit-20261209/verify-commands.md

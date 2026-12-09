@@ -1,0 +1,63 @@
+{
+  "purpose": "R1127 notification text must not contain markdown — extraction from main WIP for Rust port (docs only).",
+  "hit_count": 14,
+  "hits": [
+    {
+      "file": "CHANGELOG.md",
+      "line": "- The text of a new-question notification in the Web UI no longer shows Markdown. The task list keeps the"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "// The words of a task reach the page as the AI wrote them, in Markdown, and the task list cuts them"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "// ``NotificationManager.stripMarkdown`` first lifts fenced code, inline code and backslash escapes out"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "const NOTIFICATION_MARKDOWN_FENCE ="
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "const NOTIFICATION_MARKDOWN_HELD = /\\\\([\\\\\\x60*_{}[\\]()#+\\-.!~<>|])|(\\x60+)([^\\x60][\\s\\S]*?)\\2(?!\\x60)/g"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "const NOTIFICATION_MARKDOWN_RULES = ["
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  // The prompt without its Markdown markers, as plain words (see ``NOTIFICATION_MARKDOWN_RULES``):"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  static stripMarkdown(raw) {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      text = text.replace(NOTIFICATION_MARKDOWN_FENCE, (_all, _fence, code) => hold((code || '').replace(/\\n$/, '')))"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      text = text.replace(NOTIFICATION_MARKDOWN_HELD, (_all, escaped, _ticks, code) => hold(escaped || code.trim()))"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "      for (const [pattern, replacement] of NOTIFICATION_MARKDOWN_RULES) {"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  // The words of one new request as a notification says them. The prompt is Markdown, and a"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "  // notification is plain text, so its markers go first (``stripMarkdown``). A prompt has line breaks"
+    },
+    {
+      "file": "src/ai_intervention_agent/static/js/notification-manager.js",
+      "line": "    const plain = typeof NotificationManager === 'function' ? NotificationManager.stripMarkdown(raw) : raw"
+    }
+  ],
+  "test_related": []
+}

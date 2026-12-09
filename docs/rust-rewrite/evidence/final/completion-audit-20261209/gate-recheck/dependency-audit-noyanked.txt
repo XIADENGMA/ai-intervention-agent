@@ -1,0 +1,6 @@
+# cargo audit --no-yanked 2026-12-09T23:09:04Z
+tip=d5b61943e3b780c84060001ca0a9edeea4e6b636
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1630 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+EXIT:0
