@@ -1,0 +1,118 @@
+captured_at_utc=2026-12-09T21:03:01Z
+rust_rewrite_head=8cb36270
+npm=/Users/xiadengma/.local/share/fnm/aliases/default/bin/npm
+node=v24.22.1
+=== make dependency-audit (with fnm npm on PATH) ===
+uv run --frozen python scripts/dependency_audit.py --gate local
+[dependency-audit] gate=local
+[dependency-audit] PASS: npm audit has no unaccepted findings
+[dependency-audit] NOTE: Rust crates (Cargo.lock) are not audited by this script. Run `cargo audit` for them (make dependency-audit does, and so does release.yml). A pass here says nothing about them.
+cargo audit
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1630 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Updating crates.io index
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+Crate:     serde
+Version:   1.0.229
+Warning:   yanked
+
+Crate:     serde_core
+Version:   1.0.229
+Warning:   yanked
+
+Crate:     serde_derive
+Version:   1.0.229
+Warning:   yanked
+
+warning: 3 allowed warnings found
+dependency_audit_rc=0

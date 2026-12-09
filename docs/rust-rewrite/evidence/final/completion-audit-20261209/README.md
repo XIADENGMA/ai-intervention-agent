@@ -58,3 +58,5 @@ This folder records a post-sign-off check of the rust-rewrite goal. The commands
 - `gate-recheck/agent-check-and-contract-lib.txt` is product-crate check + `aiia-contract` 108 lib tests.
 - `gate-recheck/lottie-build-ui-size-gate.txt` is lottie-scan + build-ui + size-gate (brotli 418803 ≤ 430000).
 - `gate-recheck/release-build-and-agent-lib.txt` is `cargo build --release --locked` for the agent plus 705 lib tests.
+- `gate-recheck/windows-clippy.txt` is Windows-gnu workspace clippy after installing mingw (exit 0).
+- `gate-recheck/dependency-audit.txt` / `dependency-audit-notes.md` cover npm PASS and the yanked-serde / yanked-timeout noise on full `cargo audit`.
