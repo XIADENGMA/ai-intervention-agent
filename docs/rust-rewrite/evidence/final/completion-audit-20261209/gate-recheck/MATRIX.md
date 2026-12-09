@@ -1,0 +1,21 @@
+# Gate recheck matrix (post-sign-off, docs-only period)
+
+All rows below are rechecks after the product freeze at `d9ab5bc3`. They do not replace the full round-31 chain; they prove the frozen tree is still clean on this host.
+
+| Check | Log | Result |
+| --- | --- | --- |
+| `cargo fmt --all -- --check` | `fmt-clippy.txt` | exit 0 |
+| `cargo clippy --workspace --all-targets -- -D warnings` | `fmt-clippy.txt` | exit 0 |
+| wasm32 clippy (workspace libs, host-only crates excluded) | `wasm-clippy-and-doc.txt` | exit 0 |
+| host `cargo doc -D warnings` | `wasm-clippy-and-doc.txt` | exit 0 |
+| wasm32 `cargo doc -D warnings` | `wasm-doc-and-ui-lib-tests.txt` | exit 0 |
+| `aiia-ui` + `aiia-ui-lottie` lib tests | `wasm-doc-and-ui-lib-tests.txt` | 592 + 33 passed |
+| leaf UI `cargo check` | `leaf-ui-check.txt` | exit 0 |
+| `aiia-ui-core` + `aiia-types` lib tests | `ui-core-and-types-lib-tests.txt` | 223 + 19 passed |
+| `aiia-ui-render` + `aiia-ui-web` lib tests | `audit-and-more-lib-tests.txt` | 11 + 51 passed |
+| `cargo-audit` 0.23.0 `--no-yanked` | `cargo-audit-no-yanked.txt` | exit 0, 452 crates scanned, no vulns printed |
+| `ai-intervention-agent` check + `aiia-contract` lib tests | `agent-check-and-contract-lib.txt` | check exit 0; 108 passed |
+| host toolchain proxies | `host-toolchain-path.txt` | repaired to Homebrew libexec rustup |
+| `check-main-untouched.sh` | re-run with each docs commit | 5/5 ok, `main` still `084c664f` / 83 paths |
+
+When a new row is added in this folder, update this table in the same commit.
