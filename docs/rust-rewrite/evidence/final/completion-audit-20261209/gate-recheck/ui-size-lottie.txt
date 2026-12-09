@@ -1,0 +1,70 @@
+# ui-size-lottie 2026-12-09T23:19:36Z
+tip=4a149f03e1eb2a44410134e97078db55ddbc63d8
+## cargo xtask build-ui
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running `target/debug/xtask build-ui`
+==> check the tools
+  wasm-bindgen 0.2.130 (matches Cargo.lock)
+  wasm-opt version 134
+==> cargo build (release-wasm)
+    Finished `release-wasm` profile [optimized] target(s) in 0.23s
+  4593914 bytes
+==> wasm-bindgen --target web
+  app_bg.wasm 1423475 bytes, app.js 136345 bytes
+==> wasm-opt -Oz
+  app_bg.wasm 1285584 bytes
+==> write the files
+  /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent/assets/wasm
+  version 28626affc49c
+
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           136345       20150       16588
+app_bg.wasm     1285584      504800      401514
+total           1423627      525856      418803
+budget 430 KB = 430000 bytes brotli: ok
+run `cargo xtask size-gate` to enforce the budget
+BUILD_UI_EXIT:0
+## cargo xtask size-gate
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running `target/debug/xtask size-gate`
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           136345       20150       16588
+app_bg.wasm     1285584      504800      401514
+total           1423627      525856      418803
+budget 430 KB = 430000 bytes brotli: ok
+SIZE_GATE_EXIT:0
+## cargo xtask lottie-scan
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running `target/debug/xtask lottie-scan`
+hourglass.json  26518 bytes  200x200  60 fps  300 frames
+  loaded by: no page
+  used (supported)                     count
+    fill                                  10
+    group                                 12
+    group transform                       12
+    path                                   6
+  not supported                        count  first at
+    animated property                      6  /layers/0/ks
+    ellipse                                2  /layers/5/shapes/0/it/0
+    parenting                              6  /layers/1
+    rectangle                              2  /layers/1/shapes/2/it/0
+    stroke                                 5  /layers/0/shapes/2/it/1
+  result: NOT SUPPORTED, allowed: no page loads it; it has animated properties and strokes, which the player does not draw
+
+sprout.json  445285 bytes  1200x1200  12 fps  72 frames
+  loaded by: crates/aiia-ui/src/animations.rs, crates/aiia-ui-lottie/src/player.rs
+  used (supported)                     count
+    fill                                 184
+    group                                184
+    group transform                      184
+    merge paths (no effect)               72
+    path                                 362
+    precomposition                         2
+    precomposition layer                   2
+    shape layer                          135
+  result: supported
+
+2 file(s) scanned, 0 failed
+LOTTIE_SCAN_EXIT:0
