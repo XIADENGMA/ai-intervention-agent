@@ -1,6 +1,6 @@
-1548	docs/rust-rewrite/evidence/final/completion-audit-20261209/INDEX.md
+1703	docs/rust-rewrite/evidence/final/completion-audit-20261209/INDEX.md
 2010	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.md
-7540	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
+7736	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
 7377	docs/rust-rewrite/evidence/final/completion-audit-20261209/README.md
 2423	docs/rust-rewrite/evidence/final/completion-audit-20261209/RETURN-BRIEF.md
 1878	docs/rust-rewrite/evidence/final/completion-audit-20261209/STATUS.md
@@ -46,6 +46,7 @@
 148904	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/workspace-lib-tests.txt
 99	docs/rust-rewrite/evidence/final/completion-audit-20261209/guards.txt
 2497	docs/rust-rewrite/evidence/final/completion-audit-20261209/land-rust-rewrite-on-main.md
+2469	docs/rust-rewrite/evidence/final/completion-audit-20261209/main-since-v1.9.2-support-check.md
 911	docs/rust-rewrite/evidence/final/completion-audit-20261209/main-wip-commit-dry-run.sh
 5448	docs/rust-rewrite/evidence/final/completion-audit-20261209/main-wip-commit-plan.md
 5404	docs/rust-rewrite/evidence/final/completion-audit-20261209/main-wip-commit-slices.md
