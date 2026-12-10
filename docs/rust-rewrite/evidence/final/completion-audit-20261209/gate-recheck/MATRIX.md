@@ -31,6 +31,7 @@ All rows below are rechecks after the product freeze at `d9ab5bc3`. They do not 
 | fresh `cargo test --workspace --lib` | `workspace-lib-tests-refresh.txt` | exit 0; 1742 passed; 0 failed; 0 `warning:` / `error:` lines |
 | `lottie-scan` on WIP five empty-state JSON (backup paths) | `lottie-scan-wip-backup.txt` | 5 scanned, 0 failed; all `supported` |
 | crates.io yank check for serde 1.0.229/230 | `serde-cratesio-yank-check.json` | 1.0.229 yanked; 1.0.230 current and not yanked; still not applied |
+| serde 1.0.230 applied (authorized) | `serde-bump-applied.txt` | lock updated; fmt/clippy/build-ui/size-gate/agent lib/`audit --no-yanked` exit 0; brotli 419636 |
 | wasm clippy + host/wasm rustdoc refresh | `wasm-clippy-doc-refresh.txt` | all exit 0 |
 
 When a new row is added in this folder, update this table in the same commit.

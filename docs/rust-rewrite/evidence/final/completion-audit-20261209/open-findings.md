@@ -4,7 +4,7 @@ Severity and confidence are for triage. Nothing here was applied to product code
 
 | ID | Finding | Severity | Confidence | Status |
 | --- | --- | --- | --- | --- |
-| F1 | `serde` / `serde_core` / `serde_derive` 1.0.229 are yanked; full `cargo audit` prints 3 allowed warnings | medium | high | Playbook + throwaway probe ready (`serde-yank-probe/`: +833 brotli, page script/wasm change). Not applied to tip |
+| F1 | `serde` / `serde_core` / `serde_derive` 1.0.229 are yanked; full `cargo audit` prints 3 allowed warnings | medium | high | **Closed on rust-rewrite tip**: bumped to 1.0.230 (`Cargo.lock`). Post-bump brotli 419636; gates green. See `serde-bump-applied.txt` |
 | F2 | Full `cargo audit` on this Mac prints many `error: couldn't check if the package is yanked` timeout lines while still exiting 0 | low (noise) | high | Known host/proxy behaviour; use `cargo audit --no-yanked` for clean vuln proof (`cargo-audit-no-yanked.txt`) |
 | F3 | `make dependency-audit` needs `npm` on PATH; default shell without fnm fails with `FileNotFoundError: npm` | low | high | Documented in `verify-commands.md`; passes when fnm npm is on PATH |
 | F4 | Windows-gnu clippy needs `x86_64-w64-mingw32-gcc`; was missing, now installed via Homebrew `mingw-w64` | low (env) | high | Fixed on this Mac; `windows-clippy.txt` and `windows-clippy-refresh.txt` exit 0 |
