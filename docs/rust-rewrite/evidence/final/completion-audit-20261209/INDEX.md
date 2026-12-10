@@ -25,3 +25,5 @@ Start here if you only want the short path: [`RETURN-BRIEF.md`](RETURN-BRIEF.md)
 ## Gate recheck folder
 
 `gate-recheck/MATRIX.md` summarizes host rechecks. `gate-recheck/` also holds fmt/clippy/doc/test logs and the host toolchain repair note. All recorded checks in this audit exited 0 with no `warning:` / `error:` lines in the gate logs.
+- `land-rust-rewrite-on-main.md` — how to FF main onto rust-rewrite
+- `main-wip-commit-slices.md` — proposed commit groups for the 83 WIP (not applied)

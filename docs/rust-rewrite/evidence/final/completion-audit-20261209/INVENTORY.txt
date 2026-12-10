@@ -1,9 +1,9 @@
 1225	docs/rust-rewrite/evidence/final/completion-audit-20261209/INDEX.md
 2010	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.md
-7071	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
+7172	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
 7377	docs/rust-rewrite/evidence/final/completion-audit-20261209/README.md
-1906	docs/rust-rewrite/evidence/final/completion-audit-20261209/RETURN-BRIEF.md
-1631	docs/rust-rewrite/evidence/final/completion-audit-20261209/STATUS.md
+2423	docs/rust-rewrite/evidence/final/completion-audit-20261209/RETURN-BRIEF.md
+1878	docs/rust-rewrite/evidence/final/completion-audit-20261209/STATUS.md
 383	docs/rust-rewrite/evidence/final/completion-audit-20261209/check-main-untouched.txt
 5	docs/rust-rewrite/evidence/final/completion-audit-20261209/commit-counts.txt
 544	docs/rust-rewrite/evidence/final/completion-audit-20261209/freshness-recheck-2.txt
@@ -45,7 +45,9 @@
 148887	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/workspace-lib-tests-refresh.txt
 148904	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/workspace-lib-tests.txt
 99	docs/rust-rewrite/evidence/final/completion-audit-20261209/guards.txt
+2497	docs/rust-rewrite/evidence/final/completion-audit-20261209/land-rust-rewrite-on-main.md
 5448	docs/rust-rewrite/evidence/final/completion-audit-20261209/main-wip-commit-plan.md
+5405	docs/rust-rewrite/evidence/final/completion-audit-20261209/main-wip-commit-slices.md
 1185	docs/rust-rewrite/evidence/final/completion-audit-20261209/main-wip-freshness.txt
 1570	docs/rust-rewrite/evidence/final/completion-audit-20261209/main-wip-untracked-freshness.txt
 2544	docs/rust-rewrite/evidence/final/completion-audit-20261209/merge-prep-main-wip.md
