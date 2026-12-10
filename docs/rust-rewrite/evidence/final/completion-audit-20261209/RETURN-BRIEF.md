@@ -22,7 +22,7 @@ See `gate-recheck/MATRIX.md` for the full table. Highlights:
 
 Listed in `open-findings.md`. The important ones:
 
-1. Yanked `serde` 1.0.229 → playbook + measured probe (`gate-recheck/serde-yank-probe/`: brotli +833 to 419636; page script/wasm change). Not applied.
+1. Yanked `serde` 1.0.229 → **applied on rust-rewrite** at `52a55db1` (1.0.230). Post-bump brotli 419636; see `gate-recheck/serde-bump-applied.txt`. Probe folder kept for history.
 2. Commit the 83-path `main` WIP → `main-wip-commit-plan.md`.
 3. Port R1124–R1127 → sketches + `r1127-golden-extract.json` (154 rows) + `r1124-animation-pool.json` + `r1126-permission-bar-contract.json`.
 
@@ -36,3 +36,12 @@ No `main` commits, no version bump/push/release, and no lock bump, until you say
 - Missing WIP Lottie JSON backed up and player-scanned supported (`wip-main/untracked-lottie-backup/`).
 - R1124–R1127 tests archived (`wip-main/untracked-tests-backup.tar.gz`).
 - Locale/DOM/stripMarkdown port excerpts for R1126/R1127 under this folder.
+
+## Serde bump (authorized, applied)
+
+- Commit: `52a55db1`
+- Crates: serde / serde_core / serde_derive `1.0.229` → `1.0.230`
+- Gates after bump: fmt, clippy `-D warnings`, build-ui, size-gate, agent lib (705), `cargo audit --no-yanked` all exit 0
+- Brotli total: **419636** / 430000
+- Note: bare `cargo audit` may still print host yanked-check **timeout** `error:` lines (finding F2); those are not serde yanked warnings anymore
+- Still not done: main 83 WIP, version bump/push/release

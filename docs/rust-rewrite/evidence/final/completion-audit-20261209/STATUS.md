@@ -31,3 +31,9 @@ Read `RETURN-BRIEF.md` first. File list: `INVENTORY.md`.
 - Evidence pack now includes `wip-main/untracked-lottie-backup/` and `untracked-tests-backup.tar.gz`.
 - crates.io: serde 1.0.229 yanked, 1.0.230 current — still not applied.
 - Still blocked without authorize: serde lock bump, main WIP apply, release/push.
+
+## Residual loop note (2026-12-10T05:48:18Z)
+
+- Tip: `52a55db1` — serde 1.0.230 applied on rust-rewrite only.
+- Product freeze `d9ab5bc3` still ancestor; docs+lock moved.
+- `main` still `084c664f` / 83 dirty paths — needs separate authorize.
