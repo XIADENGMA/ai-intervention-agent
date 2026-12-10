@@ -1,0 +1,10 @@
+# main fast-forward to rust-rewrite
+when_utc=2026-12-10T10:28:45Z
+wip_branch=wip/main-r1124-r1127
+wip_commit=7bf56720
+main_before=084c664f
+main_after=a0051da26e132760f7c9a50df137123f0f37e246
+rust_rewrite=a0051da26e132760f7c9a50df137123f0f37e246
+equal_tips=yes
+dirty_main=0
+notes=WIP parked on side branch before FF so history stayed fast-forwardable. Not pushed.
