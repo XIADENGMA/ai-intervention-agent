@@ -1,6 +1,6 @@
-1381	docs/rust-rewrite/evidence/final/completion-audit-20261209/INDEX.md
+1548	docs/rust-rewrite/evidence/final/completion-audit-20261209/INDEX.md
 2010	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.md
-7355	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
+7540	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
 7377	docs/rust-rewrite/evidence/final/completion-audit-20261209/README.md
 2423	docs/rust-rewrite/evidence/final/completion-audit-20261209/RETURN-BRIEF.md
 1878	docs/rust-rewrite/evidence/final/completion-audit-20261209/STATUS.md
@@ -56,6 +56,8 @@
 2049	docs/rust-rewrite/evidence/final/completion-audit-20261209/owner-decisions-status.md
 4293	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-checklist-main-wip.md
 2396	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-impl-r1124-empty-state.md
+1729	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-impl-r1126-permission-bar.md
+1513	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-impl-r1127-markdown-strip.md
 2194	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-sketch-r1124-r1125-lottie.md
 1653	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-sketch-r1126-permission-bar.md
 1192	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-sketch-r1127-markdown-strip.md
