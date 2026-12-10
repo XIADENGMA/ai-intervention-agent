@@ -29,3 +29,5 @@ Start here if you only want the short path: [`RETURN-BRIEF.md`](RETURN-BRIEF.md)
 - `main-wip-commit-slices.md` — proposed commit groups for the 83 WIP (not applied)
 - `port-impl-r1124-empty-state.md` — Rust implementation plan for the six-animation pool
 - `main-wip-commit-dry-run.sh` — prints commit plan; does not modify main
+- `port-impl-r1126-permission-bar.md` — Rust plan for the permission bar
+- `port-impl-r1127-markdown-strip.md` — Rust plan for notification plain text
