@@ -23,3 +23,11 @@ Read `RETURN-BRIEF.md` first. File list: `INVENTORY.md`.
 - Tip after docs: see `git rev-parse HEAD` on `rust-rewrite`.
 - Fresh: R1126 locale/DOM sketches; R1127 stripMarkdown excerpt; `cargo audit --no-yanked` EXIT 0; fmt+clippy clean.
 - Still blocked without authorize: serde lock bump, main WIP apply, release/push.
+
+## Residual loop note (2026-12-10T01:46:41Z)
+
+- Docs tip: `0c090c41` family; product still frozen at `d9ab5bc3`.
+- Fresh gates: contract 285+118; workspace lib 1742; UI size-gate 418803; Windows clippy; wasm clippy/doc; WIP five Lottie scan all supported.
+- Evidence pack now includes `wip-main/untracked-lottie-backup/` and `untracked-tests-backup.tar.gz`.
+- crates.io: serde 1.0.229 yanked, 1.0.230 current — still not applied.
+- Still blocked without authorize: serde lock bump, main WIP apply, release/push.

@@ -1,0 +1,14 @@
+# wasm-clippy-doc-refresh 2026-12-10T01:44:25Z
+tip=0c090c412a76eb98b80297db859d7f59921f77c7
+## wasm32 clippy
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.54s
+WASM_CLIPPY_EXIT:0
+## host doc
+ Documenting ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.81s
+   Generated /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/target/doc/ai_intervention_agent/index.html and 9 other files
+HOST_DOC_EXIT:0
+## wasm doc
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+   Generated /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/target/wasm32-unknown-unknown/doc/aiia_lottie_probe/index.html and 6 other files
+WASM_DOC_EXIT:0
