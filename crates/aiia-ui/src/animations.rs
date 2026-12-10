@@ -5,9 +5,8 @@
 //! and gives the other slices the three calls of `Animations`. The start that `initializeApp`
 //! made is [`init`].
 //!
-//! Only `sprout.json` is in this tree. The unfinished work of the owner adds five more files and a
-//! random pick between them. `ANIMATION_URL` is the one place that names a file, so that work has
-//! one place to change when it lands.
+//! The empty-state page picks one of six loops (`ANIMATION_URLS`), never the URL stored last in
+//! `localStorage` under `LAST_PICK_KEY`. A failed fetch falls back to the sprout.
 
 use aiia_ui_web::http::{Http, HttpError, HttpRequest};
 use serde::de::IgnoredAny;
@@ -79,14 +78,74 @@ mod web {
     use std::cell::OnceCell;
     use std::rc::Rc;
 
-    use aiia_ui_lottie::player::ANIMATION_URL;
+    use aiia_ui_lottie::player::{
+        ANIMATION_URL, ANIMATION_URLS, LAST_PICK_KEY, index_of_url, pick_index,
+    };
     use aiia_ui_lottie::web::WebPlayer;
+    use js_sys::Math;
     use wasm_bindgen::JsValue;
     use web_sys::console;
 
     use super::fetch_text;
     use crate::app_ctx::AppCtx;
     use crate::seams::{Animations, BoardHooks};
+
+    /// Read the last URL from `localStorage`, as `_lastHourglassIndex` does.
+    fn last_pick_index() -> Option<usize> {
+        let window = web_sys::window()?;
+        let storage = window.local_storage().ok()??;
+        let url = storage.get_item(LAST_PICK_KEY).ok()??;
+        index_of_url(&url)
+    }
+
+    /// Store the URL that loaded, as `_rememberHourglassIndex` does.
+    fn remember_pick_index(index: usize) {
+        let Some(url) = ANIMATION_URLS.get(index).copied() else {
+            return;
+        };
+        let Some(window) = web_sys::window() else {
+            return;
+        };
+        let Ok(Some(storage)) = window.local_storage() else {
+            return;
+        };
+        let _ = storage.set_item(LAST_PICK_KEY, url);
+    }
+
+    /// Fetch the chosen loop; on failure of a non-sprout pick, fetch the sprout instead.
+    async fn load_animation_text(
+        http: &dyn aiia_ui_web::http::Http,
+        mut index: usize,
+    ) -> (usize, Option<String>) {
+        let url = ANIMATION_URLS.get(index).copied().unwrap_or(ANIMATION_URL);
+        match fetch_text(http, url).await {
+            Ok(text) => (index, Some(text)),
+            Err(error) if index != 0 => {
+                console::warn_2(
+                    &JsValue::from_str("Empty-state animation data failed to load; trying sprout:"),
+                    &JsValue::from_str(&error.to_string()),
+                );
+                index = 0;
+                match fetch_text(http, ANIMATION_URL).await {
+                    Ok(text) => (index, Some(text)),
+                    Err(error) => {
+                        console::warn_2(
+                            &JsValue::from_str("Sprout animation data failed to load:"),
+                            &JsValue::from_str(&error.to_string()),
+                        );
+                        (index, None)
+                    }
+                }
+            }
+            Err(error) => {
+                console::warn_2(
+                    &JsValue::from_str("Sprout animation data failed to load:"),
+                    &JsValue::from_str(&error.to_string()),
+                );
+                (index, None)
+            }
+        }
+    }
 
     /// The player, in the slot that the fetch task reaches it by.
     struct Sprout {
@@ -127,32 +186,36 @@ mod web {
     }
 
     /// `initHourglassAnimation`, which `initializeApp` called before it loaded the config. The
-    /// theme is set by then, so the first palette is the right one.
+    /// theme is set by then, so the first palette is the right one. The URL is picked once and
+    /// reused for later `request_data` calls (theme rebuild).
     pub fn init(ctx: &AppCtx) {
+        use std::cell::Cell;
+
         let http = ctx.http();
         let slot: Rc<OnceCell<WebPlayer>> = Rc::default();
         let weak = Rc::downgrade(&slot);
-        let mounted = WebPlayer::mount(move || {
-            let weak = weak.clone();
-            let http = Rc::clone(&http);
-            // The player may not be answered before this call returns, so the fetch is a task.
-            wasm_bindgen_futures::spawn_local(async move {
-                let text = match fetch_text(http.as_ref(), ANIMATION_URL).await {
-                    Ok(text) => Some(text),
-                    Err(error) => {
-                        console::warn_2(
-                            &JsValue::from_str("Sprout animation data failed to load:"),
-                            &JsValue::from_str(&error.to_string()),
-                        );
-                        None
+        let chosen = Rc::new(Cell::new(pick_index(last_pick_index(), Math::random())));
+        let mounted = WebPlayer::mount({
+            let chosen = Rc::clone(&chosen);
+            move || {
+                let weak = weak.clone();
+                let http = Rc::clone(&http);
+                let chosen = Rc::clone(&chosen);
+                let index = chosen.get();
+                // The player may not be answered before this call returns, so the fetch is a task.
+                wasm_bindgen_futures::spawn_local(async move {
+                    let (index, text) = load_animation_text(http.as_ref(), index).await;
+                    if text.is_some() {
+                        remember_pick_index(index);
+                        chosen.set(index);
                     }
-                };
-                if let Some(slot) = weak.upgrade()
-                    && let Some(player) = slot.get()
-                {
-                    player.data_loaded(text.as_deref());
-                }
-            });
+                    if let Some(slot) = weak.upgrade()
+                        && let Some(player) = slot.get()
+                    {
+                        player.data_loaded(text.as_deref());
+                    }
+                });
+            }
         });
         let player = match mounted {
             Ok(player) => player,

@@ -25,8 +25,49 @@ use crate::clock::Manager;
 use crate::item::{Item, Options};
 use crate::parse::{Palette, parse};
 
-/// `HOURGLASS_ANIMATION_URL`: where the host fetches the animation from.
-pub const ANIMATION_URL: &str = "/static/lottie/sprout.json";
+/// The six empty-state loops, sprout first. Matches `HOURGLASS_ANIMATION_URLS` of the old page.
+pub const ANIMATION_URLS: &[&str] = &[
+    "/static/lottie/sprout.json",
+    "/static/lottie/confetti.json",
+    "/static/lottie/fireworks.json",
+    "/static/lottie/shapes.json",
+    "/static/lottie/windows.json",
+    "/static/lottie/checkmark.json",
+];
+
+/// `HOURGLASS_ANIMATION_URL`: the sprout, still the fallback and the default fetch target.
+pub const ANIMATION_URL: &str = ANIMATION_URLS[0];
+
+/// `HOURGLASS_LAST_PICK_KEY`: `localStorage` key for the URL shown last on the no-task page.
+pub const LAST_PICK_KEY: &str = "aiia-no-task-animation";
+
+/// `_pickHourglassIndex(previous)`: pick an index in `0..ANIMATION_URLS.len()`, never equal to
+/// `previous` when that value is a valid index. `random` is in `[0, 1)` like `Math.random()`.
+pub fn pick_index(previous: Option<usize>, random: f64) -> usize {
+    let count = ANIMATION_URLS.len();
+    if count < 2 {
+        return 0;
+    }
+    let skip = previous.is_some_and(|index| index < count);
+    let previous = previous.unwrap_or(usize::MAX);
+    let random = if (0.0..1.0).contains(&random) {
+        random
+    } else {
+        0.0
+    };
+    let span = if skip { count - 1 } else { count };
+    let index = (random * span as f64).floor() as usize;
+    if skip && index >= previous {
+        index + 1
+    } else {
+        index
+    }
+}
+
+/// Index of `url` in [`ANIMATION_URLS`], or `None` when it is not one of the six.
+pub fn index_of_url(url: &str) -> Option<usize> {
+    ANIMATION_URLS.iter().position(|entry| *entry == url)
+}
 
 /// The id of the element that holds the animation.
 pub const CONTAINER_ID: &str = "hourglass-lottie";
@@ -568,5 +609,52 @@ impl<H: Host> Drop for Player<H> {
             self.frame_requested = false;
             self.host.cancel_frame();
         }
+    }
+}
+
+#[cfg(test)]
+mod pick_tests {
+    use super::{ANIMATION_URLS, index_of_url, pick_index};
+
+    #[test]
+    fn every_animation_but_the_previous_one_is_reachable() {
+        let count = ANIMATION_URLS.len();
+        for previous in 0..count {
+            let mut seen = std::collections::BTreeSet::new();
+            for step in 0..1000 {
+                let random = step as f64 / 1000.0;
+                let index = pick_index(Some(previous), random);
+                assert!(
+                    index < count,
+                    "previous={previous} random={random} index={index}"
+                );
+                assert_ne!(index, previous);
+                seen.insert(index);
+            }
+            let want: Vec<_> = (0..count).filter(|&i| i != previous).collect();
+            assert_eq!(seen.into_iter().collect::<Vec<_>>(), want);
+        }
+    }
+
+    #[test]
+    fn a_random_outside_the_unit_interval_still_picks_a_valid_index() {
+        for bad in [f64::NAN, 1.0, 1.5, -1.0, f64::INFINITY, f64::NEG_INFINITY] {
+            assert_eq!(pick_index(Some(2), bad), 0);
+            assert_eq!(pick_index(None, bad), 0);
+        }
+    }
+
+    #[test]
+    fn an_invalid_previous_is_ignored() {
+        for previous in [None, Some(6), Some(99)] {
+            assert_eq!(pick_index(previous, 0.999), 5);
+        }
+    }
+
+    #[test]
+    fn index_of_url_matches_the_pool() {
+        assert_eq!(index_of_url(ANIMATION_URLS[0]), Some(0));
+        assert_eq!(index_of_url(ANIMATION_URLS[5]), Some(5));
+        assert_eq!(index_of_url("/static/lottie/missing.json"), None);
     }
 }
