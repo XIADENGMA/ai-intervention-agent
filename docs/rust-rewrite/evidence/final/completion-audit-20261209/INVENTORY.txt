@@ -1,6 +1,6 @@
 1225	docs/rust-rewrite/evidence/final/completion-audit-20261209/INDEX.md
 2010	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.md
-6565	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
+6967	docs/rust-rewrite/evidence/final/completion-audit-20261209/INVENTORY.txt
 7377	docs/rust-rewrite/evidence/final/completion-audit-20261209/README.md
 1522	docs/rust-rewrite/evidence/final/completion-audit-20261209/RETURN-BRIEF.md
 1116	docs/rust-rewrite/evidence/final/completion-audit-20261209/STATUS.md
@@ -10,7 +10,7 @@
 525	docs/rust-rewrite/evidence/final/completion-audit-20261209/freshness-recheck-3.txt
 591	docs/rust-rewrite/evidence/final/completion-audit-20261209/freshness-recheck.txt
 3690	docs/rust-rewrite/evidence/final/completion-audit-20261209/gap-analysis-main-wip.md
-3103	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/MATRIX.md
+3253	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/MATRIX.md
 9367	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/agent-check-and-contract-lib.txt
 8615	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/audit-and-more-lib-tests.txt
 504	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/cargo-audit-no-yanked.txt
@@ -25,6 +25,7 @@
 3036	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/lottie-scan-wip-backup.txt
 221	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/quick-gate-set.txt
 60268	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/release-build-and-agent-lib.txt
+599	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/serde-cratesio-yank-check.json
 1220	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/serde-yank-probe/Cargo.lock.diff.head.txt
 79	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/serde-yank-probe/Cargo.lock.diffstat.txt
 1320	docs/rust-rewrite/evidence/final/completion-audit-20261209/gate-recheck/serde-yank-probe/README.md
@@ -54,6 +55,7 @@
 1192	docs/rust-rewrite/evidence/final/completion-audit-20261209/port-sketch-r1127-markdown-strip.md
 0	docs/rust-rewrite/evidence/final/completion-audit-20261209/product-paths-since-d9ab5bc3.txt
 1340	docs/rust-rewrite/evidence/final/completion-audit-20261209/q1-toolchain-brief.md
+435	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1124-animation-name-set.json
 1024	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1124-animation-pool.json
 1970	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1124-r1125-animation-port-sketch.md
 10658	docs/rust-rewrite/evidence/final/completion-audit-20261209/r1124-r1125-lottie-surface.json
