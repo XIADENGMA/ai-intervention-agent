@@ -31,3 +31,4 @@ Start here if you only want the short path: [`RETURN-BRIEF.md`](RETURN-BRIEF.md)
 - `main-wip-commit-dry-run.sh` — prints commit plan; does not modify main
 - `port-impl-r1126-permission-bar.md` — Rust plan for the permission bar
 - `port-impl-r1127-markdown-strip.md` — Rust plan for notification plain text
+- `main-since-v1.9.2-support-check.md` — main commits since last release vs rust support
