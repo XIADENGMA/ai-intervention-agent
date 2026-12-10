@@ -30,3 +30,12 @@ An authorized apply must copy assets from that worktree (or re-export them), the
 
 - Test/script inventory: `r1124-r1125-lottie-surface.json`
 - Current frozen Rust scan: `gate-recheck/ui-size-lottie.txt` (sprout supported; hourglass allowed unused)
+
+## Backup now in-repo (docs only)
+
+Copied to `docs/rust-rewrite/wip-main/untracked-lottie-backup/` with SHA-256
+manifest `r1125-lottie-backup-manifest.json`.
+
+Player scan of the five static JSON files: **all supported**, 0 failed
+(`gate-recheck/lottie-scan-wip-backup.txt`). VS Code copies byte-match the
+static JSON files.

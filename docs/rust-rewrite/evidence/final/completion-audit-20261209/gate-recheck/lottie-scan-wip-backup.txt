@@ -1,0 +1,69 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running `target/debug/xtask lottie-scan docs/rust-rewrite/wip-main/untracked-lottie-backup/static/checkmark.json docs/rust-rewrite/wip-main/untracked-lottie-backup/static/confetti.json docs/rust-rewrite/wip-main/untracked-lottie-backup/static/fireworks.json docs/rust-rewrite/wip-main/untracked-lottie-backup/static/shapes.json docs/rust-rewrite/wip-main/untracked-lottie-backup/static/windows.json`
+checkmark.json  206765 bytes  1200x1200  12 fps  58 frames
+  loaded by: no page
+  used (supported)                     count
+    fill                                  81
+    group                                 81
+    group transform                       81
+    merge paths (no effect)               81
+    path                                 135
+    precomposition                         2
+    precomposition layer                   2
+    shape layer                           81
+  result: supported
+
+confetti.json  179850 bytes  1200x1200  12 fps  25 frames
+  loaded by: no page
+  used (supported)                     count
+    fill                                  40
+    group                                 40
+    group transform                       40
+    merge paths (no effect)               40
+    path                                 191
+    precomposition                         2
+    precomposition layer                   2
+    shape layer                           40
+  result: supported
+
+fireworks.json  153637 bytes  1200x1200  12 fps  30 frames
+  loaded by: no page
+  used (supported)                     count
+    fill                                  35
+    group                                 35
+    group transform                       35
+    merge paths (no effect)               35
+    path                                 239
+    precomposition                         2
+    precomposition layer                   2
+    shape layer                           35
+  result: supported
+
+shapes.json  335856 bytes  1200x1200  12 fps  55 frames
+  loaded by: no page
+  used (supported)                     count
+    fill                                 125
+    group                                125
+    group transform                      125
+    merge paths (no effect)               68
+    path                                 279
+    precomposition                         2
+    precomposition layer                   2
+    shape layer                          114
+  result: supported
+
+windows.json  203189 bytes  1200x1200  12 fps  36 frames
+  loaded by: no page
+  used (supported)                     count
+    fill                                  49
+    group                                 49
+    group transform                       49
+    merge paths (no effect)               49
+    path                                 242
+    precomposition                         2
+    precomposition layer                   2
+    shape layer                           49
+  result: supported
+
+5 file(s) scanned, 0 failed
+EXIT:0
