@@ -29,3 +29,10 @@ Listed in `open-findings.md`. The important ones:
 ## Hard stops still in force
 
 No `main` commits, no version bump/push/release, and no lock bump, until you say so in a feedback reply that is not the away auto-template.
+
+## Added during away residual (docs only)
+
+- Contract verify + MCP verify rechecked green (`gate-recheck/contract-verify.txt`).
+- Missing WIP Lottie JSON backed up and player-scanned supported (`wip-main/untracked-lottie-backup/`).
+- R1124–R1127 tests archived (`wip-main/untracked-tests-backup.tar.gz`).
+- Locale/DOM/stripMarkdown port excerpts for R1126/R1127 under this folder.
