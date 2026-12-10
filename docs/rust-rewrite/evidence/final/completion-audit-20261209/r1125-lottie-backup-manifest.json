@@ -1,0 +1,107 @@
+{
+  "purpose": "Backup of main-worktree untracked R1125 Lottie assets missing from main-wip.tar.gz. Docs/evidence only; not loaded by the frozen Rust page.",
+  "source_worktree": "/Users/xiadengma/Downloads/arch/ai-intervention-agent",
+  "main_tip_at_copy": "084c664f",
+  "files": [
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/checkmark.json",
+      "bytes": 206765,
+      "sha256": "c7cadd1e1fdb237a7d8ad6b6973dae5f0f08d6f32119a2b73c53e5836d7b2490"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/checkmark.json.br",
+      "bytes": 39721,
+      "sha256": "51430acfc27dbb18d815c4bcd40c3e5ed6c7fb45c3986e9272c1a9cd47fecc90"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/checkmark.json.gz",
+      "bytes": 46883,
+      "sha256": "e574649c5ad81c4b1e32969fda7c5a37b0e1d15e861eeee80b28b16840a64fd7"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/confetti.json",
+      "bytes": 179850,
+      "sha256": "f45b072e6472db5ea4fab33d898a12f7002c3b37861cf6a955873383d9310c37"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/confetti.json.br",
+      "bytes": 38080,
+      "sha256": "b09a76dae66416a6d7661fb14a201dda38dd2157bcc1358c20e7c05a2372a5c6"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/confetti.json.gz",
+      "bytes": 43815,
+      "sha256": "0b836b0cd503bf641da26f76ef2f61d66bc6f4ddcd3c01904ecb31c143ae12f5"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/fireworks.json",
+      "bytes": 153637,
+      "sha256": "c036f5603624b5aa4ee1bfe3d9d7683512ac6eeb202cc7e10efb92b2f1a88975"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/fireworks.json.br",
+      "bytes": 34890,
+      "sha256": "3932707e53869c7ee5a1e489fb0d5a999cce6eaa02619e165e9867057bb38442"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/fireworks.json.gz",
+      "bytes": 40330,
+      "sha256": "4b7958a63255c36e87408fcdbc9d46ed2567d45e6ca6be40d269718251ba9699"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/shapes.json",
+      "bytes": 335856,
+      "sha256": "8a802c90c077da802625ccd9fdb6722ac1b73d934812f573b2b70d90fe0d4fed"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/shapes.json.br",
+      "bytes": 83392,
+      "sha256": "45acc64e352f2c84b053611f16f9da4f4f2eb935a4170938565de2c126c1ac90"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/shapes.json.gz",
+      "bytes": 99496,
+      "sha256": "a0ab8e87d9c04aa1da808ae3904c40ac0889268478b243eccc417949ec880841"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/windows.json",
+      "bytes": 203189,
+      "sha256": "eec037c33b0c1225d59edc7d5799aac8de412117b1e1236aa58e72e56e0a59ed"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/windows.json.br",
+      "bytes": 41714,
+      "sha256": "811c3acde96804d5e2353f64631adacf01aef72f1439f64112564c98e83c7ffd"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/static/windows.json.gz",
+      "bytes": 48534,
+      "sha256": "528a284c846cb09df63795e25a2d07e4004233542df171a734880d19fcbc14a8"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/vscode/checkmark.json",
+      "bytes": 206765,
+      "sha256": "c7cadd1e1fdb237a7d8ad6b6973dae5f0f08d6f32119a2b73c53e5836d7b2490"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/vscode/confetti.json",
+      "bytes": 179850,
+      "sha256": "f45b072e6472db5ea4fab33d898a12f7002c3b37861cf6a955873383d9310c37"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/vscode/fireworks.json",
+      "bytes": 153637,
+      "sha256": "c036f5603624b5aa4ee1bfe3d9d7683512ac6eeb202cc7e10efb92b2f1a88975"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/vscode/shapes.json",
+      "bytes": 335856,
+      "sha256": "8a802c90c077da802625ccd9fdb6722ac1b73d934812f573b2b70d90fe0d4fed"
+    },
+    {
+      "path": "docs/rust-rewrite/wip-main/untracked-lottie-backup/vscode/windows.json",
+      "bytes": 203189,
+      "sha256": "eec037c33b0c1225d59edc7d5799aac8de412117b1e1236aa58e72e56e0a59ed"
+    }
+  ]
+}

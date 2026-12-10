@@ -29,5 +29,6 @@ All rows below are rechecks after the product freeze at `d9ab5bc3`. They do not 
 | Windows-gnu clippy refresh | `windows-clippy-refresh.txt` | exit 0 |
 | `cargo xtask contract verify` + `mcp-verify` | `contract-verify.txt` | 285 + 118 scenarios pass, 0 fail |
 | fresh `cargo test --workspace --lib` | `workspace-lib-tests-refresh.txt` | exit 0; 1742 passed; 0 failed; 0 `warning:` / `error:` lines |
+| `lottie-scan` on WIP five empty-state JSON (backup paths) | `lottie-scan-wip-backup.txt` | 5 scanned, 0 failed; all `supported` |
 
 When a new row is added in this folder, update this table in the same commit.
