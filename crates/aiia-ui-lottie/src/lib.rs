@@ -32,6 +32,9 @@ pub use clock::{Clock, Manager, Tick};
 pub use item::{Item, Options};
 pub use model::Animation;
 pub use parse::{Palette, ParseError, analyze, analyze_text, parse, parse_value};
-pub use player::{FALLBACK_SVG, Host, Player, Timer};
+pub use player::{
+    ANIMATION_URL, ANIMATION_URLS, FALLBACK_SVG, Host, LAST_PICK_KEY, Player, Timer, index_of_url,
+    pick_index,
+};
 pub use render::Renderer;
 pub use report::{Finding, Report};
