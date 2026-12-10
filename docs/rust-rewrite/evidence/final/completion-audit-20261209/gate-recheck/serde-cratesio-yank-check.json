@@ -1,0 +1,22 @@
+{
+  "checked_at_utc": "2026-12-10T00:17:17Z",
+  "source": "https://crates.io/api/v1/crates/{serde,serde_derive,serde_core}",
+  "result": {
+    "serde": {
+      "1.0.229_yanked": true,
+      "1.0.230_yanked": false,
+      "newest": "1.0.230"
+    },
+    "serde_derive": {
+      "1.0.229_yanked": true,
+      "1.0.230_yanked": false,
+      "newest": "1.0.230"
+    },
+    "serde_core": {
+      "1.0.229_yanked": true,
+      "1.0.230_yanked": false,
+      "newest": "1.0.230"
+    }
+  },
+  "tip_action": "Still not applied to rust-rewrite Cargo.lock without explicit authorize. Playbook remains valid."
+}

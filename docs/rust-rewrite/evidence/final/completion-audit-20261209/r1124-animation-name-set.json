@@ -1,0 +1,19 @@
+{
+  "six_empty_state_set": [
+    "sprout.json",
+    "confetti.json",
+    "fireworks.json",
+    "shapes.json",
+    "windows.json",
+    "checkmark.json"
+  ],
+  "optimized_five": [
+    "confetti.json",
+    "fireworks.json",
+    "shapes.json",
+    "windows.json",
+    "checkmark.json"
+  ],
+  "fallback_first": "sprout.json",
+  "source": "optimize_lottie.OPTIMIZED_NAMES + sprout.json as FILES in test_no_task_animations_assets_r1125.py"
+}
