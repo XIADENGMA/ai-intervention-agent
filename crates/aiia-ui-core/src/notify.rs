@@ -436,7 +436,7 @@ mod permission_hint_tests {
 
 #[cfg(test)]
 mod summarize_plain_tests {
-    use super::{strip_markdown, summarize_plain};
+    use super::{NewTasks, Wording, strip_markdown, summarize_plain};
 
     /// A Markdown link whose markers push `raw` past 100 code points while the visible text stays
     /// short. The ellipsis must still appear when the gate uses `raw`, and must not when the gate
@@ -460,5 +460,31 @@ mod summarize_plain_tests {
             !mistaken.ends_with('…'),
             "pre-stripped gate must not add ellipsis: {mistaken:?}"
         );
+    }
+
+    /// `deliver` calls `wording_plain(raw, ui_strip(raw))`. That path must keep the ellipsis when
+    /// only the Markdown markers made the summary long.
+    #[test]
+    fn wording_plain_keeps_ellipsis_for_long_markdown() {
+        let raw = format!("[hi](http://example.com/{})", "a".repeat(120));
+        let plain = strip_markdown(&raw);
+        let tasks = NewTasks {
+            ids: vec!["task-1".to_owned()],
+            count: 1.0,
+        };
+        match tasks.wording_plain(&raw, &plain) {
+            Wording::Summary(text) => {
+                assert!(text.ends_with('…'), "expected ellipsis, got {text:?}");
+                assert!(text.starts_with("hi"), "visible text should lead: {text:?}");
+            }
+            other => panic!("expected Summary wording, got {other:?}"),
+        }
+        match tasks.wording_plain(&plain, &plain) {
+            Wording::Summary(text) => assert!(
+                !text.ends_with('…'),
+                "mistaken pre-strip path must stay short: {text:?}"
+            ),
+            other => panic!("expected Summary wording, got {other:?}"),
+        }
     }
 }
