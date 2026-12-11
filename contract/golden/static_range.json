@@ -1,6 +1,6 @@
 {
   "scenario": "static_range",
-  "recorded_with": "python oracle @ a79ceeb5",
+  "recorded_with": "rust server",
   "exchanges": [
     {
       "step": "first",
@@ -1686,7 +1686,7 @@
           "access-control-allow-origin: http://127.0.0.1:<port>",
           "cache-control: max-age=86400, public",
           "content-disposition: inline; filename=en.json",
-          "content-range: bytes 0-19/23478",
+          "content-range: bytes 0-19/23883",
           "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
           "content-type: application/json",
           "cross-origin-opener-policy: same-origin",
