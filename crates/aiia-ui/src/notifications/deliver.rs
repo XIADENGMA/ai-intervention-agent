@@ -302,6 +302,8 @@ impl Inner {
         }
         // The old class took the title from the event, and the only sender never sets one.
         let title = DEFAULT_TITLE.to_owned();
+        // Strip on the UI side so the wasm bundle need not carry `fancy-regex`.
+        let summary = super::plain::strip_markdown(&summary);
         let wording = tasks.wording(&summary);
         let english = wording.english();
         let message = match &wording {

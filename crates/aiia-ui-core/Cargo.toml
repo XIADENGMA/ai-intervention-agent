@@ -10,10 +10,14 @@ publish = false
 
 [dependencies]
 aiia-types.workspace = true
-fancy-regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+
+# Lookaround strip rules for host tests and native callers. Kept off the wasm page so
+# `fancy-regex` does not enter `app_bg.wasm`.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+fancy-regex.workspace = true
 
 [dev-dependencies]
 aiia-contract.workspace = true

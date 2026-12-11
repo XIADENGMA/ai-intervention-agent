@@ -1,6 +1,6 @@
 {
   "scenario": "static_locales_lottie",
-  "recorded_with": "python oracle @ a79ceeb5",
+  "recorded_with": "rust server",
   "exchanges": [
     {
       "step": "en-none",
@@ -377,7 +377,13 @@
               "testTitle": "Test notification",
               "testBody": "Test notification. If you see it, your settings work.",
               "titleFlash": "[Notification] {{message}}",
-              "newTask": "New question: {id}"
+              "newTask": "New question: {id}",
+              "permissionBar": {
+                "enable": "Desktop notifications are not allowed yet, so new questions show only in the page.",
+                "enableButton": "Allow notifications",
+                "blocked": "Your browser blocked notifications for this site, so new questions show only in the page. To get desktop notifications, allow them in the site settings of your browser.",
+                "dismiss": "Dismiss this notice"
+              }
             },
             "theme": {
               "auto": "Theme: Auto (follow system)",
@@ -817,7 +823,13 @@
               "testTitle": "Test notification",
               "testBody": "Test notification. If you see it, your settings work.",
               "titleFlash": "[Notification] {{message}}",
-              "newTask": "New question: {id}"
+              "newTask": "New question: {id}",
+              "permissionBar": {
+                "enable": "Desktop notifications are not allowed yet, so new questions show only in the page.",
+                "enableButton": "Allow notifications",
+                "blocked": "Your browser blocked notifications for this site, so new questions show only in the page. To get desktop notifications, allow them in the site settings of your browser.",
+                "dismiss": "Dismiss this notice"
+              }
             },
             "theme": {
               "auto": "Theme: Auto (follow system)",

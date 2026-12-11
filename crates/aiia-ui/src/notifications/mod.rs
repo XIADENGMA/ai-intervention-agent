@@ -18,6 +18,7 @@ mod deliver;
 pub mod hooks;
 pub mod notice;
 mod permission;
+mod plain;
 mod sound;
 pub mod wait;
 
