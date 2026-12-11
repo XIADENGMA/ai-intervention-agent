@@ -106,12 +106,11 @@ pub fn permission_hint_kind(snapshot: PermissionHintSnapshot) -> PermissionHintK
     }
 }
 
-/// `NotificationManager.summarizeNewTask`: the first words of a request, on one line. Markers go
-/// first (`strip_markdown`), white space collapses, and a text of 100 code points or more ends in
-/// `…`, because the task list cuts a prompt at 100 and marks nothing.
-pub fn summarize_new_task(raw: &str) -> String {
+/// `NotificationManager.summarizeNewTask` after markers are gone: white space collapses, and a text
+/// of 100 code points or more ends in `…`. The length gate still uses `raw` (the text before the
+/// strip), because the task list cuts a prompt at 100 and marks nothing.
+pub fn summarize_plain(raw: &str, plain: &str) -> String {
     const MAX_CHARS: usize = 100;
-    let plain = strip_markdown(raw);
     let text = plain
         .split(js::is_space)
         .filter(|word| !word.is_empty())
@@ -128,6 +127,12 @@ pub fn summarize_new_task(raw: &str) -> String {
         return format!("{text}…");
     }
     text
+}
+
+/// `NotificationManager.summarizeNewTask`: the first words of a request, on one line. Markers go
+/// first (`strip_markdown`), then [`summarize_plain`].
+pub fn summarize_new_task(raw: &str) -> String {
+    summarize_plain(raw, &strip_markdown(raw))
 }
 
 /// What `notifyNewTasks` reads out of an event.
@@ -182,11 +187,12 @@ impl Wording {
 
 impl NewTasks {
     /// The sentence for an event with this summary. Only a single request speaks in the words of
-    /// the AI.
-    pub fn wording(&self, summary: &str) -> Wording {
+    /// the AI. `plain` is the summary after Markdown markers are gone (the UI may strip with the
+    /// JS oracle on wasm); `raw` is the summary before that strip, for the 100-code-point gate.
+    pub fn wording_plain(&self, raw: &str, plain: &str) -> Wording {
         let single = self.count == 1.0;
         let summary = if single {
-            summarize_new_task(summary)
+            summarize_plain(raw, plain)
         } else {
             String::new()
         };
@@ -197,6 +203,12 @@ impl NewTasks {
             [id] if single => Wording::Named(id.clone()),
             _ => Wording::Counted(self.count),
         }
+    }
+
+    /// The sentence for an event with this summary. Only a single request speaks in the words of
+    /// the AI. Strips with the host `strip_markdown` (a no-op on wasm).
+    pub fn wording(&self, summary: &str) -> Wording {
+        self.wording_plain(summary, &strip_markdown(summary))
     }
 }
 
@@ -418,6 +430,35 @@ mod permission_hint_tests {
         assert_eq!(
             permission_hint_kind(snap(true, Some(true), true, false, "denied")),
             PermissionHintKind::None
+        );
+    }
+}
+
+#[cfg(test)]
+mod summarize_plain_tests {
+    use super::{strip_markdown, summarize_plain};
+
+    /// A Markdown link whose markers push `raw` past 100 code points while the visible text stays
+    /// short. The ellipsis must still appear when the gate uses `raw`, and must not when the gate
+    /// is fed the stripped text by mistake (the pre-strip bug in `deliver`).
+    #[test]
+    fn ellipsis_follows_raw_length_not_plain_length() {
+        let raw = format!("[hi](http://example.com/{})", "a".repeat(120));
+        let plain = strip_markdown(&raw);
+        assert!(
+            raw.chars().count() >= 100,
+            "raw must be long enough for the gate"
+        );
+        assert!(
+            plain.chars().count() < 100,
+            "plain must stay under the gate: {plain:?}"
+        );
+        let got = summarize_plain(&raw, &plain);
+        assert!(got.ends_with('…'), "expected ellipsis, got {got:?}");
+        let mistaken = summarize_plain(&plain, &plain);
+        assert!(
+            !mistaken.ends_with('…'),
+            "pre-stripped gate must not add ellipsis: {mistaken:?}"
         );
     }
 }
