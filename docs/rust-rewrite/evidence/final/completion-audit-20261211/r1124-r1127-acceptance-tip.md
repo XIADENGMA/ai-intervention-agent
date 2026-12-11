@@ -1,6 +1,6 @@
 # R1124–R1127 acceptance tip snapshot
 
-Tip: `6a582a03` on `rust-rewrite` (main fast-forwarded; **not pushed**).
+Tip: `92f715e5` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 
 ## Product surface
 
@@ -11,7 +11,7 @@ Tip: `6a582a03` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 | R1126 permission bar | template/CSS/locales; `permission.rs` render; light-theme action text white; **sync announces change once** |
 | R1127 strip Markdown | host `strip_markdown_host` + wasm JS oracle; 154 goldens; `wording_plain` ellipsis; **VS Code** `strip-markdown.js` + `webview.ts` / `webview-notify-core.js` before summarize |
 
-## Gates at tip `6a582a03` (this session)
+## Gates at tip `92f715e5` (product at `6a582a03` + parity lock) (this session)
 
 - `cargo test --workspace`: exit 0, 412 suites, 0 FAILED
 - `cargo xtask contract verify`: 285/285
@@ -25,6 +25,7 @@ Tip: `6a582a03` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 - `cargo audit --no-yanked --deny warnings`: 0
 - `dependency_audit.py --gate local`: PASS
 - VS Code host suite (`run_vscode_host_tests.mjs`): **201 passing** (incl. R1127 Markdown summary case)
+- `tests/test_r1127_vscode_strip_matches_web_oracle.py`: **10 passed** (shared+panel vs 154 goldens + source sync)
 - diff-comb `--commit 6a582a03` (`effort low`): **No findings.**
 
 ## Intentional remaining differences vs parked Python harness
