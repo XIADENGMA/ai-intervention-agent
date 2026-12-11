@@ -315,17 +315,20 @@ suite('Host, panel and page announce a prompt in the same words', () => {
     }
   })
 
-  test('the Web UI page summarizes prompts the same way as the task list', () => {
-    const source = fs.readFileSync(
-      path.resolve(getExtension().extensionPath, '..', '..', 'src', 'ai_intervention_agent', 'static', 'js', 'notification-manager.js'),
-      'utf8'
+  test('the compiled webview summarizes prompts the same way as the task list', () => {
+    // The old page script is gone on the Rust cutover. The shared 100-code-point summary lives in
+    // webview.ts (and its dist), which the host and panel already exercise above.
+    const source = fs.readFileSync(path.join(getExtension().extensionPath, 'dist', 'webview.js'), 'utf8')
+    const maxMatch = source.match(/NEW_TASK_SUMMARY_MAX_CHARS\s*=\s*(\d+)/)
+    assert.ok(maxMatch, 'NEW_TASK_SUMMARY_MAX_CHARS was not found in dist/webview.js')
+    const page = vm.runInNewContext(
+      `const NEW_TASK_SUMMARY_MAX_CHARS = ${maxMatch[1]}; ${sliceBlock(source, 'function summarizeNewTask(')}; summarizeNewTask`
     )
-    const page = vm.runInNewContext(`(class { ${sliceBlock(source, 'static summarizeNewTask(')} })`)
     for (const [name, prompt, words] of SUMMARY_CASES) {
-      assert.strictEqual(page.summarizeNewTask(prompt), words, name)
+      assert.strictEqual(page(prompt), words, name)
     }
     for (const prompt of NOT_TEXT) {
-      assert.strictEqual(page.summarizeNewTask(prompt), '', String(prompt))
+      assert.strictEqual(page(prompt), '', String(prompt))
     }
   })
 })
