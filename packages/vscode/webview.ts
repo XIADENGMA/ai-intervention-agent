@@ -63,14 +63,23 @@ function safeStringForInlineScript(value: unknown): string {
 // so a surrogate pair is never split. The page and the panel say a prompt the same way.
 const NEW_TASK_SUMMARY_MAX_CHARS = 100;
 
+// R1127: same strip as the Web UI notification path (see strip-markdown.js).
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+// Resolved from dist/webview.js → ../strip-markdown.js at the package root (also shipped).
+const { stripMarkdown } = require("../strip-markdown.js") as {
+  stripMarkdown: (raw: unknown) => string;
+};
+
 function summarizeNewTask(raw: unknown): string {
   if (typeof raw !== "string") return "";
-  const text = raw.replace(/\s+/g, " ").trim();
+  const plain = stripMarkdown(raw);
+  const text = plain.replace(/\s+/g, " ").trim();
   if (!text) return "";
   const chars = Array.from(text);
   if (chars.length > NEW_TASK_SUMMARY_MAX_CHARS) {
     return chars.slice(0, NEW_TASK_SUMMARY_MAX_CHARS).join("") + "\u2026";
   }
+  // Ellipsis when the *raw* prompt was already at the task-list cut, counted before strip.
   return Array.from(raw).length >= NEW_TASK_SUMMARY_MAX_CHARS
     ? text + "\u2026"
     : text;

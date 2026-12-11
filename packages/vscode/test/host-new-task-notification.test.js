@@ -222,6 +222,7 @@ suite('Host new-task notification language', () => {
 const EMOJI = '\u{1F600}'
 const SUMMARY_CASES = [
   ['plain words stay as they are', 'Review the diff', 'Review the diff'],
+  ['Markdown markers leave the words (R1127)', '**Review** the `diff`', 'Review the diff'],
   ['white space of every kind is one space', 'line one\r\n\n  line\ttwo\u00a0\u2003end', 'line one line two end'],
   ['99 characters were not cut', 'x'.repeat(99), 'x'.repeat(99)],
   ['100 characters were probably cut by the sender', 'x'.repeat(100), 'x'.repeat(100) + '\u2026'],
@@ -318,11 +319,14 @@ suite('Host, panel and page announce a prompt in the same words', () => {
   test('the compiled webview summarizes prompts the same way as the task list', () => {
     // The old page script is gone on the Rust cutover. The shared 100-code-point summary lives in
     // webview.ts (and its dist), which the host and panel already exercise above.
-    const source = fs.readFileSync(path.join(getExtension().extensionPath, 'dist', 'webview.js'), 'utf8')
+    const extPath = getExtension().extensionPath
+    const source = fs.readFileSync(path.join(extPath, 'dist', 'webview.js'), 'utf8')
     const maxMatch = source.match(/NEW_TASK_SUMMARY_MAX_CHARS\s*=\s*(\d+)/)
     assert.ok(maxMatch, 'NEW_TASK_SUMMARY_MAX_CHARS was not found in dist/webview.js')
+    const { stripMarkdown } = require(path.join(extPath, 'strip-markdown.js'))
     const page = vm.runInNewContext(
-      `const NEW_TASK_SUMMARY_MAX_CHARS = ${maxMatch[1]}; ${sliceBlock(source, 'function summarizeNewTask(')}; summarizeNewTask`
+      `const NEW_TASK_SUMMARY_MAX_CHARS = ${maxMatch[1]}; ${sliceBlock(source, 'function summarizeNewTask(')}; summarizeNewTask`,
+      { stripMarkdown }
     )
     for (const [name, prompt, words] of SUMMARY_CASES) {
       assert.strictEqual(page(prompt), words, name)

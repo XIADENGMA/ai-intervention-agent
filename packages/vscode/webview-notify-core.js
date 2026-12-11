@@ -189,11 +189,64 @@
   // The task list keeps the first 100 characters of a prompt and says nothing of the rest, so words that long
   // were probably cut by the sender and end in an ellipsis, as the words of a longer text are cut here. Counted
   // by code point, so a surrogate pair is never split. The page and the extension host say a prompt the same way.
+  // R1127: strip Markdown markers before the cut (keep in sync with strip-markdown.js).
   var NOTIFY_SUMMARY_MAX_LEN = 100
+  var NOTIFICATION_MARKDOWN_FENCE =
+    /^[ \t]{0,3}(\x60{3,}|~{3,})[^\x60\n]*$(?:\n([\s\S]*?)(?:^[ \t]{0,3}\1[\x60~]*[ \t]*$|(?![\s\S])))?/gm
+  var NOTIFICATION_MARKDOWN_HELD = /\\([\\\x60*_{}[\]()#+\-.!~<>|])|(\x60+)([^\x60][\s\S]*?)\2(?!\x60)/g
+  var NOTIFICATION_MARKDOWN_RULES = [
+    [/^[ \t]{0,3}(?:>[ \t]?)+/gm, ''],
+    [/^[ \t]*([-*_])(?:[ \t]*\1){2,}[ \t]*$/gm, ''],
+    [/^(?=[^|\n]*\|)(?=[^\n-]*-)[|:\- \t]+$/gm, ''],
+    [/^[ \t]*\|(.*)$/gm, function (_all, row) { return row.replace(/\|/g, ' ') }],
+    [/^[ \t]{0,3}#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/gm, '$1'],
+    [/^([ \t]*)[-*+][ \t]+(?:\[[ xX]\][ \t]+)?/gm, '$1- '],
+    [/!\[([^\]\n]*)\]\((?:(?:[^()\n]|\([^()\n]*\))*\)|[^\n]*(?![\s\S]))/g, '$1'],
+    [/\[([^\]\n]+)\]\((?:(?:[^()\n]|\([^()\n]*\))*\)|[^\n]*(?![\s\S]))/g, '$1'],
+    [/\[([^\]\n]+)\]\[[^\]\n]*\]/g, '$1'],
+    [/<((?:https?|ftp|mailto):[^>\s]+|[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+)>/gi, '$1'],
+    [/<br\s*\/?>/gi, '\n'],
+    [/<\/?(?:p|div|ul|ol|li|h[1-6]|blockquote|pre|table|thead|tbody|tr|td|th|hr|details|summary)\b[^<>\n]*(?:>|(?![\s\S]))/gi, '\n'],
+    [/<\/?(?:a|b|i|u|s|em|strong|del|ins|code|kbd|mark|small|sub|sup|span|img)\b[^<>\n]*(?:>|(?![\s\S]))/gi, ''],
+    [/(^|[^\w*])\*\*\*(?=[^\s*])([\s\S]*?[^\s*])\*\*\*(?!\*)/g, '$1$2'],
+    [/(^|[^\w*])\*\*(?=[^\s*)\]}.,;:!?\/\\|>=+-])([\s\S]*?[^\s*])\*\*(?!\*)/g, '$1$2'],
+    [/(^|\W)__(?=[^\s_)\]}.,;:!?\/\\|>=+-])([\s\S]*?[^\s_])__(?![\w\/(]|\.\w)/g, '$1$2'],
+    [/(^|[^\w*])\*(?=[^\s*)\]}.,;:!?\/\\|>=+-])([^*\n]*?[^\s*])\*(?![\w*])/g, '$1$2'],
+    [/(^|\W)_(?=[^\s_)\]}.,;:!?\/\\|>=+-])([^_\n]*?[^\s_])_(?!\w)/g, '$1$2'],
+    [/~~(?=[^\s~])([\s\S]*?[^\s~])~~/g, '$1'],
+    [/(^|[\s\u0080-\uFFFF])\*\*(?=[^\s*_~)\]}.,;:!?\/\\|>=+-])(?![^\n]*\*\*)/g, '$1'],
+    [/(^|[\s\u0080-\uFFFF])__(?=[^\s*_~)\]}.,;:!?\/\\|>=+-])(?![^\n]*__)/g, '$1'],
+    [/(^|[\s\u0080-\uFFFF])~~(?=[^\s*_~)\]}.,;:!?\/\\|>=+-])(?![^\n]*~~)/g, '$1'],
+    [/(^|[\s\u0080-\uFFFF])\*(?=[^\s*_~)\]}.,;:!?\/\\|>=+-])(?![^\n]*\*)/g, '$1'],
+    [/[ \t]+(?:\*\*|__|~~)[ \t]*$/, '']
+  ]
+
+  function stripMarkdown(raw) {
+    if (typeof raw !== 'string') return ''
+    try {
+      var held = []
+      var hold = function (words) { return '\uE000' + (held.push(words) - 1) + '\uE001' }
+      var text = raw.replace(/[\uE000\uE001]/g, '').replace(/\r\n?/g, '\n')
+      text = text.replace(NOTIFICATION_MARKDOWN_FENCE, function (_all, _fence, code) {
+        return hold((code || '').replace(/\n$/, ''))
+      })
+      text = text.replace(NOTIFICATION_MARKDOWN_HELD, function (_all, escaped, _ticks, code) {
+        return hold(escaped || code.trim())
+      })
+      text = text.replace(/\x60+/g, '')
+      for (var i = 0; i < NOTIFICATION_MARKDOWN_RULES.length; i += 1) {
+        text = text.replace(NOTIFICATION_MARKDOWN_RULES[i][0], NOTIFICATION_MARKDOWN_RULES[i][1])
+      }
+      return text.replace(/\uE000(\d+)\uE001/g, function (_all, index) { return held[Number(index)] })
+    } catch (_error) {
+      return raw
+    }
+  }
 
   function truncateSummary(text, maxLen) {
     if (!text || typeof text !== 'string') return ''
-    var s = text.replace(/\s+/g, ' ').trim()
+    var plain = stripMarkdown(text)
+    var s = plain.replace(/\s+/g, ' ').trim()
     if (!s) return ''
     var chars = Array.from(s)
     if (chars.length > maxLen) return chars.slice(0, maxLen).join('') + '…'

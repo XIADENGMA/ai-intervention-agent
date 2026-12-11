@@ -50,6 +50,7 @@
     "webview-helpers.js",
     "webview-notify-core.js",
     "webview-settings-ui.js",
+    "strip-markdown.js",
     "i18n.js",
     "prism-bootstrap.js",
     "webview.css",
