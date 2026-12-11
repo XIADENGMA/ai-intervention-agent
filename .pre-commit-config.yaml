@@ -125,7 +125,7 @@ repos:
         entry: uv run --frozen python scripts/precompress_static.py --check
         language: system
         pass_filenames: false
-        files: ^src/ai_intervention_agent/static/(css|js|locales)/
+        files: ^src/ai_intervention_agent/static/(css|js|locales|lottie)/
 
   # .min.js/.min.css 须与源文件内容一致（Flask 优先 serve .min）
   - repo: local
@@ -158,6 +158,12 @@ repos:
         language: system
         pass_filenames: false
         files: ^(src/ai_intervention_agent/icons/|scripts/generate_pwa_icons\.py$)
+      - id: check-lottie-optimized-fresh
+        name: 空态页 Lottie 动画是优化器的输出
+        entry: uv run --frozen python scripts/optimize_lottie.py --check
+        language: system
+        pass_filenames: false
+        files: ^((src/ai_intervention_agent/static|packages/vscode)/lottie/.*\.json|scripts/optimize_lottie\.py)$
 
   # Rust：提交前检查格式。clippy 要编译整个工作区，放到 pre-push 再跑。
   # 只在 .rs 变更时跑 fmt；clippy 还看 Cargo.toml 与 Cargo.lock，依赖变了也可能触发新警告。
