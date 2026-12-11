@@ -1,6 +1,6 @@
 # R1124–R1127 acceptance tip snapshot
 
-Tip: `533bc9be` on `rust-rewrite` (main fast-forwarded; **not pushed**).
+Tip: `3cb8e908` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 
 ## Product surface
 
@@ -11,7 +11,7 @@ Tip: `533bc9be` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 | R1126 permission bar | template/CSS/locales; `permission.rs` render; light-theme action text white; **sync announces change once** |
 | R1127 strip Markdown | host `strip_markdown_host` + wasm JS oracle; 154 goldens; `wording_plain` ellipsis; **VS Code** `strip-markdown.js` + `webview.ts` / `webview-notify-core.js` before summarize |
 
-## Gates at tip `533bc9be` (product at `6a582a03` + parity lock) (this session)
+## Gates at tip `3cb8e908` (product at `6a582a03` + parity lock) (this session)
 
 - `cargo test --workspace`: exit 0, 412 suites, 0 FAILED
 - `cargo xtask contract verify`: 285/285
@@ -29,6 +29,7 @@ Tip: `533bc9be` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 - diff-comb `--commit 6a582a03` / `92f715e5` (`effort low`): **No findings.**
 - tools freshness: brand/minify/precompress/pseudo/i18n-types/PWA/red_team i18n: OK
 - wasm32 clippy `-D warnings`: 0
+- `sync_vscode_strip_markdown.py --check` + CI/pre-commit wiring: OK
 
 ## Intentional remaining differences vs parked Python harness
 
