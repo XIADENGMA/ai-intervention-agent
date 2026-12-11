@@ -1,6 +1,6 @@
 # R1124–R1127 acceptance tip snapshot
 
-Tip: `dc4d24db` on `rust-rewrite` (main fast-forwarded; **not pushed**).
+Tip: `aab6473d` (evidence snapshot commit; gates measured at `dc4d24db`) on `rust-rewrite` (main fast-forwarded; **not pushed**).
 
 ## Product surface
 
@@ -30,6 +30,8 @@ Tip: `dc4d24db` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 - No Python `WebFeedbackUI` static-serve class in assets tests (Rust static_routes covers serving).
 - No Node VM harness for R1124 draw / R1126 `change_seen` behavioural suites; Rust unit/vector coverage replaces them.
 - `ui_notify` goldens now include R1126 `window_event` lines from sync (rewritten from Rust).
+
+- diff-comb announce range (`effort low`): **No findings.**
 
 ## Hard stops
 
