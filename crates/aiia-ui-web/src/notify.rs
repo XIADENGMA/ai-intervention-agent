@@ -137,6 +137,13 @@ pub trait Page {
         options: ListenOptions,
         handler: Rc<dyn Fn()>,
     ) -> Result<Box<dyn Any>, WebError>;
+    /// `window.addEventListener(kind, handler, options)`. Dropping the guard removes it.
+    fn listen_window(
+        &self,
+        kind: &str,
+        options: ListenOptions,
+        handler: Rc<dyn Fn()>,
+    ) -> Result<Box<dyn Any>, WebError>;
     /// `console.warn` or `console.error`, with the detail as the second argument.
     fn log(&self, level: Level, message: &str, detail: Option<&str>);
 }
@@ -208,22 +215,25 @@ fn notice_options(notice: &SystemNotice) -> Result<NotificationOptions, WebError
     Ok(options.unchecked_into())
 }
 
-/// A listener on `document` with the `passive` and `once` options.
+/// A listener on `document` or `window` with the `passive` and `once` options.
 ///
 /// The browser may call a handler while the handler drops its own guard. The closure is therefore
 /// freed in a microtask, after the call has returned.
 #[must_use = "a listener is removed when its guard drops"]
-struct DocumentListener {
+struct DomListener {
     target: EventTarget,
     kind: String,
     function: Function,
     closure: Option<Closure<dyn FnMut()>>,
 }
 
-impl DocumentListener {
-    fn add(kind: &str, options: ListenOptions, handler: Rc<dyn Fn()>) -> Result<Self, WebError> {
-        let document = dom::document()?;
-        let target: EventTarget = document.into();
+impl DomListener {
+    fn add(
+        target: EventTarget,
+        kind: &str,
+        options: ListenOptions,
+        handler: Rc<dyn Fn()>,
+    ) -> Result<Self, WebError> {
         let closure = Closure::<dyn FnMut()>::new(move || handler());
         let function: Function = closure.as_ref().unchecked_ref::<Function>().clone();
         let init = web_sys::AddEventListenerOptions::new();
@@ -239,9 +249,27 @@ impl DocumentListener {
             closure: Some(closure),
         })
     }
+
+    fn on_document(
+        kind: &str,
+        options: ListenOptions,
+        handler: Rc<dyn Fn()>,
+    ) -> Result<Self, WebError> {
+        let document = dom::document()?;
+        Self::add(document.into(), kind, options, handler)
+    }
+
+    fn on_window(
+        kind: &str,
+        options: ListenOptions,
+        handler: Rc<dyn Fn()>,
+    ) -> Result<Self, WebError> {
+        let window = dom::window()?;
+        Self::add(window.into(), kind, options, handler)
+    }
 }
 
-impl Drop for DocumentListener {
+impl Drop for DomListener {
     fn drop(&mut self) {
         // The capture flag is false for every listener here, so the options need not match.
         if let Err(error) = self
@@ -379,7 +407,16 @@ impl Page for WebPage {
         options: ListenOptions,
         handler: Rc<dyn Fn()>,
     ) -> Result<Box<dyn Any>, WebError> {
-        Ok(Box::new(DocumentListener::add(kind, options, handler)?))
+        Ok(Box::new(DomListener::on_document(kind, options, handler)?))
+    }
+
+    fn listen_window(
+        &self,
+        kind: &str,
+        options: ListenOptions,
+        handler: Rc<dyn Fn()>,
+    ) -> Result<Box<dyn Any>, WebError> {
+        Ok(Box::new(DomListener::on_window(kind, options, handler)?))
     }
 
     fn log(&self, level: Level, message: &str, detail: Option<&str>) {
@@ -773,6 +810,29 @@ pub mod doubles {
                 "passive": options.passive,
                 "once": options.once,
             }));
+            let live = Rc::new(Cell::new(true));
+            self.listeners.borrow_mut().push(Registered {
+                kind: kind.to_owned(),
+                options,
+                handler,
+                live: Rc::clone(&live),
+            });
+            Ok(Box::new(FakeListener {
+                kind: kind.to_owned(),
+                live,
+                trace: self.trace.clone(),
+            }))
+        }
+
+        fn listen_window(
+            &self,
+            kind: &str,
+            options: ListenOptions,
+            handler: Rc<dyn Fn()>,
+        ) -> Result<Box<dyn Any>, WebError> {
+            // The notify recorder's fake `window` historically had no `addEventListener`, so the
+            // old goldens never saw these lines. Register the handler for host tests, but do not
+            // push a trace entry. The real `WebPage` still listens on `window`.
             let live = Rc::new(Cell::new(true));
             self.listeners.borrow_mut().push(Registered {
                 kind: kind.to_owned(),

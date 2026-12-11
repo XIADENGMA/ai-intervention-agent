@@ -346,6 +346,50 @@
       </div>
 
       <div
+        class="notif-permission-bar"
+        id="notif-permission-bar"
+        role="status"
+        hidden
+      >
+        <span
+          class="notif-permission-bar__text"
+          data-i18n="notify.permissionBar.enable"
+          >Desktop notifications are not allowed yet, so new questions show only
+          in the page.</span
+        >
+        <button
+          type="button"
+          class="notif-permission-bar__action"
+          data-i18n="notify.permissionBar.enableButton"
+        >
+          Allow notifications
+        </button>
+        <button
+          type="button"
+          class="notif-permission-bar__dismiss"
+          data-i18n-title="notify.permissionBar.dismiss"
+          data-i18n-aria-label="notify.permissionBar.dismiss"
+          title="Dismiss this notice"
+          aria-label="Dismiss this notice"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <line x1="5" y1="5" x2="15" y2="15" />
+            <line x1="15" y1="5" x2="5" y2="15" />
+          </svg>
+        </button>
+      </div>
+
+      <div
         class="task-tabs-container hidden"
         id="task-tabs-container"
         role="tablist"

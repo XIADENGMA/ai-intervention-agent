@@ -281,6 +281,16 @@ struct State {
     permission_request: Option<Promise<bool>>,
     /// The three listeners that ask for permission on the first gesture. Set while they are on.
     auto_listeners: Option<Vec<Box<dyn Any>>>,
+    /// `watchPermission` has been armed.
+    permission_watched: bool,
+    /// Focus / visibility / permission-event / Permissions-API guards.
+    permission_watch_guards: Option<Vec<Box<dyn Any>>>,
+    /// Click handlers on the permission bar, wired once per bar element.
+    permission_bar_wired: Option<Vec<Box<dyn Any>>>,
+    /// Last kind shown by the bar (`enable` / `blocked` / `none`).
+    permission_hint_shown: String,
+    /// The person dismissed the current kind until it changes or the page reloads.
+    permission_hint_dismissed: bool,
     worker: Option<Rc<dyn Worker>>,
     audio: AudioState,
     fallback_seq: u32,
@@ -329,6 +339,11 @@ impl Inner {
                 init: None,
                 permission_request: None,
                 auto_listeners: None,
+                permission_watched: false,
+                permission_watch_guards: None,
+                permission_bar_wired: None,
+                permission_hint_shown: "none".to_owned(),
+                permission_hint_dismissed: false,
                 worker: None,
                 audio: AudioState::default(),
                 fallback_seq: 0,
@@ -407,6 +422,9 @@ impl Inner {
         self.alive.set(false);
         let mut state = self.state.borrow_mut();
         let auto = state.auto_listeners.take();
+        let watch = state.permission_watch_guards.take();
+        let bar = state.permission_bar_wired.take();
+        state.permission_watched = false;
         let unlock = state.audio.unlock.take();
         let watching = state.audio.state_guard.take();
         let flash = state.title_flash.token.take();
@@ -418,7 +436,9 @@ impl Inner {
         for card in &cards {
             card.remove();
         }
-        drop((auto, unlock, watching, flash, notices, timers, cards));
+        drop((
+            auto, watch, bar, unlock, watching, flash, notices, timers, cards,
+        ));
     }
 }
 
