@@ -125,6 +125,7 @@ ci:
 	uv run --frozen python scripts/check_brand_color_consistency.py --quiet
 	uv run --frozen python scripts/gen_pseudo_locale.py --check
 	uv run --frozen python scripts/gen_i18n_types.py --check
+	uv run --frozen python scripts/optimize_lottie.py --check
 	uv run --frozen python scripts/minify_assets.py --check
 	uv run --frozen python scripts/precompress_static.py --check
 	uv run --frozen python scripts/generate_pwa_icons.py --check

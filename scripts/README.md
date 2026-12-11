@@ -48,9 +48,9 @@ after `uv sync`, `ruff` and `ty`: `check_i18n_locale_parity.py`, `check_locales.
 `check_i18n_rs_no_cjk.py`, `check_i18n_duplicate_values.py`, `check_i18n_locale_shape.py`,
 `check_i18n_orphan_keys.py`, `check_i18n_param_signatures.py`,
 `check_brand_color_consistency.py`, then the freshness checks `gen_pseudo_locale.py`,
-`gen_i18n_types.py`, `minify_assets.py`, `precompress_static.py` and `generate_pwa_icons.py`
-(each with `--check`), `bump_version.py --check`, `dependency_audit.py --gate pr`,
-`red_team_i18n_runtime.mjs`, and `pytest`.
+`gen_i18n_types.py`, `optimize_lottie.py`, `minify_assets.py`, `precompress_static.py` and
+`generate_pwa_icons.py` (each with `--check`), `bump_version.py --check`,
+`dependency_audit.py --gate pr`, `red_team_i18n_runtime.mjs`, and `pytest`.
 The other workflows call `release_notes.py`, `package_vscode_vsix.mjs`,
 `run_vscode_host_tests.mjs` and `bump_version.py`.
 
@@ -125,6 +125,13 @@ The other workflows call `release_notes.py`, `package_vscode_vsix.mjs`,
 
 - [`minify_assets.py`](minify_assets.py): minify `static/js` and `static/css`;
   `--check` verifies `.min` siblings.
+- [`optimize_lottie.py`](optimize_lottie.py): the lossless size optimizer for five of the
+  six no-task animations (`confetti`, `fireworks`, `shapes`, `windows`, `checkmark`; not
+  `sprout.json`). It strips editor metadata, merges identical back-to-back frames and
+  snaps float noise (at most 5e-10), and refuses a file with expressions.
+  `SOURCE DEST [DEST ...]` writes the same bytes to the Web UI and VS Code copies;
+  `--check` verifies that the shipped files are its fixed point (pre-commit runs it).
+  Run `precompress_static.py` after writing.
 - [`precompress_static.py`](precompress_static.py): `.gz` / `.br` siblings for
   static assets so the server can serve precompressed bundles.
 - [`package_vscode_vsix.mjs`](package_vscode_vsix.mjs): build `.vsix` via `vsce`.
