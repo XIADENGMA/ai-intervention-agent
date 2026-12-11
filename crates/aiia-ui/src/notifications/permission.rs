@@ -54,18 +54,22 @@ const ENABLE_BUTTON_FALLBACK: &str = "Allow notifications";
 impl Inner {
     /// `syncPermissionState`: read the permission from the browser.
     ///
-    /// The WIP page also announces a change from here. The host notify goldens still mirror the
-    /// pre-R1126 recorder, which never emitted those `window_event` lines, so a change is not
-    /// announced here. Callers that need the bar redrawn after a sync (focus / visibility /
-    /// Permissions API) call [`Inner::render_permission_hint`] themselves. A prompt still
-    /// announces through [`Inner::prompt`].
+    /// When the value changes, fire [`aiia_ui_web::notify::PERMISSION_EVENT`] once so the settings
+    /// row and other listeners stay in sync (R1126). Callers that also redraw the bar after a sync
+    /// (focus / visibility / Permissions API) still call [`Inner::render_permission_hint`]. A
+    /// prompt announces through [`Inner::prompt`] after it writes the answer; a following sync of
+    /// the same value does not announce again.
     pub(super) fn sync_permission(&self) -> Permission {
         let permission = if self.supported {
             self.hosts.system.permission()
         } else {
             Permission::Denied
         };
+        let previous = self.state.borrow().permission;
         self.state.borrow_mut().permission = permission;
+        if self.supported && previous != permission {
+            self.hosts.page.announce_permission(permission);
+        }
         permission
     }
 
@@ -497,5 +501,59 @@ impl Drop for PermissionApiWatch {
     fn drop(&mut self) {
         self.live.set(false);
         self.listener.borrow_mut().take();
+    }
+}
+
+#[cfg(test)]
+mod sync_announce_tests {
+    use aiia_ui_web::notify::Permission;
+    use leptos::reactive::owner::Owner;
+    use serde_json::json;
+
+    use super::super::Notifications;
+    use super::super::doubles::Fakes;
+    use crate::app_ctx::AppCtx;
+
+    #[test]
+    fn a_changed_permission_is_announced_once() {
+        let owner = Owner::new();
+        let (ctx, _handles) = owner.with(AppCtx::for_tests);
+        let fakes = Fakes::new();
+        let manager = Notifications::new(ctx, fakes.hosts());
+        fakes.system.permission.set(Permission::Granted);
+        assert_eq!(manager.inner.sync_permission(), Permission::Granted);
+        assert_eq!(manager.inner.sync_permission(), Permission::Granted);
+        let events: Vec<_> = fakes
+            .trace
+            .since(0)
+            .into_iter()
+            .filter(|line| line.get("e") == Some(&json!("window_event")))
+            .collect();
+        assert_eq!(
+            events,
+            vec![json!({
+                "e": "window_event",
+                "name": "notification-permission-changed",
+                "detail": {"permission": "granted"},
+            })]
+        );
+    }
+
+    #[test]
+    fn an_unsupported_browser_announces_nothing() {
+        let owner = Owner::new();
+        let (ctx, _handles) = owner.with(AppCtx::for_tests);
+        let fakes = Fakes::new();
+        fakes.system.api.set(false);
+        let manager = Notifications::new(ctx, fakes.hosts());
+        fakes.system.permission.set(Permission::Granted);
+        assert_eq!(manager.inner.sync_permission(), Permission::Denied);
+        assert!(
+            fakes
+                .trace
+                .since(0)
+                .into_iter()
+                .all(|line| line.get("e") != Some(&json!("window_event")))
+        );
     }
 }

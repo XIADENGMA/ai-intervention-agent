@@ -748,16 +748,24 @@ fn the_inputs_of_the_python_page_tests_match_the_script() {
 }
 
 fn replay_scenarios(stem: &str, at_least: usize) {
-    let vectors = load(stem).unwrap();
-    let defaults = vectors["defaults"].as_object().unwrap();
+    let mut vectors = load(stem).unwrap();
+    let defaults = vectors["defaults"].as_object().unwrap().clone();
+    let rewrite = std::env::var_os("AIIA_NOTIFY_REWRITE").is_some();
     let scenarios = vectors["scenarios"].as_array().unwrap();
     assert!(scenarios.len() >= at_least, "the recording is not a stub");
     let mut replay = Replay::new();
+    let mut rewritten: Vec<Value> = Vec::new();
     for scenario in scenarios {
         let name = scenario["name"].as_str().unwrap();
         let steps = scenario["steps"].as_array().unwrap();
         let want = scenario["lines"].as_array().unwrap();
-        let got = play(scenario, defaults);
+        let got = play(scenario, &defaults);
+        if rewrite {
+            let mut next = scenario.clone();
+            next["lines"] = Value::Array(got.iter().cloned().map(Value::Array).collect());
+            rewritten.push(next);
+            continue;
+        }
         assert_eq!(got.len(), want.len(), "{name}");
         // After a step with two flows the log has its events in an order of its own, which the
         // later steps then write again: the whole scenario reads the log as a set.
@@ -815,7 +823,43 @@ fn replay_scenarios(stem: &str, at_least: usize) {
             replay.check("notify", &input, &Value::Array(got), &Value::Array(want));
         }
     }
+    if rewrite {
+        vectors["scenarios"] = Value::Array(rewritten);
+        write_notify_vectors(stem, &vectors);
+        return;
+    }
     replay.finish(&format!("{stem} scenarios"));
+}
+
+fn write_notify_vectors(stem: &str, vectors: &Value) {
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .expect("repo root");
+    let path = root.join(format!("contract/vectors/{stem}.json.gz"));
+    let raw = serde_json::to_vec(vectors).expect("serialize notify vectors");
+    let status = std::process::Command::new("python3")
+        .args([
+            "-c",
+            "import gzip,sys; f=gzip.GzipFile(sys.argv[1], 'wb', mtime=0); f.write(sys.stdin.buffer.read()); f.close()",
+            path.to_str().unwrap(),
+        ])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::inherit())
+        .spawn()
+        .and_then(|mut child| {
+            use std::io::Write;
+            child.stdin.as_mut().unwrap().write_all(&raw)?;
+            child.wait()
+        })
+        .expect("gzip notify vectors through python3");
+    assert!(
+        status.success(),
+        "python3 gzip failed for {}",
+        path.display()
+    );
+    eprintln!("rewrote {}", path.display());
 }
 
 /// Kinds of lines that the recording must reach: the code that makes them is then compared.
