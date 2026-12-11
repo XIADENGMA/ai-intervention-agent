@@ -291,6 +291,19 @@
     __cfgEl && __cfgEl.getAttribute('data-no-content-lottie-json-url')
       ? __cfgEl.getAttribute('data-no-content-lottie-json-url')
       : ''
+  const NO_CONTENT_LOTTIE_JSON_URLS = (() => {
+    const urls = []
+    const add = url => {
+      if (url && urls.indexOf(url) < 0) urls.push(url)
+    }
+    add(NO_CONTENT_LOTTIE_JSON_URL)
+    const listed =
+      __cfgEl && __cfgEl.getAttribute('data-no-content-lottie-json-urls')
+        ? __cfgEl.getAttribute('data-no-content-lottie-json-urls')
+        : ''
+    listed.split(/\s+/).forEach(add)
+    return urls
+  })()
   const NO_CONTENT_FALLBACK_SVG_URL =
     __cfgEl && __cfgEl.getAttribute('data-no-content-fallback-svg-url')
       ? __cfgEl.getAttribute('data-no-content-fallback-svg-url')
@@ -527,7 +540,7 @@
 
   // The loops of the no-task page only show that it is waiting, and nobody is served by them while the page is hidden or
   // the VS Code window is not the one in front: then they stand still where they are (.aiia-ambient-paused on <html>
-  // for the CSS ones, pause() for the sprout) and go on from there. A webview cannot see the window: its own focus and
+  // for the CSS ones, pause() for Lottie) and go on from there. A webview cannot see the window: its own focus and
   // blur follow the element that has the focus (the editor, this panel), so the extension host says whether the window
   // is in front ('window-focus'). A page that was not told keeps animating, and a page that is used (a click, a key)
   // is in front, whatever the host said last.
@@ -590,6 +603,8 @@
 
   let lottieLoadPromise = null
   let noContentLottieDataPromise = null
+  let noContentLottieIndex = -1
+  let noContentLottieLastIndex = -1
   let noContentLottieInitInFlight = false
   let lottieInitWarned = false
   let noContentLottieInlineLogged = false
@@ -914,6 +929,8 @@
           } else {
             destroyNoContentHourglassAnimation()
             noContentLottieRetryAttempt = 0
+            noContentLottieDataPromise = null
+            noContentLottieIndex = -1
           }
         })
         noContentStateObserver.observe(el, { attributes: true, attributeFilter: ['class'] })
@@ -1455,6 +1472,27 @@
     }
   }
 
+  function pickNoContentLottieIndex(previous) {
+    const count = NO_CONTENT_LOTTIE_JSON_URLS.length
+    if (count < 2) return 0
+    const skip = previous >= 0 && previous < count
+    let random = Math.random()
+    if (!(random >= 0 && random < 1)) random = 0
+    const index = Math.floor(random * (skip ? count - 1 : count))
+    return skip && index >= previous ? index + 1 : index
+  }
+
+  async function fetchNoContentLottieJson(url) {
+    try {
+      const resp = await fetch(url, { cache: 'force-cache' })
+      if (!resp.ok) return null
+      const data = await resp.json()
+      return data && typeof data === 'object' ? data : null
+    } catch (_) {
+      return null
+    }
+  }
+
   function loadNoContentLottieData() {
     if (INLINE_NO_CONTENT_LOTTIE_DATA) {
       try {
@@ -1471,21 +1509,28 @@
     if (!NO_CONTENT_LOTTIE_JSON_URL) {
       return Promise.resolve(null)
     }
-    noContentLottieDataPromise = (async () => {
-      try {
-        const resp = await fetch(NO_CONTENT_LOTTIE_JSON_URL, { cache: 'force-cache' })
-        if (!resp.ok) return null
-        const data = await resp.json()
-        return data && typeof data === 'object' ? data : null
-      } catch (_) {
-        return null
+    if (noContentLottieIndex < 0) {
+      noContentLottieIndex = pickNoContentLottieIndex(noContentLottieLastIndex)
+    }
+    const drawn = noContentLottieIndex
+    let load = null
+    load = (async () => {
+      let data = await fetchNoContentLottieJson(NO_CONTENT_LOTTIE_JSON_URLS[drawn])
+      let loaded = drawn
+      if (!data && drawn !== 0) {
+        if (noContentLottieDataPromise === load) noContentLottieIndex = 0
+        loaded = 0
+        data = await fetchNoContentLottieJson(NO_CONTENT_LOTTIE_JSON_URLS[0])
       }
+      if (data) noContentLottieLastIndex = loaded
+      return data
     })().then(data => {
-
+      if (noContentLottieDataPromise !== load) return data
       if (!data) noContentLottieDataPromise = null
       return data
     })
-    return noContentLottieDataPromise
+    noContentLottieDataPromise = load
+    return load
   }
 
   function initNoContentHourglassAnimation() {
