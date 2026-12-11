@@ -48,8 +48,9 @@ after `uv sync`, `ruff` and `ty`: `check_i18n_locale_parity.py`, `check_locales.
 `check_i18n_rs_no_cjk.py`, `check_i18n_duplicate_values.py`, `check_i18n_locale_shape.py`,
 `check_i18n_orphan_keys.py`, `check_i18n_param_signatures.py`,
 `check_brand_color_consistency.py`, then the freshness checks `gen_pseudo_locale.py`,
-`gen_i18n_types.py`, `optimize_lottie.py`, `minify_assets.py`, `precompress_static.py` and
-`generate_pwa_icons.py` (each with `--check`), `bump_version.py --check`,
+`gen_i18n_types.py`, `optimize_lottie.py`, `sync_vscode_strip_markdown.py`,
+`minify_assets.py`, `precompress_static.py` and `generate_pwa_icons.py` (each with
+`--check`), `bump_version.py --check`,
 `dependency_audit.py --gate pr`, `red_team_i18n_runtime.mjs`, and `pytest`.
 The other workflows call `release_notes.py`, `package_vscode_vsix.mjs`,
 `run_vscode_host_tests.mjs` and `bump_version.py`.
@@ -132,6 +133,10 @@ The other workflows call `release_notes.py`, `package_vscode_vsix.mjs`,
   `SOURCE DEST [DEST ...]` writes the same bytes to the Web UI and VS Code copies;
   `--check` verifies that the shipped files are its fixed point (pre-commit runs it).
   Run `precompress_static.py` after writing.
+- [`sync_vscode_strip_markdown.py`](sync_vscode_strip_markdown.py): rebuilds
+  `packages/vscode/strip-markdown.js` from
+  `crates/aiia-ui/src/notifications/strip_markdown.inc.js` (R1127). `--check` in CI
+  and pre-commit; `--write` after editing the oracle.
 - [`precompress_static.py`](precompress_static.py): `.gz` / `.br` siblings for
   static assets so the server can serve precompressed bundles.
 - [`package_vscode_vsix.mjs`](package_vscode_vsix.mjs): build `.vsix` via `vsce`.

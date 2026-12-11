@@ -15,6 +15,7 @@ WORKFLOW_DOCS = (
     REPO_ROOT / "docs" / "workflow.zh-CN.md",
 )
 STATIC_ASSET_SCRIPTS = ("minify_assets.py", "precompress_static.py")
+STRIP_SYNC_SCRIPT = "sync_vscode_strip_markdown.py"
 
 
 def _tools_job_lines() -> list[str]:
@@ -52,6 +53,25 @@ def test_make_ci_uses_check_only_static_asset_commands() -> None:
         assert all(call.endswith(" --check") for call in calls), (
             f"a Makefile target writes the output of {script}: {calls}"
         )
+
+
+def test_the_tools_job_checks_vscode_strip_markdown_freshness() -> None:
+    calls = _calls(_tools_job_lines(), STRIP_SYNC_SCRIPT)
+    assert len(calls) == 1, (
+        f"the tools job must run {STRIP_SYNC_SCRIPT} once, got {calls}"
+    )
+    assert calls[0].endswith(" --check"), calls[0]
+
+
+def test_make_ci_checks_vscode_strip_markdown_freshness() -> None:
+    recipe = [
+        line.strip()
+        for line in MAKEFILE.read_text(encoding="utf-8").splitlines()
+        if line.startswith("\t")
+    ]
+    calls = _calls(recipe, STRIP_SYNC_SCRIPT)
+    assert calls, f"the Makefile does not run {STRIP_SYNC_SCRIPT}"
+    assert all(call.endswith(" --check") for call in calls), calls
 
 
 def test_workflow_docs_do_not_claim_ci_mode_writes_static_artifacts() -> None:

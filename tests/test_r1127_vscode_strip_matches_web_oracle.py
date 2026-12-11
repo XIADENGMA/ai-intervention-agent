@@ -94,6 +94,24 @@ def test_vscode_shared_strip_source_matches_web_oracle() -> None:
     )
 
 
+def test_sync_script_check_passes_at_tip() -> None:
+    proc = subprocess.run(
+        [
+            "uv",
+            "run",
+            "--frozen",
+            "python",
+            "scripts/sync_vscode_strip_markdown.py",
+            "--check",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr or proc.stdout
+
+
 def test_vscode_package_ships_the_shared_strip_file() -> None:
     files = json.loads(_read(PACKAGE_JSON)).get("files", [])
     assert "strip-markdown.js" in files
