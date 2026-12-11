@@ -19,6 +19,15 @@ import {
 const EXT_GITHUB_URL = "https://github.com/XIADENGMA/ai-intervention-agent";
 const WEBVIEW_READY_TIMEOUT_MS = 2500;
 
+const NO_CONTENT_LOTTIE_FILES = [
+  "sprout.json",
+  "confetti.json",
+  "fireworks.json",
+  "shapes.json",
+  "windows.json",
+  "checkmark.json",
+];
+
 function getNonce(): string {
   return crypto.randomBytes(16).toString("base64");
 }
@@ -1851,6 +1860,11 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
     const noContentLottieJsonUri = webview.asWebviewUri(
       vscode.Uri.joinPath(this._extensionUri, "lottie", "sprout.json"),
     );
+    const noContentLottieJsonUris = NO_CONTENT_LOTTIE_FILES.map((name) =>
+      webview.asWebviewUri(
+        vscode.Uri.joinPath(this._extensionUri, "lottie", name),
+      ),
+    );
     const nonce = getNonce();
 
     const activityIconSvgText =
@@ -2038,7 +2052,7 @@ export class WebviewProvider implements vscode.WebviewViewProvider {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src ${serverUrl} ${cspSource} 'self'; style-src ${cspSource} 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src data: ${serverUrl} ${cspSource}; font-src ${serverUrl} data: ${cspSource}; object-src 'none'; frame-src 'none';">
-    <meta id="aiia-config" data-server-url="${serverUrl}" data-host-platform="${hostPlatform}" data-csp-nonce="${nonce}" data-lottie-lib-url="${lottieJsUri}" data-no-content-lottie-json-url="${noContentLottieJsonUri}" data-no-content-fallback-svg-url="${activityIconUri}" data-mathjax-script-url="${mathjaxScriptUri}" data-marked-js-url="${markedJsUri}" data-prism-js-url="${prismJsUri}" data-code-highlight-js-url="${codeHighlightUri}" data-prism-components-url="${prismComponentsUri}" data-notify-core-js-url="${webviewNotifyCoreUri}" data-settings-ui-js-url="${webviewSettingsUiUri}">
+    <meta id="aiia-config" data-server-url="${serverUrl}" data-host-platform="${hostPlatform}" data-csp-nonce="${nonce}" data-lottie-lib-url="${lottieJsUri}" data-no-content-lottie-json-url="${noContentLottieJsonUri}" data-no-content-lottie-json-urls="${noContentLottieJsonUris.join(" ")}" data-no-content-fallback-svg-url="${activityIconUri}" data-mathjax-script-url="${mathjaxScriptUri}" data-marked-js-url="${markedJsUri}" data-prism-js-url="${prismJsUri}" data-code-highlight-js-url="${codeHighlightUri}" data-prism-components-url="${prismComponentsUri}" data-notify-core-js-url="${webviewNotifyCoreUri}" data-settings-ui-js-url="${webviewSettingsUiUri}">
     <script nonce="${nonce}">window.__AIIA_NO_CONTENT_FALLBACK_SVG=${inlineNoContentFallbackSvgLiteral};window.__AIIA_NO_CONTENT_LOTTIE_DATA=${inlineNoContentLottieDataLiteral};window.__AIIA_I18N_LANG=${inlineI18nLangLiteral};window.__AIIA_I18N_AUTO_LANG=${inlineAutoLangLiteral};window.__AIIA_I18N_LOCALE=${inlineI18nLocaleLiteral};window.__AIIA_I18N_ALL_LOCALES=${inlineAllLocalesLiteral};</script>
     <title>AI Intervention Agent</title>
     <link rel="stylesheet" href="${prismCssUri}">

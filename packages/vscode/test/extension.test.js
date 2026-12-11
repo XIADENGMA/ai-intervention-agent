@@ -266,12 +266,25 @@ suite('Extension Test Suite', () => {
     assert.ok(webviewCss.includes('color-scheme: dark'))
     assert.ok(webviewCss.includes('color-scheme: light'))
 
-    // 无内容页 Lottie（sprout.json）应存在；失败降级 SVG，不用 hourglass/emoji
-    const sproutJsonPath = path.join(ext.extensionPath, 'lottie', 'sprout.json')
+    // 无内容页 Lottie 六选一池应齐全；失败降级 SVG，不用 hourglass/emoji
+    const noContentLottieFiles = [
+      'sprout.json',
+      'confetti.json',
+      'fireworks.json',
+      'shapes.json',
+      'windows.json',
+      'checkmark.json',
+    ]
+    for (const name of noContentLottieFiles) {
+      const jsonPath = path.join(ext.extensionPath, 'lottie', name)
+      assert.ok(fs.existsSync(jsonPath), `Missing lottie/${name} in extension`)
+    }
     const lottieLibPath = path.join(ext.extensionPath, 'lottie.min.js')
-    assert.ok(fs.existsSync(sproutJsonPath), 'Missing lottie/sprout.json in extension')
     assert.ok(fs.existsSync(lottieLibPath), 'Missing lottie.min.js in extension')
     assert.ok(webviewJs.includes('sprout.json'))
+    assert.ok(webviewJs.includes('data-no-content-lottie-json-urls'))
+    assert.ok(webviewUi.includes('NO_CONTENT_LOTTIE_JSON_URLS'))
+    assert.ok(webviewUi.includes('pickNoContentLottieIndex'))
     assert.ok(!webviewJs.includes('hourglass.json'))
     assert.ok(!webviewUi.includes('⏳'), 'webview-ui.js should not fall back to emoji')
     // Lottie JSON 通过 fetch 加载：connect-src 必须允许 Webview 自身/本地资源，否则会永远 data missing → 退化状态
