@@ -1,6 +1,6 @@
 # `/check` completion ledger — R1124–R1127 full acceptance
 
-Tip under review: `3cb8e908` (`rust-rewrite` = `main`, **not pushed**).
+Tip under review: `8254cc9f` (`rust-rewrite` = `main`, **not pushed**).
 
 ## Ledger
 
@@ -23,6 +23,7 @@ Tip under review: `3cb8e908` (`rust-rewrite` = `main`, **not pushed**).
 | 15 | main fast-forward | done | ahead of origin; no push |
 | 16 | brand / minify / precompress / pseudo / i18n-types / PWA / red_team i18n | done | all exit 0 |
 | 16b | sync_vscode_strip_markdown CI/pre-commit | done | `3cb8e908` |
+| 16c | i18n CJK/html/locales/params + windows-gnu clippy | done | all exit 0 |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner (away: auto-continue) |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 
