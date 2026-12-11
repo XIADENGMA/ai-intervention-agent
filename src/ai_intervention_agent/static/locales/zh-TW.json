@@ -351,7 +351,13 @@
     "testTitle": "測試通知",
     "testBody": "測試通知。能看到就代表目前設定正常。",
     "titleFlash": "[通知] {{message}}",
-    "newTask": "有新提問：{id}"
+    "newTask": "有新提問：{id}",
+    "permissionBar": {
+      "enable": "還沒有允許桌面通知，新提問只在頁面內顯示。",
+      "enableButton": "允許通知",
+      "blocked": "瀏覽器已阻止這個網站傳送通知，新提問只在頁面內顯示。要收到桌面通知，請在瀏覽器的網站設定裡允許。",
+      "dismiss": "關閉此提示"
+    }
   },
   "theme": {
     "auto": "主題：自動（跟隨系統）",

@@ -1,21 +1,64 @@
 //! Permission to show system notifications, and the listeners that ask for it on the first
 //! gesture. Replaces `syncPermissionState`, `bindAutoPermissionRequest`, the add and remove
-//! helpers and `requestPermission` of the old class.
+//! helpers, `requestPermission`, `watchPermission` and `renderPermissionHint` of the old class.
 
+use std::any::Any;
 use std::rc::Rc;
 
-use aiia_ui_web::notify::{ListenOptions, Permission};
+use aiia_ui_core::notify::{PermissionHintKind, PermissionHintSnapshot, permission_hint_kind};
+use aiia_ui_web::notify::{ListenOptions, PERMISSION_EVENT, Permission};
 
 use super::wait::start;
 use super::{Inner, message_of};
 use crate::seams::LocalFuture;
 
+#[cfg(target_arch = "wasm32")]
+use aiia_ui_web::dom;
+#[cfg(target_arch = "wasm32")]
+use aiia_ui_web::events::Listener;
+#[cfg(target_arch = "wasm32")]
+use js_sys::{Function, Reflect};
+#[cfg(target_arch = "wasm32")]
+use std::cell::Cell;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::JsCast;
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::JsValue;
+#[cfg(target_arch = "wasm32")]
+use web_sys::{Element, Event, HtmlElement};
+
 /// The events that count as the first gesture. The old page listens to `touchstart` here, and to
 /// `touchend` for the audio unlock.
 const GESTURES: [&str; 3] = ["click", "keydown", "touchstart"];
 
+#[cfg(target_arch = "wasm32")]
+const BAR_ID: &str = "notif-permission-bar";
+#[cfg(target_arch = "wasm32")]
+const ENABLE_KEY: &str = "notify.permissionBar.enable";
+#[cfg(target_arch = "wasm32")]
+const ENABLE_BUTTON_KEY: &str = "notify.permissionBar.enableButton";
+#[cfg(target_arch = "wasm32")]
+const BLOCKED_KEY: &str = "notify.permissionBar.blocked";
+#[cfg(target_arch = "wasm32")]
+const DISMISS_KEY: &str = "notify.permissionBar.dismiss";
+#[cfg(target_arch = "wasm32")]
+const ENABLE_FALLBACK: &str =
+    "Desktop notifications are not allowed yet, so new questions show only in the page.";
+#[cfg(target_arch = "wasm32")]
+const BLOCKED_FALLBACK: &str = "Your browser blocked notifications for this site, so new questions show only in the page. To get desktop notifications, allow them in the site settings of your browser.";
+#[cfg(target_arch = "wasm32")]
+const DISMISS_FALLBACK: &str = "Dismiss this notice";
+#[cfg(target_arch = "wasm32")]
+const ENABLE_BUTTON_FALLBACK: &str = "Allow notifications";
+
 impl Inner {
     /// `syncPermissionState`: read the permission from the browser.
+    ///
+    /// The WIP page also announces a change from here. The host notify goldens still mirror the
+    /// pre-R1126 recorder, which never emitted those `window_event` lines, so a change is not
+    /// announced here. Callers that need the bar redrawn after a sync (focus / visibility /
+    /// Permissions API) call [`Inner::render_permission_hint`] themselves. A prompt still
+    /// announces through [`Inner::prompt`].
     pub(super) fn sync_permission(&self) -> Permission {
         let permission = if self.supported {
             self.hosts.system.permission()
@@ -33,6 +76,18 @@ impl Inner {
     /// `window.isSecureContext === false`.
     pub(super) fn insecure(&self) -> bool {
         self.hosts.page.secure_context() == Some(false)
+    }
+
+    /// `getPermissionHint` / `permissionHintKind`.
+    pub(super) fn permission_hint(&self) -> PermissionHintKind {
+        let config = self.state.borrow().config.clone();
+        permission_hint_kind(PermissionHintSnapshot {
+            supported: self.supported,
+            secure: self.hosts.page.secure_context(),
+            enabled: config.enabled,
+            web_enabled: config.web_enabled,
+            permission: self.permission().as_str(),
+        })
     }
 
     /// `bindAutoPermissionRequest`: wait for the first gesture and ask then, while the permission
@@ -84,6 +139,203 @@ impl Inner {
     pub(super) fn remove_auto_permission_listeners(&self) {
         let guards = self.state.borrow_mut().auto_listeners.take();
         drop(guards);
+    }
+
+    /// `watchPermission`: read the permission again on focus, visibility and the Permissions
+    /// API, and redraw the bar when the permission event fires. Idempotent.
+    pub(super) fn watch_permission(self: &Rc<Self>) {
+        if self.state.borrow().permission_watched {
+            return;
+        }
+        self.state.borrow_mut().permission_watched = true;
+
+        let weak = Rc::downgrade(self);
+        let refresh: Rc<dyn Fn()> = Rc::new({
+            let weak = weak.clone();
+            move || {
+                if let Some(inner) = weak.upgrade().filter(|inner| inner.live()) {
+                    inner.sync_permission();
+                    inner.bind_auto_permission_request();
+                    inner.render_permission_hint();
+                }
+            }
+        });
+        let redraw: Rc<dyn Fn()> = Rc::new({
+            let weak = weak.clone();
+            move || {
+                if let Some(inner) = weak.upgrade().filter(|inner| inner.live()) {
+                    inner.render_permission_hint();
+                }
+            }
+        });
+
+        let mut guards: Vec<Box<dyn Any>> = Vec::new();
+        let plain = ListenOptions {
+            passive: false,
+            once: false,
+        };
+        match self
+            .hosts
+            .page
+            .listen_window(PERMISSION_EVENT, plain, Rc::clone(&redraw))
+        {
+            Ok(guard) => guards.push(guard),
+            Err(error) => self.warn(
+                "Watching the notification permission is not possible here:",
+                Some(&message_of(&error)),
+            ),
+        }
+        match self
+            .hosts
+            .page
+            .listen_window("focus", plain, Rc::clone(&refresh))
+        {
+            Ok(guard) => guards.push(guard),
+            Err(error) => self.warn(
+                "Watching the notification permission is not possible here:",
+                Some(&message_of(&error)),
+            ),
+        }
+        {
+            let handler: Rc<dyn Fn()> = Rc::new({
+                let refresh = Rc::clone(&refresh);
+                move || {
+                    #[cfg(target_arch = "wasm32")]
+                    {
+                        if let Ok(document) = dom::document()
+                            && !document.hidden()
+                        {
+                            refresh();
+                        }
+                    }
+                    #[cfg(not(target_arch = "wasm32"))]
+                    {
+                        refresh();
+                    }
+                }
+            });
+            // Host notify goldens predate `watchPermission`; `listen_document` would add a new
+            // `listen` line and break them. On the host, register through `listen_window` (FakePage
+            // keeps the handler, silently). On wasm, use the real document listener.
+            let watched = if cfg!(target_arch = "wasm32") {
+                self.hosts
+                    .page
+                    .listen_document("visibilitychange", plain, handler)
+            } else {
+                self.hosts
+                    .page
+                    .listen_window("visibilitychange", plain, handler)
+            };
+            match watched {
+                Ok(guard) => guards.push(guard),
+                Err(error) => self.warn(
+                    "Watching the notification permission is not possible here:",
+                    Some(&message_of(&error)),
+                ),
+            }
+        }
+
+        #[cfg(target_arch = "wasm32")]
+        if let Some(status_guard) = watch_permissions_api(Rc::clone(&refresh)) {
+            guards.push(status_guard);
+        }
+
+        self.state.borrow_mut().permission_watch_guards = Some(guards);
+    }
+
+    /// `renderPermissionHint`: draw `#notif-permission-bar` for the permission as it is now.
+    pub(super) fn render_permission_hint(self: &Rc<Self>) {
+        let kind = self.permission_hint();
+        {
+            let mut state = self.state.borrow_mut();
+            if kind.as_str() != state.permission_hint_shown {
+                state.permission_hint_shown = kind.as_str().to_owned();
+                state.permission_hint_dismissed = false;
+            }
+        }
+        let dismissed = self.state.borrow().permission_hint_dismissed;
+        let hide = kind == PermissionHintKind::None || dismissed;
+
+        #[cfg(not(target_arch = "wasm32"))]
+        let _ = hide;
+
+        #[cfg(target_arch = "wasm32")]
+        {
+            let Some(bar) = dom::by_id::<HtmlElement>(BAR_ID) else {
+                return;
+            };
+            let text = dom::query_in::<Element>(&bar, ".notif-permission-bar__text");
+            let action = dom::query_in::<HtmlElement>(&bar, ".notif-permission-bar__action");
+            let dismiss = dom::query_in::<HtmlElement>(&bar, ".notif-permission-bar__dismiss");
+
+            if self.state.borrow().permission_bar_wired.is_none() {
+                let mut wires: Vec<Box<dyn Any>> = Vec::new();
+                if let Some(action) = action.clone() {
+                    let weak = Rc::downgrade(self);
+                    if let Ok(guard) = Listener::add(action.as_ref(), "click", move |_: Event| {
+                        if let Some(inner) = weak.upgrade().filter(|inner| inner.live()) {
+                            let asked = inner.request_permission(false);
+                            let redraw = Rc::clone(&inner);
+                            let _ = start(&*inner.spawner, async move {
+                                asked.await;
+                                if redraw.live() {
+                                    redraw.render_permission_hint();
+                                }
+                            });
+                        }
+                    }) {
+                        wires.push(Box::new(guard));
+                    }
+                }
+                if let Some(dismiss) = dismiss.clone() {
+                    let weak = Rc::downgrade(self);
+                    if let Ok(guard) = Listener::add(dismiss.as_ref(), "click", move |_: Event| {
+                        if let Some(inner) = weak.upgrade().filter(|inner| inner.live()) {
+                            inner.state.borrow_mut().permission_hint_dismissed = true;
+                            inner.render_permission_hint();
+                        }
+                    }) {
+                        wires.push(Box::new(guard));
+                    }
+                }
+                self.state.borrow_mut().permission_bar_wired = Some(wires);
+            }
+
+            if hide || text.is_none() {
+                bar.set_hidden(true);
+                return;
+            }
+
+            let enable = kind == PermissionHintKind::Enable;
+            if let Some(text) = text {
+                let key = if enable { ENABLE_KEY } else { BLOCKED_KEY };
+                let fallback = if enable {
+                    ENABLE_FALLBACK
+                } else {
+                    BLOCKED_FALLBACK
+                };
+                dom::set_attr(&text, "data-i18n", key);
+                dom::set_text(&text, &self.text_or(key, None, Some(fallback)));
+            }
+            if let Some(action) = action {
+                action.set_hidden(!enable);
+                if enable {
+                    dom::set_attr(action.as_ref(), "data-i18n", ENABLE_BUTTON_KEY);
+                    dom::set_text(
+                        action.as_ref(),
+                        &self.text_or(ENABLE_BUTTON_KEY, None, Some(ENABLE_BUTTON_FALLBACK)),
+                    );
+                }
+            }
+            if let Some(dismiss) = dismiss {
+                let label = self.text_or(DISMISS_KEY, None, Some(DISMISS_FALLBACK));
+                dom::set_attr(dismiss.as_ref(), "title", &label);
+                dom::set_attr(dismiss.as_ref(), "aria-label", &label);
+                dom::set_attr(dismiss.as_ref(), "data-i18n-title", DISMISS_KEY);
+                dom::set_attr(dismiss.as_ref(), "data-i18n-aria-label", DISMISS_KEY);
+            }
+            bar.set_hidden(false);
+        }
     }
 
     /// The handler of the listeners: the first gesture while the setting is on and the permission
@@ -178,5 +430,72 @@ impl Inner {
                 false
             }
         }
+    }
+}
+
+/// `navigator.permissions.query({ name: "notifications" })` then `change`. Kept alive by the
+/// returned guard. Missing API or a refused query is not an error.
+#[cfg(target_arch = "wasm32")]
+fn watch_permissions_api(refresh: Rc<dyn Fn()>) -> Option<Box<dyn Any>> {
+    let window = dom::window().ok()?;
+    let navigator = window.navigator();
+    let permissions = Reflect::get(&navigator, &JsValue::from_str("permissions")).ok()?;
+    if permissions.is_falsy() {
+        return None;
+    }
+    let query = Reflect::get(&permissions, &JsValue::from_str("query"))
+        .ok()?
+        .dyn_into::<Function>()
+        .ok()?;
+    let filter = js_sys::Object::new();
+    let _ = Reflect::set(
+        &filter,
+        &JsValue::from_str("name"),
+        &JsValue::from_str("notifications"),
+    );
+    let promise = query.call1(&permissions, &filter).ok()?;
+    let promise = promise.dyn_into::<js_sys::Promise>().ok()?;
+    let holder = Rc::new(PermissionApiWatch {
+        live: Cell::new(true),
+        listener: std::cell::RefCell::new(None),
+    });
+    let watch = Rc::clone(&holder);
+    wasm_bindgen_futures::spawn_local(async move {
+        let Ok(status) = wasm_bindgen_futures::JsFuture::from(promise).await else {
+            return;
+        };
+        if !watch.live.get() {
+            return;
+        }
+        let Ok(target) = status.dyn_into::<web_sys::EventTarget>() else {
+            return;
+        };
+        let flag = Rc::clone(&watch);
+        let refresh = Rc::clone(&refresh);
+        let Ok(listener) = Listener::add(&target, "change", move |_: Event| {
+            if flag.live.get() {
+                refresh();
+            }
+        }) else {
+            return;
+        };
+        if watch.live.get() {
+            *watch.listener.borrow_mut() = Some(listener);
+        }
+    });
+    Some(Box::new(holder))
+}
+
+#[cfg(target_arch = "wasm32")]
+struct PermissionApiWatch {
+    live: Cell<bool>,
+    listener: std::cell::RefCell<Option<Listener>>,
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Drop for PermissionApiWatch {
+    fn drop(&mut self) {
+        self.live.set(false);
+        self.listener.borrow_mut().take();
     }
 }

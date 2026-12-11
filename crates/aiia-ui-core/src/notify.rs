@@ -8,6 +8,8 @@ use serde_json::{Number, Value};
 
 use crate::js;
 
+pub use crate::strip_markdown::strip_markdown;
+
 /// The title of a notification that names none.
 pub const DEFAULT_TITLE: &str = "AI Intervention Agent";
 
@@ -55,12 +57,62 @@ pub fn text_or<'a>(text: &'a str, key: &str, fallback: Option<&'a str>) -> &'a s
     }
 }
 
-/// `NotificationManager.summarizeNewTask`: the first words of a request, on one line. White space
-/// collapses, and a text of 100 code points or more ends in `…`, because the task list cuts a
-/// prompt at 100 and marks nothing.
+/// What the page tells the person about desktop notifications (`permissionHintKind`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PermissionHintKind {
+    /// The browser has not been asked yet.
+    Enable,
+    /// The browser will not ask again.
+    Blocked,
+    /// Nothing needs saying.
+    None,
+}
+
+impl PermissionHintKind {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Enable => "enable",
+            Self::Blocked => "blocked",
+            Self::None => "none",
+        }
+    }
+}
+
+/// Snapshot fields that [`permission_hint_kind`] reads. Mirrors the plain object the old page
+/// passed into `NotificationManager.permissionHintKind`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PermissionHintSnapshot {
+    pub supported: bool,
+    /// `window.isSecureContext`. `None` when the page cannot say; that is not treated as insecure.
+    pub secure: Option<bool>,
+    pub enabled: bool,
+    pub web_enabled: bool,
+    /// `default` / `granted` / `denied`.
+    pub permission: &'static str,
+}
+
+/// `NotificationManager.permissionHintKind(snapshot)`.
+pub fn permission_hint_kind(snapshot: PermissionHintSnapshot) -> PermissionHintKind {
+    if !snapshot.supported || snapshot.secure == Some(false) {
+        return PermissionHintKind::None;
+    }
+    if !snapshot.enabled || !snapshot.web_enabled {
+        return PermissionHintKind::None;
+    }
+    match snapshot.permission {
+        "default" => PermissionHintKind::Enable,
+        "denied" => PermissionHintKind::Blocked,
+        _ => PermissionHintKind::None,
+    }
+}
+
+/// `NotificationManager.summarizeNewTask`: the first words of a request, on one line. Markers go
+/// first (`strip_markdown`), white space collapses, and a text of 100 code points or more ends in
+/// `…`, because the task list cuts a prompt at 100 and marks nothing.
 pub fn summarize_new_task(raw: &str) -> String {
     const MAX_CHARS: usize = 100;
-    let text = raw
+    let plain = strip_markdown(raw);
+    let text = plain
         .split(js::is_space)
         .filter(|word| !word.is_empty())
         .collect::<Vec<_>>()
@@ -311,4 +363,61 @@ pub fn is_electron_host(user_agent: &str) -> bool {
 pub fn kilobytes_text(bytes: usize) -> String {
     let hundredths = (bytes * 200 + 1024) / 2048;
     format!("{}.{:02}", hundredths / 100, hundredths % 100)
+}
+
+#[cfg(test)]
+mod permission_hint_tests {
+    use super::{PermissionHintKind, PermissionHintSnapshot, permission_hint_kind};
+
+    fn snap(
+        supported: bool,
+        secure: Option<bool>,
+        enabled: bool,
+        web_enabled: bool,
+        permission: &'static str,
+    ) -> PermissionHintSnapshot {
+        PermissionHintSnapshot {
+            supported,
+            secure,
+            enabled,
+            web_enabled,
+            permission,
+        }
+    }
+
+    #[test]
+    fn permission_hint_kind_matrix() {
+        assert_eq!(
+            permission_hint_kind(snap(true, Some(true), true, true, "default")),
+            PermissionHintKind::Enable
+        );
+        assert_eq!(
+            permission_hint_kind(snap(true, Some(true), true, true, "denied")),
+            PermissionHintKind::Blocked
+        );
+        assert_eq!(
+            permission_hint_kind(snap(true, Some(true), true, true, "granted")),
+            PermissionHintKind::None
+        );
+        assert_eq!(
+            permission_hint_kind(snap(false, Some(true), true, true, "default")),
+            PermissionHintKind::None
+        );
+        assert_eq!(
+            permission_hint_kind(snap(true, Some(false), true, true, "default")),
+            PermissionHintKind::None
+        );
+        assert_eq!(
+            permission_hint_kind(snap(true, None, true, true, "default")),
+            PermissionHintKind::Enable
+        );
+        assert_eq!(
+            permission_hint_kind(snap(true, Some(true), false, true, "default")),
+            PermissionHintKind::None
+        );
+        assert_eq!(
+            permission_hint_kind(snap(true, Some(true), true, false, "denied")),
+            PermissionHintKind::None
+        );
+    }
 }

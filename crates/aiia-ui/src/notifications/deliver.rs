@@ -51,9 +51,11 @@ impl Inner {
             inner.sync_permission();
             if inner.supported {
                 inner.bind_auto_permission_request();
+                inner.watch_permission();
             }
             inner.register_service_worker().await;
             Rc::clone(&inner).init_audio().await;
+            inner.render_permission_hint();
         });
         self.state.borrow_mut().init = Some(init.clone());
         init
@@ -87,6 +89,7 @@ impl Inner {
         self.state.borrow_mut().config.apply(update);
         self.sync_permission();
         self.bind_auto_permission_request();
+        self.render_permission_hint();
     }
 
     /// `getStatus`.

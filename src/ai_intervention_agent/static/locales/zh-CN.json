@@ -346,7 +346,13 @@
     "testTitle": "测试通知",
     "testBody": "测试通知。能看到就说明当前设置正常。",
     "titleFlash": "[通知] {{message}}",
-    "newTask": "有新提问：{id}"
+    "newTask": "有新提问：{id}",
+    "permissionBar": {
+      "enable": "还没有允许桌面通知，新提问只在页面内显示。",
+      "enableButton": "允许通知",
+      "blocked": "浏览器已阻止这个网站发送通知，新提问只在页面内显示。要收到桌面通知，请在浏览器的网站设置里允许。",
+      "dismiss": "关闭此提示"
+    }
   },
   "theme": {
     "auto": "主题：自动（跟随系统）",

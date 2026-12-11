@@ -38,6 +38,7 @@ pub mod sse_events;
 pub mod state_machine;
 pub mod status;
 pub mod storage;
+pub mod strip_markdown;
 pub mod submit;
 pub mod switch_lock;
 pub mod tab_overflow;
