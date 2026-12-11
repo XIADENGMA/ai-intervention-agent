@@ -1,6 +1,6 @@
 # R1124–R1127 acceptance tip snapshot
 
-Tip: `aab6473d` (evidence snapshot commit; gates measured at `dc4d24db`) on `rust-rewrite` (main fast-forwarded; **not pushed**).
+Tip: `a383f281` (gates measured through `dc4d24db`; later docs/test commits included) on `rust-rewrite` (main fast-forwarded; **not pushed**).
 
 ## Product surface
 
@@ -32,6 +32,7 @@ Tip: `aab6473d` (evidence snapshot commit; gates measured at `dc4d24db`) on `rus
 - `ui_notify` goldens now include R1126 `window_event` lines from sync (rewritten from Rust).
 
 - diff-comb announce range (`effort low`): **No findings.**
+- VS Code host tests: **201 passing** after pointing summary oracle at `dist/webview.js` (no `notification-manager.js`)
 
 ## Hard stops
 
