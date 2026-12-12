@@ -338,6 +338,10 @@
     __cfgEl && __cfgEl.getAttribute('data-prism-components-url')
       ? __cfgEl.getAttribute('data-prism-components-url')
       : ''
+  const STRIP_MARKDOWN_JS_URL =
+    __cfgEl && __cfgEl.getAttribute('data-strip-markdown-js-url')
+      ? __cfgEl.getAttribute('data-strip-markdown-js-url')
+      : ''
   const NOTIFY_CORE_JS_URL =
     __cfgEl && __cfgEl.getAttribute('data-notify-core-js-url')
       ? __cfgEl.getAttribute('data-notify-core-js-url')
@@ -1376,14 +1380,28 @@
     if (!NOTIFY_CORE_JS_URL) return Promise.resolve(false)
     if (notifyCoreLoadPromise) return notifyCoreLoadPromise
 
-    notifyCoreLoadPromise = loadLazyScriptOnce(
-      'aiia-notify-core-script',
-      NOTIFY_CORE_JS_URL,
-      () => {
-        const mod = getNotifyCoreModule()
-        return !!(mod && typeof mod.showNewTaskNotification === 'function')
-      },
-      5000
+    const stripReady = () =>
+      typeof globalThis !== 'undefined' &&
+      globalThis &&
+      typeof globalThis.AIIA_stripMarkdown === 'function'
+
+    const loadNotifyCore = () =>
+      loadLazyScriptOnce(
+        'aiia-notify-core-script',
+        NOTIFY_CORE_JS_URL,
+        () => {
+          const mod = getNotifyCoreModule()
+          return !!(mod && typeof mod.showNewTaskNotification === 'function')
+        },
+        5000
+      )
+
+    notifyCoreLoadPromise = (
+      STRIP_MARKDOWN_JS_URL && !stripReady()
+        ? loadLazyScriptOnce('aiia-strip-markdown-script', STRIP_MARKDOWN_JS_URL, stripReady, 5000).then(
+            ok => (ok ? loadNotifyCore() : Promise.resolve(false))
+          )
+        : loadNotifyCore()
     )
 
     return notifyCoreLoadPromise

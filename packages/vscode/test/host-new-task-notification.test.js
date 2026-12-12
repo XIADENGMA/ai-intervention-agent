@@ -298,8 +298,11 @@ suite('Host, panel and page announce a prompt in the same words', () => {
 
   test('the panel summarizes prompts the same way as the task list', async () => {
     const posted = []
+    const extPath = getExtension().extensionPath
     const sandbox = { __AIIA_VSCODE_API: { postMessage: message => posted.push(message) } }
-    vm.runInNewContext(fs.readFileSync(path.join(getExtension().extensionPath, 'webview-notify-core.js'), 'utf8'), sandbox)
+    // R1127: panel notify-core expects strip-markdown.js on globalThis first.
+    vm.runInNewContext(fs.readFileSync(path.join(extPath, 'strip-markdown.js'), 'utf8'), sandbox)
+    vm.runInNewContext(fs.readFileSync(path.join(extPath, 'webview-notify-core.js'), 'utf8'), sandbox)
     for (const [name, prompt, words] of SUMMARY_CASES) {
       posted.length = 0
       await sandbox.AIIAWebviewNotifyCore.showNewTaskNotification([{ id: 't-1', prompt }])

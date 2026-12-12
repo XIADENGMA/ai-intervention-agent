@@ -35,6 +35,9 @@ FOOTER = """
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { stripMarkdown }
 }
+if (typeof globalThis !== 'undefined') {
+  globalThis.AIIA_stripMarkdown = stripMarkdown
+}
 """
 
 
