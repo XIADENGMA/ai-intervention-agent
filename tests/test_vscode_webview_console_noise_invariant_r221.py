@@ -22,6 +22,7 @@ PROJECT_OWNED_FILES: tuple[str, ...] = (
     "webview-state.js",
     # 无 console.* 调用的自有文件也列入，避免被 forward-compat 判为未分类。
     "webview-notify-core.js",
+    "strip-markdown.js",
     "webview-helpers.js",
     "webview-settings-ui.js",
     "webview-ui.js",
