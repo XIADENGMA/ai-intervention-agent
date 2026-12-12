@@ -1,6 +1,6 @@
 # `/check` report — R1124–R1127 full acceptance
 
-status: local tip `10b908d5` on `main`/`rust-rewrite`, **ahead of origin, not pushed**  
+status: local tip `f9a9afe0` on `main`/`rust-rewrite`, **ahead of origin, not pushed**  
 files changed (session product): VS Code R1127 strip + sync gate + panel dedup + fail-closed  
 scope: on target (R1124–R1127 acceptance)  
 user-visible delta: notification summaries strip Markdown on Web + VS Code host/panel  
