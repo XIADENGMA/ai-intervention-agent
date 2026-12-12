@@ -1,6 +1,6 @@
 # R1124–R1127 acceptance tip snapshot
 
-Tip: `3cb8e908` on `rust-rewrite` (main fast-forwarded; **not pushed**).
+Tip: `f21cf220` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 
 ## Product surface
 
