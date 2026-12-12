@@ -296,6 +296,18 @@ suite('Host, panel and page announce a prompt in the same words', () => {
     assert.strictEqual(event.message, 'x'.repeat(100) + '\u2026 (2 questions)')
   })
 
+  test('the panel omits the prompt when strip-markdown did not load', async () => {
+    const posted = []
+    const extPath = getExtension().extensionPath
+    const sandbox = { __AIIA_VSCODE_API: { postMessage: message => posted.push(message) } }
+    vm.runInNewContext(fs.readFileSync(path.join(extPath, 'webview-notify-core.js'), 'utf8'), sandbox)
+    await sandbox.AIIAWebviewNotifyCore.showNewTaskNotification([{ id: 't-1', prompt: '**Bold** `x`' }])
+    const events = posted.filter(message => message.type === 'notify')
+    assert.strictEqual(events.length, 1)
+    assert.strictEqual(events[0].event.message, 'ui.notification.newTask')
+    assert.ok(!String(events[0].event.message).includes('**'), 'raw Markdown must not reach the toast')
+  })
+
   test('the panel summarizes prompts the same way as the task list', async () => {
     const posted = []
     const extPath = getExtension().extensionPath
