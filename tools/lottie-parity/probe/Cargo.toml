@@ -9,7 +9,10 @@ authors.workspace = true
 publish = false
 
 [lib]
-crate-type = ["cdylib"]
+# `cdylib` is what `wasm-bindgen` reads. `rlib` lets `cargo test --doc` run the
+# host doctests of this crate. A cdylib-only lib makes cargo print
+# "doc tests are not supported for crate type(s) `cdylib`".
+crate-type = ["cdylib", "rlib"]
 
 # The source is empty on the host (`#![cfg(target_arch = "wasm32")]`), so the dependencies are
 # declared for the target that uses them. A host build then sees no unused dependency.
