@@ -27,7 +27,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { allowNoiseIn, captureConsole, explainNoise, holdColorScheme, loadPlaywright, noiseText, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { REPO, allowNoiseIn, captureConsole, explainNoise, holdColorScheme, loadPlaywright, noiseText, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -428,6 +428,11 @@ async function triStateSection(E, browser, running) {
     for (const item of TRI_CASES) {
       const { fresh, old } = await openBoth(context, running, item.search);
       const row = item.search === "" ? "I-01" : "I-02";
+      // The notice sits above the panel and puts it on a fractional pixel. The old page has no
+      // notice. Dismissing it puts the panel back where the old page draws it.
+      const dismiss = fresh.page.locator(".notif-permission-bar__dismiss");
+      if (await dismiss.isVisible()) await dismiss.click();
+      await settle(200);
       const a = await panelState(fresh.page);
       const b = await panelState(old.page);
       if (item.search === "") {
@@ -491,11 +496,20 @@ async function openWaiting(context, running, kind, { theme = null, blockSprout =
       }
     }, theme);
   }
-  if (blockSprout) await context.route("**/static/lottie/sprout.json", (route) => route.abort());
-  if (badSprout) {
-    await context.route("**/static/lottie/sprout.json", (route) =>
+  // The waiting page picks one of six loops. These checks are about the sprout, the loop the
+  // old page draws in the same comparison, so every other file is answered with the sprout.
+  // A blocked or unreadable file has to fail for whichever loop the page picked.
+  const sprout = fs.readFileSync(path.join(REPO, "src/ai_intervention_agent/static/lottie/sprout.json"));
+  if (blockSprout) await context.route("**/static/lottie/*.json", (route) => route.abort());
+  else if (badSprout) {
+    await context.route("**/static/lottie/*.json", (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: "<!doctype html><p>not json</p>" }),
     );
+  } else {
+    await context.route("**/static/lottie/*.json", (route) => {
+      if (route.request().url().includes("/sprout.json")) return route.continue();
+      return route.fulfill({ status: 200, contentType: "application/json", body: sprout });
+    });
   }
   if (kind === "old") {
     const opened = await openOld(context, `${running.oracle.base}/`, { noTasks: true });
@@ -505,10 +519,12 @@ async function openWaiting(context, running, kind, { theme = null, blockSprout =
   const opened = await openNew(context, `${running.site.base}/`);
   // The page says that the animation failed, and an aborted request adds the line of the engine.
   // The allowances cover this page only.
-  if (badSprout) allowNoiseIn(opened.logs, /^Sprout animation data failed to load: the animation file is not JSON: expected value at line \d+ column \d+$/, "the section serves a file that is not JSON for the animation");
+  if (badSprout) {
+    allowNoiseIn(opened.logs, /^(?:Empty-state|Sprout) animation data failed to load(?::|; trying sprout:) the animation file is not JSON: expected value at line \d+ column \d+$/, "the section serves a file that is not JSON for the animation");
+  }
   if (blockSprout) {
-    allowNoiseIn(opened.logs, /^Sprout animation data failed to load: the request to \/static\/lottie\/sprout\.json failed: (?:Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.)$/, "the section aborts the request for the animation");
-    allowNoiseIn(opened.logs, /^Failed to load resource: (?:net::ERR_FAILED|WebKit encountered an internal error) @ \/static\/lottie\/sprout\.json$/, "the section aborts the request for the animation");
+    allowNoiseIn(opened.logs, /^(?:Empty-state|Sprout) animation data failed to load(?::|; trying sprout:) the request to \/static\/lottie\/[a-z]+\.json failed: (?:Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.)$/, "the section aborts the request for the animation");
+    allowNoiseIn(opened.logs, /^Failed to load resource: (?:net::ERR_FAILED|WebKit encountered an internal error) @ \/static\/lottie\/[a-z]+\.json$/, "the section aborts the request for the animation");
   }
   await opened.page.evaluate(() => {
     document.getElementById("no-content-container").style.display = "flex";

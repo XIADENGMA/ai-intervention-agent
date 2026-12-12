@@ -33,7 +33,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { FIXED_NONCE, REPO, allowNoise, captureConsole, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { FIXED_NONCE, REPO, allowNoise, captureConsole, loadPlaywright, makeShell, openPage, renderCurrentPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -244,8 +244,8 @@ const hasMathMarks = (text) => /[$\\]/.test(text);
 
 const KEEP = ["mathjax-loader.js", "marked.js", "prism.min.js"];
 
-// The shell of the Rust page, made from the page of the oracle: `makeShell` strips every script,
-// and the three that the template of the Rust page keeps are put back where they were.
+// The shell of the Rust page, made from the page the current binary renders: `makeShell` strips
+// every script, and the three that the template of the Rust page keeps are put back where they were.
 function renderShell(html, csp, version) {
   const kept = [];
   const marked = html.replace(/<script\b[^>]*\bsrc="[^"]*"[^>]*>\s*<\/script>/g, (tag) => {
@@ -270,8 +270,9 @@ async function startRenderSite({ work, prompt, task }) {
       const answer = await fetch(`${oracle.base}/api/tasks`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(task) });
       if (answer.status !== 200) throw new Error(`the oracle refused the task: ${answer.status} ${await answer.text()}`);
     }
-    const site = await startProxy(oracle);
-    const { html, csp } = await oracle.render("en");
+    const site = await startProxy(oracle, { serveProduct: true });
+    await oracle.render("en");
+    const { html, csp } = await renderCurrentPage("en");
     site.state.shells.set("auto", renderShell(html, csp, VERSION));
     return {
       oracle,

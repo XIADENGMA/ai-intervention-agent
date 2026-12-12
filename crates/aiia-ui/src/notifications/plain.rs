@@ -6,29 +6,19 @@
 
 #[cfg(target_arch = "wasm32")]
 mod wasm {
-    use js_sys::Function;
-    use wasm_bindgen::JsCast;
-    use wasm_bindgen::JsValue;
+    use wasm_bindgen::prelude::*;
 
-    thread_local! {
-        static STRIP: Function = {
-            let source = include_str!("strip_markdown.inc.js")
-                .replace("export function stripMarkdown", "function stripMarkdown");
-            Function::new_no_args(&format!("{source}\n; return stripMarkdown;"))
-                .call0(&JsValue::NULL)
-                .expect("stripMarkdown factory")
-                .dyn_into::<Function>()
-                .expect("stripMarkdown function")
-        };
+    // The page CSP allows a module and forbids `eval` and `new Function`. `boot.js` defines
+    // `globalThis.AIIA_stripMarkdown` from the same rules before the glue starts. A missing
+    // helper fails closed: the notification body stays empty instead of showing raw Markdown.
+    #[wasm_bindgen]
+    extern "C" {
+        #[wasm_bindgen(js_namespace = globalThis, js_name = AIIA_stripMarkdown, catch)]
+        fn aiia_strip_markdown(raw: &str) -> Result<String, JsValue>;
     }
 
     pub fn strip_markdown(raw: &str) -> String {
-        STRIP.with(
-            |strip| match strip.call1(&JsValue::NULL, &JsValue::from_str(raw)) {
-                Ok(value) => value.as_string().unwrap_or_else(|| raw.to_owned()),
-                Err(_) => raw.to_owned(),
-            },
-        )
+        aiia_strip_markdown(raw).unwrap_or_default()
     }
 }
 

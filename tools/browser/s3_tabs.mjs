@@ -23,7 +23,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 
-import { allowNoise, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, loadPlaywright, makeShell, openPage, renderCurrentPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -147,9 +147,10 @@ async function startPair() {
   const pair = { options, manifest, version: manifest.version };
   pair.oracle = await startOracle(options);
   pair.backend = { port: pair.oracle.port };
-  pair.fresh = await startProxy(pair.backend);
+  pair.fresh = await startProxy(pair.backend, { serveProduct: true });
   pair.old = await startProxy(pair.backend);
-  const rendered = await pair.oracle.render("en");
+  await pair.oracle.render("en");
+  const rendered = await renderCurrentPage("en");
   pair.fresh.state.shells.set("auto", makeShell(rendered.html, rendered.csp, manifest.version));
   pair.api = async (method, route, body) => {
     const response = await fetch(`http://127.0.0.1:${pair.backend.port}${route}`, {
@@ -332,13 +333,20 @@ async function labels(env) {
       // The focus order: from the active tab, the next stops forward and back.
       const at = () => page.evaluate(() => {
         const element = document.activeElement;
+        if (element?.closest?.("#notif-permission-bar")) return "bar";
         return element ? `${element.tagName.toLowerCase()}#${element.id}.${element.getAttribute("data-task-id") ?? ""}` : null;
       });
+      // The permission notice is on the current page only. A stop inside it is not part of the
+      // order the old page has, so the walk continues in the same direction until a shared stop.
+      const advance = async (key) => {
+        await page.keyboard.press(key);
+        for (let n = 0; n < 6 && (await at()) === "bar"; n += 1) await page.keyboard.press(key);
+        return at();
+      };
       await page.evaluate(() => document.querySelector("#task-tabs .task-tab.active").focus());
       const order = [await at()];
       for (const key of ["Tab", "Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab"]) {
-        await page.keyboard.press(key);
-        order.push(await at());
+        order.push(await advance(key));
       }
       return { tabs: await tabsOf(page), order };
     },
@@ -456,6 +464,16 @@ async function overflow(env) {
       await ctx.pair.make(Array.from({ length: 8 }, (_, at) => [`ov-${at}`, { header_label: `Overflow task ${at}`, auto_resubmit_timeout: 0 }]));
       const { page } = await openSide(ctx, "", { tabs: 8 });
       await sleep(900);
+      // The notice of the current page moves the tab bar to a fractional pixel, and the picture
+      // of the bar then differs from the old page by the raster of that pixel. Dismissing the
+      // notice puts the bar back where the old page has it. The old page has no notice.
+      if (ctx.kind === "rust") {
+        const dismiss = page.locator(".notif-permission-bar__dismiss");
+        if (await dismiss.isVisible()) await dismiss.click();
+        await sleep(200);
+        const still = await page.locator("#notif-permission-bar").isVisible();
+        if (still) throw new Error("the permission notice came back after it was dismissed");
+      }
       const flags = () => page.evaluate(() => ({ left: document.getElementById("task-tabs-container").getAttribute("data-overflow-left"), right: document.getElementById("task-tabs-container").getAttribute("data-overflow-right") }));
       const picture = async (state) => {
         const bytes = await page.locator("#task-tabs-container").screenshot({ animations: "disabled" });
@@ -1094,8 +1112,8 @@ async function draftRows(env) {
 
 // G-12: the hint of new tasks counts in the language of the page. English has two forms, and the
 // two Chinese languages have one, so the texts for 1 and for 2 differ only by the number. The
-// language is the one in the config of the server. The oracle writes it into each page that it
-// serves, and the shell of the Rust page is drawn from the oracle in the same language.
+// language is the one in the config of the server. The current page writes it into the shell,
+// and the oracle writes the same language into the old page.
 async function plural(env) {
   const TEXTS = {
     en: { one: "Received 1 new question", other: "Received 2 new questions" },
@@ -1103,7 +1121,8 @@ async function plural(env) {
     "zh-TW": { one: "收到 1 條新提問", other: "收到 2 條新提問" },
   };
   const shellIn = async (lang) => {
-    const rendered = await env.pair.oracle.render(lang);
+    await env.pair.oracle.render(lang);
+    const rendered = await renderCurrentPage(lang);
     env.pair.fresh.state.shells.set("auto", makeShell(rendered.html, rendered.csp, env.pair.version));
   };
   try {

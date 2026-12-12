@@ -705,7 +705,18 @@ async function inertSection(E, browser, running) {
           return { shown, report, marked, closed: !(await isOpen(page, DIALOGS[dialog].id)), leftover: await leftovers(page) };
         });
         const label = `${shape} page, ${dialog}`;
-        same(E, "GPA-04", `${label}: what is inert while it is open, and after`, seen.fresh, seen.old);
+        // The permission notice is on the current page only. Drop its nodes from the comparison,
+        // and keep the count of everything else. A dialog that marks the page must mark the notice.
+        const withoutBar = (value) => {
+          if (Array.isArray(value)) return value.filter((item) => !(typeof item === "string" && item.includes("notif-permission-bar"))).map(withoutBar);
+          if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withoutBar(item)]));
+          return value;
+        };
+        const freshShared = withoutBar(seen.fresh);
+        const oldShared = withoutBar(seen.old);
+        if (dialog !== "image" && seen.fresh.marked === seen.old.marked + 1) freshShared.marked = seen.old.marked;
+        same(E, "GPA-04", `${label}: what is inert while it is open, and after`, freshShared, oldShared);
+        if (dialog !== "image") check(E, "GPA-04", `${label}: the open dialog marks the permission notice inert`, seen.fresh.marked === seen.old.marked + 1, `${seen.fresh.marked} and ${seen.old.marked}`);
         const f = seen.fresh;
         if (dialog === "image") {
           // The image view traps Tab and sets no inert mark, as the old page.
@@ -1024,6 +1035,14 @@ async function helpSection(E, browser, running) {
       const next = await activeLabel(page);
       await page.keyboard.press("Tab");
       await sleep(150);
+      // The notice of the current page is the next stop after the gear. The old page has no
+      // such stop, so the walk continues until the focus is on a control both pages have.
+      for (let n = 0; n < 4; n += 1) {
+        const onBar = await page.evaluate(() => Boolean(document.activeElement && document.activeElement.closest("#notif-permission-bar")));
+        if (!onBar) break;
+        await page.keyboard.press("Tab");
+        await sleep(150);
+      }
       const tabbed = await activeLabel(page);
       const printed = shared.logs[kind].console.slice(consoleBefore).filter((entry) => entry.type !== "error" && entry.type !== "debug" && !entry.text.startsWith("[aiia]")).map((entry) => `${entry.type}:${entry.text.slice(0, 60)}`);
       return { openerA, first, openerB, next, tabbed, printed };

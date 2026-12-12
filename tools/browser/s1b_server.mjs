@@ -4,9 +4,9 @@
 // What it does:
 //   1. Starts the Rust binary once for each language (en, zh-CN, zh-TW).
 //      The binary holds the build of the page that was in `assets/wasm/` when it was built.
-//   2. Starts the Python oracle and the proxy of `tools/ui-dev/`, which serves a copy of the
-//      oracle's page with the loader of the same build. This is the page that the other browser
-//      tests drive, so it is the reference.
+//   2. Starts the Python oracle and the proxy of `tools/ui-dev/`, which serves the current page
+//      with the loader of the same build. This is the page that the other browser tests drive,
+//      so it is the reference.
 //   3. In each engine and language, loads the page of the Rust server and checks that
 //        - the page prints `[aiia] started` and the console has no error, no warning and no
 //          failed request,
@@ -42,6 +42,7 @@ import {
   WASM_DIR,
   loadPlaywright,
   makeShell,
+  renderCurrentPage,
   openPage,
   rustBinary,
   skipWithoutOracle,
@@ -336,12 +337,12 @@ async function main() {
   const playwright = loadPlaywright();
   const servers = {};
   const oracle = await startOracle({ work: WORK });
-  const site = await startProxy(oracle);
+  const site = await startProxy(oracle, { serveProduct: true });
   const reports = [];
   try {
     for (const lang of LANGS) {
       servers[lang] = await startRust({ work: path.join(WORK, lang), binary: BINARY, language: lang });
-      const { html, csp } = await oracle.render(lang);
+      const { html, csp } = await renderCurrentPage(lang);
       site.state.shells.set(lang, makeShell(html, csp, manifest.version));
     }
     console.log(`binary ${BINARY}, build ${manifest.version}, oracle ${oracle.base}, proxy ${site.base}`);

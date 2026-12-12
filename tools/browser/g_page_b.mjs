@@ -49,7 +49,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-import { FIXED_NONCE, REPO, allowNoise, captureConsole, fetchReadable, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { FIXED_NONCE, REPO, allowNoise, captureConsole, fetchReadable, loadPlaywright, makeShell, openPage, renderCurrentPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -116,8 +116,9 @@ const TRIMMED_MATHJAX = `${fs.readFileSync(path.join(REPO, "src/ai_intervention_
 async function startSite(work, { lang = "en", prompt = "# Hello" } = {}) {
   const oracle = await startOracle({ work, prompt, options: "A|||B" });
   try {
-    const site = await startProxy(oracle);
-    const { html, csp } = await oracle.render(lang);
+    const site = await startProxy(oracle, { serveProduct: true });
+    await oracle.render(lang);
+    const { html, csp } = await renderCurrentPage(lang);
     site.state.shells.set("auto", renderShell(html, csp, VERSION));
     const createTask = async (id) => {
       const answer = await fetch(`${oracle.base}/api/tasks`, {
