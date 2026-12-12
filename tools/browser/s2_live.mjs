@@ -19,7 +19,7 @@ import http from "node:http";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import { allowNoise, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, loadPlaywright, makeShell, openPage, renderCurrentPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -111,9 +111,10 @@ async function startPair(rendered) {
   const pair = { options, manifest, version: manifest.version };
   pair.oracle = await startOracle(options);
   pair.backend = { port: pair.oracle.port };
-  pair.fresh = await startProxy(pair.backend);
+  pair.fresh = await startProxy(pair.backend, { serveProduct: true });
   pair.old = await startProxy(pair.backend);
-  pair.rendered = rendered || (await pair.oracle.render("en"));
+  await pair.oracle.render("en");
+  pair.rendered = rendered || (await renderCurrentPage("en"));
   pair.fresh.state.shells.set("auto", makeShell(pair.rendered.html, pair.rendered.csp, manifest.version));
   pair.api = async (method, route, body) => {
     const response = await fetch(`http://127.0.0.1:${pair.backend.port}${route}`, {
@@ -550,7 +551,7 @@ const idOf = (search) => {
 async function replay(env) {
   const { pair, engine } = env;
   const cutter = await startCutter(pair.backend);
-  const view = { fresh: await startProxy(cutter), old: await startProxy(cutter) };
+  const view = { fresh: await startProxy(cutter, { serveProduct: true }), old: await startProxy(cutter) };
   view.fresh.state.shells.set("auto", makeShell(pair.rendered.html, pair.rendered.csp, pair.version));
   const context = await newContext(env);
   const rec = record(context, view);
@@ -603,7 +604,7 @@ async function replay(env) {
 async function evicted(env) {
   const { pair, engine } = env;
   const cutter = await startCutter(pair.backend);
-  const view = { fresh: await startProxy(cutter), old: await startProxy(cutter) };
+  const view = { fresh: await startProxy(cutter, { serveProduct: true }), old: await startProxy(cutter) };
   view.fresh.state.shells.set("auto", makeShell(pair.rendered.html, pair.rendered.csp, pair.version));
   const context = await newContext(env);
   const rec = record(context, view);

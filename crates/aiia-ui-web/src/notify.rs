@@ -872,8 +872,11 @@ pub mod doubles {
     /// What `Notification.requestPermission()` does.
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub enum Prompt {
-        /// The person answers at once.
+        /// The person answers at once. The stored permission becomes that answer.
         Answer(Permission),
+        /// The prompt resolves with this answer, and `Notification.permission` does not change.
+        /// WebKit does this: the call returns `denied` while the permission stays `default`.
+        AnswerKeeping(Permission),
         /// The call throws.
         Throws(String),
         /// The prompt stays open until a test calls [`FakeSystem::answer_prompt`].
@@ -1030,6 +1033,7 @@ pub mod doubles {
                     self.permission.set(permission);
                     resolved(Ok(permission))
                 }
+                Prompt::AnswerKeeping(permission) => resolved(Ok(permission)),
                 Prompt::Open => {
                     let slot = Rc::new(RefCell::new(None));
                     self.waiting.borrow_mut().push(Rc::clone(&slot));

@@ -25,7 +25,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { allowNoise, captureConsole, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, allowNoiseIn, captureConsole, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -38,6 +38,7 @@ skipWithoutOracle();
 // the engine, without permission, print the text of the engine.
 allowNoise(/^Clipboard read failed: (?:(?:NotAllowedError|NotFoundError|DataError|Error): (?:denied|ClipboardEmpty|ClipboardReadTimeout)|SecurityError: threw)$/, "the code section makes the stand-in of the clipboard fail in each way that the page names");
 allowNoise(/^Clipboard read failed: NotAllowedError: (?:Failed to execute 'readText' on 'Clipboard': Read permission denied\.|The request is not allowed by the user agent or the platform in the current context, possibly because the user denied permission\.)$/, "a section reads the real clipboard of the engine, and the engine refuses without permission");
+allowNoise(/^Notification prompting can only be done from a user gesture\.$/, "WebKit logs this when a permission request is not a gesture the engine accepts");
 allowNoise(/^Failed to load resource: the server responded with a status of 500 \(Internal Server Error\) @ \/api\/(?:skills|tasks\/[^/ ]+\/submit)$/, "a section makes the skills route and the submit route answer 500");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s5-browser";
@@ -853,8 +854,12 @@ async function codeSection(E, browser) {
         return seen;
       };
       const compare = (row, name, seen, extra = true, note = "") => {
-        const equal = same(seen.old, seen.new);
-        check(E, row, name, equal && extra, equal ? note || JSON.stringify(seen.new) : firstDiff(JSON.stringify(seen.old), JSON.stringify(seen.new)));
+        // The permission notice is on the current page only. While the dialog is open it is
+        // inert with the rest of the page, and the old page has no such node to mark.
+        const withoutBar = (snap) => ({ ...snap, inert: snap.inert.filter((id) => id !== "#notif-permission-bar") });
+        const equal = same(withoutBar(seen.old), withoutBar(seen.new));
+        const bar = seen.new.show ? seen.new.inert.includes("#notif-permission-bar") : !seen.new.inert.includes("#notif-permission-bar");
+        check(E, row, name, equal && extra && bar, equal ? note || JSON.stringify(seen.new) : firstDiff(JSON.stringify(withoutBar(seen.old)), JSON.stringify(withoutBar(seen.new))));
       };
       const mod = await pages.new.evaluate(() => (/mac/i.test(navigator.platform) ? "Meta" : "Control"));
       const reset = async () => {
@@ -1213,7 +1218,13 @@ async function codeSection(E, browser) {
         seen = await snapshots(300);
         compare("D-29", "Alt+C with permission reads the real clipboard", seen, seen.new.answer === expectedInsert("", 0, "from the real clipboard").value, JSON.stringify(seen.new.answer));
       }
-      const noisy = noise(fresh.logs).filter((entry) => !/Clipboard read failed|Failed to load resource/.test(entry.text));
+      // WebKit logs this when the page asks to notify and the engine does not count the event
+      // as a user gesture. The auto request is the same call the old page makes. The old page
+      // prints the line only while its listener is still bound, so the rust line is allowed
+      // even when this run's old page did not print it.
+      const prompt = /^Notification prompting can only be done from a user gesture\.$/;
+      if (E === "webkit") allowNoiseIn(fresh.logs, prompt, "WebKit logs this when a permission request is not a gesture the engine accepts");
+      const noisy = noise(fresh.logs).filter((entry) => !/Clipboard read failed|Failed to load resource/.test(entry.text) && !(E === "webkit" && prompt.test(entry.text)));
       check(E, "D-30", "the Rust page logs no error or warning beyond the failed reads", noisy.length === 0 && fresh.logs.errors.length === 0, JSON.stringify([noisy, fresh.logs.errors]));
     } finally {
       await context.close();
@@ -1399,6 +1410,12 @@ async function slashSection(E, browser) {
         await installSlashProbes(pages[kind]);
       }
       const pair = { pages, states, logs: { old: old.logs, new: fresh.logs } };
+      // The notice changes the height of the Rust page. End then scrolls it to a different place,
+      // and the list's bottom, placed from that rectangle, differs by a pixel or two. The old page
+      // has no notice, so dismiss it before the boxes are aligned.
+      const dismiss = fresh.page.locator(".notif-permission-bar__dismiss");
+      if (await dismiss.isVisible()) await dismiss.click();
+      await settle(200);
       pair.both = async (work) => {
         const seen = {};
         for (const kind of KINDS) seen[kind] = await work(kind, pages[kind]);

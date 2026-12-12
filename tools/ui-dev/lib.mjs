@@ -7,10 +7,11 @@
 // A script that compares the old page with the new one needs the Python oracle too. It needs
 // three things:
 //   1. a backend that answers the API: the Python oracle;
-//   2. the HTML shell of the page with the loader of the WebAssembly page in place of the old
-//      scripts (the oracle serves the old page, so the shell is a copy);
-//   3. a proxy in front of the backend that serves the shell and the WebAssembly files, passes
-//      everything else through, and can hold an answer back or rewrite its JSON.
+//   2. the HTML shell of the current Rust page, with the loader of the WebAssembly page. The
+//      oracle page is the old page and no longer carries the markup the new page needs;
+//   3. a proxy in front of the backend that serves the shell, the WebAssembly files and the
+//      current static files of this checkout, passes the API through, and can hold an answer
+//      back or rewrite its JSON.
 //
 // `startOracle`, `makeShell` and `startProxy` do the three. `openPage` opens a page in a
 // Playwright context and waits for the line `[aiia] started` in the console. Pass
@@ -479,6 +480,68 @@ const WASM_FILES = {
   "/static/js/wasm/app_bg.wasm": "application/wasm",
 };
 
+const PRODUCT = path.join(REPO, "src/ai_intervention_agent");
+const ASSET_TYPES = {
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".wav": "audio/wav",
+  ".woff2": "font/woff2",
+  ".webmanifest": "application/manifest+json",
+};
+
+function productAsset(pathname) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+  const prefixes = [
+    ["/static/", "static"],
+    ["/icons/", "icons"],
+    ["/sounds/", "sounds"],
+  ];
+  for (const [prefix, folder] of prefixes) {
+    if (!decoded.startsWith(prefix)) continue;
+    const rel = decoded.slice(prefix.length);
+    if (!rel || rel.includes("\0") || rel.includes("\\")) return null;
+    const root = path.join(PRODUCT, folder);
+    const file = path.resolve(root, rel);
+    if (file !== root && !file.startsWith(root + path.sep)) return null;
+    try {
+      if (fs.statSync(file).isFile()) return file;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function assetType(file) {
+  return ASSET_TYPES[path.extname(file).toLowerCase()] || "application/octet-stream";
+}
+
+// The shell of the page this checkout serves. The oracle HTML is the old page: it has none of
+// the markup the current page draws, and its static files stop at the frozen tag.
+export async function renderCurrentPage(lang = "auto") {
+  const work = fs.mkdtempSync(path.join("/private/tmp", "aiia-shell-"));
+  const rust = await startRust({ work, language: lang });
+  try {
+    const response = await fetch(`${rust.base}/`);
+    const html = await response.text();
+    const csp = response.headers.get("content-security-policy") || "";
+    if (response.status !== 200) throw new Error(`the Rust page answered ${response.status}`);
+    if (!/nonce-[A-Za-z0-9_-]+/.test(csp)) throw new Error("the Rust page has no CSP nonce");
+    return { html, csp };
+  } finally {
+    rust.stop();
+  }
+}
+
 // ---- the proxy -----------------------------------------------------------------------------
 
 // A server in front of `backend` ({ port }). Returns { state, port, base, close, hold }.
@@ -496,7 +559,11 @@ const WASM_FILES = {
 //     reaches the proxy and waits, as a slow network makes it wait.
 //   serveWasm: serve the WebAssembly files of `wasmDir` here. Pass false when the backend serves
 //     them itself, as the Rust server does.
-export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true } = {}) {
+//   serveProduct: answer `/static/` from this checkout when the file exists. The page under test
+//     needs the files the current page added after the frozen oracle. Icons and sounds stay on
+//     the oracle, so their status, type and cache headers stay the ones the old page gets.
+//     Leave it off for a proxy in front of the old page, so that page still gets the oracle files.
+export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true, serveProduct = false } = {}) {
   const state = { shells: new Map(), variant: "auto", log: [], streams: [], gates: new Map(), patches: new Map() };
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
@@ -522,7 +589,36 @@ export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true } = {
       res.end(body);
       return;
     }
+    const serveCurrent = () => {
+      // The page under test is the current one. The frozen oracle does not have the files that
+      // page added after `python-oracle-final`, so those requests are answered from this checkout.
+      // A hold still waits, and a patch still rewrites a JSON file, as it does for the oracle.
+      if (!serveProduct || (req.method !== "GET" && req.method !== "HEAD")) return false;
+      if (!url.pathname.startsWith("/static/")) return false;
+      const file = productAsset(url.pathname);
+      if (!file) return false;
+      let body = fs.readFileSync(file);
+      const patch = state.patches.get(url.pathname);
+      if (patch) {
+        try {
+          body = Buffer.from(JSON.stringify(patch(JSON.parse(body.toString("utf8")))));
+        } catch {
+          res.writeHead(502);
+          res.end();
+          return true;
+        }
+      }
+      res.writeHead(200, {
+        "content-type": assetType(file),
+        "content-length": body.length,
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+      });
+      res.end(req.method === "HEAD" ? undefined : body);
+      return true;
+    };
     const forward = () => {
+      if (serveCurrent()) return;
       // A patched path is answered in plain text, so that the patch can read the JSON.
       const patch = state.patches.get(url.pathname);
       const headers = { ...req.headers, host: `127.0.0.1:${backend.port}` };
@@ -759,8 +855,9 @@ export async function startSite({ work, lang = "auto", prompt, options, env } = 
   const manifest = wasmManifest();
   const oracle = await startOracle({ work, prompt, options, env });
   try {
-    const site = await startProxy(oracle);
-    const { html, csp } = await oracle.render(lang);
+    const site = await startProxy(oracle, { serveProduct: true });
+    await oracle.render(lang);
+    const { html, csp } = await renderCurrentPage(lang);
     site.state.shells.set("auto", makeShell(html, csp, manifest.version));
     return {
       oracle,

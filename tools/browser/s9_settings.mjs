@@ -430,7 +430,13 @@ function compareSteps(E, row, traces, label = "") {
     }
     const { name: _left, ...leftData } = left;
     const { name: _right, ...rightData } = right;
-    same(E, row, `${label}${name}`, leftData, rightData);
+    // The permission notice is on the current page only, and an open dialog marks it inert
+    // with the other blocks. The old page has no such node.
+    const withoutBar = (data) => {
+      if (!Array.isArray(data.inert)) return data;
+      return { ...data, inert: data.inert.filter((id) => !String(id).includes("notif-permission-bar")) };
+    };
+    same(E, row, `${label}${name}`, withoutBar(leftData), withoutBar(rightData));
   }
 }
 
@@ -775,6 +781,7 @@ async function dialogSection(E, browser) {
   quiet(E, "G-01", traces);
   const opened = traces.fresh.steps[1];
   check(E, "G-01", "the open dialog marks some blocks inert", opened.inert.length > 0, JSON.stringify(opened.inert));
+  check(E, "G-01", "the open dialog marks the permission notice inert", opened.inert.some((id) => String(id).includes("notif-permission-bar")), JSON.stringify(opened.inert));
   check(E, "G-01", "the panel is a modal dialog", opened.role === "dialog" && opened.modal === "true", JSON.stringify({ role: opened.role, modal: opened.modal }));
   // In WebKit the native Tab from a closed fold goes to the body, in both pages and at the same steps.
   // Chromium and Firefox move the focus to buttons and boxes with Tab, so in them it never leaves.

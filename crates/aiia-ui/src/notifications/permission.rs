@@ -73,6 +73,18 @@ impl Inner {
         permission
     }
 
+    /// Read the browser permission without announcing a change. The old `syncPermissionState`
+    /// does the same. The gesture handler uses this after a prompt.
+    fn sync_permission_quiet(&self) -> Permission {
+        let permission = if self.supported {
+            self.hosts.system.permission()
+        } else {
+            Permission::Denied
+        };
+        self.state.borrow_mut().permission = permission;
+        permission
+    }
+
     pub(super) fn permission(&self) -> Permission {
         self.state.borrow().permission
     }
@@ -80,18 +92,6 @@ impl Inner {
     /// `window.isSecureContext === false`.
     pub(super) fn insecure(&self) -> bool {
         self.hosts.page.secure_context() == Some(false)
-    }
-
-    /// `getPermissionHint` / `permissionHintKind`.
-    pub(super) fn permission_hint(&self) -> PermissionHintKind {
-        let config = self.state.borrow().config.clone();
-        permission_hint_kind(PermissionHintSnapshot {
-            supported: self.supported,
-            secure: self.hosts.page.secure_context(),
-            enabled: config.enabled,
-            web_enabled: config.web_enabled,
-            permission: self.permission().as_str(),
-        })
     }
 
     /// `bindAutoPermissionRequest`: wait for the first gesture and ask then, while the permission
@@ -247,9 +247,27 @@ impl Inner {
         self.state.borrow_mut().permission_watch_guards = Some(guards);
     }
 
+    /// The hint the bar shows. It follows the browser permission, not a prompt answer the browser
+    /// did not confirm. The settings row still reads the stored answer.
+    fn browser_permission_hint(&self) -> PermissionHintKind {
+        let config = self.state.borrow().config.clone();
+        let permission = if self.supported {
+            self.hosts.system.permission()
+        } else {
+            Permission::Denied
+        };
+        permission_hint_kind(PermissionHintSnapshot {
+            supported: self.supported,
+            secure: self.hosts.page.secure_context(),
+            enabled: config.enabled,
+            web_enabled: config.web_enabled,
+            permission: permission.as_str(),
+        })
+    }
+
     /// `renderPermissionHint`: draw `#notif-permission-bar` for the permission as it is now.
     pub(super) fn render_permission_hint(self: &Rc<Self>) {
-        let kind = self.permission_hint();
+        let kind = self.browser_permission_hint();
         {
             let mut state = self.state.borrow_mut();
             if kind.as_str() != state.permission_hint_shown {
@@ -364,7 +382,10 @@ impl Inner {
                 return;
             }
             let automatic = inner.state.borrow().config.auto_request_permission;
-            if !automatic || inner.sync_permission() != Permission::Default {
+            // The old gesture handler calls `syncPermissionState`, which reads the browser and
+            // does not fire `notification-permission-changed`. Announcing here would redraw the
+            // settings row after the prompt event, and the old row would stay as that event left it.
+            if !automatic || inner.sync_permission_quiet() != Permission::Default {
                 inner.remove_auto_permission_listeners();
                 return;
             }
@@ -419,6 +440,12 @@ impl Inner {
     }
 
     /// The part that asks the browser, and tells the page what the answer is.
+    ///
+    /// The old page stores the answer and announces it, even when WebKit resolves `denied` while
+    /// `Notification.permission` stays `default`. The settings row reads that stored value. The
+    /// gesture handler then syncs the browser value and does not announce the correction, so the
+    /// row keeps the words the event just wrote. The bar is drawn from the browser value, so that
+    /// unconfirmed answer does not count as a new notice and does not undo a dismissal.
     async fn prompt(self: Rc<Self>) -> bool {
         match self.hosts.system.request_permission().await {
             Ok(answer) => {
@@ -474,6 +501,11 @@ fn watch_permissions_api(refresh: Rc<dyn Fn()>) -> Option<Box<dyn Any>> {
         let Ok(target) = status.dyn_into::<web_sys::EventTarget>() else {
             return;
         };
+        // Teardown can land while the query is in flight. The guard stops the watch without
+        // waiting for this task to drop its `Rc`, so check again before the listener is kept.
+        if !watch.live.get() {
+            return;
+        }
         let flag = Rc::clone(&watch);
         let refresh = Rc::clone(&refresh);
         let Ok(listener) = Listener::add(&target, "change", move |_: Event| {
@@ -487,7 +519,7 @@ fn watch_permissions_api(refresh: Rc<dyn Fn()>) -> Option<Box<dyn Any>> {
             *watch.listener.borrow_mut() = Some(listener);
         }
     });
-    Some(Box::new(holder))
+    Some(Box::new(PermissionApiGuard(holder)))
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -497,16 +529,36 @@ struct PermissionApiWatch {
 }
 
 #[cfg(target_arch = "wasm32")]
-impl Drop for PermissionApiWatch {
-    fn drop(&mut self) {
+impl PermissionApiWatch {
+    fn stop(&self) {
         self.live.set(false);
         self.listener.borrow_mut().take();
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Drop for PermissionApiWatch {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+/// Stops the watch when the page is torn down. The query task may still hold the watch, so the
+/// stop cannot wait for the last `Rc` to drop.
+#[cfg(target_arch = "wasm32")]
+struct PermissionApiGuard(Rc<PermissionApiWatch>);
+
+#[cfg(target_arch = "wasm32")]
+impl Drop for PermissionApiGuard {
+    fn drop(&mut self) {
+        self.0.stop();
     }
 }
 
 #[cfg(test)]
 mod sync_announce_tests {
     use aiia_ui_web::notify::Permission;
+    use aiia_ui_web::notify::doubles::Prompt;
     use leptos::reactive::owner::Owner;
     use serde_json::json;
 
@@ -535,6 +587,85 @@ mod sync_announce_tests {
                 "e": "window_event",
                 "name": "notification-permission-changed",
                 "detail": {"permission": "granted"},
+            })]
+        );
+    }
+
+    #[test]
+    fn a_prompt_answer_the_browser_does_not_confirm_does_not_stick() {
+        let owner = Owner::new();
+        let (ctx, handles) = owner.with(AppCtx::for_tests);
+        let fakes = Fakes::new();
+        *fakes.system.prompt.borrow_mut() = Prompt::AnswerKeeping(Permission::Denied);
+        let manager = Notifications::new(ctx, fakes.hosts());
+        let asked = manager.inner.request_permission(false);
+        handles.settle();
+        let granted = futures_poll(asked);
+        assert!(!granted);
+        assert_eq!(manager.inner.report().permission, Permission::Denied);
+        assert_eq!(fakes.system.permission.get(), Permission::Default);
+        assert_eq!(
+            manager.inner.browser_permission_hint(),
+            aiia_ui_core::notify::PermissionHintKind::Enable
+        );
+        let events: Vec<_> = fakes
+            .trace
+            .since(0)
+            .into_iter()
+            .filter(|line| line.get("e") == Some(&json!("window_event")))
+            .collect();
+        assert_eq!(
+            events,
+            vec![json!({
+                "e": "window_event",
+                "name": "notification-permission-changed",
+                "detail": {"permission": "denied"},
+            })]
+        );
+        assert_eq!(manager.inner.sync_permission_quiet(), Permission::Default);
+        assert_eq!(manager.inner.report().permission, Permission::Default);
+        let events: Vec<_> = fakes
+            .trace
+            .since(0)
+            .into_iter()
+            .filter(|line| line.get("e") == Some(&json!("window_event")))
+            .collect();
+        assert_eq!(events.len(), 1);
+    }
+
+    fn futures_poll(future: crate::seams::LocalFuture<bool>) -> bool {
+        let mut future = future;
+        let waker = std::task::Waker::noop();
+        let mut context = std::task::Context::from_waker(waker);
+        match future.as_mut().poll(&mut context) {
+            std::task::Poll::Ready(value) => value,
+            std::task::Poll::Pending => panic!("the prompt did not settle"),
+        }
+    }
+
+    #[test]
+    fn a_confirmed_denial_is_kept() {
+        let owner = Owner::new();
+        let (ctx, handles) = owner.with(AppCtx::for_tests);
+        let fakes = Fakes::new();
+        *fakes.system.prompt.borrow_mut() = Prompt::Answer(Permission::Denied);
+        let manager = Notifications::new(ctx, fakes.hosts());
+        let asked = manager.inner.request_permission(false);
+        handles.settle();
+        assert!(!futures_poll(asked));
+        assert_eq!(manager.inner.report().permission, Permission::Denied);
+        let events: Vec<_> = fakes
+            .trace
+            .since(0)
+            .into_iter()
+            .filter(|line| line.get("e") == Some(&json!("window_event")))
+            .collect();
+        assert_eq!(
+            events,
+            vec![json!({
+                "e": "window_event",
+                "name": "notification-permission-changed",
+                "detail": {"permission": "denied"},
             })]
         );
     }

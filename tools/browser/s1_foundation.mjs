@@ -2,12 +2,12 @@
 // Browser test of slice S1 (foundation and shell), in Chromium and WebKit.
 //
 // What it does:
-//   1. Starts the Python oracle and renders its HTML shell four times: language `auto`, `en`,
-//      `zh-CN` and `zh-TW`. The oracle is the source of the shell and of the static files.
-//   2. Makes a static copy of each rendering: the external scripts of the old page are gone and
+//   1. Starts the Python oracle. The shell of the Rust page is the page the current binary
+//      renders, four times: language `auto`, `en`, `zh-CN` and `zh-TW`.
+//   2. Makes a static copy of each rendering: the external scripts of the page are gone and
 //      `boot.js` of the Rust page stands in their place. The inline scripts stay, because they
-//      carry the page globals. The copy is served with the CSP of the oracle plus
-//      `'wasm-unsafe-eval'`. Everything else is passed through to the oracle.
+//      carry the page globals. The copy is served with the page CSP. The proxy answers the
+//      current static files of this checkout, and the API goes through to the oracle.
 //   3. Drives the copy in each engine and checks the rows of `parity-checklist.md` that belong to
 //      S1: A-02, A-04, A-10, A-11, the language switch, the teardown, and the error screen.
 //   4. Loads the old page and compares the translated page with the Rust page, element by element.
@@ -36,6 +36,7 @@ import {
   allowNoiseIn,
   loadPlaywright,
   makeShell,
+  renderCurrentPage,
   onConsole,
   openPage,
   skipWithoutOracle,
@@ -63,7 +64,7 @@ const ONLY = option("only", "");
 const playwright = loadPlaywright();
 
 const startOracle = () => startOracleIn({ work: WORK });
-const startServer = (oracle) => startProxy(oracle);
+const startServer = (oracle) => startProxy(oracle, { serveProduct: true });
 
 // The oracle with `--prompt` has a config that says "has content" and an empty queue, so the page
 // shows the task page for a moment and then the waiting page. A task in the queue makes the page
@@ -411,6 +412,16 @@ const WRITTEN_AT_START = {
   "text:settings.detecting": "settings-manager.js updateStatus builds the four notification rows (S9, with S8)",
 };
 
+// Slots of the permission notice. The frozen old page has no such notice, so the Rust page has
+// these slots alone. The text still has to be the sentence of the table.
+const CURRENT_PAGE_ONLY = new Set([
+  "text:notify.permissionBar.blocked",
+  "text:notify.permissionBar.enable",
+  "text:notify.permissionBar.enableButton",
+  "title:notify.permissionBar.dismiss",
+  "aria-label:notify.permissionBar.dismiss",
+]);
+
 const slotName = (key) => key.slice(0, key.indexOf("#"));
 const isSentence = (text) => Boolean(text) && !/\{\{/.test(text) && !/^[A-Za-z]+(\.[A-Za-z0-9]+)+$/.test(text);
 
@@ -430,6 +441,12 @@ function judge(diff, lang, rustMap) {
     if (WRITTEN_AT_START[slot]) {
       owned.add(slot);
       if (!isSentence(rustMap[key])) faults.push(`${key}: Rust wrote ${JSON.stringify(rustMap[key])}, a row of the dialog must be a sentence`);
+      continue;
+    }
+    if (CURRENT_PAGE_ONLY.has(slot)) {
+      owned.add(slot);
+      const want = lookupTable(lang, slot.slice(slot.indexOf(":") + 1));
+      if (rustMap[key] !== want) faults.push(`${key}: Rust wrote ${JSON.stringify(rustMap[key])}, the table says ${JSON.stringify(want)}`);
       continue;
     }
     if (!REWRITTEN_LATER[slot]) {
@@ -490,6 +507,7 @@ function notBound() {
 // table, so they cannot be in `NOT_BOUND`. The old page makes the same ids (`multi_task.js`).
 const MADE_BY_THE_PAGE = [
   { pattern: /^option-\d+$/, reason: "the checkbox of one option of a task; the page makes one for each option, as the old page does" },
+  { pattern: /^notif-permission-bar$/, reason: "the notification permission notice added after the frozen shell; `render_permission_hint` finds it by this id, and `Els::bind()` does not" },
 ];
 
 // The reason for an id that `Els::bind()` does not look up, or `undefined` if there is none.
@@ -1022,12 +1040,12 @@ async function main() {
   const taskSite = await startServer(taskOracle);
   const reports = [];
   try {
-    const waitingShell = await waitingOracle.render("auto");
+    const waitingShell = await renderCurrentPage("auto");
     waitingSite.state.shells.set("auto", makeShell(waitingShell.html, waitingShell.csp, VERSION));
-    const taskShell = await taskOracle.render("auto");
+    const taskShell = await renderCurrentPage("auto");
     taskSite.state.shells.set("auto", makeShell(taskShell.html, taskShell.csp, VERSION));
     for (const lang of ["auto", "en", "zh-CN", "zh-TW"]) {
-      const { html, csp } = await oracle.render(lang);
+      const { html, csp } = await renderCurrentPage(lang);
       site.state.shells.set(lang, makeShell(html, csp, VERSION));
       if (lang === "auto") {
         const shell = makeShell(html, csp, VERSION);

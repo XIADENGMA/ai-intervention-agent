@@ -135,6 +135,7 @@ function readerScript() {
       name: role === "tab" ? name.replace(/\s\d+$/, " <seconds>") : name,
       aria: ariaOf(el),
       disabled: el.disabled === true || el.getAttribute("aria-disabled") === "true",
+      bar: el.id === "notif-permission-bar" || el.closest("#notif-permission-bar") !== null,
     };
   };
   const everything = () => [...document.querySelectorAll("*")];
@@ -148,7 +149,7 @@ function readerScript() {
     ariaMap: () =>
       everything()
         .filter((el) => el.hasAttribute("role") || [...el.attributes].some((attribute) => attribute.name.startsWith("aria-")))
-        .map((el) => ({ tag: el.tagName.toLowerCase(), id: el.id || null, role: el.getAttribute("role"), aria: ariaOf(el) })),
+        .map((el) => ({ tag: el.tagName.toLowerCase(), id: el.id || null, role: el.getAttribute("role"), aria: ariaOf(el), bar: el.id === "notif-permission-bar" || el.closest("#notif-permission-bar") !== null })),
     focusables: () =>
       everything()
         .filter((el) => {
@@ -294,11 +295,17 @@ async function main() {
           }
           if (process.env.AIIA_DUMP) fs.writeFileSync(`${WORK}/dump-${engine}-${name}.json`, JSON.stringify(seen, null, 2));
           const { old, rust } = seen;
-          check(engine, "K-05", `${scenario.label}: the Tab walk visits the same elements in the same order, with the same role, name and aria-* (${old.walk.stops.length} stops)`, isDeepStrictEqual(old.walk.stops, rust.walk.stops), differences(old.walk.stops, rust.walk.stops));
+          // The permission notice is on the current page only. Its stops and its aria nodes are
+          // not on the old page, so the comparison keeps the shared controls. The notice itself
+          // still has to be reachable when it is shown.
+          const shared = (items) => items.filter((item) => !item.bar).map(({ bar, ...rest }) => rest);
+          const rustBar = rust.focusables.some((item) => item.bar);
+          check(engine, "K-05", `${scenario.label}: the Tab walk visits the same elements in the same order, with the same role, name and aria-* (${old.walk.stops.length} stops)`, isDeepStrictEqual(shared(old.walk.stops), shared(rust.walk.stops)), differences(shared(old.walk.stops), shared(rust.walk.stops)));
           check(engine, "K-05", `${scenario.label}: both walks end the same way (${old.walk.ended})`, old.walk.ended === rust.walk.ended, `old ${old.walk.ended}, rust ${rust.walk.ended}`);
           check(engine, "K-05", `${scenario.label}: the walk reaches the controls (at least 3 stops)`, old.walk.stops.length >= 3 && rust.walk.stops.length >= 3, `old ${old.walk.stops.length}, rust ${rust.walk.stops.length}`);
-          check(engine, "K-05", `${scenario.label}: the elements that can take focus are the same, in the order of the page (${old.focusables.length})`, isDeepStrictEqual(old.focusables, rust.focusables), differences(old.focusables, rust.focusables));
-          check(engine, "K-05", `${scenario.label}: every element with a role or an aria-* attribute is the same (${old.ariaMap.length})`, isDeepStrictEqual(old.ariaMap, rust.ariaMap), differences(old.ariaMap, rust.ariaMap));
+          check(engine, "K-05", `${scenario.label}: the elements that can take focus are the same, in the order of the page (${old.focusables.length})`, isDeepStrictEqual(shared(old.focusables), shared(rust.focusables)), differences(shared(old.focusables), shared(rust.focusables)));
+          check(engine, "K-05", `${scenario.label}: every element with a role or an aria-* attribute is the same (${old.ariaMap.length})`, isDeepStrictEqual(shared(old.ariaMap), shared(rust.ariaMap)), differences(shared(old.ariaMap), shared(rust.ariaMap)));
+          if (!scenario.dialog) check(engine, "K-05", `${scenario.label}: the permission notice is a Tab stop when it is shown`, rustBar === rust.walk.stops.some((stop) => stop.bar), JSON.stringify({ focusable: rustBar, walked: rust.walk.stops.some((stop) => stop.bar) }));
           const noise = [...logs.rust.errors, ...logs.rust.console.filter((entry) => entry.type === "error" && !/Failed to load resource/.test(entry.text)).map((entry) => entry.text)];
           check(engine, "K-05", `${scenario.label}: the Rust page printed no error while it was walked`, noise.length === 0, show(noise));
         }
