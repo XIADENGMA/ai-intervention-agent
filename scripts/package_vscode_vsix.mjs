@@ -46,6 +46,7 @@ const includeList = [
   "webview-ui.js",
   "slash-commands.js",
   "webview-helpers.js",
+  "strip-markdown.js",
   "webview-notify-core.js",
   "webview-settings-ui.js",
   "i18n.js",

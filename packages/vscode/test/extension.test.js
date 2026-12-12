@@ -411,6 +411,7 @@ suite('Extension Test Suite', () => {
         'webview.css',
         'mathjax',
         'webview-state.js',
+        'strip-markdown.js',
         'webview-notify-core.js',
         'webview-settings-ui.js',
         'vendor'
