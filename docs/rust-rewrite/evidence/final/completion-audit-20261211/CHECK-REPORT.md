@@ -1,6 +1,6 @@
 # `/check` report — R1124–R1127 full acceptance
 
-status: local tip `215ded8a` on `main`/`rust-rewrite`, **ahead of origin, not pushed**  
+status: local tip `51b059d3` on `main`/`rust-rewrite`, **ahead of origin, not pushed**  
 files changed (session product): VS Code R1127 strip + sync gate + panel dedup + fail-closed  
 scope: on target (R1124–R1127 acceptance)  
 user-visible delta: notification summaries strip Markdown on Web + VS Code host/panel  
@@ -8,7 +8,7 @@ review depth: deep (product + CI + host suite + diff-comb)
 hard stops: push/tag/release deferred (no auth)  
 sibling sweep: summary paths checked; `unsentTextPreview` is draft UI (80 chars), not notify  
 specialists: diff-comb gpt-5.4-mini on product commits  
-verification: workspace 412 / contract 285 / mcp 118 / e2e 13 / size 424020 / host 202 / tools+i18n+doc+clippy(win/wasm) green  
+verification: `make ci` 0 / `make vscode-check` 0 / pytest 6681 / host 202 / size 424020  
 
 ## Project audit scorecard (audit_signals + tip gates)
 

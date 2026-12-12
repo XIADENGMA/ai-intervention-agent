@@ -1,6 +1,6 @@
 # R1124–R1127 acceptance tip snapshot
 
-Tip: `f21cf220` on `rust-rewrite` (main fast-forwarded; **not pushed**).
+Tip: `51b059d3` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 
 ## Product surface
 
@@ -11,7 +11,7 @@ Tip: `f21cf220` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 | R1126 permission bar | template/CSS/locales; `permission.rs` render; light-theme action text white; **sync announces change once** |
 | R1127 strip Markdown | host `strip_markdown_host` + wasm JS oracle; 154 goldens; `wording_plain` ellipsis; **VS Code** `strip-markdown.js` + `webview.ts` / `webview-notify-core.js` before summarize |
 
-## Gates at tip `3cb8e908` (product at `6a582a03` + parity lock) (this session)
+## Gates at tip (this session; `make ci` + `make vscode-check` green)
 
 - `cargo test --workspace`: exit 0, 412 suites, 0 FAILED
 - `cargo xtask contract verify`: 285/285
@@ -24,8 +24,9 @@ Tip: `f21cf220` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 - `clippy` on ui crates `-D warnings`: 0
 - `cargo audit --no-yanked --deny warnings`: 0
 - `dependency_audit.py --gate local`: PASS
-- VS Code host suite (`run_vscode_host_tests.mjs`): **201 passing** (incl. R1127 Markdown summary case)
-- `tests/test_r1127_vscode_strip_matches_web_oracle.py`: **10 passed** (shared+panel vs 154 goldens + source sync)
+- `make ci`: exit 0; pytest **6681 passed**, 2 skipped
+- `make vscode-check`: **202 passing** (incl. R1127 Markdown summary case)
+- `tests/test_r1127_vscode_strip_matches_web_oracle.py`: goldens + source sync
 - diff-comb `--commit 6a582a03` / `92f715e5` (`effort low`): **No findings.**
 - tools freshness: brand/minify/precompress/pseudo/i18n-types/PWA/red_team i18n: OK
 - wasm32 clippy `-D warnings`: 0
