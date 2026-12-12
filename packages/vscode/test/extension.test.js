@@ -211,13 +211,16 @@ suite('Extension Test Suite', () => {
     assert.ok(!webviewJs.includes('script nonce="${nonce}" src="${prismJsUri}"'))
     assert.ok(!webviewJs.includes('script nonce="${nonce}" src="${codeHighlightUri}"'))
 
-    // 通知配置与设置面板应按需懒加载
+    // 通知配置与设置面板应按需懒加载；R1127 strip 须先于 notify-core
+    assert.ok(webviewJs.includes('data-strip-markdown-js-url'))
     assert.ok(webviewJs.includes('data-notify-core-js-url'))
     assert.ok(webviewJs.includes('data-settings-ui-js-url'))
+    assert.ok(webviewUi.includes('data-strip-markdown-js-url'))
     assert.ok(webviewUi.includes('data-notify-core-js-url'))
     assert.ok(webviewUi.includes('data-settings-ui-js-url'))
     assert.ok(webviewUi.includes('ensureNotifyCoreLoaded'))
     assert.ok(webviewUi.includes('ensureSettingsUiLoaded'))
+    assert.ok(webviewUi.includes('AIIA_stripMarkdown'))
 
     // script-src 使用 nonce-only，不额外放开 ${cspSource} 或 unsafe-inline
     assert.ok(webviewJs.includes("script-src 'nonce-${nonce}';"))

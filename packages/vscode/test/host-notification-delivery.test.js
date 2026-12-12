@@ -448,6 +448,7 @@ suite('Webview events meet the host decision', () => {
     }
     sandbox.globalThis = sandbox
     sandbox.window = sandbox
+    vm.runInNewContext(fs.readFileSync(path.join(ext.extensionPath, 'strip-markdown.js'), 'utf8'), sandbox)
     vm.runInNewContext(fs.readFileSync(path.join(ext.extensionPath, 'webview-notify-core.js'), 'utf8'), sandbox)
     // the sandbox is another realm: a plain copy compares equal to a plain literal
     return { core: sandbox.AIIAWebviewNotifyCore, posts: () => JSON.parse(JSON.stringify(posted)) }

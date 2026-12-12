@@ -47,6 +47,7 @@ def test_lazy_script_loader_replaces_duplicate_script_polling_loops() -> None:
         "aiia-marked-script": "MARKED_JS_URL",
         "aiia-prism-script": "PRISM_JS_URL",
         "aiia-code-highlight-script": "CODE_HIGHLIGHT_JS_URL",
+        "aiia-strip-markdown-script": "STRIP_MARKDOWN_JS_URL",
         "aiia-notify-core-script": "NOTIFY_CORE_JS_URL",
         "aiia-settings-ui-script": "SETTINGS_UI_JS_URL",
     }

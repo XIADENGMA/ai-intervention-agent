@@ -35,18 +35,13 @@ def _normalize_oracle_source(text: str) -> str:
     text = text.replace("export function stripMarkdown", "function stripMarkdown")
     text = re.sub(
         r"\nif \(typeof module !== 'undefined' && module\.exports\) \{\n"
-        r"  module\.exports = \{ stripMarkdown \}\n\}\n?\Z",
+        r"  module\.exports = \{ stripMarkdown \}\n\}\n?"
+        r"(?:if \(typeof globalThis !== 'undefined'\) \{\n"
+        r"  globalThis\.AIIA_stripMarkdown = stripMarkdown\n\}\n?)?\Z",
         "\n",
         text,
     )
     return text.strip() + "\n"
-
-
-def _extract_notify_strip(source: str) -> str:
-    start = source.index("var NOTIFICATION_MARKDOWN_FENCE")
-    end = source.index("function truncateSummary")
-    body = source[start:end].rstrip() + "\n"
-    return body + "\nmodule.exports = { stripMarkdown }\n"
 
 
 def _run_strip_against_goldens(module_source: str) -> list[str]:
@@ -120,22 +115,22 @@ def test_vscode_package_ships_the_shared_strip_file() -> None:
 def test_host_and_panel_call_strip_before_the_summary_cut() -> None:
     host = _read(HOST_TS)
     panel = _read(NOTIFY_CORE_JS)
+    shared = _read(SHARED_JS)
     assert "stripMarkdown(raw)" in host
     assert (
         'require("../strip-markdown.js")' in host
         or "require('../strip-markdown.js')" in host
     )
     assert "var plain = stripMarkdown(text)" in panel
-    assert "NOTIFICATION_MARKDOWN_RULES" in panel
+    assert "AIIA_stripMarkdown" in panel
+    assert "NOTIFICATION_MARKDOWN_RULES" not in panel
+    assert "globalThis.AIIA_stripMarkdown = stripMarkdown" in shared
+    assert 'data-strip-markdown-js-url="${stripMarkdownUri}"' in host
+    assert 'src="${stripMarkdownUri}"' in host
 
 
 def test_shared_strip_matches_r1127_goldens() -> None:
     failures = _run_strip_against_goldens(_read(SHARED_JS))
-    assert not failures, failures[0]
-
-
-def test_panel_inline_strip_matches_r1127_goldens() -> None:
-    failures = _run_strip_against_goldens(_extract_notify_strip(_read(NOTIFY_CORE_JS)))
     assert not failures, failures[0]
 
 
