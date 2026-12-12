@@ -1,8 +1,8 @@
 # Status — 2026-12-12 R1124–R1127 acceptance (live re-run)
 
-**Gates tip:** `072286d5` on `rust-rewrite` / local `main` (FF). **Not pushed.**
+**Gates tip:** `4f8a3eae` on `rust-rewrite` / local `main` (FF). **Not pushed.** Product fix is `072286d5`; this HEAD is the evidence commit on top.
 
-This file records live gates after the F9 probe doctest warning fix.
+This file records live gates after the F9 probe doctest warning fix, plus a current-tip VS Code re-run.
 
 ## Product
 
@@ -23,8 +23,13 @@ All exit 0 unless noted:
 - `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items`: exit 0
 - probe wasm build still writes `aiia_lottie_probe.wasm`
 - wasm32 clippy `-D warnings` on the probe: exit 0
-- earlier on `9102200f`: vscode-check 202 passing / 2 pending; VSIX ships `strip-markdown.js`; pre-commit Passed; vscode lint 0; actionlint 1.7.12 9/9
+- `make vscode-check` on `4f8a3eae`: **202 passing**, 2 pending; VSIX 2.94 MB; BUILD_ID `4f8a3eae`; `extension/strip-markdown.js` present
+- the 2 pending cases are opt-in real `terminal-notifier` tests; `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test`: **204 passing**, 0 pending
+- `make pre-commit` on `4f8a3eae`: Passed
+- `npm run vscode:lint`: 0
+- actionlint 1.7.12: 9 workflow files, exit 0
 - `cargo audit --no-yanked`: exit 0
+- full `cargo audit`: exit 0, but 33 crates.io yanked-check timeout `error:` lines (F2; index.crates.io itself returns HTTP 200)
 - diff-comb `--commit 072286d5`: **No findings**
 
 ## Open
