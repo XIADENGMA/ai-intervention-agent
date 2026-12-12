@@ -1,6 +1,6 @@
 # R1124–R1127 acceptance tip snapshot
 
-Tip: `51b059d3` on `rust-rewrite` (main fast-forwarded; **not pushed**).
+Gates tip: `9102200f` on `rust-rewrite` (main fast-forwarded; **not pushed**). Live re-run 2026-12-12.
 
 ## Product surface
 
@@ -11,26 +11,25 @@ Tip: `51b059d3` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 | R1126 permission bar | template/CSS/locales; `permission.rs` render; light-theme action text white; **sync announces change once** |
 | R1127 strip Markdown | host `strip_markdown_host` + wasm JS oracle; 154 goldens; `wording_plain` ellipsis; **VS Code** `strip-markdown.js` + `webview.ts` / `webview-notify-core.js` before summarize |
 
-## Gates at tip (this session; `make ci` + `make vscode-check` green)
+## Gates at tip (live this continuation)
 
-- `cargo test --workspace`: exit 0, 412 suites, 0 FAILED
+- `make ci`: exit 0
+- `cargo test --workspace`: 412 `test result:` lines, 0 FAILED
 - `cargo xtask contract verify`: 285/285
 - `cargo xtask contract mcp-verify`: 118/118
-- `cargo xtask e2e`: 13/13
+- e2e: 13/13
 - `cargo xtask size-gate`: brotli 424020 ≤ 430000
 - `cargo xtask lottie-scan`: 7 files, 0 failed
 - `uv run python scripts/optimize_lottie.py --check`: 0
-- `cargo fmt --all --check`: 0
-- `clippy` on ui crates `-D warnings`: 0
-- `cargo audit --no-yanked --deny warnings`: 0
-- `dependency_audit.py --gate local`: PASS
-- `make ci`: exit 0; pytest **6681 passed**, 2 skipped
-- `make vscode-check`: **202 passing** (incl. R1127 Markdown summary case)
-- `tests/test_r1127_vscode_strip_matches_web_oracle.py`: goldens + source sync
-- diff-comb `--commit 6a582a03` / `92f715e5` (`effort low`): **No findings.**
-- tools freshness: brand/minify/precompress/pseudo/i18n-types/PWA/red_team i18n: OK
-- wasm32 clippy `-D warnings`: 0
-- `sync_vscode_strip_markdown.py --check` + CI/pre-commit wiring: OK
+- pytest: **6681 passed**, 2 skipped, 1344 subtests
+- `make vscode-check`: **202 passing**, 2 pending; VSIX includes `extension/strip-markdown.js`
+- `make pre-commit`: Passed
+- `npm run vscode:lint`: 0
+- actionlint 1.7.12: 9 workflow files, exit 0
+- `cargo audit --no-yanked`: 0
+- `sync_vscode_strip_markdown.py --check`: OK
+- fail-closed host test: panel omits prompt if strip helper missing
+- prior diff-comb on product/parity commits: No findings
 
 ## Intentional remaining differences vs parked Python harness
 
@@ -42,3 +41,4 @@ Tip: `51b059d3` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 ## Hard stops
 
 - No push / tag / release without new authorization.
+- MCP 签收 required before closing `/goal`.
