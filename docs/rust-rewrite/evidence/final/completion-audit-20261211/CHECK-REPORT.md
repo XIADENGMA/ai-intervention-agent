@@ -1,15 +1,15 @@
 # `/check` report — R1124–R1127 full acceptance
 
-status: local gates tip `9102200f` on `main`/`rust-rewrite`, **ahead of origin, not pushed**  
-files changed (session product): none this continuation; evidence refresh only  
+status: local gates tip `072286d5` on `main`/`rust-rewrite`, **ahead of origin, not pushed**  
+files changed (this continuation): F9 probe `rlib` + doctest regression; evidence refresh  
 scope: on target (`/goal /check 完整验收项目`)  
 user-visible delta: none this continuation; prior R1127 Markdown strip remains the user-visible product change  
 review depth: deep (whole-project acceptance + live gates)  
 risk tier: CI/release/install surfaces reviewed by actionlint + live local gates; human 签收 pending  
 hard stops: push/tag/release deferred (no auth); F8 owner decision  
 sibling sweep: summary paths checked; panel fail-closed if strip helper missing  
-specialists: prior diff-comb gpt-5.4-mini on product commits (No findings after fail-closed); this continuation is evidence + live re-run  
-verification: live `make ci` 0 / `make vscode-check` 0 / pytest 6681 / host 202 / size 424020 / actionlint 0  
+specialists: diff-comb gpt-5.4-mini on `072286d5`: No findings  
+verification: live `make ci` 0 / pytest 6683 / workspace `--doc` clean / size 424020  
 
 ## Project audit scorecard (audit_signals + live tip gates)
 

@@ -1,6 +1,6 @@
 # R1124–R1127 acceptance tip snapshot
 
-Gates tip: `9102200f` on `rust-rewrite` (main fast-forwarded; **not pushed**). Live re-run 2026-12-12.
+Gates tip: `072286d5` on `rust-rewrite` (main fast-forwarded; **not pushed**). Live re-run 2026-12-12.
 
 ## Product surface
 
@@ -13,23 +13,18 @@ Gates tip: `9102200f` on `rust-rewrite` (main fast-forwarded; **not pushed**). L
 
 ## Gates at tip (live this continuation)
 
-- `make ci`: exit 0
-- `cargo test --workspace`: 412 `test result:` lines, 0 FAILED
+- `make ci` on `072286d5`: exit 0
+- pytest: **6683 passed**, 2 skipped, 1344 subtests
 - `cargo xtask contract verify`: 285/285
 - `cargo xtask contract mcp-verify`: 118/118
-- e2e: 13/13
 - `cargo xtask size-gate`: brotli 424020 ≤ 430000
 - `cargo xtask lottie-scan`: 7 files, 0 failed
-- `uv run python scripts/optimize_lottie.py --check`: 0
-- pytest: **6681 passed**, 2 skipped, 1344 subtests
-- `make vscode-check`: **202 passing**, 2 pending; VSIX includes `extension/strip-markdown.js`
-- `make pre-commit`: Passed
-- `npm run vscode:lint`: 0
-- actionlint 1.7.12: 9 workflow files, exit 0
+- `cargo test --workspace --doc`: exit 0, no warning lines (F9 closed)
+- earlier on `9102200f`: vscode-check 202 passing; VSIX includes `extension/strip-markdown.js`; pre-commit; vscode lint; actionlint 9/9
 - `cargo audit --no-yanked`: 0
 - `sync_vscode_strip_markdown.py --check`: OK
 - fail-closed host test: panel omits prompt if strip helper missing
-- prior diff-comb on product/parity commits: No findings
+- diff-comb `--commit 072286d5`: No findings
 
 ## Intentional remaining differences vs parked Python harness
 
