@@ -24,7 +24,10 @@ def _size_kib(path: Path) -> int:
 HEAVY_ASSET_BUDGETS_KIB = {
     "packages/vscode/mathjax": 2500,
     "packages/vscode/vendor/terminal-notifier": 2200,
-    "packages/vscode/lottie": 600,
+    # R1124 ships six empty-state loops (sprout + five optimized files). Measured
+    # 1489 KiB on 2026-12-12 after `optimize_lottie.py`; 1600 leaves a small
+    # review slack without hiding a doubling.
+    "packages/vscode/lottie": 1600,
     "packages/vscode/lottie.min.js": 350,
     "src/ai_intervention_agent/static/js/lottie.min.js": 350,
     "src/ai_intervention_agent/static/lottie/sprout.json": 500,
