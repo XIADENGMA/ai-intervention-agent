@@ -1,6 +1,6 @@
 # `/check` completion ledger — R1124–R1127 full acceptance
 
-Gates tip: `9102200f` (`rust-rewrite` = `main`, **not pushed**). Live re-run 2026-12-12.
+Gates tip: `072286d5` (`rust-rewrite` = `main`, **not pushed**). Live re-run 2026-12-12.
 
 ## Ledger
 
@@ -27,6 +27,8 @@ Gates tip: `9102200f` (`rust-rewrite` = `main`, **not pushed**). Live re-run 202
 | 16d | actionlint 1.7.12 on 9 workflows | done | exit 0, empty output |
 | 16e | VSIX ships `strip-markdown.js` | done | unzip listed 3193-byte file after live package |
 | 16f | live `make ci` / vscode-check / pre-commit / vscode lint | done | all exit 0 this continuation |
+| 16g | F9 workspace doctest warning | done | probe `rlib`; `cargo test --workspace --doc` clean; pytest 6683 |
+| 16h | diff-comb on F9 commit | done | No findings |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |
