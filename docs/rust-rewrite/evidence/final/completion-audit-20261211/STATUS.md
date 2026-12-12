@@ -16,7 +16,7 @@ All exit 0 unless noted:
 - fmt; clippy workspace; wasm32 lib; windows-gnu
 - cargo audit --no-yanked; dependency_audit local
 - VS Code host 201 passing
-- pytest R112x/notify/lottie/static slice: 257 passed
+- pytest full suite: **6681 passed**, 2 skipped, 1344 subtests (after classifying strip-markdown, Lottie budget, cutover inventory)
 - tools freshness + i18n static suite + red_team i18n
 - `sync_vscode_strip_markdown.py --check` (CI + pre-commit)
 - panel loads shared `strip-markdown.js` before notify-core (no inline rules)
