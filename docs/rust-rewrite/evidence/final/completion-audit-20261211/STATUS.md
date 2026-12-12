@@ -21,7 +21,7 @@ All exit 0 unless noted:
 - `sync_vscode_strip_markdown.py --check` (CI + pre-commit)
 - panel loads shared `strip-markdown.js` before notify-core (no inline rules)
 - fail-closed if strip helper missing (omit prompt; host test)
-- VSIX includeList ships `strip-markdown.js`
+- VSIX includeList ships `strip-markdown.js` (verified in built `ai-intervention-agent-1.9.2.vsix`)
 - diff-comb on `6a582a03` / `92f715e5` / `3cb8e908`: No findings
 
 ## Open
