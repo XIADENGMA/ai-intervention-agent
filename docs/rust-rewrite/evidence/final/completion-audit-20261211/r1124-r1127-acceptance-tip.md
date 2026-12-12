@@ -36,7 +36,7 @@ Tip: `f21cf220` on `rust-rewrite` (main fast-forwarded; **not pushed**).
 - No Python `WebFeedbackUI` static-serve class in assets tests (Rust static_routes covers serving).
 - No Node VM harness for R1124 draw / R1126 `change_seen` behavioural suites; Rust unit/vector coverage replaces them.
 - `ui_notify` goldens include R1126 `window_event` lines from sync (rewritten from Rust).
-- VS Code duplicates strip rules in `webview-notify-core.js` (browser) and `strip-markdown.js` (Node host); keep in sync by comment + SUMMARY_CASES.
+- VS Code panel loads shared `strip-markdown.js` (`AIIA_stripMarkdown`) before notify-core; CI `sync_vscode_strip_markdown.py --check` locks that file to the Web UI oracle. If the helper is missing, the panel omits the prompt (fail closed).
 
 ## Hard stops
 
