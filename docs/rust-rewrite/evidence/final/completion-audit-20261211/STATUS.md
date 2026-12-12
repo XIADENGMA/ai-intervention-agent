@@ -16,6 +16,7 @@ All exit 0 unless noted:
 - fmt; clippy workspace; wasm32 lib; windows-gnu
 - cargo audit --no-yanked; dependency_audit local
 - VS Code host 201 passing
+- `make ci`: exit 0 (fmt/clippy/doc/ui/test/contract/tools/pytest)
 - pytest full suite: **6681 passed**, 2 skipped, 1344 subtests (after classifying strip-markdown, Lottie budget, cutover inventory)
 - tools freshness + i18n static suite + red_team i18n
 - `sync_vscode_strip_markdown.py --check` (CI + pre-commit)
@@ -28,3 +29,5 @@ All exit 0 unless noted:
 
 - Human MCP 签收 to close the `/goal /check` goal
 - Push / tag / release: hard stop until newly authorized
+
+- `make vscode-check`: 202 passing + VSIX packaged; `extension/strip-markdown.js` present
