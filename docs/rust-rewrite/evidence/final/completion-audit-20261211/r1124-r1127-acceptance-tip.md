@@ -1,6 +1,6 @@
 # R1124–R1127 acceptance tip snapshot
 
-Gates tip: `072286d5` on `rust-rewrite` (main fast-forwarded; **not pushed**). Live re-run 2026-12-12.
+Gates tip: `4f8a3eae` on `rust-rewrite` (main fast-forwarded; **not pushed**). Product fix `072286d5`. Live re-run 2026-12-12.
 
 ## Product surface
 
@@ -20,7 +20,9 @@ Gates tip: `072286d5` on `rust-rewrite` (main fast-forwarded; **not pushed**). L
 - `cargo xtask size-gate`: brotli 424020 ≤ 430000
 - `cargo xtask lottie-scan`: 7 files, 0 failed
 - `cargo test --workspace --doc`: exit 0, no warning lines (F9 closed)
-- earlier on `9102200f`: vscode-check 202 passing; VSIX includes `extension/strip-markdown.js`; pre-commit; vscode lint; actionlint 9/9
+- `make vscode-check` on `4f8a3eae`: 202 passing, 2 opt-in pending; VSIX includes `extension/strip-markdown.js`
+- `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test`: 204 passing, 0 pending
+- `make pre-commit`; vscode lint; actionlint 9/9
 - `cargo audit --no-yanked`: 0
 - `sync_vscode_strip_markdown.py --check`: OK
 - fail-closed host test: panel omits prompt if strip helper missing

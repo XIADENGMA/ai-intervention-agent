@@ -1,6 +1,6 @@
 # `/check` completion ledger — R1124–R1127 full acceptance
 
-Gates tip: `072286d5` (`rust-rewrite` = `main`, **not pushed**). Live re-run 2026-12-12.
+Gates tip: `4f8a3eae` (`rust-rewrite` = `main`, **not pushed**). Product gates `072286d5`; VS Code re-run on evidence HEAD. Live 2026-12-12.
 
 ## Ledger
 
@@ -16,7 +16,7 @@ Gates tip: `072286d5` (`rust-rewrite` = `main`, **not pushed**). Live re-run 202
 | 8 | size-gate / lottie-scan | done | 424020 ≤ 430000; 7 scanned / 0 failed |
 | 9 | fmt / clippy (ui + workspace) / wasm / windows clippy / rustdoc | done | inside `make ci` exit 0 |
 | 10 | cargo audit + dependency_audit local | done | `--no-yanked` 0; npm audit PASS; yanked-check timeouts = F2 |
-| 11 | VS Code host suite | done | 202 passing, 2 pending |
+| 11 | VS Code host suite | done | 202 passing / 2 opt-in pending on `make vscode-check`; 204 passing with `AIIA_REAL_TERMINAL_NOTIFIER=1` |
 | 12 | R1127 VS Code↔Web goldens pytest | done | previous 10 passed; this run full pytest 6681 |
 | 13 | i18n orphan/parity + bump_version --check | done | inside `make ci` / bump 0 |
 | 14 | diff-comb on R1127 product + parity commits | done | No findings (prior session) |
