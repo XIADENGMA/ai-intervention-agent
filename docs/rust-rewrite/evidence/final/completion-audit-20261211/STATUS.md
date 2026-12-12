@@ -1,6 +1,6 @@
 # Status — 2026-12-11/12 R1124–R1127 acceptance
 
-**Tip:** `51b059d3` on `rust-rewrite` / local `main` (FF). **Not pushed.**
+**Tip:** `c291f9e6` on `rust-rewrite` / local `main` (FF). **Not pushed.**
 
 ## Product
 
@@ -15,6 +15,8 @@ All exit 0 unless noted:
 - e2e: 13/13 (also covered by workspace tests inside `make ci`)
 - size-gate brotli 424020 ≤ 430000
 - `make vscode-check`: **202 passing**, 2 pending; VSIX 2.94 MB; `extension/strip-markdown.js` present
+- `make pre-commit`: all hooks Passed
+- `npm run vscode:lint` (`eslint .`): exit 0
 - cargo audit --no-yanked; dependency_audit local
 - tools freshness + i18n static suite + red_team i18n
 - `sync_vscode_strip_markdown.py --check` (CI + pre-commit)
