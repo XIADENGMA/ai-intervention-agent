@@ -2,7 +2,7 @@
 
 Previous open finding F7 (completion-audit-20261209): R1124–R1127 not in Rust product tree.
 
-Closed at tip `2c06570d` on `rust-rewrite`/`main` (local FF, not pushed):
+Closed at tip `632e484c` on `rust-rewrite`/`main` (local FF, not pushed):
 
 - R1124 empty-state Lottie pool
 - R1125 optimize + freshness gates
