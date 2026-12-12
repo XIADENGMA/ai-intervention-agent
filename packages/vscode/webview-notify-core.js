@@ -202,8 +202,8 @@
     } catch (_error) {
       // fall through
     }
-    if (typeof raw !== 'string') return ''
-    return raw
+    // Fail closed: never echo raw Markdown markers when the shared helper did not load.
+    return ''
   }
 
   function truncateSummary(text, maxLen) {
