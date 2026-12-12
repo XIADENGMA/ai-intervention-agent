@@ -1,6 +1,6 @@
 # Status — 2026-12-11 R1124–R1127 acceptance
 
-**Tip:** `632e484c` on `rust-rewrite` / local `main` (FF). **Not pushed.**
+**Tip:** `f21cf220` on `rust-rewrite` / local `main` (FF). **Not pushed.**
 
 ## Product
 
@@ -19,6 +19,7 @@ All exit 0 unless noted:
 - pytest R112x/notify/lottie/static slice: 257 passed
 - tools freshness + i18n static suite + red_team i18n
 - `sync_vscode_strip_markdown.py --check` (CI + pre-commit)
+- panel loads shared `strip-markdown.js` before notify-core (no inline rules)
 - diff-comb on `6a582a03` / `92f715e5` / `3cb8e908`: No findings
 
 ## Open
