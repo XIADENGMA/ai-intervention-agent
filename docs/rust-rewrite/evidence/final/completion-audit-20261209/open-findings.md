@@ -10,7 +10,7 @@ Severity and confidence are for triage. Nothing here was applied to product code
 | F4 | Windows-gnu clippy needs `x86_64-w64-mingw32-gcc`; was missing, now installed via Homebrew `mingw-w64` | low (env) | high | Fixed on this Mac; `windows-clippy.txt` and `windows-clippy-refresh.txt` exit 0 |
 | F5 | `~/.cargo/bin/rustup` was a broken symlink; cargo proxies failed | medium (env) | high | Repaired to Homebrew libexec rustup; see `host-toolchain-path.txt` |
 | F6 | `main` still has 83 uncommitted WIP paths at `084c664f` | medium (process) | high | **Handled 2026-12-10**: WIP committed on `wip/main-r1124-r1127` (`7bf56720`); `main` FF to rust-rewrite (`a0051da2`). Port of R1124–R1127 into Rust still open (F7) |
-| F7 | R1124–R1127 not ported into Rust | medium (product gap vs main WIP) | high | Expected until F6 lands. Pack gap closed for evidence: assets backed up under `docs/rust-rewrite/wip-main/untracked-lottie-backup/`; player scan all supported. Still not in product tree |
+| F7 | R1124–R1127 not ported into Rust | medium (product gap vs main WIP) | high | **Closed 2026-12-11/12** on tip `eb09e907` (see `completion-audit-20261211/F7-CLOSED.md`). VS Code strip shares Web UI oracle + CI sync gate. |
 | F8 | Publish / version bump / first GitHub release dry-run still open (audit items 3, 12) | medium | high | Owner decision; not started |
 | F9 | `cargo test --workspace --doc` warns that `aiia-lottie-probe` (cdylib) cannot run doc tests | low | high | Noise from cargo; exclude the probe for a clean doc-test run (`workspace-doc-tests.txt`) |
 
