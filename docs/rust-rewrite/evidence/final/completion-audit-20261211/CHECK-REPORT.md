@@ -27,7 +27,7 @@ verification: browser suite EXIT 0 / clean-tip make ci EXIT 0 / pytest 6684 / in
 - **INCR** FILE SIZE HOTSPOTS (存量): `packages/vscode/webview-ui.js` 7366 lines etc. — not introduced by this tip
 - INSTALL URL PINNING WARN: README uses `main` absolute links — **justified** by the published-page link tests
 - DRIFT MARKERS WARN: audit/todo/docs tests mention drift; not a gate failure
-- F2 yanked-check timeouts: `make dependency-audit` exit 0 with crates.io timeout noise; `cargo audit --no-yanked` is the clean vuln proof
+- F2 yanked-check timeouts: full `cargo audit` still prints timeout lines on this Mac. The 10 second per-crate limit is shorter than the slowest official index read in a parallel sample (12.91 s), and the USTC mirror failed many parallel reads. An independent official-index read found 0 yanked locked versions. `cargo audit --no-yanked` stays the clean vulnerability proof.
 - dirty-tree `make ci` previously failed only on the uncommitted mirror `uv.lock`; the clean worktree of the current tip passed `make ci`, including pytest
 
 ### no issues found
