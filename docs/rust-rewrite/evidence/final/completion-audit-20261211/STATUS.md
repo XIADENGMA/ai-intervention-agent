@@ -1,6 +1,6 @@
 # Status — 2026-12-13 permission, CSP strip, proxy install files, and browser acceptance
 
-**Gates tip:** `make ci` rerun on `21b072d1`. Remaining gates rerun on `761aa8f8`. **Not pushed.** Product files did not change after `bdfa0f9c`.
+**Gates tip:** remaining gates rerun on `18955469`. `make ci` and the browser suite rerun on `21b072d1`. **Not pushed.** Product files did not change after `bdfa0f9c`.
 
 This file records the live gates after the WebKit dismiss fix, the CSP strip helper, the browser-harness alignment, and the product proxy serving this checkout's install files.
 
@@ -26,7 +26,7 @@ All exit 0 unless noted:
 - size-gate after the boot reorder: brotli **423854 ≤ 430000**, version `06441662019c`
 - lottie-scan: **7 files, 0 failed**
 - workspace tests inside the clean `make ci`: 413 `test result: ok` lines, 0 FAILED; the log printed no `warning:` or `error:`
-- On the clean worktree of `761aa8f8`: `cargo xtask e2e` **13 pass, 0 fail, 0 skip**; `cargo xtask contract mcp-verify --slow` **122/122**; `make vscode-check` **202 passing**, 2 pending; VSIX 2.94 MB, `BUILD_ID` `761aa8f8`, and `extension/strip-markdown.js` 3193 bytes; real-notifier run **204 passing**; `npm run vscode:lint` exit 0; actionlint 1.7.12 exit 0 with empty output; `make dependency-audit` exit 0, yanked checker **445 packages, 0 yanked**; `make pre-commit` Passed. The log `rest-761aa8f8/gates.txt` has no `warning:` or `error:` line. The two pending host tests are the bundled-binary escape checks.
+- On the clean worktree of `18955469`: `cargo xtask e2e` **13 pass, 0 fail, 0 skip**; `cargo xtask contract mcp-verify --slow` **122/122**; `make vscode-check` **202 passing**, 2 pending; VSIX 2.94 MB, `BUILD_ID` `18955469`, and `extension/strip-markdown.js` 3193 bytes; real-notifier run **204 passing**, 0 pending; `npm run vscode:lint` exit 0; actionlint 1.7.12 exit 0 with empty output; `make dependency-audit` exit 0, yanked checker **445 packages, 0 yanked**; `make pre-commit` Passed. The log `rest-18955469/gates.txt` has no `warning:` or `error:` line. The two pending host tests are the bundled-binary escape checks, and the real-notifier run executed them.
 - Full `cargo audit` on this Mac still exits 0 and still prints yanked-check timeout lines. Today's rerun on the current lock: 33 such lines, 1641 advisories, 455 crate dependencies. The same tool, pointed at the official index from a directory outside the home config walk, printed 276 timeout lines and still exited 0. A local proxy that limited the USTC mirror to 8 requests in flight still left 77 timeout lines; the proxy itself recorded 395 hits and 0 upstream failures.
 - `cargo audit --no-fetch` on this checkout exits 0 and prints no error line. It reads the local cache and does not refresh it. An empty cache with the same flag prints `couldn't check if the package is yanked` and still exits 0. After a live fetch, the cached check still reports yanked `serde` 1.0.229 and `--deny yanked` exits 1. Logs: `f2-20261213/`.
 - Linux container `cargo-audit audit` on the current lock exits 0, loads 1641 advisories, scans 455 crate dependencies, and prints no error, warning, or yanked line. `Cargo.lock` still pins `serde` 1.0.230. The lock has 445 crates.io packages and 433 unique names.
