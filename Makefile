@@ -38,7 +38,7 @@ help:
 	@echo "                         it writes no tracked file (build-ui fills an ignored folder)"
 	@echo "                         needs the wasm tools and, for clippy, the Windows target and mingw-w64"
 	@echo "  make vscode-check      VS Code extension test + VSIX build"
-	@echo "  make dependency-audit  npm audit with documented exception handling, then cargo audit"
+	@echo "  make dependency-audit  npm audit, cargo audit --no-yanked, then the yanked-crate check"
 	@echo "  make pre-commit        run all pre-commit hooks against all files"
 	@echo "  make release-check     verify <=3 unpushed v*.*.* tags before 'git push --follow-tags'"
 	@echo "  make release-check-cve same as release-check, plus Dependabot CVE gate"
@@ -140,10 +140,14 @@ ci:
 vscode-check:
 	npm run vscode:check
 
-# npm audit, then RustSec on Cargo.lock. The second step needs `cargo install cargo-audit --locked`.
+# npm audit, then RustSec on Cargo.lock, then the yanked check.
+# cargo audit --no-yanked skips the index burst that prints timeout lines and still exits 0.
+# scripts/yanked_crates.py reads the same registry, 8 crates at a time, and fails if a crate
+# cannot be read or a locked version is yanked. cargo audit needs `cargo install cargo-audit --locked`.
 dependency-audit:
 	uv run --frozen python scripts/dependency_audit.py --gate local
-	cargo audit
+	cargo audit --no-yanked
+	uv run --frozen python scripts/yanked_crates.py
 
 pre-commit:
 	uv run --frozen pre-commit run --all-files

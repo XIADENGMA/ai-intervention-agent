@@ -27,7 +27,7 @@ verification: browser suite EXIT 0 / clean-tip make ci EXIT 0 / pytest 6684 / in
 - **INCR** FILE SIZE HOTSPOTS (存量): `packages/vscode/webview-ui.js` 7366 lines etc. — not introduced by this tip
 - INSTALL URL PINNING WARN: README uses `main` absolute links — **justified** by the published-page link tests
 - DRIFT MARKERS WARN: audit/todo/docs tests mention drift; not a gate failure
-- F2 yanked-check timeouts: today's Mac `cargo audit` still prints 33 timeout lines and exits 0. Pointing the same tool at the official index printed 276 timeout lines. An 8-wide local proxy still left 77 timeout lines, while the proxy itself recorded 0 upstream failures. The live yanked proof is the Linux container audit of the current lock: exit 0, no error, warning, or yanked line. `--no-fetch` stays a cache read. An empty cache makes it print the check error and still exit 0. The Makefile gate was not changed.
+- F2 yanked-check timeouts: a bare Mac `cargo audit` still prints timeout lines and exits 0. `make dependency-audit` now checks advisories with `cargo audit --no-yanked` and checks yanked versions with `scripts/yanked_crates.py`. That local gate exited 0, and its log has no `warning:` or `error:` line. The release workflow still runs the full `cargo-audit audit`.
 - dirty-tree `make ci` previously failed only on the uncommitted mirror `uv.lock`; the clean worktree of the current tip passed `make ci`, including pytest
 
 ### no issues found
