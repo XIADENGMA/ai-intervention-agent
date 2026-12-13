@@ -36,6 +36,7 @@ src/ai_intervention_agent/templates/web_ui.html	page-template	keep	the template 
 src/ai_intervention_agent/templates/*.html	page-template	keep	standalone page rendered by the Rust engine; rust-embed reads `templates/` by path; `sign_in` and `not_found` also have identical copies under `web/templates/`	none
 scripts/README.md	docs	rewrite	index of scripts; it lists scripts that go and names Python tools	none
 scripts/dependency_audit.py	script	rewrite	runs pip-audit on `uv.lock` and npm audit; the pip half goes	none yet; `cargo audit` plus the npm half
+scripts/yanked_crates.py	script	keep	checks that each crates.io version in `Cargo.lock` is present and not yanked; `make dependency-audit` runs it after `cargo audit --no-yanked`	none
 scripts/bump_version.py	script	rewrite	bumps and checks the version in `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json` and `CITATION.cff`; add `Cargo.toml`	none; `cargo xtask bump-version` is not written
 scripts/check_i18n_orphan_keys.py	script	rewrite	finds unused locale keys by scanning `templates/` and `static/js/*.js`; the page code moves to Rust	none; scan `crates/aiia-ui*/src` instead
 scripts/check_i18n_param_signatures.py	script	rewrite	compares `{param}` names of locale keys with call sites in `static/js/*.js`	none; scan `crates/aiia-ui*/src` instead

@@ -1010,7 +1010,8 @@ class TestTheMakefileEquivalents:
         "test": ["cargo test --workspace --no-fail-fast", "uv run --frozen pytest -q"],
         "dependency-audit": [
             "uv run --frozen python scripts/dependency_audit.py --gate local",
-            "cargo audit",
+            "cargo audit --no-yanked",
+            "uv run --frozen python scripts/yanked_crates.py",
         ],
         "pre-commit": ["uv run --frozen pre-commit run --all-files"],
     }
