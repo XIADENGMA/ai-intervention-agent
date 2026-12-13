@@ -1,6 +1,6 @@
 # `/check` report — 2026-12-13 full acceptance
 
-status: remaining gates green on `18955469`; `make ci` and browser suite green on `21b072d1`; **ahead of origin, not pushed**  
+status: `make ci` green on `9e7d3929`; remaining gates green on `18955469`; browser suite green on `21b072d1`; **ahead of origin, not pushed**  
 files changed: permission dismiss, CSP strip helper, browser harness, product proxy install files, evidence  
 scope: on target (`/goal /check 完整验收项目`)  
 user-visible delta: WebKit dismiss stays closed; notification bodies still strip without `new Function`; the page under test now loads this checkout's manifest, icons, sounds and worker script  
@@ -9,7 +9,7 @@ risk tier: CI/release/install surfaces reviewed by actionlint + live local gates
 hard stops: push/tag/release deferred (no auth); F8 owner decision; dirty `uv.lock` left uncommitted  
 sibling sweep: strip helper order locked by pytest; permission bar compared only after the shared controls; install-file routes now come from this checkout, and a missing file still falls through to the oracle  
 specialists: security and architecture read of the dirty diff; the earlier high finding that `renderCurrentPage` ignores a custom first task was dismissed after reading the page template; the medium finding that the proxy left `/manifest.webmanifest` on the oracle is fixed in `946794e3`  
-verification: browser suite EXIT 0 on `21b072d1` / clean worktree `21b072d1` make ci EXIT 0 / pytest 6679 / install-file probe / browser-script lock 41 / `18955469` e2e 13 / mcp slow 122 / vscode-check 202 / real-notifier 204 / pre-commit Passed / size 423854 / dependency-audit EXIT 0 / actionlint EXIT 0  
+verification: browser suite EXIT 0 on `21b072d1` / clean worktree `9e7d3929` make ci EXIT 0 / pytest 6679 / install-file probe / browser-script lock 41 / `18955469` e2e 13 / mcp slow 122 / vscode-check 202 / real-notifier 204 / pre-commit Passed / size 423854 / dependency-audit EXIT 0 / actionlint EXIT 0  
 
 ## Project audit scorecard (audit_signals + live tip gates)
 
