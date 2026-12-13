@@ -1,6 +1,6 @@
 # Acceptance tip snapshot — 2026-12-13
 
-Gates: live re-run 2026-12-14; `make ci` and browser suite on `21b072d1`; remaining gates on `18955469`. Local only; **not pushed**.
+Gates: live re-run 2026-12-14; `make ci` on `9e7d3929`; browser suite on `21b072d1`; remaining gates on `18955469`. Local only; **not pushed**.
 
 ## Product surface
 
@@ -18,12 +18,12 @@ Gates: live re-run 2026-12-14; `make ci` and browser suite on `21b072d1`; remain
 - install-file probe: proxy matched the oracle and the Rust server; the checkout files still answered after the oracle stopped
 - browser-script lock: 41 passed
 - diff-comb commit `946794e3`: coverage 2/2, no findings, receipt `20261213T042742Z-b748da79`
-- clean worktree `make ci` on `21b072d1`: exit 0; pytest **6679 passed**, 18 skipped, 1344 subtests. Log: `ci-21b072d1/make-ci.txt`. The `bdfa0f9c` run had the same pytest count. The earlier clean-tip run on `84314002` was 6684 passed and 3 skipped.
-- `cargo xtask contract verify` inside the `21b072d1` `make ci`: 285/285
+- clean worktree `make ci` on `9e7d3929`: exit 0; pytest **6679 passed**, 18 skipped, 1344 subtests. Log: `ci-9e7d3929/make-ci.txt`. The `21b072d1` and `bdfa0f9c` runs had the same pytest count. The earlier clean-tip run on `84314002` was 6684 passed and 3 skipped.
+- `cargo xtask contract verify` inside the `9e7d3929` `make ci`: 285/285
 - `cargo xtask contract mcp-verify` inside that `make ci`: 118/118
 - `cargo xtask contract mcp-verify --slow` on `18955469`: 122/122
 - `cargo xtask e2e` on `18955469`: 13 pass, 0 fail, 0 skip
-- `cargo xtask size-gate` inside the `21b072d1` `make ci`: brotli 423854 ≤ 430000
+- `cargo xtask size-gate` inside the `9e7d3929` `make ci`: brotli 423854 ≤ 430000
 - `cargo xtask lottie-scan` inside that `make ci`: 7 files, 0 failed
 - `make vscode-check` on `18955469`: 202 passing, 2 opt-in pending; VSIX includes `extension/strip-markdown.js`
 - `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test` on `18955469`: 204 passing, 0 pending
