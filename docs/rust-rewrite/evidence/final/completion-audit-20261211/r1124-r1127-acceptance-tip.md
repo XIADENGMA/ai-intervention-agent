@@ -1,19 +1,23 @@
 # Acceptance tip snapshot — 2026-12-13
 
-Gates: live re-run 2026-12-13; product `6fac5d04`. Local only; **not pushed**.
+Gates: live re-run 2026-12-13; product `946794e3`. Local only; **not pushed**.
 
 ## Product surface
 
 | Slice | Tip evidence |
 | --- | --- |
 | R1124 six Lottie pool + pick/remember | lottie-scan 7/0; s10 pins the comparison loops to sprout and still fails whichever loop was requested |
-| R1125 optimize + freshness | `scripts/optimize_lottie.py --check` inside `make ci` |
+| R1125 optimize + freshness | `scripts/optimize_lottie.py --check` inside the earlier `make ci` |
 | R1126 permission bar | prompt stores and announces; bar reads browser permission; dismiss stays closed on WebKit |
 | R1127 strip Markdown | `boot.js` defines `AIIA_stripMarkdown` before `await import`; wasm calls that global; VS Code `strip-markdown.js` still synced |
+| Product proxy install files | `serveProduct` answers this checkout's manifest, icons, sounds and worker script, with the product server headers |
 
 ## Gates at tip (live this continuation)
 
-- browser suite chromium+webkit: exit 0, 34 full scores
+- browser suite chromium+webkit: exit 0, 34 full scores, log `/tmp/aiia-browser-run-all9.log`
+- install-file probe: proxy matched the oracle and the Rust server; the checkout files still answered after the oracle stopped
+- browser-script lock: 41 passed
+- diff-comb commit `946794e3`: coverage 2/2, no findings, receipt `20261213T042742Z-b748da79`
 - isolated pytest: **6684 passed**, 3 skipped, 1344 subtests
 - `cargo xtask contract verify`: 285/285
 - `cargo xtask contract mcp-verify`: 118/118
@@ -31,6 +35,7 @@ Gates: live re-run 2026-12-13; product `6fac5d04`. Local only; **not pushed**.
 - The current page has a permission notice. Shared controls are compared after that notice is dropped from the compare, and the open dialog must still mark the notice inert.
 - WebKit may log `Notification prompting can only be done from a user gesture.` The old page makes the same request. Skipping the request breaks the notify goldens.
 - The working-tree `uv.lock` mirror rewrite is unrelated and stays uncommitted.
+- A missing install file still goes to the oracle, so the 404 page stays the one the old page gets. The 404 body hash changes from request to request on the oracle itself.
 
 ## Hard stops
 
