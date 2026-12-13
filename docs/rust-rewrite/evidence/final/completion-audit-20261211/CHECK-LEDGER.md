@@ -1,32 +1,34 @@
 # `/check` completion ledger — 2026-12-13 full acceptance
 
-Gates: live 2026-12-13; product `6fac5d04`. **Not pushed.**
+Gates: live 2026-12-13; product `946794e3`. **Not pushed.**
 
 ## Ledger
 
 | # | Item | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | R1124 six Lottie pool in product | done | lottie-scan 7/0 inside `make ci` |
+| 1 | R1124 six Lottie pool in product | done | lottie-scan 7/0 inside the earlier `make ci` |
 | 2 | R1125 optimize_lottie + CI `--check` | done | Makefile/`test.yml`; optimize `--check` exit 0 |
 | 3 | R1126 permission bar + sync announce-once | done | prompt stores and announces; bar follows browser permission; quiet sync after the gesture |
 | 4 | R1127 strip Markdown (host/wasm/VS Code) | done | wasm calls `AIIA_stripMarkdown`; boot defines it before the glue; VSIX ships `strip-markdown.js` |
-| 5 | `cargo test --workspace` | done | 413 `test result: ok` lines, 0 FAILED, inside `make ci` |
+| 5 | `cargo test --workspace` | done | 413 `test result: ok` lines, 0 FAILED, inside the earlier `make ci`; this proxy commit does not change Rust |
 | 6 | contract verify / mcp-verify | done | 285 / 118; slow MCP 122 |
 | 7 | e2e stories | done | 13/13 |
 | 8 | size-gate / lottie-scan | done | 423854 ≤ 430000; 7 scanned / 0 failed |
-| 9 | fmt / clippy / wasm / windows clippy / rustdoc | done | inside `make ci`, before the lock-only pytest failure |
+| 9 | fmt / clippy / wasm / windows clippy / rustdoc | done | inside the earlier `make ci`, before the lock-only pytest failure |
 | 10 | cargo audit + dependency_audit local | done | `--no-yanked` 0; npm audit PASS; yanked-check timeouts = F2 |
 | 11 | VS Code host suite | done | 202 passing / 2 opt-in pending; 204 passing with `AIIA_REAL_TERMINAL_NOTIFIER=1` |
-| 12 | pytest | done | isolated public lock: 6684 passed, 3 skipped, 1344 subtests |
-| 13 | i18n orphan/parity + bump_version --check | done | inside `make ci` |
-| 14 | browser suite chromium+webkit | done | `/tmp/aiia-browser-run-all8.log` EXIT 0; 34 full scores; K-02 unallowed 0 |
+| 12 | pytest | done | isolated public lock: 6684 passed, 3 skipped, 1344 subtests; browser-script lock rerun after the proxy change: 41 passed |
+| 13 | i18n orphan/parity + bump_version --check | done | inside the earlier `make ci` |
+| 14 | browser suite chromium+webkit | done | `/tmp/aiia-browser-run-all9.log` EXIT 0; 34 full scores; K-02 unallowed 0 |
 | 15 | main fast-forward | done | local only; no push |
-| 16 | brand / minify / precompress / pseudo / i18n-types / PWA / red_team i18n | done | inside `make ci` |
+| 16 | brand / minify / precompress / pseudo / i18n-types / PWA / red_team i18n | done | inside the earlier `make ci` |
 | 16b | sync_vscode_strip_markdown + isolated pre-commit | done | `--check` OK; pre-commit Passed |
-| 16c | i18n CJK/html/locales/params + windows-gnu clippy | done | inside `make ci` |
+| 16c | i18n CJK/html/locales/params + windows-gnu clippy | done | inside the earlier `make ci` |
 | 16d | actionlint 1.7.12 on 9 workflows | done | exit 0, empty output |
 | 16e | VSIX ships `strip-markdown.js` | done | unzip listed the 3193-byte file |
 | 16f | vscode-check / vscode lint | done | exit 0 |
+| 16g | product proxy serves this checkout's install files | done | proxy matched oracle and Rust server; after the oracle stopped, the checkout manifest and worker still answered 200 |
+| 16h | diff-comb of the proxy commit | done | `--commit 946794e3`, coverage 2/2, no findings, exit 0, receipt `20261213T042742Z-b748da79` |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |
