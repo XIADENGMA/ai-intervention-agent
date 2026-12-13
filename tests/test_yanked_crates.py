@@ -124,6 +124,62 @@ def test_a_missing_version_fails(tmp_path: Path) -> None:
     assert lines == ["yanked-crates: FAIL: serde 9.9.9 is not in the index"]
 
 
+def test_a_replacement_split_across_config_files_is_used(tmp_path: Path) -> None:
+    body = json.dumps({"vers": "1.0.0", "yanked": False}) + "\n"
+    server, base = _serve({"/se/rd/serde": (200, body)})
+    home = tmp_path / "cargo-home"
+    project = tmp_path / "project"
+    home.mkdir()
+    project.mkdir()
+    (home / "config.toml").write_text(
+        '[source.crates-io]\nreplace-with = "local"\n',
+        encoding="utf-8",
+    )
+    (project / ".cargo").mkdir()
+    (project / ".cargo" / "config.toml").write_text(
+        f'[source.local]\nregistry = "sparse+{base}/"\n',
+        encoding="utf-8",
+    )
+    lock = project / "Cargo.lock"
+    lock.write_text(_lock("serde", "1.0.0"), encoding="utf-8")
+    previous = yanked_crates.os.environ.get("CARGO_HOME")
+    yanked_crates.os.environ["CARGO_HOME"] = str(home)
+    try:
+        code, lines = yanked_crates.check(lock, project)
+    finally:
+        if previous is None:
+            yanked_crates.os.environ.pop("CARGO_HOME", None)
+        else:
+            yanked_crates.os.environ["CARGO_HOME"] = previous
+        server.shutdown()
+        server.server_close()
+    assert code == 0
+    assert lines == ["yanked-crates: PASS: 1 crates.io packages, 0 yanked"]
+
+
+def test_a_git_registry_replacement_fails_before_fetch(tmp_path: Path) -> None:
+    (tmp_path / ".cargo").mkdir()
+    (tmp_path / ".cargo" / "config.toml").write_text(
+        "\n".join(
+            [
+                "[source.crates-io]",
+                'replace-with = "gitmirror"',
+                "",
+                "[source.gitmirror]",
+                'registry = "https://github.com/rust-lang/crates.io-index"',
+                "",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    try:
+        yanked_crates.index_base(tmp_path)
+    except ValueError as exc:
+        assert "not a sparse index" in str(exc)
+    else:
+        raise AssertionError("git registry replacement was accepted")
+
+
 def test_the_local_gate_runs_the_bounded_yanked_check() -> None:
     root = Path(yanked_crates.__file__).resolve().parents[1]
     makefile = (root / "Makefile").read_text(encoding="utf-8")
