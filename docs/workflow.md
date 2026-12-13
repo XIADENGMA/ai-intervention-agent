@@ -36,7 +36,7 @@ Development and release steps for this repo. Reusable notes live here because `T
   - `uv run python scripts/minify_assets.py` and `uv run python scripts/precompress_static.py` write the `.min.*`, `.br` and `.gz` copies beside the files under `src/ai_intervention_agent/static/`. Run both after you edit a CSS or JS file there. The pre-commit hooks check that the copies are fresh.
   - `uv run python scripts/check_i18n_locale_parity.py`; `uv run python scripts/check_locales.py` covers VS Code manifest strings (`package.nls*.json`) and shared `aiia.*` keys
   - `uv run python scripts/bump_version.py --check`
-  - `make dependency-audit` ≡ `uv run --frozen python scripts/dependency_audit.py --gate local`, then `cargo audit`: the first audits the npm lockfile (see [`security/dependency-audit.md`](security/dependency-audit.md)), the second `Cargo.lock` (`cargo install cargo-audit --locked` installs it; `.cargo/audit.toml` lists the notices that were read and accepted)
+  - `make dependency-audit` ≡ `uv run --frozen python scripts/dependency_audit.py --gate local`, then `cargo audit --no-yanked`, then `uv run --frozen python scripts/yanked_crates.py`: the first audits the npm lockfile (see [`security/dependency-audit.md`](security/dependency-audit.md)), the second `Cargo.lock` for vulnerabilities (`cargo install cargo-audit --locked` installs it; `.cargo/audit.toml` lists the notices that were read and accepted), and the third fails when a locked crates.io version is yanked or cannot be read
 - VS Code: `npm run vscode:check` (headless Linux: `xvfb-run -a npm run vscode:check`; fnm: `fnm exec --using 24 -- npm run vscode:check`)
   - Creates a `.vsix` under `packages/vscode/` (gitignored). After a manual run: `rm -f packages/vscode/*.vsix`
 - Hooks:

@@ -36,7 +36,7 @@
   - `uv run python scripts/minify_assets.py` 与 `uv run python scripts/precompress_static.py` 会在 `src/ai_intervention_agent/static/` 下的文件旁写出 `.min.*`、`.br`、`.gz` 副本。改了那里的 CSS 或 JS 后两个都要跑。pre-commit 钩子会检查副本是否最新。
   - `uv run python scripts/check_i18n_locale_parity.py`；`uv run python scripts/check_locales.py` 检查 VS Code 清单文案（`package.nls*.json`）与 Web UI / 扩展共用的 `aiia.*` key
   - `uv run python scripts/bump_version.py --check`
-  - `make dependency-audit` ≡ `uv run --frozen python scripts/dependency_audit.py --gate local`，再跑 `cargo audit`：前者审计 npm 锁文件（见 [`security/dependency-audit.md`](security/dependency-audit.md)），后者审计 `Cargo.lock`（用 `cargo install cargo-audit --locked` 安装；`.cargo/audit.toml` 列出已读过并接受的提示）
+  - `make dependency-audit` ≡ `uv run --frozen python scripts/dependency_audit.py --gate local`，再跑 `cargo audit --no-yanked`，再跑 `uv run --frozen python scripts/yanked_crates.py`：前者审计 npm 锁文件（见 [`security/dependency-audit.md`](security/dependency-audit.md)），第二步查 `Cargo.lock` 的漏洞（用 `cargo install cargo-audit --locked` 安装；`.cargo/audit.toml` 列出已读过并接受的提示），第三步在锁定的 crates.io 版本已撤回或读不到时失败
 - VS Code：`npm run vscode:check`（无头 Linux：`xvfb-run -a npm run vscode:check`；fnm：`fnm exec --using 24 -- npm run vscode:check`）
   - 会在 `packages/vscode/` 生成 `.vsix`（已 gitignore）。手动跑完后：`rm -f packages/vscode/*.vsix`
 - 钩子：
