@@ -21,7 +21,7 @@ version bump, release notes, packaging of the VS Code extension.
 | `make test` | `cargo test --workspace --no-fail-fast` + `uv run --frozen pytest -q` (no i18n / minify gates) |
 | `make ci` | the six jobs of test.yml in the order of the recipe: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` + `cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --lib -- -D warnings` + `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items` + `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --no-deps --document-private-items` + `cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings`, `cargo xtask build-ui` + `cargo xtask size-gate` + `cargo xtask lottie-scan`, `cargo test --workspace --no-fail-fast`, `cargo xtask contract verify` + `cargo xtask contract mcp-verify`, then the Python and Node tools commands (see CI jobs) |
 | `make vscode-check` | `npm run vscode:check` |
-| `make dependency-audit` | `uv run --frozen python scripts/dependency_audit.py --gate local` + `cargo audit` (install cargo-audit first, as the Makefile says) |
+| `make dependency-audit` | `uv run --frozen python scripts/dependency_audit.py --gate local` + `cargo audit --no-yanked` + `uv run --frozen python scripts/yanked_crates.py` (install cargo-audit first, as the Makefile says) |
 | `make pre-commit` | `uv run --frozen pre-commit run --all-files` |
 | `make clean` | `cargo clean` and remove `dist/`, coverage files, `.vsix`, ruff cache, etc. |
 | `make help` | print targets (default `make`) |

@@ -36,5 +36,5 @@ All exit 0 unless noted:
 - Human MCP 签收 to close the `/goal /check` goal
 - Push / tag / release: hard stop until newly authorized
 - F8: publish / version bump / first GitHub release dry-run (owner decision)
-- F2: full `cargo audit` still prints yanked-check timeout lines on this Mac. The live yanked proof for the current lock is the Linux container log in `f2-20261213/linux-cargo-audit.txt`. `--no-fetch` is not that proof: an empty cache still exits 0. The Makefile and the release workflow still run the full audit.
+- F2: a bare `cargo audit` on this Mac still prints yanked-check timeout lines. `make dependency-audit` no longer runs that burst. It runs `cargo audit --no-yanked`, then `scripts/yanked_crates.py`. Today's local run exited 0 and the log has no `warning:` or `error:` line. The yanked checker passed 445 crates.io packages on this Mac and in the Linux container. A live lock of yanked `serde` 1.0.229 failed with exit 1. The release workflow still runs the full `cargo-audit audit`.
 - Working-tree `uv.lock` mirror rewrite stays uncommitted
