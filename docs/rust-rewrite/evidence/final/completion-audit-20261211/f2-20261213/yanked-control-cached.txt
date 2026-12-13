@@ -1,0 +1,8 @@
+      Loaded 1641 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Scanning /tmp/aiia-f2/yank-root/Cargo.lock for vulnerabilities (1 crate dependencies)
+Crate:     serde
+Version:   1.0.229
+Warning:   yanked
+
+error: 1 denied warning found!
+EXIT:1

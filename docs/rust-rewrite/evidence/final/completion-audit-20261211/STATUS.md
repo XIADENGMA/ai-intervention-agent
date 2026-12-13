@@ -27,13 +27,14 @@ All exit 0 unless noted:
 - lottie-scan: **7 files, 0 failed**
 - workspace tests inside the clean `make ci`: 413 `test result: ok` lines, 0 FAILED; the log printed no `warning:` or `error:`
 - On the clean worktree of `1ae889ae`: `cargo xtask e2e` **13 pass, 0 fail, 0 skip**; `cargo xtask contract mcp-verify --slow` **122/122**; `make vscode-check` **202 passing**, 2 pending; VSIX 2.94 MB and `extension/strip-markdown.js` 3193 bytes; real-notifier run **204 passing**; `npm run vscode:lint` exit 0; actionlint 1.7.12 on 9 workflows exit 0 with empty output; `cargo audit --no-yanked` exit 0; `make dependency-audit` exit 0; `make pre-commit` Passed, including the public-lock hook.
-- Full `cargo audit` still exits 0 and still prints yanked-check timeout `error:` lines (F2). The check allows 10 seconds per crate. A parallel read of the official sparse index took up to 12.91 seconds for the slowest crate. This Mac's cargo config sends the index through the USTC mirror, and a parallel read of that mirror failed for 322 of 445 crates. `cargo audit --no-fetch` exits 0 and prints no `error:` line, because it reads the local index cache.
-- An independent read of `https://index.crates.io` for every crates.io package in `Cargo.lock` found 445 packages, 0 fetch failures, and 0 yanked locked versions.
+- Full `cargo audit` on this Mac still exits 0 and still prints yanked-check timeout lines. Today's rerun on the current lock: 33 such lines, 1641 advisories, 455 crate dependencies. The same tool, pointed at the official index from a directory outside the home config walk, printed 276 timeout lines and still exited 0. A local proxy that limited the USTC mirror to 8 requests in flight still left 77 timeout lines; the proxy itself recorded 395 hits and 0 upstream failures.
+- `cargo audit --no-fetch` on this checkout exits 0 and prints no error line. It reads the local cache and does not refresh it. An empty cache with the same flag prints `couldn't check if the package is yanked` and still exits 0. After a live fetch, the cached check still reports yanked `serde` 1.0.229 and `--deny yanked` exits 1. Logs: `f2-20261213/`.
+- Linux container `cargo-audit audit` on the current lock exits 0, loads 1641 advisories, scans 455 crate dependencies, and prints no error, warning, or yanked line. `Cargo.lock` still pins `serde` 1.0.230. The lock has 445 crates.io packages and 433 unique names.
 
 ## Open
 
 - Human MCP 签收 to close the `/goal /check` goal
 - Push / tag / release: hard stop until newly authorized
 - F8: publish / version bump / first GitHub release dry-run (owner decision)
-- F2: full `cargo audit` still prints yanked-check timeout lines on this Mac. The locked crates.io versions were checked another way: 445 packages, 0 yanked. Vulnerability proof remains `cargo audit --no-yanked`.
+- F2: full `cargo audit` still prints yanked-check timeout lines on this Mac. The live yanked proof for the current lock is the Linux container log in `f2-20261213/linux-cargo-audit.txt`. `--no-fetch` is not that proof: an empty cache still exits 0. The Makefile and the release workflow still run the full audit.
 - Working-tree `uv.lock` mirror rewrite stays uncommitted

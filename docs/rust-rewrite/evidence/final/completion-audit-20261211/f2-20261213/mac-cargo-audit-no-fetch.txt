@@ -1,0 +1,2 @@
+      Loaded 1641 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Scanning Cargo.lock for vulnerabilities (455 crate dependencies)

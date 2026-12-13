@@ -1,0 +1,4 @@
+      Loaded 1641 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Scanning /tmp/aiia-f2/yank-root/Cargo.lock for vulnerabilities (1 crate dependencies)
+error: couldn't check if the package is yanked: not found: No such crate in crates.io index: serde
+EXIT:0
