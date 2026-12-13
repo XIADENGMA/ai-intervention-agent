@@ -9,7 +9,7 @@ risk tier: CI/release/install surfaces reviewed by actionlint + live local gates
 hard stops: push/tag/release deferred (no auth); F8 owner decision; dirty `uv.lock` left uncommitted  
 sibling sweep: strip helper order locked by pytest; permission bar compared only after the shared controls; install-file routes now come from this checkout, and a missing file still falls through to the oracle  
 specialists: security and architecture read of the dirty diff; the earlier high finding that `renderCurrentPage` ignores a custom first task was dismissed after reading the page template; the medium finding that the proxy left `/manifest.webmanifest` on the oracle is fixed in `946794e3`  
-verification: browser suite EXIT 0 / clean-tip make ci EXIT 0 / pytest 6684 / install-file probe / browser-script lock 41 / e2e 13 / mcp slow 122 / vscode-check 202 / real-notifier 204 / pre-commit Passed / size 423854  
+verification: browser suite EXIT 0 / clean worktree `bdfa0f9c` make ci EXIT 0 / pytest 6679 / install-file probe / browser-script lock 41 / e2e 13 / mcp slow 122 / vscode-check 202 / real-notifier 204 / pre-commit Passed / size 423854 / dependency-audit EXIT 0  
 
 ## Project audit scorecard (audit_signals + live tip gates)
 

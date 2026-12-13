@@ -18,7 +18,7 @@ Gates: live re-run 2026-12-13; product `946794e3`. Local only; **not pushed**.
 - install-file probe: proxy matched the oracle and the Rust server; the checkout files still answered after the oracle stopped
 - browser-script lock: 41 passed
 - diff-comb commit `946794e3`: coverage 2/2, no findings, receipt `20261213T042742Z-b748da79`
-- clean worktree `make ci`: exit 0; pytest **6684 passed**, 3 skipped, 1344 subtests; contract 285 and mcp 118
+- clean worktree `make ci` on `bdfa0f9c`: exit 0; pytest **6679 passed**, 18 skipped, 1344 subtests. The earlier clean-tip run on `84314002` was 6684 passed and 3 skipped; the later suite count is the one this tip ran.
 - `cargo xtask contract verify`: 285/285
 - `cargo xtask contract mcp-verify`: 118/118
 - `cargo xtask contract mcp-verify --slow` on `1ae889ae`: 122/122
