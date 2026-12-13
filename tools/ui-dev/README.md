@@ -3,7 +3,7 @@
 The Rust page (`crates/aiia-ui`, built to WebAssembly) reaches a browser in two ways:
 
 - From the Rust server. It answers `/` with the loader of the page and serves the three files. This needs no Python.
-- Through a proxy in front of the Python oracle. The oracle is the Python product at the tag `python-oracle-final`. It answers the API. A proxy serves the HTML of the current Rust page with the WebAssembly loader, and the current static files of this checkout. The API goes through to the oracle. The old page stays on the oracle, with the old scripts and the frozen files.
+- Through a proxy in front of the Python oracle. The oracle is the Python product at the tag `python-oracle-final`. It answers the API. A proxy serves the HTML of the current Rust page with the WebAssembly loader, the current static files of this checkout, and the manifest, icons, sounds and worker script of this checkout. The API goes through to the oracle. The old page stays on the oracle, with the old scripts and the frozen files.
 
 With the proxy you get two addresses that show the same server:
 
@@ -47,7 +47,7 @@ node tools/browser/s1b_server.mjs [--engine chromium|webkit|chromium,webkit] [--
 | `oracleUnavailable()`, `skipWithoutOracle()` | The reason there is no oracle, or null. The second prints `skipped: <reason>` and exits with status 0. Every script that needs the oracle calls it first. |
 | `startOracle({ work, prompt, options, env })` | Starts the Python Web UI on a free port with a fresh state directory. The process runs in the oracle folder with `PYTHONPATH` set to its `src`. Returns `{ port, base, state, configPath, render(lang), setLanguage(lang), stop() }`. `prompt` and `options` make the first task. |
 | `makeShell(html, csp, version)` | The page of the oracle with the loader of the Rust page. Returns `{ html, csp }`. |
-| `startProxy(backend, { serveWasm, serveProduct })` | The server in front. Returns `{ state, port, base, close, hold }`. `serveProduct` answers the current static files of this checkout. Leave it off for the old page. See below. |
+| `startProxy(backend, { serveWasm, serveProduct })` | The server in front. Returns `{ state, port, base, close, hold }`. `serveProduct` answers the current static files of this checkout, and the manifest, icons, sounds and worker script of this checkout. Leave it off for the old page. See below. |
 | `startSite({ work, lang, prompt, options, env })` | The three above, ready for a page. Returns `{ oracle, site, version, stop() }`. |
 | `openPage(context, url, { waitStarted, timeoutMs, rust })` | Opens a page and waits for the console line `[aiia] started`. Returns `{ page, logs }`. `logs` holds the console messages, the page errors and the failed requests. Pass `waitStarted: false` for a page that cannot start on purpose, and `rust: true` when the page is a Rust page that prints no `[aiia]` line. |
 | `trackPage(page, { rust })` | Puts a page that a script opens with `context.newPage()` into K-02. `openPage` does it for its pages. A page counts for K-02 when it printed an `[aiia]` line, or when `rust: true` says that it is a Rust page. Returns the `logs` of the page. |

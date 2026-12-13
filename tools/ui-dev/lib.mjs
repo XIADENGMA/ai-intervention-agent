@@ -9,9 +9,10 @@
 //   1. a backend that answers the API: the Python oracle;
 //   2. the HTML shell of the current Rust page, with the loader of the WebAssembly page. The
 //      oracle page is the old page and no longer carries the markup the new page needs;
-//   3. a proxy in front of the backend that serves the shell, the WebAssembly files and the
-//      current static files of this checkout, passes the API through, and can hold an answer
-//      back or rewrite its JSON.
+//   3. a proxy in front of the backend that serves the shell, the WebAssembly files, the
+//      current static files of this checkout, and the install files of this checkout
+//      (the manifest, the icons, the sounds and the worker script), passes the API through,
+//      and can hold an answer back or rewrite its JSON.
 //
 // `startOracle`, `makeShell` and `startProxy` do the three. `openPage` opens a page in a
 // Playwright context and waits for the line `[aiia] started` in the console. Pass
@@ -525,6 +526,75 @@ function assetType(file) {
   return ASSET_TYPES[path.extname(file).toLowerCase()] || "application/octet-stream";
 }
 
+// The install files the product page loads outside `/static/`. The frozen oracle can still
+// answer them today, but a change in this checkout must reach the page under test. The headers
+// are the ones the product server sends, so a parity check that compares them with the old page
+// still sees the same answer while the bytes match.
+const INSTALL_TYPES = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml; charset=utf-8",
+  ".ico": "image/x-icon",
+  ".webmanifest": "application/manifest+json",
+  ".wav": "audio/x-wav",
+  ".mp3": "audio/mpeg",
+  ".ogg": "audio/ogg",
+};
+
+function checkoutFile(folder, rel) {
+  if (!rel || rel.includes("\0") || rel.includes("\\") || rel.includes("/")) return null;
+  const root = path.join(PRODUCT, folder);
+  const file = path.resolve(root, rel);
+  if (file !== root && !file.startsWith(root + path.sep)) return null;
+  try {
+    if (fs.statSync(file).isFile()) return file;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function installFile(pathname) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+  if (decoded === "/manifest.webmanifest") {
+    const file = checkoutFile("icons", "manifest.webmanifest");
+    return file && { file, type: "application/manifest+json", cache: "public, max-age=3600" };
+  }
+  if (decoded === "/notification-service-worker.js") {
+    const file = checkoutFile("static/js", "notification-service-worker.js");
+    return (
+      file && {
+        file,
+        type: "text/javascript; charset=utf-8",
+        cache: "no-cache, no-store, must-revalidate",
+        worker: "/",
+      }
+    );
+  }
+  const prefixes = [
+    ["/icons/", "icons"],
+    ["/sounds/", "sounds"],
+  ];
+  for (const [prefix, folder] of prefixes) {
+    if (!decoded.startsWith(prefix)) continue;
+    const file = checkoutFile(folder, decoded.slice(prefix.length));
+    if (!file) return null;
+    const ext = path.extname(file).toLowerCase();
+    const type = INSTALL_TYPES[ext];
+    if (!type) return null;
+    const cache = ext === ".ico" ? "no-cache" : "public, max-age=604800";
+    return { file, type, cache };
+  }
+  return null;
+}
+
 // The shell of the page this checkout serves. The oracle HTML is the old page: it has none of
 // the markup the current page draws, and its static files stop at the frozen tag.
 export async function renderCurrentPage(lang = "auto") {
@@ -559,9 +629,10 @@ export async function renderCurrentPage(lang = "auto") {
 //     reaches the proxy and waits, as a slow network makes it wait.
 //   serveWasm: serve the WebAssembly files of `wasmDir` here. Pass false when the backend serves
 //     them itself, as the Rust server does.
-//   serveProduct: answer `/static/` from this checkout when the file exists. The page under test
-//     needs the files the current page added after the frozen oracle. Icons and sounds stay on
-//     the oracle, so their status, type and cache headers stay the ones the old page gets.
+//   serveProduct: answer `/static/` and the install files from this checkout when the file
+//     exists. The page under test needs the files the current page added after the frozen
+//     oracle. The install files use the headers of the product server. A missing file still
+//     goes to the oracle, so a 404 page stays the one the old page gets.
 //     Leave it off for a proxy in front of the old page, so that page still gets the oracle files.
 export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true, serveProduct = false } = {}) {
   const state = { shells: new Map(), variant: "auto", log: [], streams: [], gates: new Map(), patches: new Map() };
@@ -594,6 +665,20 @@ export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true, serv
       // page added after `python-oracle-final`, so those requests are answered from this checkout.
       // A hold still waits, and a patch still rewrites a JSON file, as it does for the oracle.
       if (!serveProduct || (req.method !== "GET" && req.method !== "HEAD")) return false;
+      const install = installFile(url.pathname);
+      if (install) {
+        const body = fs.readFileSync(install.file);
+        const headers = {
+          "content-type": install.type,
+          "content-length": body.length,
+          "cache-control": install.cache,
+          "x-content-type-options": "nosniff",
+        };
+        if (install.worker) headers["service-worker-allowed"] = install.worker;
+        res.writeHead(200, headers);
+        res.end(req.method === "HEAD" ? undefined : body);
+        return true;
+      }
       if (!url.pathname.startsWith("/static/")) return false;
       const file = productAsset(url.pathname);
       if (!file) return false;
