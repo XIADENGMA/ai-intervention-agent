@@ -9,7 +9,7 @@ risk tier: CI/release/install surfaces reviewed by actionlint + live local gates
 hard stops: push/tag/release deferred (no auth); F8 owner decision; dirty `uv.lock` left uncommitted  
 sibling sweep: strip helper order locked by pytest; permission bar compared only after the shared controls; install-file routes now come from this checkout, and a missing file still falls through to the oracle  
 specialists: security and architecture read of the dirty diff; the earlier high finding that `renderCurrentPage` ignores a custom first task was dismissed after reading the page template; the medium finding that the proxy left `/manifest.webmanifest` on the oracle is fixed in `946794e3`  
-verification: browser suite EXIT 0 / install-file probe / browser-script lock 41 / diff-comb 946794e3 no findings / isolated pytest 6684 / e2e 13 / mcp slow 122 / vscode-check 202 / real-notifier 204 / size 423854  
+verification: browser suite EXIT 0 / clean-tip make ci EXIT 0 / pytest 6684 / install-file probe / browser-script lock 41 / diff-comb 946794e3 no findings / e2e 13 / mcp slow 122 / vscode-check 202 / real-notifier 204 / size 423854  
 
 ## Project audit scorecard (audit_signals + live tip gates)
 
@@ -28,7 +28,7 @@ verification: browser suite EXIT 0 / install-file probe / browser-script lock 41
 - INSTALL URL PINNING WARN: README uses `main` absolute links — **justified** by the published-page link tests
 - DRIFT MARKERS WARN: audit/todo/docs tests mention drift; not a gate failure
 - F2 yanked-check timeouts: `make dependency-audit` exit 0 with crates.io timeout noise; `cargo audit --no-yanked` is the clean vuln proof
-- dirty-tree `make ci` failed only on the uncommitted mirror `uv.lock`; the isolated public-lock pytest passed
+- dirty-tree `make ci` previously failed only on the uncommitted mirror `uv.lock`; the clean worktree of the current tip passed `make ci`, including pytest
 
 ### no issues found
 

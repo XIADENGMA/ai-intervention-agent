@@ -21,11 +21,11 @@ All exit 0 unless noted:
 - install-file probe: proxy, oracle and Rust server matched on the manifest, icons, sounds and worker script. After the oracle stopped, the proxy still returned the checkout `/manifest.webmanifest` and `/notification-service-worker.js`. A 404 body hash varies on the oracle itself, so that hash is not a parity signal.
 - `tests/test_browser_scripts_firefox.py`: 41 passed
 - diff-comb `--commit 946794e3`: coverage 2/2, no findings, exit 0, receipt `20261213T042742Z-b748da79`
-- `make ci` on the earlier dirty tree, before this proxy change: fmt, clippy, wasm clippy, rustdoc, Windows clippy, build-ui, size-gate, lottie-scan, workspace tests, contract 285, mcp 118, and the tool checks passed. The command then failed only in pytest, and only because the uncommitted `uv.lock` rewrite names `mirrors.aliyun.com`. That lock is not part of this change. This proxy change does not touch Rust, the lock, or the packaged page.
-- isolated worktree with the committed public lock and only the earlier owned files: pytest **6684 passed**, 3 skipped, 1344 subtests. The extra skip is the VSIX size check, because that tree has no packaged VSIX. On the product tree, `tests/test_vscode_vsix_size_budget.py` and the strip lock passed, 11 tests.
+- `make ci` on a clean worktree of `84314002`: exit 0. fmt, clippy, wasm clippy, rustdoc, Windows clippy, build-ui, size-gate, lottie-scan, workspace tests, contract 285, mcp 118, the tool checks, and pytest all passed. pytest: **6684 passed**, 3 skipped, 1344 subtests. The log has no `warning:` or `error:` line. Workspace tests: 413 `test result: ok` lines, 0 FAILED. The worktree stayed clean.
+- The product checkout still has an uncommitted `uv.lock` rewrite that names `mirrors.aliyun.com`. That file is not part of this change. The clean worktree uses the committed public lock.
 - size-gate after the boot reorder: brotli **423854 ≤ 430000**, version `06441662019c`
 - lottie-scan: **7 files, 0 failed**
-- workspace tests inside that `make ci`: 413 `test result: ok` lines, 0 FAILED; doctests printed no `warning:` or `error:`
+- workspace tests inside the clean `make ci`: 413 `test result: ok` lines, 0 FAILED; the log printed no `warning:` or `error:`
 - `cargo xtask e2e`: **13 pass, 0 fail**
 - `cargo xtask contract mcp-verify --slow`: **122/122**
 - `make vscode-check`: **202 passing**, 2 pending; VSIX 2.94 MB; `extension/strip-markdown.js` present
