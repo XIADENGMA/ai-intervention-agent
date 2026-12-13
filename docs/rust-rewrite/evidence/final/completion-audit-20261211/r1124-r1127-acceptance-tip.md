@@ -14,7 +14,7 @@ Gates: live re-run 2026-12-13; `make ci` on `21b072d1`; remaining gates on `761a
 
 ## Gates at tip (live this continuation)
 
-- browser suite chromium+webkit: exit 0, 34 full scores, log `/tmp/aiia-browser-run-all9.log`
+- browser suite chromium+webkit on `21b072d1`: exit 0, 34 full scores, summary `browser-20261214/run-all.txt`
 - install-file probe: proxy matched the oracle and the Rust server; the checkout files still answered after the oracle stopped
 - browser-script lock: 41 passed
 - diff-comb commit `946794e3`: coverage 2/2, no findings, receipt `20261213T042742Z-b748da79`

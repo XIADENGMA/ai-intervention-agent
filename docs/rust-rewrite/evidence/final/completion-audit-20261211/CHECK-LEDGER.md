@@ -19,7 +19,7 @@ Gates: live 2026-12-13; `make ci` on `21b072d1`; remaining gates on `761aa8f8`. 
 | 11 | VS Code host suite | done | `761aa8f8`: 202 passing / 2 opt-in pending; 204 passing with `AIIA_REAL_TERMINAL_NOTIFIER=1` |
 | 12 | pytest | done | clean worktree `make ci` of `21b072d1`: 6679 passed, 18 skipped, 1344 subtests; browser-script lock after the proxy change: 41 passed |
 | 13 | i18n orphan/parity + bump_version --check | done | inside the clean-tip `make ci` |
-| 14 | browser suite chromium+webkit | done | `/tmp/aiia-browser-run-all9.log` EXIT 0; 34 full scores; K-02 unallowed 0 |
+| 14 | browser suite chromium+webkit | done | `browser-20261214/run-all.txt` exit 0; 34 full scores; K-02 unallowed 0. Run on the clean tree of `21b072d1`. |
 | 15 | main fast-forward | done | local only; no push |
 | 16 | brand / minify / precompress / pseudo / i18n-types / PWA / red_team i18n | done | inside the clean-tip `make ci` |
 | 16b | sync_vscode_strip_markdown + pre-commit | done | clean-tip `make ci` `--check`; `make pre-commit` Passed on `761aa8f8` |
