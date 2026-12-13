@@ -65,37 +65,43 @@ def _config_paths(start: Path) -> list[Path]:
     return paths
 
 
-def _registry_url(config: dict[str, object]) -> str | None:
-    source = config.get("source")
-    if not isinstance(source, dict):
-        return None
-    crates_io = source.get("crates-io")
-    if not isinstance(crates_io, dict):
-        return None
+def _merged_sources(start: Path) -> dict[str, dict[str, object]]:
+    sources: dict[str, dict[str, object]] = {}
+    for path in _config_paths(start):
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        source = data.get("source")
+        if not isinstance(source, dict):
+            continue
+        for name, table in source.items():
+            if not isinstance(name, str) or not isinstance(table, dict):
+                continue
+            merged = sources.setdefault(name, {})
+            merged.update(table)
+    return sources
+
+
+def index_base(start: Path) -> str:
+    sources = _merged_sources(start)
+    crates_io = sources.get("crates-io")
+    if crates_io is None:
+        return DEFAULT_INDEX
     replacement = crates_io.get("replace-with")
+    if replacement is None:
+        return DEFAULT_INDEX
     if not isinstance(replacement, str) or not replacement:
-        return None
-    replaced = source.get(replacement)
-    if not isinstance(replaced, dict):
+        raise ValueError("crates.io replacement name is empty")
+    replaced = sources.get(replacement)
+    if replaced is None:
         raise ValueError(f"crates.io replacement {replacement} has no source table")
     registry = replaced.get("registry")
     if not isinstance(registry, str) or not registry:
         raise ValueError(f"crates.io replacement {replacement} has no registry URL")
-    if registry.startswith("sparse+"):
-        registry = registry[len("sparse+") :]
-    if not registry.startswith("https://") and not registry.startswith("http://"):
+    if not registry.startswith("sparse+"):
+        raise ValueError(f"crates.io replacement is not a sparse index: {registry}")
+    url = registry[len("sparse+") :].rstrip("/")
+    if not url.startswith("https://") and not url.startswith("http://"):
         raise ValueError(f"crates.io replacement is not an HTTP index: {registry}")
-    return registry.rstrip("/")
-
-
-def index_base(start: Path) -> str:
-    chosen = DEFAULT_INDEX
-    for path in _config_paths(start):
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
-        url = _registry_url(data)
-        if url is not None:
-            chosen = url
-    return chosen
+    return url
 
 
 def locked_crates(lock_text: str) -> list[tuple[str, str]]:
