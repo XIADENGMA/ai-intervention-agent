@@ -17,7 +17,7 @@ This file records the live gates after the WebKit dismiss fix, the CSP strip hel
 
 All exit 0 unless noted:
 
-- chromium+webkit `tools/browser/run-all.sh` after the proxy change: work `/private/tmp/aiia-browser-runs-20261213d`, log `/tmp/aiia-browser-run-all9.log`, exit 0. 34 script-engine rows, each score full. Every K-02 line reports 0 unallowed errors, warnings, and page errors.
+- chromium+webkit `tools/browser/run-all.sh` on the clean tree of `21b072d1`: work `/private/tmp/aiia-browser-runs-20261214b`, summary `browser-20261214/run-all.txt`, exit 0. 34 script-engine rows, each score full. Every K-02 line that opened a Rust page reports 0 unallowed errors, warnings, and page errors. The earlier green run used the same scores.
 - install-file probe: proxy, oracle and Rust server matched on the manifest, icons, sounds and worker script. After the oracle stopped, the proxy still returned the checkout `/manifest.webmanifest` and `/notification-service-worker.js`. A 404 body hash varies on the oracle itself, so that hash is not a parity signal.
 - `tests/test_browser_scripts_firefox.py`: 41 passed
 - diff-comb `--commit 946794e3`: coverage 2/2, no findings, exit 0, receipt `20261213T042742Z-b748da79`
