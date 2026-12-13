@@ -26,15 +26,8 @@ All exit 0 unless noted:
 - size-gate after the boot reorder: brotli **423854 ≤ 430000**, version `06441662019c`
 - lottie-scan: **7 files, 0 failed**
 - workspace tests inside the clean `make ci`: 413 `test result: ok` lines, 0 FAILED; the log printed no `warning:` or `error:`
-- `cargo xtask e2e`: **13 pass, 0 fail**
-- `cargo xtask contract mcp-verify --slow`: **122/122**
-- `make vscode-check`: **202 passing**, 2 pending; VSIX 2.94 MB; `extension/strip-markdown.js` present
-- `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test`: **204 passing**, 0 pending
-- isolated `make pre-commit`: Passed, including the public-lock hook
-- `npm run vscode:lint`: 0
-- actionlint 1.7.12: 9 workflow files, exit 0, empty output
-- `cargo audit --no-yanked`: exit 0
-- `make dependency-audit`: exit 0; full `cargo audit` still prints crates.io yanked-check timeout `error:` lines (F2)
+- On the clean worktree of `1ae889ae`: `cargo xtask e2e` **13 pass, 0 fail, 0 skip**; `cargo xtask contract mcp-verify --slow` **122/122**; `make vscode-check` **202 passing**, 2 pending; VSIX 2.94 MB and `extension/strip-markdown.js` 3193 bytes; real-notifier run **204 passing**; `npm run vscode:lint` exit 0; actionlint 1.7.12 on 9 workflows exit 0 with empty output; `cargo audit --no-yanked` exit 0; `make dependency-audit` exit 0; `make pre-commit` Passed, including the public-lock hook.
+- Full `cargo audit` still exits 0 and still prints crates.io yanked-check timeout `error:` lines (F2). A retry on this Mac printed the same timeouts.
 
 ## Open
 
