@@ -232,7 +232,8 @@ gh api repos/$OWNER/$REPO/dependabot/alerts --jq \
 
 # A Rust crate: raise that one crate in Cargo.lock.
 cargo update -p <crate>
-cargo audit
+cargo audit --no-yanked
+uv run --frozen python scripts/yanked_crates.py
 
 # A Python development tool:
 env -u UV_FROZEN uv lock --default-index https://pypi.org/simple --upgrade-package <pkg>

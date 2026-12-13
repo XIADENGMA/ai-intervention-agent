@@ -113,7 +113,9 @@ def test_the_run_says_that_cargo_audit_audits_the_rust_crates(
 
     out = capsys.readouterr().out
     assert "NOTE: Rust crates (Cargo.lock) are not audited by this script" in out
-    assert "`cargo audit`" in out
+    assert "`cargo audit --no-yanked`" in out
+    assert "`scripts/yanked_crates.py`" in out
+    assert "`cargo-audit audit`" in out
     assert "``cargo audit``" in (dependency_audit.__doc__ or "")
 
 

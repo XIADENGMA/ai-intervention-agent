@@ -171,7 +171,8 @@ The other workflows call `release_notes.py`, `package_vscode_vsix.mjs`,
   with a log line. `make release-check-cve` passes `--check-cve`.
 - [`dependency_audit.py`](dependency_audit.py): `npm audit --audit-level=moderate` for
   npm only. It says in its output that `cargo audit` covers the Rust dependencies
-  (`make dependency-audit` runs both, and the `build` job of `release.yml` too; the accepted
+  (`make dependency-audit` then runs `cargo audit --no-yanked` and `scripts/yanked_crates.py`,
+  and the `build` job of `release.yml` runs `cargo-audit audit`; the accepted
   notices are in `.cargo/audit.toml`). Documented
   exceptions (e.g. triaged `brace-expansion` GHSA IDs) live in
   `docs/security/dependency-audit.md`; accepted npm findings trigger a pack

@@ -232,7 +232,8 @@ gh api repos/$OWNER/$REPO/dependabot/alerts --jq \
 
 # Rust crate：只把这一个 crate 在 Cargo.lock 里升上去。
 cargo update -p <crate>
-cargo audit
+cargo audit --no-yanked
+uv run --frozen python scripts/yanked_crates.py
 
 # Python 开发工具：
 env -u UV_FROZEN uv lock --default-index https://pypi.org/simple --upgrade-package <pkg>
