@@ -7,7 +7,7 @@ Gates: live re-run 2026-12-13; product `946794e3`. Local only; **not pushed**.
 | Slice | Tip evidence |
 | --- | --- |
 | R1124 six Lottie pool + pick/remember | lottie-scan 7/0; s10 pins the comparison loops to sprout and still fails whichever loop was requested |
-| R1125 optimize + freshness | `scripts/optimize_lottie.py --check` inside the earlier `make ci` |
+| R1125 optimize + freshness | `scripts/optimize_lottie.py --check` inside the clean-tip `make ci` |
 | R1126 permission bar | prompt stores and announces; bar reads browser permission; dismiss stays closed on WebKit |
 | R1127 strip Markdown | `boot.js` defines `AIIA_stripMarkdown` before `await import`; wasm calls that global; VS Code `strip-markdown.js` still synced |
 | Product proxy install files | `serveProduct` answers this checkout's manifest, icons, sounds and worker script, with the product server headers |
@@ -18,7 +18,7 @@ Gates: live re-run 2026-12-13; product `946794e3`. Local only; **not pushed**.
 - install-file probe: proxy matched the oracle and the Rust server; the checkout files still answered after the oracle stopped
 - browser-script lock: 41 passed
 - diff-comb commit `946794e3`: coverage 2/2, no findings, receipt `20261213T042742Z-b748da79`
-- isolated pytest: **6684 passed**, 3 skipped, 1344 subtests
+- clean worktree `make ci`: exit 0; pytest **6684 passed**, 3 skipped, 1344 subtests; contract 285 and mcp 118
 - `cargo xtask contract verify`: 285/285
 - `cargo xtask contract mcp-verify`: 118/118
 - `cargo xtask contract mcp-verify --slow`: 122/122
