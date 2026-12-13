@@ -21,14 +21,14 @@ Gates: live re-run 2026-12-13; product `946794e3`. Local only; **not pushed**.
 - clean worktree `make ci`: exit 0; pytest **6684 passed**, 3 skipped, 1344 subtests; contract 285 and mcp 118
 - `cargo xtask contract verify`: 285/285
 - `cargo xtask contract mcp-verify`: 118/118
-- `cargo xtask contract mcp-verify --slow`: 122/122
-- `cargo xtask e2e`: 13/13
+- `cargo xtask contract mcp-verify --slow` on `1ae889ae`: 122/122
+- `cargo xtask e2e` on `1ae889ae`: 13 pass, 0 fail, 0 skip
 - `cargo xtask size-gate`: brotli 423854 ≤ 430000
 - `cargo xtask lottie-scan`: 7 files, 0 failed
-- `make vscode-check`: 202 passing, 2 opt-in pending; VSIX includes `extension/strip-markdown.js`
-- `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test`: 204 passing, 0 pending
-- isolated `make pre-commit`; vscode lint; actionlint 9/9
-- `cargo audit --no-yanked`: 0
+- `make vscode-check` on `1ae889ae`: 202 passing, 2 opt-in pending; VSIX includes `extension/strip-markdown.js`
+- `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test` on `1ae889ae`: 204 passing, 0 pending
+- `make pre-commit`, vscode lint, actionlint 9/9 on `1ae889ae`
+- `cargo audit --no-yanked` on `1ae889ae`: 0; full `cargo audit` still prints yanked-check timeouts and exits 0
 
 ## Intentional remaining differences vs the frozen oracle page
 
