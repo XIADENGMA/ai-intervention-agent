@@ -1,0 +1,7 @@
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+cargo_exit:0
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1641 security advisories (from /opt/cargo/advisory-db)
+    Updating crates.io index
+    Scanning Cargo.lock for vulnerabilities (455 crate dependencies)
+AUDIT_EXIT:0

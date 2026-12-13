@@ -15,7 +15,7 @@ Gates: live 2026-12-14; `make ci` on `9e7d3929`; browser suite on `21b072d1`; re
 | 7 | e2e stories | done | 13 pass, 0 fail, 0 skip on `18955469` |
 | 8 | size-gate / lottie-scan | done | 423854 ≤ 430000; 7 scanned / 0 failed |
 | 9 | fmt / clippy / wasm / windows clippy / rustdoc | done | clean worktree `make ci` of `9e7d3929`, exit 0 |
-| 10 | cargo audit + dependency_audit local | done | Bare Mac `cargo audit` still prints F2 timeout lines. `make dependency-audit` on `18955469` ran `cargo audit --no-yanked` and `scripts/yanked_crates.py`, exited 0, and the log has no `warning:` or `error:` line. The yanked checker passed 445 packages here and in Linux. Yanked `serde` 1.0.229 failed the live check. |
+| 10 | cargo audit + dependency_audit local | done | Bare Mac `cargo audit` still prints F2 timeout lines. `make dependency-audit` on `18955469` ran `cargo audit --no-yanked` and `scripts/yanked_crates.py`, exited 0, and the log has no `warning:` or `error:` line. Linux `cargo-audit audit` with the image toolchain exited 0 and printed no warning. The yanked checker passed 445 packages. Yanked `serde` 1.0.229 failed the live check. |
 | 11 | VS Code host suite | done | `18955469`: 202 passing / 2 opt-in pending; 204 passing with `AIIA_REAL_TERMINAL_NOTIFIER=1` |
 | 12 | pytest | done | clean worktree `make ci` of `9e7d3929`: 6679 passed, 18 skipped, 1344 subtests; browser-script lock after the proxy change: 41 passed |
 | 13 | i18n orphan/parity + bump_version --check | done | inside the clean-tip `make ci` |
