@@ -1,0 +1,251 @@
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1641 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Updating crates.io index
+    Scanning /tmp/aiia-f2/audit-root/Cargo.lock for vulnerabilities (455 crate dependencies)
+2026-12-13T10:23:18.553922Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.563978Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.564146Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.577286Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.577623Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.595668Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.598428Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.601345Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.607489Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.617878Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.622544Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.627390Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.628022Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.628575Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+2026-12-13T10:23:18.666551Z  WARN hyper_util::client::legacy::connect::http: tcp set_nodelay error: Invalid argument (os error 22)
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Caused by:
+  -> request could not be completed in the allotted timeframe
+EXIT:0

@@ -15,7 +15,7 @@ Gates: live 2026-12-13; product `946794e3`. **Not pushed.**
 | 7 | e2e stories | done | 13 pass, 0 fail, 0 skip on `1ae889ae` |
 | 8 | size-gate / lottie-scan | done | 423854 ≤ 430000; 7 scanned / 0 failed |
 | 9 | fmt / clippy / wasm / windows clippy / rustdoc | done | clean worktree `make ci` of `84314002`, exit 0 |
-| 10 | cargo audit + dependency_audit local | done | `1ae889ae`: `--no-yanked` 0; dependency-audit exit 0. Full audit still prints F2 timeout lines. Independent index read: 445 crates.io packages, 0 yanked. `cargo audit --no-fetch` exit 0 with no `error:` line. |
+| 10 | cargo audit + dependency_audit local | done | `1ae889ae`: `--no-yanked` 0; dependency-audit exit 0. Today's Mac full audit still prints 33 F2 timeout lines and exits 0. Linux container full audit of the current lock exits 0 with no error, warning, or yanked line. `--no-fetch` exits 0 only when the cache can answer; an empty cache prints the check error and still exits 0. Logs in `f2-20261213/`. |
 | 11 | VS Code host suite | done | `1ae889ae`: 202 passing / 2 opt-in pending; 204 passing with `AIIA_REAL_TERMINAL_NOTIFIER=1` |
 | 12 | pytest | done | clean worktree `make ci`: 6684 passed, 3 skipped, 1344 subtests; browser-script lock after the proxy change: 41 passed |
 | 13 | i18n orphan/parity + bump_version --check | done | inside the clean-tip `make ci` |

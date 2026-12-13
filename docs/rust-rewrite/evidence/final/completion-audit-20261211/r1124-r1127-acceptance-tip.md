@@ -28,7 +28,7 @@ Gates: live re-run 2026-12-13; product `946794e3`. Local only; **not pushed**.
 - `make vscode-check` on `1ae889ae`: 202 passing, 2 opt-in pending; VSIX includes `extension/strip-markdown.js`
 - `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test` on `1ae889ae`: 204 passing, 0 pending
 - `make pre-commit`, vscode lint, actionlint 9/9 on `1ae889ae`
-- `cargo audit --no-yanked` on `1ae889ae`: 0. Full `cargo audit` still prints yanked-check timeouts and exits 0. An independent official-index read of the lock found 445 crates.io packages and 0 yanked versions. `cargo audit --no-fetch` exits 0 with no `error:` line.
+- `cargo audit --no-yanked` on `1ae889ae`: 0. Today's Mac full `cargo audit` still prints 33 yanked-check timeouts and exits 0. Linux container `cargo-audit audit` on the current lock exits 0 and prints no error, warning, or yanked line. `--no-fetch` exits 0 with no error line only because the local cache answered; an empty cache prints the check error and still exits 0. Logs: `f2-20261213/`.
 
 ## Intentional remaining differences vs the frozen oracle page
 
