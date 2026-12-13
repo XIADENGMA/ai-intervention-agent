@@ -1,0 +1,13 @@
+make ci on clean worktree bdfa0f9c
+log: /tmp/aiia-f2/make-ci-bdfa0f9c.log
+pytest: 6679 passed, 18 skipped, 1344 subtests passed in 39.22s
+workspace test result ok: 413
+workspace test result FAILED: 0
+total           1446113      532595      423854
+budget 430 KB = 430000 bytes brotli: ok
+total           1446113      532595      423854
+budget 430 KB = 430000 bytes brotli: ok
+7 file(s) scanned, 0 failed
+285 scenarios: 285 pass, 0 pending, 0 fail
+118 scenarios: 118 pass, 0 pending, 0 fail
+lines containing warning: or error: that are not test names: none of the 5 hits were diagnostics; all 5 were test names containing error:
