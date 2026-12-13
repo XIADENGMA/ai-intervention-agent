@@ -19,9 +19,10 @@ Anything else is a hard failure. The exception is tied to
 become a runtime/package exposure.
 
 Rust crates are NOT audited by this script. ``cargo audit`` does that. It reads ``Cargo.lock``
-and ``.cargo/audit.toml``, and only a vulnerability fails it. ``make dependency-audit`` runs it
-after this script, and the ``build`` job of ``release.yml`` runs it too. This script prints a
-note in every run so that nobody reads its pass as a Rust result.
+and ``.cargo/audit.toml``, and only a vulnerability fails it. ``make dependency-audit`` runs
+``cargo audit --no-yanked`` after this script, then ``scripts/yanked_crates.py``. The ``build``
+job of ``release.yml`` runs ``cargo-audit audit``. This script prints a note in every run so
+that nobody reads its pass as a Rust result.
 """
 
 from __future__ import annotations
@@ -63,7 +64,8 @@ FORBIDDEN_PACKAGED_TOKENS = (
 
 RUST_AUDITED_ELSEWHERE_NOTE = (
     "Rust crates (Cargo.lock) are not audited by this script. "
-    "Run `cargo audit` for them (make dependency-audit does, and so does release.yml). "
+    "`make dependency-audit` runs `cargo audit --no-yanked` and `scripts/yanked_crates.py`. "
+    "The release workflow runs `cargo-audit audit`. "
     "A pass here says nothing about them."
 )
 

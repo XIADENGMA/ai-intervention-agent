@@ -13,7 +13,7 @@ uv run python scripts/dependency_audit.py --gate release
 ```text
 [dependency-audit] gate=local
 [dependency-audit] PASS: npm audit has no unaccepted findings
-[dependency-audit] NOTE: Rust crates (Cargo.lock) are not audited by this script. Run `cargo audit` for them (make dependency-audit does, and so does release.yml). A pass here says nothing about them.
+[dependency-audit] NOTE: Rust crates (Cargo.lock) are not audited by this script. `make dependency-audit` runs `cargo audit --no-yanked` and `scripts/yanked_crates.py`. The release workflow runs `cargo-audit audit`. A pass here says nothing about them.
 ```
 
 ## Gate levels
