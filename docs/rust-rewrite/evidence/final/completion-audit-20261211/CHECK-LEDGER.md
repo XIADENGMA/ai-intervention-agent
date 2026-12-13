@@ -29,7 +29,7 @@ Gates: live 2026-12-13; product `946794e3`. **Not pushed.**
 | 16f | vscode-check / vscode lint | done | `1ae889ae`: exit 0 |
 | 16g | product proxy serves this checkout's install files | done | proxy matched oracle and Rust server; after the oracle stopped, the checkout manifest and worker still answered 200 |
 | 16h | diff-comb of the proxy commit | done | `--commit 946794e3`, coverage 2/2, no findings, exit 0, receipt `20261213T042742Z-b748da79` |
-| 16i | clean-tip `make ci` | done | worktree `84314002`, exit 0, pytest 6684 passed, log has no `warning:` or `error:` |
+| 16i | clean-tip `make ci` | done | worktree `bdfa0f9c`, exit 0, pytest 6679 passed, 18 skipped, log has no `warning:` or `error:`. The `e80db8ce` run failed 3 doc/inventory checks; `bdfa0f9c` fixed them. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |
