@@ -1,6 +1,6 @@
 # Acceptance tip snapshot — 2026-12-13
 
-Gates: live re-run 2026-12-13; product `946794e3`. Local only; **not pushed**.
+Gates: live re-run 2026-12-13; remaining gates on `761aa8f8`. Local only; **not pushed**.
 
 ## Product surface
 
@@ -19,16 +19,16 @@ Gates: live re-run 2026-12-13; product `946794e3`. Local only; **not pushed**.
 - browser-script lock: 41 passed
 - diff-comb commit `946794e3`: coverage 2/2, no findings, receipt `20261213T042742Z-b748da79`
 - clean worktree `make ci` on `bdfa0f9c`: exit 0; pytest **6679 passed**, 18 skipped, 1344 subtests. The earlier clean-tip run on `84314002` was 6684 passed and 3 skipped; the later suite count is the one this tip ran.
-- `cargo xtask contract verify`: 285/285
-- `cargo xtask contract mcp-verify`: 118/118
-- `cargo xtask contract mcp-verify --slow` on `1ae889ae`: 122/122
-- `cargo xtask e2e` on `1ae889ae`: 13 pass, 0 fail, 0 skip
-- `cargo xtask size-gate`: brotli 423854 ≤ 430000
-- `cargo xtask lottie-scan`: 7 files, 0 failed
-- `make vscode-check` on `1ae889ae`: 202 passing, 2 opt-in pending; VSIX includes `extension/strip-markdown.js`
-- `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test` on `1ae889ae`: 204 passing, 0 pending
-- `make pre-commit`, vscode lint, actionlint 9/9 on `1ae889ae`
-- `cargo audit --no-yanked` is clean. A bare Mac `cargo audit` still prints yanked-check timeouts. `make dependency-audit` now runs `cargo audit --no-yanked` and `scripts/yanked_crates.py`; today's run exited 0 with no warning or error line. The yanked checker passed 445 crates.io packages on this Mac and in Linux, and a live yanked `serde` 1.0.229 failed.
+- `cargo xtask contract verify` inside the `bdfa0f9c` `make ci`: 285/285
+- `cargo xtask contract mcp-verify` inside that `make ci`: 118/118
+- `cargo xtask contract mcp-verify --slow` on `761aa8f8`: 122/122
+- `cargo xtask e2e` on `761aa8f8`: 13 pass, 0 fail, 0 skip
+- `cargo xtask size-gate` inside that `make ci`: brotli 423854 ≤ 430000
+- `cargo xtask lottie-scan` inside that `make ci`: 7 files, 0 failed
+- `make vscode-check` on `761aa8f8`: 202 passing, 2 opt-in pending; VSIX includes `extension/strip-markdown.js`
+- `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test` on `761aa8f8`: 204 passing, 0 pending
+- `make pre-commit`, vscode lint, and actionlint on `761aa8f8`: exit 0. Log: `rest-761aa8f8/gates.txt`
+- `make dependency-audit` on `761aa8f8`: exit 0, no `warning:` or `error:` line, yanked checker 445 packages and 0 yanked. A bare Mac `cargo audit` still prints yanked-check timeouts. A live yanked `serde` 1.0.229 failed.
 
 ## Intentional remaining differences vs the frozen oracle page
 
