@@ -47,5 +47,8 @@ All exit 0 unless noted:
 - Browser suite on that rerun: exit 0, 34 full scores, no skip. The score lines match `fork-20261214/run-all.txt`. Summary: `fork-20261214-recheck/run-all.txt`.
 - diff-comb `--commit 6a764409`: coverage 5/5, no findings, exit 0, receipt `20261214T082551Z-6fb7fe5d`.
 - diff-comb `--commit 04e8ffce`: coverage 8/9, no findings, exit 0, receipt `20261214T113629Z-e023b18c`. `fork-20261214-recheck/make-ci.txt` was skipped as too large. A hand check of that log matched 413 `test result: ok` lines, pytest 6695 passed and 2 skipped, and brotli 423400.
+- diff-comb `--commit 246d08eb`: coverage 4/4, no findings, exit 0, receipt `20261214T115801Z-b2def9a0`.
+- A later `make dependency-audit` on the clean worktree of `745fa13f` exited 0. The advisory database now loads **1643** advisories. yanked checker **445 packages, 0 yanked**. The log has no `warning:` or `error:` line. Logs: `fork-20261214-audit-refresh/`. The new advisories name `oxml`, `slack-morphism`, and `uu_split`. This `Cargo.lock` does not contain those crate names.
+- A bare `cargo audit` on that worktree still exits 0 and still prints **28** yanked-check timeout lines. cargo-audit remains 0.23.0. F2 stays open.
 - The earlier clean run of `04384a9c`, before the fork install, had the same pytest count and brotli **423854**. diff-comb `--commit 04384a9c`: coverage 7/7, no findings, exit 0, receipt `20261213T235805Z-1d0a121a`.
 - Working-tree `uv.lock` mirror rewrite stays uncommitted
