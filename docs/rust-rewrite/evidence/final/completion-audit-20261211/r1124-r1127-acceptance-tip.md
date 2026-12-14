@@ -51,4 +51,5 @@ Gates: live re-run 2026-12-14; after the cargo fork install, `make ci`, remainin
 - No push / tag / release without new authorization.
 - diff-comb `--commit 39fe0a36`: coverage 6/7, no findings, receipt `20261214T130110Z-526dac7e`.
 - A later browser suite exited 1 on one chromium H-05 fade check, old 73 ms, Rust 148 ms. An isolated chromium s8 retry passed 372/372. The full suite rerun exited 0 with 34 full scores. The fade check bound was not changed.
+- diff-comb `--commit 14e592e8`: coverage 8/8, no findings, exit 0, receipt `20261214T183507Z-70247640`.
 - MCP 签收 required before closing `/goal`.
