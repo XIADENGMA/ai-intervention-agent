@@ -34,6 +34,8 @@ Gates: live 2026-12-14; after the cargo fork install, `make ci`, remaining gates
 | 16k | later rerun on the same worktree | done | `fork-20261214-recheck/`. `make ci` exit 0, pytest 6695 passed and 2 skipped. e2e 13, MCP slow 122, vscode-check 202, real-notifier 204, dependency-audit exit 0, browser suite exit 0 with 34 full scores. |
 | 16l | diff-comb of the evidence clarification | done | `--commit 6a764409`, coverage 5/5, no findings, exit 0, receipt `20261214T082551Z-6fb7fe5d`. |
 | 16m | diff-comb of the later rerun evidence | done | `--commit 04e8ffce`, coverage 8/9, no findings, exit 0, receipt `20261214T113629Z-e023b18c`. `make-ci.txt` was skipped as too large and was checked by hand: 413 ok, pytest 6695 passed and 2 skipped, brotli 423400. |
+| 16n | diff-comb of the rerun review receipt | done | `--commit 246d08eb`, coverage 4/4, no findings, exit 0, receipt `20261214T115801Z-b2def9a0`. |
+| 16o | later dependency-audit refresh | done | `fork-20261214-audit-refresh/`. `make dependency-audit` exit 0, 1643 advisories, yanked checker 445 packages and 0 yanked, no `warning:` or `error:` line. Bare `cargo audit` still exits 0 and prints 28 yanked timeout lines. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |
