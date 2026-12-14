@@ -723,4 +723,36 @@ mod tests {
         let run = normalize(&run_with_link("mcp-notifier", "133", false), &scenario());
         assert_eq!(length_of_first_push(&run), "133");
     }
+
+    #[test]
+    fn a_port_or_a_pid_beside_other_text_becomes_a_placeholder_and_the_same_digits_inside_a_decimal_stay()
+     {
+        let mut run = run_with_pushes(&[]);
+        run.context.web_port = 59554;
+        run.context.pids = vec![4321];
+        run.exchanges = vec![McpExchange::Files {
+            step: "files".to_owned(),
+            files: [(
+                "note.txt".to_owned(),
+                FileState {
+                    exists: true,
+                    directory: false,
+                    mode: None,
+                    bytes: None,
+                    text: Some(
+                        "http://127.0.0.1:59554/ pid 4321 and 3.59554 and 9.4321".to_owned(),
+                    ),
+                },
+            )]
+            .into(),
+        }];
+        let out = normalize(&run, &scenario());
+        let McpExchange::Files { files, .. } = &out.exchanges[0] else {
+            panic!("a file list");
+        };
+        assert_eq!(
+            files["note.txt"].text.as_deref(),
+            Some("http://127.0.0.1:<port>/ pid <pid> and 3.59554 and 9.4321")
+        );
+    }
 }
