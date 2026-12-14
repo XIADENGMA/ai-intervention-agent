@@ -1,0 +1,8 @@
+Review of 14e592e8.
+The first call passed --model auto.
+That call recorded DC_EXIT:2.
+The progress file of that first call was later overwritten by the second call.
+The second call omitted --model auto and used the roster model gpt-5.4-mini.
+That call recorded DC_EXIT:0.
+The report records coverage 8/8, no findings, and receipt 20261214T183507Z-70247640.
+The report itself does not print the exit code.
