@@ -846,6 +846,18 @@ mod tests {
     }
 
     #[test]
+    fn a_port_followed_by_a_sentence_period_still_becomes_a_placeholder() {
+        let scenario = rewriting(json!([]));
+        let mut run = transcript(&[text("listening on 59554. version 59554.25")]);
+        run.context.port = 59554;
+        let out = normalize(&run, &scenario);
+        assert_eq!(
+            out.exchanges[0].response.body,
+            text("listening on <port>. version 59554.25")
+        );
+    }
+
+    #[test]
     fn a_fuzzy_header_must_still_be_there() {
         let fuzzy = scenario(r#"{"header:retry-after": "any"}"#);
         let golden = normalize(&limited("10"), &fuzzy);
