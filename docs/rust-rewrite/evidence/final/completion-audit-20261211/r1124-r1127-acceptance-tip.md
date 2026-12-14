@@ -25,6 +25,9 @@ Gates: live re-run 2026-12-14; after the cargo fork install, `make ci`, remainin
 - diff-comb `--commit 04e8ffce`: coverage 8/9, no findings, exit 0, receipt `20261214T113629Z-e023b18c`. The skipped file is `fork-20261214-recheck/make-ci.txt`. A hand check of that log matched the rerun counts above.
 - diff-comb `--commit 246d08eb`: coverage 4/4, no findings, exit 0, receipt `20261214T115801Z-b2def9a0`.
 - later `make dependency-audit`: exit 0, 1643 advisories, yanked checker 445 packages and 0 yanked. Logs: `fork-20261214-audit-refresh/`. A bare `cargo audit` still prints 28 yanked timeout lines and exits 0.
+- diff-comb `--commit f77728d2`: coverage 7/7, no findings, exit 0, receipt `20261214T122513Z-89658b26`.
+- another clean-tree `make ci`: exit 0, pytest **6695 passed**, 2 skipped. Log: `fork-20261214-ci-again/make-ci.txt`.
+- `rust-rewrite` dirty `uv.lock` still fails 4 public-lock tests. The file stays uncommitted.
 - `cargo xtask contract verify` inside that `make ci`: 285/285
 - `cargo xtask contract mcp-verify` inside that `make ci`: 118/118
 - `cargo xtask contract mcp-verify --slow` on the fork rerun: 122/122
