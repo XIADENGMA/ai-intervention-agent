@@ -20,6 +20,8 @@ Gates: live re-run 2026-12-14; after the cargo fork install, `make ci`, remainin
 - diff-comb commit `946794e3`: coverage 2/2, no findings, receipt `20261213T042742Z-b748da79`
 - clean worktree `make ci` on `745fa13f` with the cargo fork: exit 0; pytest **6679 passed**, 18 skipped, 1344 subtests. Log: `fork-20261214/make-ci.txt`. No diagnostic line starts with `warning:` or `error:`. Five lines contain `error:` inside passing test names. The run did not set `CARGO_TARGET_DIR`, and it set `DYLD_LIBRARY_PATH` so `rust-objcopy` can load `libLLVM.dylib`.
 - diff-comb `--commit 208b45b6`: coverage 8/9, no findings, exit 0, receipt `20261214T073855Z-c57a9a14`. The skipped file is `fork-20261214/make-ci.txt`. A hand check of that log matched the counts above.
+- later rerun on the same worktree: `make ci` exit 0, pytest **6695 passed**, 2 skipped. Logs: `fork-20261214-recheck/`. The two skips are the double-backtick script case and the missing `TODO.md` summary. e2e 13, MCP slow 122, vscode-check 202, real-notifier 204, dependency-audit exit 0, browser suite exit 0 with 34 full scores.
+- diff-comb `--commit 6a764409`: coverage 5/5, no findings, exit 0, receipt `20261214T082551Z-6fb7fe5d`.
 - `cargo xtask contract verify` inside that `make ci`: 285/285
 - `cargo xtask contract mcp-verify` inside that `make ci`: 118/118
 - `cargo xtask contract mcp-verify --slow` on the fork rerun: 122/122
