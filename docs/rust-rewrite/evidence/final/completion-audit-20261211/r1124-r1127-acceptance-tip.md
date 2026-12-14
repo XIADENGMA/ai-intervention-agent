@@ -1,6 +1,6 @@
 # Acceptance tip snapshot — 2026-12-13
 
-Gates: live re-run 2026-12-14; `make ci` on `9e7d3929`; browser suite on `21b072d1`; remaining gates on `18955469`. Local only; **not pushed**.
+Gates: live re-run 2026-12-14; `make ci` and remaining gates on `04384a9c`; browser suite on `21b072d1`. Local only; **not pushed**.
 
 ## Product surface
 
@@ -18,17 +18,17 @@ Gates: live re-run 2026-12-14; `make ci` on `9e7d3929`; browser suite on `21b072
 - install-file probe: proxy matched the oracle and the Rust server; the checkout files still answered after the oracle stopped
 - browser-script lock: 41 passed
 - diff-comb commit `946794e3`: coverage 2/2, no findings, receipt `20261213T042742Z-b748da79`
-- clean worktree `make ci` on `9e7d3929`: exit 0; pytest **6679 passed**, 18 skipped, 1344 subtests. Log: `ci-9e7d3929/make-ci.txt`. The `21b072d1` and `bdfa0f9c` runs had the same pytest count. The earlier clean-tip run on `84314002` was 6684 passed and 3 skipped.
-- `cargo xtask contract verify` inside the `9e7d3929` `make ci`: 285/285
+- clean worktree `make ci` on `04384a9c`: exit 0; pytest **6679 passed**, 18 skipped, 1344 subtests. Log: `ci-04384a9c/make-ci.txt`. The `9e7d3929` run had the same pytest count.
+- `cargo xtask contract verify` inside the `04384a9c` `make ci`: 285/285
 - `cargo xtask contract mcp-verify` inside that `make ci`: 118/118
-- `cargo xtask contract mcp-verify --slow` on `18955469`: 122/122
-- `cargo xtask e2e` on `18955469`: 13 pass, 0 fail, 0 skip
-- `cargo xtask size-gate` inside the `9e7d3929` `make ci`: brotli 423854 ≤ 430000
+- `cargo xtask contract mcp-verify --slow` on `04384a9c`: 122/122
+- `cargo xtask e2e` on `04384a9c`: 13 pass, 0 fail, 0 skip
+- `cargo xtask size-gate` inside the `04384a9c` `make ci`: brotli 423854 ≤ 430000
 - `cargo xtask lottie-scan` inside that `make ci`: 7 files, 0 failed
-- `make vscode-check` on `18955469`: 202 passing, 2 opt-in pending; VSIX includes `extension/strip-markdown.js`
-- `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test` on `18955469`: 204 passing, 0 pending
-- `make pre-commit`, vscode lint, and actionlint on `18955469`: exit 0. Log: `rest-18955469/gates.txt`
-- `make dependency-audit` on `18955469`: exit 0, no `warning:` or `error:` line, yanked checker 445 packages and 0 yanked. A bare Mac `cargo audit` still prints yanked-check timeouts. A live yanked `serde` 1.0.229 failed.
+- `make vscode-check` on `04384a9c`: 202 passing, 2 opt-in pending; VSIX includes `extension/strip-markdown.js`
+- `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test` on `04384a9c`: 204 passing, 0 pending
+- `make pre-commit`, vscode lint, and actionlint on `04384a9c`: exit 0. Log: `rest-04384a9c/gates.txt`
+- `make dependency-audit` on `04384a9c`: exit 0, no `warning:` or `error:` line, yanked checker 445 packages and 0 yanked. The printed note names `cargo audit --no-yanked` and `scripts/yanked_crates.py`. A bare Mac `cargo audit` still prints yanked-check timeouts. A live yanked `serde` 1.0.229 failed.
 
 ## Intentional remaining differences vs the frozen oracle page
 
