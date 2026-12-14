@@ -1,6 +1,6 @@
 # `/check` report — 2026-12-13 full acceptance
 
-status: `make ci` and remaining gates green on `04384a9c`; browser suite green on `21b072d1`; **ahead of origin, not pushed**  
+status: after the cargo fork install, `make ci`, remaining gates, dependency-audit, and the browser suite green on `745fa13f`; **ahead of origin, not pushed**  
 files changed: permission dismiss, CSP strip helper, browser harness, product proxy install files, dependency-audit note, evidence  
 scope: on target (`/goal /check 完整验收项目`)  
 user-visible delta: WebKit dismiss stays closed; notification bodies still strip without `new Function`; the page under test loads this checkout's manifest, icons, sounds and worker script; the audit note now names the local yanked check  
@@ -9,7 +9,7 @@ risk tier: CI/release/install surfaces reviewed by actionlint + live local gates
 hard stops: push/tag/release deferred (no auth); F8 owner decision; dirty `uv.lock` left uncommitted  
 sibling sweep: strip helper order locked by pytest; permission bar compared only after the shared controls; install-file routes now come from this checkout; the audit note, recovery docs, and scripts README name the same local yanked check  
 specialists: security and architecture read of the dirty diff; the earlier high finding that `renderCurrentPage` ignores a custom first task was dismissed after reading the page template; the medium finding that the proxy left `/manifest.webmanifest` on the oracle is fixed in `946794e3`  
-verification: browser suite EXIT 0 on `21b072d1` / clean worktree `04384a9c` make ci EXIT 0 / pytest 6679 / install-file probe / browser-script lock 41 / `04384a9c` e2e 13 / mcp slow 122 / vscode-check 202 / real-notifier 204 / pre-commit Passed / size 423854 / dependency-audit EXIT 0 / actionlint EXIT 0 / diff-comb `04384a9c` coverage 7/7, no findings  
+verification: fork rerun on `745fa13f`: browser suite EXIT 0, 34 full scores / make ci EXIT 0, no warning line / pytest 6679 / e2e 13 / mcp slow 122 / vscode-check 202 / real-notifier 204 / pre-commit Passed / size 423400 / dependency-audit EXIT 0 after earlier SSL read failures / actionlint EXIT 0 / diff-comb `04384a9c` coverage 7/7, no findings  
 
 ## Project audit scorecard (audit_signals + live tip gates)
 
