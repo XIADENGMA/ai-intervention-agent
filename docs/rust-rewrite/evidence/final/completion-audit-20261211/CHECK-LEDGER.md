@@ -36,6 +36,9 @@ Gates: live 2026-12-14; after the cargo fork install, `make ci`, remaining gates
 | 16m | diff-comb of the later rerun evidence | done | `--commit 04e8ffce`, coverage 8/9, no findings, exit 0, receipt `20261214T113629Z-e023b18c`. `make-ci.txt` was skipped as too large and was checked by hand: 413 ok, pytest 6695 passed and 2 skipped, brotli 423400. |
 | 16n | diff-comb of the rerun review receipt | done | `--commit 246d08eb`, coverage 4/4, no findings, exit 0, receipt `20261214T115801Z-b2def9a0`. |
 | 16o | later dependency-audit refresh | done | `fork-20261214-audit-refresh/`. `make dependency-audit` exit 0, 1643 advisories, yanked checker 445 packages and 0 yanked, no `warning:` or `error:` line. Bare `cargo audit` still exits 0 and prints 28 yanked timeout lines. |
+| 16p | diff-comb of the audit refresh | done | `--commit f77728d2`, coverage 7/7, no findings, exit 0, receipt `20261214T122513Z-89658b26`. |
+| 16q | another clean-tree `make ci` | done | `fork-20261214-ci-again/make-ci.txt`. Exit 0, pytest 6695 passed and 2 skipped, 413 ok, no diagnostic warning or error line. |
+| 16r | dirty `uv.lock` lock tests | done | `rust-rewrite` still fails 4 public-lock tests. The file stays uncommitted. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |

@@ -50,5 +50,8 @@ All exit 0 unless noted:
 - diff-comb `--commit 246d08eb`: coverage 4/4, no findings, exit 0, receipt `20261214T115801Z-b2def9a0`.
 - A later `make dependency-audit` on the clean worktree of `745fa13f` exited 0. The advisory database now loads **1643** advisories. yanked checker **445 packages, 0 yanked**. The log has no `warning:` or `error:` line. Logs: `fork-20261214-audit-refresh/`. The new advisories name `oxml`, `slack-morphism`, and `uu_split`. This `Cargo.lock` does not contain those crate names.
 - A bare `cargo audit` on that worktree still exits 0 and still prints **28** yanked-check timeout lines. cargo-audit remains 0.23.0. F2 stays open.
+- diff-comb `--commit f77728d2`: coverage 7/7, no findings, exit 0, receipt `20261214T122513Z-89658b26`.
+- Another `make ci` on the clean worktree of `745fa13f` exited 0. pytest **6695 passed**, 2 skipped, 1344 subtests. Workspace tests: 413 `test result: ok` lines, 0 FAILED. contract **285**, mcp **118**. brotli **423400**, page version `aa315d1686de`. The log has no diagnostic line that starts with `warning:` or `error:`. Log: `fork-20261214-ci-again/make-ci.txt`.
+- The `rust-rewrite` checkout still has the uncommitted mirror `uv.lock`. The public-lock tests on that checkout exited 1: 4 failed, 24 passed. Log: `fork-20261214-ci-again/dirty-lock-tests.txt`. The clean worktree is the acceptance tree.
 - The earlier clean run of `04384a9c`, before the fork install, had the same pytest count and brotli **423854**. diff-comb `--commit 04384a9c`: coverage 7/7, no findings, exit 0, receipt `20261213T235805Z-1d0a121a`.
 - Working-tree `uv.lock` mirror rewrite stays uncommitted

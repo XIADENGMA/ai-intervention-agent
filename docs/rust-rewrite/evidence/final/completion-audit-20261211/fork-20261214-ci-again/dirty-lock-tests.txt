@@ -1,0 +1,61 @@
+..................F...FFF...                                             [100%]
+=================================== FAILURES ===================================
+__ TestTheLockHook.test_its_selector_runs_the_public_lock_tests_and_they_pass __
+tests/test_release_commands_keep_the_lock_r1121.py:194: in test_its_selector_runs_the_public_lock_tests_and_they_pass
+    assert done.returncode == 0, done.stdout + done.stderr
+E   AssertionError: FFF                                                                      [100%]
+E     =================================== FAILURES ===================================
+E     ___ TestTheCommittedLockIsPublic.test_every_download_url_names_a_public_host ___
+E     tests/test_ci_gate_keeps_the_lock_r1112.py:91: in test_every_download_url_names_a_public_host
+E         assert hosts <= PUBLIC_HOSTS, (
+E     E   AssertionError: uv.lock names a host that is not public: ['mirrors.aliyun.com']. A mirror rewrote the lock; restore it with `git checkout <last good commit> -- uv.lock`.
+E     E   assert {'mirrors.aliyun.com'} <= {'files.pytho...', 'pypi.org'}
+E     E
+E     E     Extra items in the left set:
+E     E     'mirrors.aliyun.com'
+E     _ TestTheCommittedLockIsPublic.test_every_package_comes_from_pypi_or_this_checkout _
+E     tests/test_ci_gate_keeps_the_lock_r1112.py:101: in test_every_package_comes_from_pypi_or_this_checkout
+E         assert not odd, f"packages with another source: {odd}"
+E     E   AssertionError: packages with another source: ['{ registry = "https://mirrors.aliyun.com/pypi/simple/" }']
+E     E   assert not ['{ registry = "https://mirrors.aliyun.com/pypi/simple/" }']
+E     _ TestTheCommittedLockIsPublic.test_the_lock_keeps_the_size_and_upload_time_of_its_files _
+E     tests/test_ci_gate_keeps_the_lock_r1112.py:111: in test_the_lock_keeps_the_size_and_upload_time_of_its_files
+E         assert len(complete) / len(files) > 0.95, (
+E     E   AssertionError: only 0 of 626 files carry size and upload-time
+E     E   assert (0 / 626) > 0.95
+E     E    +  where 0 = len([])
+E     E    +  and   626 = len(['{ url = "https://mirrors.aliyun.com/pypi/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985...i686.manylinux_2_5_i686.whl", hash = "sha256:f51bca8fcac4266519533698c316f3d23340768a8e57c4796c9f6e0a4f353807" }', ...])
+E     =========================== short test summary info ============================
+E     FAILED tests/test_ci_gate_keeps_the_lock_r1112.py::TestTheCommittedLockIsPublic::test_every_download_url_names_a_public_host
+E     FAILED tests/test_ci_gate_keeps_the_lock_r1112.py::TestTheCommittedLockIsPublic::test_every_package_comes_from_pypi_or_this_checkout
+E     FAILED tests/test_ci_gate_keeps_the_lock_r1112.py::TestTheCommittedLockIsPublic::test_the_lock_keeps_the_size_and_upload_time_of_its_files
+E     3 failed, 6 deselected in 0.15s
+E
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python', '-m', 'pytest', ...LockIsPublic::test_the_lock_keeps_the_size_and_upload_time_of_its_files\n3 failed, 6 deselected in 0.15s\n', stderr='').returncode
+___ TestTheCommittedLockIsPublic.test_every_download_url_names_a_public_host ___
+tests/test_ci_gate_keeps_the_lock_r1112.py:91: in test_every_download_url_names_a_public_host
+    assert hosts <= PUBLIC_HOSTS, (
+E   AssertionError: uv.lock names a host that is not public: ['mirrors.aliyun.com']. A mirror rewrote the lock; restore it with `git checkout <last good commit> -- uv.lock`.
+E   assert {'mirrors.aliyun.com'} <= {'files.pytho...', 'pypi.org'}
+E
+E     Extra items in the left set:
+E     'mirrors.aliyun.com'
+_ TestTheCommittedLockIsPublic.test_every_package_comes_from_pypi_or_this_checkout _
+tests/test_ci_gate_keeps_the_lock_r1112.py:101: in test_every_package_comes_from_pypi_or_this_checkout
+    assert not odd, f"packages with another source: {odd}"
+E   AssertionError: packages with another source: ['{ registry = "https://mirrors.aliyun.com/pypi/simple/" }']
+E   assert not ['{ registry = "https://mirrors.aliyun.com/pypi/simple/" }']
+_ TestTheCommittedLockIsPublic.test_the_lock_keeps_the_size_and_upload_time_of_its_files _
+tests/test_ci_gate_keeps_the_lock_r1112.py:111: in test_the_lock_keeps_the_size_and_upload_time_of_its_files
+    assert len(complete) / len(files) > 0.95, (
+E   AssertionError: only 0 of 626 files carry size and upload-time
+E   assert (0 / 626) > 0.95
+E    +  where 0 = len([])
+E    +  and   626 = len(['{ url = "https://mirrors.aliyun.com/pypi/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985...i686.manylinux_2_5_i686.whl", hash = "sha256:f51bca8fcac4266519533698c316f3d23340768a8e57c4796c9f6e0a4f353807" }', ...])
+=========================== short test summary info ============================
+FAILED tests/test_release_commands_keep_the_lock_r1121.py::TestTheLockHook::test_its_selector_runs_the_public_lock_tests_and_they_pass
+FAILED tests/test_ci_gate_keeps_the_lock_r1112.py::TestTheCommittedLockIsPublic::test_every_download_url_names_a_public_host
+FAILED tests/test_ci_gate_keeps_the_lock_r1112.py::TestTheCommittedLockIsPublic::test_every_package_comes_from_pypi_or_this_checkout
+FAILED tests/test_ci_gate_keeps_the_lock_r1112.py::TestTheCommittedLockIsPublic::test_the_lock_keeps_the_size_and_upload_time_of_its_files
+4 failed, 24 passed in 1.37s
