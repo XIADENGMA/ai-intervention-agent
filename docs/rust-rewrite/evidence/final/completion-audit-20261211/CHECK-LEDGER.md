@@ -31,6 +31,8 @@ Gates: live 2026-12-14; after the cargo fork install, `make ci`, remaining gates
 | 16h | diff-comb of the proxy commit | done | `--commit 946794e3`, coverage 2/2, no findings, exit 0, receipt `20261213T042742Z-b748da79` |
 | 16i | clean-tip `make ci` | done | fork rerun on worktree `745fa13f`, exit 0, pytest 6679 passed, 18 skipped. The log `fork-20261214/make-ci.txt` has no diagnostic line that starts with `warning:` or `error:`. Five lines contain `error:` inside passing test names. The earlier rustup-cargo run of `04384a9c` had the same pytest count. |
 | 16j | diff-comb of the fork evidence commit | done | `--commit 208b45b6`, coverage 8/9, no findings, exit 0, receipt `20261214T073855Z-c57a9a14`. `make-ci.txt` was skipped as too large and was checked by hand: 413 ok, pytest 6679, brotli 423400. |
+| 16k | later rerun on the same worktree | done | `fork-20261214-recheck/`. `make ci` exit 0, pytest 6695 passed and 2 skipped. e2e 13, MCP slow 122, vscode-check 202, real-notifier 204, dependency-audit exit 0, browser suite exit 0 with 34 full scores. |
+| 16l | diff-comb of the evidence clarification | done | `--commit 6a764409`, coverage 5/5, no findings, exit 0, receipt `20261214T082551Z-6fb7fe5d`. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |
