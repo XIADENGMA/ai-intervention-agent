@@ -196,20 +196,35 @@ fn normalize_headers(
 /// Replace a port or a pid only when the match is a whole token.
 ///
 /// `\b` treats the dot in `3.59554` as a boundary, so a server port that equals those digits
-/// would rewrite the page. A neighboring dot means the digits belong to a decimal.
+/// would rewrite the page. A dot belongs to a decimal only when a digit sits on its other side.
+/// A sentence period after the port is not a decimal.
 pub(crate) fn replace_whole_number(text: &str, pattern: &Regex, placeholder: &str) -> String {
     pattern
         .replace_all(text, |caps: &regex::Captures| {
             let found = caps.get(0).expect("the pattern matches the whole number");
-            let before = text[..found.start()].chars().next_back();
-            let after = text[found.end()..].chars().next();
-            if before == Some('.') || after == Some('.') {
+            if part_of_decimal(text, found.start(), found.end()) {
                 found.as_str().to_owned()
             } else {
                 placeholder.to_owned()
             }
         })
         .into_owned()
+}
+
+fn part_of_decimal(text: &str, start: usize, end: usize) -> bool {
+    let before = &text[..start];
+    let after = &text[end..];
+    let before_decimal = before.ends_with('.')
+        && before[..before.len() - 1]
+            .chars()
+            .next_back()
+            .is_some_and(|c| c.is_ascii_digit());
+    let after_decimal = after.starts_with('.')
+        && after[1..]
+            .chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_digit());
+    before_decimal || after_decimal
 }
 
 struct Normalizer {
