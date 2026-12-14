@@ -1,0 +1,29 @@
+failed chromium
+[chromium] H-05 pass  iPhone, nothing stored: the fade-in class follows within a frame or two  (old 49 ms, Rust 19 ms)
+[chromium] H-05 FAIL  iPhone, the stored entry says not dismissed: the fade-in class follows within a frame or two  (old 73 ms, Rust 148 ms)
+[chromium] H-05 pass  iPhone, the stored text is not JSON: the fade-in class follows within a frame or two  (old 94 ms, Rust 60 ms)
+371 of 372 checks pass. Report: /private/tmp/aiia-browser-runs-20261214-after-ci-again/chromium/s8_notify/report.json
+FAIL [chromium] H-05 iPhone, the stored entry says not dismissed: the fade-in class follows within a frame or two  old 73 ms, Rust 148 ms
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+
+isolated chromium retry
+[chromium] H-05 pass  iPhone, nothing stored: the fade-in class follows within a frame or two  (old 30 ms, Rust 19 ms)
+[chromium] H-05 pass  iPhone, the stored entry says not dismissed: the fade-in class follows within a frame or two  (old 14 ms, Rust 93 ms)
+[chromium] H-05 pass  iPhone, the stored text is not JSON: the fade-in class follows within a frame or two  (old 28 ms, Rust 99 ms)
+372 of 372 checks pass. Report: /private/tmp/aiia-browser-s8-retry-1/chromium/s8_notify/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+K-02 Rust-page console: 3 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+
+rerun chromium
+[chromium] H-05 pass  iPhone, nothing stored: the fade-in class follows within a frame or two  (old 43 ms, Rust 0 ms)
+[chromium] H-05 pass  iPhone, the stored entry says not dismissed: the fade-in class follows within a frame or two  (old 39 ms, Rust 46 ms)
+[chromium] H-05 pass  iPhone, the stored text is not JSON: the fade-in class follows within a frame or two  (old 68 ms, Rust 48 ms)
+372 of 372 checks pass. Report: /private/tmp/aiia-browser-runs-20261215-s8-recheck/chromium/s8_notify/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+
+rerun webkit
+[webkit] H-05 pass  iPhone, nothing stored: the fade-in class follows within a frame or two  (old 7 ms, Rust 11 ms)
+[webkit] H-05 pass  iPhone, the stored entry says not dismissed: the fade-in class follows within a frame or two  (old 6 ms, Rust 13 ms)
+[webkit] H-05 pass  iPhone, the stored text is not JSON: the fade-in class follows within a frame or two  (old 9 ms, Rust 13 ms)
+372 of 372 checks pass. Report: /private/tmp/aiia-browser-runs-20261215-s8-recheck/webkit/s8_notify/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages

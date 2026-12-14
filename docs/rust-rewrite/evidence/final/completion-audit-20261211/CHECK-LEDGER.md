@@ -39,6 +39,9 @@ Gates: live 2026-12-14; after the cargo fork install, `make ci`, remaining gates
 | 16p | diff-comb of the audit refresh | done | `--commit f77728d2`, coverage 7/7, no findings, exit 0, receipt `20261214T122513Z-89658b26`. |
 | 16q | another clean-tree `make ci` | done | `fork-20261214-ci-again/make-ci.txt`. Exit 0, pytest 6695 passed and 2 skipped, 413 ok, no diagnostic warning or error line. |
 | 16r | dirty `uv.lock` lock tests | done | `rust-rewrite` still fails 4 public-lock tests. The file stays uncommitted. |
+| 16s | diff-comb of the later make ci evidence | done | `--commit 39fe0a36`, coverage 6/7, no findings, receipt `20261214T130110Z-526dac7e`. `make-ci.txt` was skipped as too large and was checked by hand: 413 ok, pytest 6695 passed and 2 skipped, brotli 423400. |
+| 16t | later browser suite H-05 miss | done | one chromium fade check failed, old 73 ms, Rust 148 ms. `fork-20261214-browser-again/failed-run.txt`. |
+| 16u | browser suite rerun | done | isolated chromium s8 372/372, then full suite exit 0, 34 full scores. `fork-20261214-browser-again/run-all.txt`. The 148 ms miss did not repeat. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |
