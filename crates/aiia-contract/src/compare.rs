@@ -815,6 +815,18 @@ mod tests {
     }
 
     #[test]
+    fn a_port_beside_a_colon_becomes_a_placeholder_and_the_same_digits_inside_a_decimal_stay() {
+        let scenario = rewriting(json!([]));
+        let mut run = transcript(&[text("http://127.0.0.1:59554/ and the coordinate 3.59554")]);
+        run.context.port = 59554;
+        let out = normalize(&run, &scenario);
+        assert_eq!(
+            out.exchanges[0].response.body,
+            text("http://127.0.0.1:<port>/ and the coordinate 3.59554")
+        );
+    }
+
+    #[test]
     fn a_fuzzy_header_must_still_be_there() {
         let fuzzy = scenario(r#"{"header:retry-after": "any"}"#);
         let golden = normalize(&limited("10"), &fuzzy);
