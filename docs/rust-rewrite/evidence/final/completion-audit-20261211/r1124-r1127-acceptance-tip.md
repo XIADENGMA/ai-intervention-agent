@@ -18,7 +18,8 @@ Gates: live re-run 2026-12-14; after the cargo fork install, `make ci`, remainin
 - install-file probe: proxy matched the oracle and the Rust server; the checkout files still answered after the oracle stopped
 - browser-script lock: 41 passed
 - diff-comb commit `946794e3`: coverage 2/2, no findings, receipt `20261213T042742Z-b748da79`
-- clean worktree `make ci` on `745fa13f` with the cargo fork: exit 0; pytest **6679 passed**, 18 skipped, 1344 subtests. Log: `fork-20261214/make-ci.txt`. No `warning:` or `error:` line. The run did not set `CARGO_TARGET_DIR`, and it set `DYLD_LIBRARY_PATH` so `rust-objcopy` can load `libLLVM.dylib`.
+- clean worktree `make ci` on `745fa13f` with the cargo fork: exit 0; pytest **6679 passed**, 18 skipped, 1344 subtests. Log: `fork-20261214/make-ci.txt`. No diagnostic line starts with `warning:` or `error:`. Five lines contain `error:` inside passing test names. The run did not set `CARGO_TARGET_DIR`, and it set `DYLD_LIBRARY_PATH` so `rust-objcopy` can load `libLLVM.dylib`.
+- diff-comb `--commit 208b45b6`: coverage 8/9, no findings, exit 0, receipt `20261214T073855Z-c57a9a14`. The skipped file is `fork-20261214/make-ci.txt`. A hand check of that log matched the counts above.
 - `cargo xtask contract verify` inside that `make ci`: 285/285
 - `cargo xtask contract mcp-verify` inside that `make ci`: 118/118
 - `cargo xtask contract mcp-verify --slow` on the fork rerun: 122/122
