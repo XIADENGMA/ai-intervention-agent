@@ -59,5 +59,8 @@ All exit 0 unless noted:
 - The full suite was rerun on the same binary. Exit 0, 34 full scores, no skip. The score lines match `fork-20261214-recheck/run-all.txt`. Chromium stored-entry fade was old 39 ms, Rust 46 ms. WebKit stored-entry fade was old 6 ms, Rust 13 ms. Logs: `fork-20261214-browser-again/`. The check bound was not changed. The worktree stayed clean.
 - diff-comb `--commit 14e592e8`: coverage 8/8, no findings, exit 0, receipt `20261214T183507Z-70247640`. A first call with `--model auto` exited 2, because this tool roster does not include `auto`. The recorded review used the roster model. The exit codes are in `fork-20261214-browser-again/review-exit.txt`.
 - diff-comb `--commit b04a3a85`: coverage 4/4, no findings, exit 0, receipt `20261214T184725Z-e022d171`.
+- diff-comb `--commit 0abd2b42`: coverage 5/5, no findings, exit 0, receipt `20261214T190604Z-62274fd6`.
+- After the browser rerun, `make dependency-audit` on the clean worktree of `745fa13f` exited 0. The advisory database loads **1645** advisories. yanked checker **445 packages, 0 yanked**. The log has no `warning:` or `error:` line. Logs: `fork-20261214-audit-again/`. The new advisories name `ecdsa` and `s2n-quic`. This `Cargo.lock` does not contain those crate names.
+- A bare `cargo audit` on that worktree still exits 0 and still prints **28** yanked-check timeout lines. crates.io still lists cargo-audit **0.23.0** as the newest version. F2 stays open.
 - The earlier clean run of `04384a9c`, before the fork install, had the same pytest count and brotli **423854**. diff-comb `--commit 04384a9c`: coverage 7/7, no findings, exit 0, receipt `20261213T235805Z-1d0a121a`.
 - Working-tree `uv.lock` mirror rewrite stays uncommitted

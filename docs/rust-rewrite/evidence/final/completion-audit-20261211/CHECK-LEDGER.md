@@ -44,6 +44,8 @@ Gates: live 2026-12-14; after the cargo fork install, `make ci`, remaining gates
 | 16u | browser suite rerun | done | isolated chromium s8 372/372, then full suite exit 0, 34 full scores. `fork-20261214-browser-again/run-all.txt`. The 148 ms miss did not repeat. |
 | 16v | diff-comb of the browser evidence | done | `--commit 14e592e8`, coverage 8/8, no findings, exit 0, receipt `20261214T183507Z-70247640`. Exit codes: `fork-20261214-browser-again/review-exit.txt`. |
 | 16w | diff-comb of the browser review receipt | done | `--commit b04a3a85`, coverage 4/4, no findings, exit 0, receipt `20261214T184725Z-e022d171`. |
+| 16x | diff-comb of the exit-code evidence | done | `--commit 0abd2b42`, coverage 5/5, no findings, exit 0, receipt `20261214T190604Z-62274fd6`. |
+| 16y | dependency audit after the browser rerun | done | `fork-20261214-audit-again/`. exit 0, 1645 advisories, yanked checker 445 packages and 0 yanked, no `warning:` or `error:` line. Bare `cargo audit` still exits 0 and prints 28 yanked timeout lines. cargo-audit remains 0.23.0. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |

@@ -53,4 +53,6 @@ Gates: live re-run 2026-12-14; after the cargo fork install, `make ci`, remainin
 - A later browser suite exited 1 on one chromium H-05 fade check, old 73 ms, Rust 148 ms. An isolated chromium s8 retry passed 372/372. The full suite rerun exited 0 with 34 full scores. The fade check bound was not changed.
 - diff-comb `--commit 14e592e8`: coverage 8/8, no findings, exit 0, receipt `20261214T183507Z-70247640`.
 - diff-comb `--commit b04a3a85`: coverage 4/4, no findings, exit 0, receipt `20261214T184725Z-e022d171`.
+- diff-comb `--commit 0abd2b42`: coverage 5/5, no findings, exit 0, receipt `20261214T190604Z-62274fd6`.
+- Later `make dependency-audit`: exit 0, 1645 advisories, yanked checker 445 packages and 0 yanked. Bare `cargo audit` still prints 28 yanked timeout lines. cargo-audit remains 0.23.0.
 - MCP 签收 required before closing `/goal`.
