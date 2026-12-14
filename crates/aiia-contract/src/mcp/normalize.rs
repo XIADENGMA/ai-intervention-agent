@@ -13,7 +13,7 @@ use similar::{ChangeTag, TextDiff};
 
 use super::scenario::McpScenario;
 use super::transcript::{FileState, McpContext, McpExchange, McpTranscript};
-use crate::compare::Mismatch;
+use crate::compare::{Mismatch, replace_whole_number};
 use crate::scenario::Fuzzy;
 use crate::transcript::Body;
 
@@ -373,11 +373,11 @@ impl Normalizer {
             }
         }
         let s = self.task_id.replace_all(&s, "<task_id>");
-        let s = self.port_re.replace_all(&s, "<port>");
+        let s = replace_whole_number(&s, &self.port_re, "<port>");
         let s = self.millis.replace_all(&s, "<n> ms");
         let mut s = self.timestamp.replace_all(&s, "<timestamp>").into_owned();
         for pid in &self.pid_res {
-            s = pid.replace_all(&s, "<pid>").into_owned();
+            s = replace_whole_number(&s, pid, "<pid>");
         }
         s
     }
