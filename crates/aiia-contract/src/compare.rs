@@ -193,6 +193,25 @@ fn normalize_headers(
     out
 }
 
+/// Replace a port or a pid only when the match is a whole token.
+///
+/// `\b` treats the dot in `3.59554` as a boundary, so a server port that equals those digits
+/// would rewrite the page. A neighboring dot means the digits belong to a decimal.
+pub(crate) fn replace_whole_number(text: &str, pattern: &Regex, placeholder: &str) -> String {
+    pattern
+        .replace_all(text, |caps: &regex::Captures| {
+            let found = caps.get(0).expect("the pattern matches the whole number");
+            let before = text[..found.start()].chars().next_back();
+            let after = text[found.end()..].chars().next();
+            if before == Some('.') || after == Some('.') {
+                found.as_str().to_owned()
+            } else {
+                placeholder.to_owned()
+            }
+        })
+        .into_owned()
+}
+
 struct Normalizer {
     replacements: Vec<(String, String)>,
     port: u64,
@@ -244,7 +263,7 @@ impl Normalizer {
                 s = s.replace(from.as_str(), to);
             }
         }
-        let s = self.port_re.replace_all(&s, "<port>");
+        let s = replace_whole_number(&s, &self.port_re, "<port>");
         let s = self.timestamp.replace_all(&s, "<timestamp>");
         let s = self.nonce_token.replace_all(&s, "nonce-<nonce>");
         let s = self.nonce_attr.replace_all(&s, r#"nonce="<nonce>""#);
