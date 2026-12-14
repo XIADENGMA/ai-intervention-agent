@@ -62,5 +62,6 @@ All exit 0 unless noted:
 - diff-comb `--commit 0abd2b42`: coverage 5/5, no findings, exit 0, receipt `20261214T190604Z-62274fd6`.
 - After the browser rerun, `make dependency-audit` on the clean worktree of `745fa13f` exited 0. The advisory database loads **1645** advisories. yanked checker **445 packages, 0 yanked**. The log has no `warning:` or `error:` line. Logs: `fork-20261214-audit-again/`. The new advisories name `ecdsa` and `s2n-quic`. This `Cargo.lock` does not contain those crate names.
 - A bare `cargo audit` on that worktree still exits 0 and still prints **28** yanked-check timeout lines. crates.io still lists cargo-audit **0.23.0** as the newest version. F2 stays open.
+- diff-comb `--commit a0565554`: coverage 7/7, no findings, exit 0, receipt `20261214T200811Z-fb46825c`.
 - The earlier clean run of `04384a9c`, before the fork install, had the same pytest count and brotli **423854**. diff-comb `--commit 04384a9c`: coverage 7/7, no findings, exit 0, receipt `20261213T235805Z-1d0a121a`.
 - Working-tree `uv.lock` mirror rewrite stays uncommitted
