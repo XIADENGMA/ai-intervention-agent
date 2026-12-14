@@ -1,6 +1,6 @@
 # Acceptance tip snapshot — 2026-12-13
 
-Gates: live re-run 2026-12-14; `make ci` and remaining gates on `04384a9c`; browser suite on `21b072d1`. Local only; **not pushed**.
+Gates: live re-run 2026-12-14; after the cargo fork install, `make ci`, remaining gates, dependency-audit, and the browser suite on `745fa13f`. Local only; **not pushed**.
 
 ## Product surface
 
@@ -14,21 +14,21 @@ Gates: live re-run 2026-12-14; `make ci` and remaining gates on `04384a9c`; brow
 
 ## Gates at tip (live this continuation)
 
-- browser suite chromium+webkit on `21b072d1`: exit 0, 34 full scores, summary `browser-20261214/run-all.txt`
+- browser suite chromium+webkit on the fork rebuild of `745fa13f`: exit 0, 34 full scores, summary `fork-20261214/run-all.txt`. The score lines match `browser-20261214/run-all.txt`.
 - install-file probe: proxy matched the oracle and the Rust server; the checkout files still answered after the oracle stopped
 - browser-script lock: 41 passed
 - diff-comb commit `946794e3`: coverage 2/2, no findings, receipt `20261213T042742Z-b748da79`
-- clean worktree `make ci` on `04384a9c`: exit 0; pytest **6679 passed**, 18 skipped, 1344 subtests. Log: `ci-04384a9c/make-ci.txt`. The `9e7d3929` run had the same pytest count.
-- `cargo xtask contract verify` inside the `04384a9c` `make ci`: 285/285
+- clean worktree `make ci` on `745fa13f` with the cargo fork: exit 0; pytest **6679 passed**, 18 skipped, 1344 subtests. Log: `fork-20261214/make-ci.txt`. No `warning:` or `error:` line. The run did not set `CARGO_TARGET_DIR`, and it set `DYLD_LIBRARY_PATH` so `rust-objcopy` can load `libLLVM.dylib`.
+- `cargo xtask contract verify` inside that `make ci`: 285/285
 - `cargo xtask contract mcp-verify` inside that `make ci`: 118/118
-- `cargo xtask contract mcp-verify --slow` on `04384a9c`: 122/122
-- `cargo xtask e2e` on `04384a9c`: 13 pass, 0 fail, 0 skip
-- `cargo xtask size-gate` inside the `04384a9c` `make ci`: brotli 423854 ≤ 430000
+- `cargo xtask contract mcp-verify --slow` on the fork rerun: 122/122
+- `cargo xtask e2e` on the fork rerun: 13 pass, 0 fail, 0 skip
+- `cargo xtask size-gate` inside that `make ci`: brotli 423400 ≤ 430000. Page version `aa315d1686de`.
 - `cargo xtask lottie-scan` inside that `make ci`: 7 files, 0 failed
-- `make vscode-check` on `04384a9c`: 202 passing, 2 opt-in pending; VSIX includes `extension/strip-markdown.js`
-- `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test` on `04384a9c`: 204 passing, 0 pending
-- `make pre-commit`, vscode lint, and actionlint on `04384a9c`: exit 0. Log: `rest-04384a9c/gates.txt`
-- `make dependency-audit` on `04384a9c`: exit 0, no `warning:` or `error:` line, yanked checker 445 packages and 0 yanked. The printed note names `cargo audit --no-yanked` and `scripts/yanked_crates.py`. A bare Mac `cargo audit` still prints yanked-check timeouts. A live yanked `serde` 1.0.229 failed.
+- `make vscode-check` on the fork rerun: 202 passing, 2 opt-in pending; VSIX includes `extension/strip-markdown.js`
+- `AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test` on the fork rerun: 204 passing, 0 pending
+- `make pre-commit`, vscode lint, and actionlint on the fork rerun: exit 0. Log: `fork-20261214/gates.txt`
+- `make dependency-audit` after the browser suite: exit 0, no `warning:` or `error:` line, yanked checker 445 packages and 0 yanked. Earlier runs after the fork install failed on SSL reads from the USTC mirror. A bare Mac `cargo audit` still prints yanked-check timeouts. A live yanked `serde` 1.0.229 failed.
 
 ## Intentional remaining differences vs the frozen oracle page
 
