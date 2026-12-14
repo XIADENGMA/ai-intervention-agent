@@ -46,5 +46,6 @@ All exit 0 unless noted:
 - On that rerun: e2e **13/13**; MCP slow **122/122**; vscode-check **202 passing**, 2 pending; real-notifier **204 passing**; pre-commit Passed; vscode lint exit 0; actionlint exit 0 with empty output; `make dependency-audit` exit 0, yanked checker **445 packages, 0 yanked**. `gates.txt` has no `warning:` or `error:` line. A first pre-commit attempt failed because `cargo` was not on PATH. The recorded rerun put `~/.cargo/bin` on PATH.
 - Browser suite on that rerun: exit 0, 34 full scores, no skip. The score lines match `fork-20261214/run-all.txt`. Summary: `fork-20261214-recheck/run-all.txt`.
 - diff-comb `--commit 6a764409`: coverage 5/5, no findings, exit 0, receipt `20261214T082551Z-6fb7fe5d`.
+- diff-comb `--commit 04e8ffce`: coverage 8/9, no findings, exit 0, receipt `20261214T113629Z-e023b18c`. `fork-20261214-recheck/make-ci.txt` was skipped as too large. A hand check of that log matched 413 `test result: ok` lines, pytest 6695 passed and 2 skipped, and brotli 423400.
 - The earlier clean run of `04384a9c`, before the fork install, had the same pytest count and brotli **423854**. diff-comb `--commit 04384a9c`: coverage 7/7, no findings, exit 0, receipt `20261213T235805Z-1d0a121a`.
 - Working-tree `uv.lock` mirror rewrite stays uncommitted

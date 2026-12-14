@@ -22,6 +22,7 @@ Gates: live re-run 2026-12-14; after the cargo fork install, `make ci`, remainin
 - diff-comb `--commit 208b45b6`: coverage 8/9, no findings, exit 0, receipt `20261214T073855Z-c57a9a14`. The skipped file is `fork-20261214/make-ci.txt`. A hand check of that log matched the counts above.
 - later rerun on the same worktree: `make ci` exit 0, pytest **6695 passed**, 2 skipped. Logs: `fork-20261214-recheck/`. The two skips are the double-backtick script case and the missing `TODO.md` summary. e2e 13, MCP slow 122, vscode-check 202, real-notifier 204, dependency-audit exit 0, browser suite exit 0 with 34 full scores.
 - diff-comb `--commit 6a764409`: coverage 5/5, no findings, exit 0, receipt `20261214T082551Z-6fb7fe5d`.
+- diff-comb `--commit 04e8ffce`: coverage 8/9, no findings, exit 0, receipt `20261214T113629Z-e023b18c`. The skipped file is `fork-20261214-recheck/make-ci.txt`. A hand check of that log matched the rerun counts above.
 - `cargo xtask contract verify` inside that `make ci`: 285/285
 - `cargo xtask contract mcp-verify` inside that `make ci`: 118/118
 - `cargo xtask contract mcp-verify --slow` on the fork rerun: 122/122
