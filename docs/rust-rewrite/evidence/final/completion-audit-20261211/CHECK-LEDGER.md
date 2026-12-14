@@ -47,6 +47,8 @@ Gates: live 2026-12-14; after the cargo fork install, `make ci`, remaining gates
 | 16x | diff-comb of the exit-code evidence | done | `--commit 0abd2b42`, coverage 5/5, no findings, exit 0, receipt `20261214T190604Z-62274fd6`. |
 | 16y | dependency audit after the browser rerun | done | `fork-20261214-audit-again/`. exit 0, 1645 advisories, yanked checker 445 packages and 0 yanked, no `warning:` or `error:` line. Bare `cargo audit` still exits 0 and prints 28 yanked timeout lines. cargo-audit remains 0.23.0. |
 | 16z | diff-comb of the later audit evidence | done | `--commit a0565554`, coverage 7/7, no findings, exit 0, receipt `20261214T200811Z-fb46825c`. |
+| 16aa | diff-comb of the audit receipt commit | done | `--commit 622211b9`, coverage 4/4, no findings, exit 0, receipt `20261214T201402Z-e63ef59b`. |
+| 16ab | remaining gates after the browser rerun | done | `fork-20261214-gates-again/gates.txt`. e2e 13, MCP slow 122, vscode-check 202, real-notifier 204, pre-commit Passed, actionlint empty, dependency-audit exit 0. Binary hash unchanged. No `warning:` or `error:` line. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |

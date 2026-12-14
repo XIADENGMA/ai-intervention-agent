@@ -1,0 +1,784 @@
+START 2026-12-14T20:25:11Z
+HEAD 745fa13f8f47c5a232059cb5033962666a0cfec9
+BINARY_BEFORE 3e03cc3a9b67d82ef5f6aa4c00051df2bd9952a0d6c8865d417e16e258ffd6ba  target/debug/ai-intervention-agent
+=== make pre-commit
+uv run --frozen pre-commit run --all-files
+ruff (legacy alias)......................................................Passed
+ruff format..............................................................Passed
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check json...............................................................Passed
+check toml...............................................................Passed
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+mixed line ending........................................................Passed
+debug statements (python)................................................Passed
+check that scripts with shebangs are executable..........................Passed
+check that executables have shebangs.....................................Passed
+CSS 品牌色硬编码漂移检测.................................................Passed
+CSS 字符串引号一致性检测.................................................Passed
+CHANGELOG.md 已发布区段 diff 范围检查....................................Passed
+CHANGELOG.md 双反引号 inline-code 检测...................................Passed
+uv.lock 只含公共源地址...................................................Passed
+ty 静态类型检查..........................................................Passed
+locale / 静态资源预压缩副本新鲜度........................................Passed
+静态资源 .min.js / .min.css 新鲜度.......................................Passed
+i18n TypeScript .d.ts 新鲜度.............................................Passed
+pseudo locale 新鲜度.....................................................Passed
+PWA icons (PNG/ICO) 与源 SVG 新鲜度......................................Passed
+空态页 Lottie 动画是优化器的输出.........................................Passed
+VS Code strip-markdown.js 与 Web UI oracle 同步..........................Passed
+cargo fmt 格式检查.......................................................Passed
+EXIT:0
+=== cargo xtask e2e
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.33s
+     Cleaned 13 stale build units, 1.2GiB freed (build.gc)
+     Running `target/debug/xtask e2e`
+built /Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/target/debug/ai-intervention-agent
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.16s
+     Running tests/e2e_session.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/debug/build/ai-intervention-agent/461797bb455daa71/out/e2e_session-118c2c6f2f767a23)
+
+running 3 tests
+test the_rig_is_the_whole_world_of_a_process_and_it_notices_a_python_call ... ok
+test rmcp_client_runs_the_session_against_the_rust_web_ui ... ok
+test rmcp_client_in_auto_mode_runs_the_same_session ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+     Running tests/e2e_state.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/debug/build/ai-intervention-agent/36a7991206086073/out/e2e_state-00965991676fa38b)
+
+running 3 tests
+test a_kill_while_tasks_are_added_leaves_a_snapshot_that_the_next_start_reads ... ok
+test a_restart_brings_back_the_open_task_and_not_the_answered_one ... ok
+test an_edit_of_the_config_reaches_the_page_the_tasks_and_the_mcp_process ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.28s
+
+     Running tests/e2e_stories.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/debug/build/ai-intervention-agent/43bfe5cef00c7068/out/e2e_stories-9f5fe4bb9199d325)
+
+running 7 tests
+test an_older_web_ui_with_an_open_task_is_kept_and_used ... ok
+test an_older_web_ui_without_a_task_is_replaced ... ok
+test a_start_lock_holder_that_dies_does_not_make_the_next_process_wait_the_whole_timeout ... ok
+test two_mcp_processes_that_start_at_once_start_one_web_ui ... ok
+test the_web_ui_stays_for_the_last_lease_and_ends_after_it ... ok
+test a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task ... ok
+test a_killed_mcp_process_loses_its_lease_and_the_web_ui_ends_by_itself ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.21s
+
+
+story            result  seconds  title
+4-rmcp           pass        1.1  rmcp client, handshake: list, read, three calls with text, options and an image
+4-rmcp-auto      pass        1.1  rmcp client, auto mode: discovers the 2026-07-28 era, same session
+8a               pass        0.8  two MCP processes start at once: the start lock lets one Web UI start
+8b               pass        3.0  the start lock holder dies with SIGKILL: the next process goes on, not after 20 s
+8c               pass        4.5  two leases: the first process ends and the Web UI stays, the second ends and it follows
+8d-keep          pass        0.6  an older Web UI with an open task is kept and the new process attaches to it
+8d-replace       pass        1.4  an older Web UI that no task uses is replaced
+8e               pass       42.2  an MCP process dies with SIGKILL: its lease runs out and the Web UI ends by itself
+8f               pass        6.7  the Web UI dies while a call waits: the manager starts it again and the task is back
+config-edit      pass        7.3  an edit of config.toml reaches an SSE client, the next page, the tasks and the MCP process
+persist-kill     pass        0.4  SIGKILL while tasks are added: every task that was acknowledged comes back
+persist-restart  pass        0.9  SIGTERM and a start on the same port and state directory: the open task is listed
+rig              pass        0.0  the rig: fake python and python3, nothing else on PATH or in the environment
+total 13: 13 pass, 0 fail, 0 skip
+the tests took 51 s
+EXIT:0
+=== cargo xtask contract mcp-verify --slow
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.12s
+     Running `target/debug/xtask contract mcp-verify --slow`
+pass    mcp_call_aliases
+pass    mcp_call_answer_texts
+pass    mcp_call_auto_resubmit
+pass    mcp_call_blank_message
+pass    mcp_call_cancel_at_once
+pass    mcp_call_cancel_text_id
+pass    mcp_call_cancel_unknown
+pass    mcp_call_cancelled
+pass    mcp_call_concurrent
+pass    mcp_call_image
+pass    mcp_call_image_only
+pass    mcp_call_input_closed
+pass    mcp_call_local_image_paths
+pass    mcp_call_local_images_input_closed
+pass    mcp_call_local_images_no_roots
+pass    mcp_call_local_images_roots
+pass    mcp_call_local_images_roots_error
+pass    mcp_call_local_images_roots_silent
+pass    mcp_call_local_images_temp
+pass    mcp_call_message_cleaning
+pass    mcp_call_options_only
+pass    mcp_call_oversize_message
+pass    mcp_call_plain
+pass    mcp_call_predefined_options
+pass    mcp_call_progress
+pass    mcp_call_text_and_options
+pass    mcp_call_timeout
+pass    mcp_call_web_ui_absent
+pass    mcp_call_web_ui_dies
+pass    mcp_call_web_ui_foreign
+pass    mcp_cli_print_config
+pass    mcp_cli_print_config_config_file_dir
+pass    mcp_cli_print_config_config_file_dir_empty
+pass    mcp_cli_print_config_config_file_dir_new
+pass    mcp_cli_print_config_env_all
+pass    mcp_cli_print_config_env_blank
+pass    mcp_cli_print_config_env_host
+pass    mcp_cli_print_config_env_language
+pass    mcp_cli_print_config_env_language_unsupported
+pass    mcp_cli_print_config_env_port
+pass    mcp_cli_print_config_env_port_digits
+pass    mcp_cli_print_config_env_port_invalid
+pass    mcp_cli_print_config_env_port_range
+pass    mcp_cli_print_config_env_port_underscore
+pass    mcp_cli_print_config_invalid_toml
+pass    mcp_cli_print_config_legacy_jsonc
+pass    mcp_cli_print_config_missing_file
+pass    mcp_cli_print_config_secrets
+pass    mcp_cli_print_config_unknown_sections_keys
+pass    mcp_cli_print_config_wrong_type_port
+pass    mcp_cli_unknown_argument
+pass    mcp_cli_version
+pass    mcp_images_all_refused
+pass    mcp_images_modern_roots
+pass    mcp_images_remote_only
+pass    mcp_initialize
+pass    mcp_initialize_invalid
+pass    mcp_initialize_negotiation
+pass    mcp_initialize_roots_flag
+pass    mcp_lifecycle
+pass    mcp_lifecycle_gate_order
+pass    mcp_lifecycle_initialized
+pass    mcp_logging_set_level
+pass    mcp_malformed_input
+pass    mcp_modern_call
+pass    mcp_modern_call_cancel_at_once
+pass    mcp_modern_call_cancel_text_id
+pass    mcp_modern_call_cancelled
+pass    mcp_modern_call_input_closed
+pass    mcp_modern_call_progress
+pass    mcp_modern_call_quiet
+pass    mcp_modern_call_warning
+pass    mcp_modern_discover
+pass    mcp_modern_dotted_keys
+pass    mcp_modern_error_stats
+pass    mcp_modern_first_frames_dropped
+pass    mcp_modern_first_frames_envelope
+pass    mcp_modern_first_frames_eof
+pass    mcp_modern_first_frames_kept
+pass    mcp_modern_first_frames_lines
+pass    mcp_modern_first_frames_lines_kept
+pass    mcp_modern_lists
+pass    mcp_modern_log_level
+pass    mcp_modern_meta_errors
+pass    mcp_modern_mixed_envelope_first
+pass    mcp_modern_mixed_handshake_first
+pass    mcp_modern_notifications
+pass    mcp_modern_prompts
+pass    mcp_modern_rate_limit
+pass    mcp_modern_removed_methods
+pass    mcp_modern_resources
+pass    mcp_modern_subscriptions
+pass    mcp_modern_tool_errors
+pass    mcp_modern_unsupported_version
+pass    mcp_notify_answer_not_held_by_bark
+pass    mcp_notify_bark_error_retried
+pass    mcp_notify_bark_off
+pass    mcp_notify_bark_server_error
+pass    mcp_notify_cancel_retracts
+pass    mcp_notify_cancel_while_pushing
+pass    mcp_notify_click_link
+pass    mcp_notify_click_link_loopback
+pass    mcp_notify_exit_bark_stuck
+pass    mcp_notify_exit_input_closed
+pass    mcp_notify_exit_signal_term
+pass    mcp_notify_markdown_long_prompt
+pass    mcp_notify_multibyte_cut
+pass    mcp_notify_push_and_retract
+pass    mcp_notify_retract_off
+pass    mcp_notify_title_auto_language
+pass    mcp_notify_title_env_language
+pass    mcp_ping_params
+pass    mcp_rate_limit
+pass    mcp_resources_list
+pass    mcp_resources_read_errors
+pass    mcp_resources_read_info
+pass    mcp_signal_term
+pass    mcp_signal_term_open_task
+pass    mcp_tool_bad_arguments
+pass    mcp_tool_unknown
+pass    mcp_tools_list
+pass    mcp_unknown_method
+122 scenarios: 122 pass, 0 pending, 0 fail
+EXIT:0
+=== npm ci
+
+added 204 packages, and audited 206 packages in 1s
+
+56 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+EXIT:0
+=== make vscode-check
+npm run vscode:check
+npm notice run ai-intervention-agent-root@1.9.2 vscode:check
+npm notice run npm run vscode:test && npm run vscode:package
+npm notice run ai-intervention-agent-root@1.9.2 vscode:test
+npm notice run npm -w ai-intervention-agent test
+npm notice run ai-intervention-agent@1.9.2 pretest
+npm notice run npm run compile && npm run lint
+npm notice run ai-intervention-agent@1.9.2 compile
+npm notice run tsc -p .
+npm notice run ai-intervention-agent@1.9.2 lint
+npm notice run eslint .
+npm notice run ai-intervention-agent@1.9.2 test
+npm notice run node ../../scripts/run_vscode_host_tests.mjs
+- Resolving version...
+✔ Validated version: 1.110.0
+✔ Found existing install in /Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/packages/vscode/.vscode-test/vscode-darwin-arm64-1.110.0
+[90m[main 2026-12-14T20:27:18.452Z][0m update#setState disabled
+[90m[main 2026-12-14T20:27:18.453Z][0m update#ctor - updates are disabled by the environment
+Started local extension host with pid 62852.
+MCP Registry configured: https://api.mcp.github.com
+Loading development extension at /Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/packages/vscode
+Settings Sync: Account status changed from uninitialized to unavailable
+
+  Webview window focus (VS Code)
+    ✔ a window state change reaches the page as it happens, both ways
+    ✔ a page that has not reported ready hears nothing, then hears how things stand when it does (122ms)
+    ✔ a panel that is shown again is told, not left with what it heard before it was hidden
+    ✔ hiding the panel says nothing about the window
+  Webview ready timeout (VS Code)
+    ✔ a page that reports ready leaves no warning, not even about the HTML it was given
+    ✔ a visible page that never reports ready is reported once
+    ✔ a reload while the view is visible is reported once when the page stays silent
+    ✔ a reload while the view is hidden is not reported: a hidden webview loads nothing
+    ✔ the wait starts again when the hidden view is shown and the page stays silent
+    ✔ a hidden view that loads after it is shown and reports ready raises nothing
+    ✔ showing the view before the first wait ends replaces that wait instead of adding one
+    ✔ hiding and showing a view whose page is alive starts no wait
+  Webview pending messages (VS Code)
+    ✔ a message queued for a page that was closed before it reported ready is not sent to the next page (131ms)
+    ✔ a message queued for a page that is replaced without a close is not sent to the next page (129ms)
+    ✔ a closed page leaves nothing queued
+    ✔ a message queued for the page that is there is sent when it reports ready, once (394ms)
+    ✔ what is queued while the provider takes the next page is sent to that page and nothing of the earlier one (133ms)
+    ✔ a message queued before the page is reloaded for another server is not sent to the reloaded page (105ms)
+    ✔ a message queued for the next page after the first one closed is sent to it, once (132ms)
+  Webview CSP compatibility (VS Code)
+    ✔ style-src trusts the per-load page nonce so MathJax stylesheets apply
+    ✔ images load only from the Web UI server, data: URLs and the panel itself, never from a remote address
+    ✔ the CSP refuses inline styles, so the template must not rely on them
+    ✔ layout that used to be inline lives in webview.css and is reachable from the markup
+  SSE parser
+    ✔ parses id / event / multi-line data and ignores comments
+    ✔ is invariant to chunk boundaries and matches the legacy split-based parser (71ms)
+    ✔ a line of exactly the limit is accepted, one char more overflows
+    ✔ an unterminated line overflows as soon as it passes the limit
+    ✔ a complete over-long line inside a single chunk overflows too
+    ✔ many small data lines of one event are bounded as a whole
+    ✔ state is released after every event (no accumulation across events)
+    ✔ default limit stays at 1 MiB
+    ✔ hostile 64 MiB line is rejected in linear time without buffering it
+    ✔ a long unterminated line built from tiny chunks costs linear time
+    ✔ a long well-formed stream of small events parses in linear time
+    ✔ LF line ends: the stream gives the same events at every split and one char at a time
+    ✔ CRLF line ends: the stream gives the same events at every split and one char at a time
+    ✔ CR line ends: the stream gives the same events at every split and one char at a time
+    ✔ a CRLF cut between its CR and its LF is one line end, not an empty line
+    ✔ an empty chunk between the CR and the LF of one CRLF changes nothing
+    ✔ a CR at the end of a chunk ends its line when no LF follows
+    ✔ an LF at the start of a chunk is an empty line unless a CR just before it ended the line
+    ✔ the pending CR of an earlier chunk is forgotten once the next chunk has text
+    ✔ line ends may be mixed inside one stream
+    ✔ a byte order mark in front of the stream is not part of the first field name
+    ✔ only one byte order mark, the one in front of the stream, is dropped
+    ✔ random streams with random line ends give the events of their LF form, at any chunk size (90ms)
+    ✔ LF line ends: a line of exactly the limit is accepted, one char more overflows
+    ✔ CRLF line ends: a line of exactly the limit is accepted, one char more overflows
+    ✔ CR line ends: a line of exactly the limit is accepted, one char more overflows
+    ✔ a long CRLF stream of small events parses in linear time (44ms)
+  Settings panel markup
+    ✔ the macOS row is rendered visible on a macOS host
+    ✔ the macOS row is rendered hidden on every other host
+    ✔ the platform the panel script is told is the one the row was decided with
+    ✔ the panel is a labelled dialog with the title the locale provides
+  serverUrl normalisation
+    ✔ a listening address is replaced by localhost, whatever way it is written
+    ✔ an address a client can connect to is kept as it is
+    ✔ a missing scheme is http, and everything after the host and port is dropped
+    ✔ an empty, malformed or non-http value is the default address
+  Notification Providers (VS Code)
+    ✔ VSCodeApiNotificationProvider 默认走状态栏提示
+    ✔ AppleScriptNotificationProvider 不应依赖 enableAppleScript（原生通知默认开启）
+    ✔ AppleScriptNotificationProvider 注入 bundleId 失败时应回退为不注入重试
+    ✔ AppleScriptNotificationProvider 失败应保存诊断信息，且 diagnostic 模式不弹窗
+  MacOSNativeNotificationProvider values for terminal-notifier
+    ✔ escapeTerminalNotifierValue puts one backslash in front of any value
+    ✔ send hands terminal-notifier an escaped title and an escaped message
+    ✔ send keeps the default title and escapes it as well
+    ✔ send leaves -sound, -activate and -execute alone
+    ✔ the AppleScript fallback still gets the text as it was, not the escaped one
+    - the bundled binary shows every escaped text as it is, at once
+    - the bundled binary still misreads these texts when they are not escaped
+  Notification Center (VS Code)
+    ✔ 通知中心相关文件应随扩展发布
+    ✔ NotificationCenter 应并行分发且失败隔离
+    ✔ NotificationCenter dedupeKey 命中时应跳过分发
+  discardResponseBody
+    ✔ cancels an unread body so the connection can be released
+    ✔ tolerates responses without a body, null and malformed shapes
+    ✔ never throws when cancel() throws synchronously or rejects (83ms)
+    ✔ an already locked or consumed body does not surface an unhandled rejection (66ms)
+  Host message formatting
+    ✔ lookupMessage walks dotted keys and only returns strings
+    ✔ placeholders are filled and unknown ones are left alone
+    ✔ English plurals pick one/other and substitute #
+    ✔ languages with a single plural form always use other
+    ✔ an exact =N option wins over the plural category
+    ✔ a plural without a matching option falls back to other, then to empty
+    ✔ a missing or non-numeric count renders as zero
+    ✔ parameter values are inserted verbatim and never interpreted
+    ✔ large counts are grouped for the language like the webview runtime does
+    ✔ every host notification string renders exactly like the webview i18n runtime
+  UI language resolution (VS Code)
+    ✔ lang.js ships with the extension
+    ✔ normalizeUiLang maps every zh variant to the right Chinese locale
+    ✔ resolveUiLang prefers an explicit server language and falls back to VS Code for auto
+    ✔ host language mapping stays in sync with the webview i18n.js normalizeLang
+    ✔ generated webview HTML follows the cached server language, including zh-TW
+    ✔ zh-TW webview HTML ships Traditional Chinese strings, not Simplified
+    ✔ icon buttons expose data-i18n-aria-label so aria-labels follow runtime language switches
+    ✔ langDetected from the webview updates the cache and notifies the host, including auto
+    ✔ after auto the regenerated HTML falls back to the VS Code language
+    ✔ syncServerLanguage bypasses the cache so a running host follows server changes
+    ✔ a failed syncServerLanguage keeps the last known server language
+    ✔ syncServerLanguage aborts an in-flight prefetch so the older answer can never win
+    ✔ server language prefetch reports both explicit and auto languages to the host
+  Image viewer markup
+    ✔ every label of the viewer is the text of the locale, not the key that was looked up
+    ✔ the labels follow the language of the page
+    ✔ the viewer is a modal dialog that starts closed and holds an image nobody has asked for yet
+    ✔ nothing in the viewer needs an inline style, which the page policy would refuse
+    ✔ the policy lets the viewer show what the message shows: pictures of the server, attachments and the extension
+  Host: the status bar tooltip speaks the language of the window
+    ✔ the counts of the tasks are labelled in en (40ms)
+    ✔ the reason of a failed poll is written in the punctuation of en (53ms)
+    ✔ the counts of the tasks are labelled in zh-CN (41ms)
+    ✔ the reason of a failed poll is written in the punctuation of zh-CN (82ms)
+    ✔ the counts of the tasks are labelled in zh-TW (79ms)
+    ✔ the reason of a failed poll is written in the punctuation of zh-TW (77ms)
+  Extension host SSE / HTTP hardening (real extension host)
+    ✔ an SSE line that never ends is cut off at the buffer limit, then the stream reconnects (1778ms)
+    ✔ a stream framed with CRLF is understood: the next connect carries the id of its event (1941ms)
+    ✔ reconnect backoff keeps growing while the stream flaps instead of resetting on every 200 (12489ms)
+    ✔ a non-OK /api/tasks response has its body cancelled instead of left open (419ms)
+  Host notification delivery
+    ✔ notifications on, macOS banner off: a VS Code toast, no banner
+    ✔ notifications on, macOS banner on, host on macOS: banner plus the quiet status-bar message
+    ✔ macOS banner switched on but the host is not macOS (Windows, Linux, a remote host): toast, banner dropped
+    ✔ macOS banner off on a host that is not macOS: toast
+    ✔ notifications off: nothing is dispatched, whatever the other switch says
+    ✔ the rest of the event is untouched by the decision
+    ✔ an event that names its presentation is left alone (status messages stay in the status bar)
+    ✔ a test notification from the settings page is decided the same way
+    ✔ a bad event never throws out of the dispatcher
+    ✔ through the real centre and provider: the toast is a VS Code information message, the status message is not
+    ✔ with the banner on and no macOS host nothing asks the platform-specific provider to run
+  Host notification delivery when the banner fails
+    ✔ a banner that could not be shown: the notification comes again as a toast
+    ✔ a banner that was shown: nothing more (control)
+    ✔ a dispatch that was skipped (a duplicate) raises nothing more
+    ✔ an event that asked for the status bar itself stays there when the banner fails
+    ✔ the test button goes the same way: a failed banner gives the toast
+    ✔ through the real centre and providers: status-bar message, then the toast, once per task
+  Host notification config cache
+    ✔ a settings save in the panel makes the next notification use the new settings
+    ✔ the cache window is short, so a change made elsewhere is picked up within seconds
+  Webview events meet the host decision
+    ✔ what the panel sends for a new task reaches the user as a toast when the banner is off
+    ✔ with the banner on (and a macOS host) the panel event keeps the status-bar message and the banner
+    ✔ with notifications off the panel sends nothing at all
+  Host new-task notification language
+    ✔ English reads naturally for one task, several tasks and a prompt summary
+    ✔ every supported language renders exactly what the webview renders for the same task set
+    ✔ traditional and simplified Chinese stay distinct
+    ✔ the language follows the server setting between two notifications
+    ✔ automatic language follows the VS Code display language, an explicit server language wins
+    ✔ works before the panel was ever opened (locales are read on demand)
+    ✔ a missing locale file falls back to English instead of showing raw keys
+    ✔ without any locale data the key is shown rather than throwing
+    ✔ the dispatched event keeps its routing metadata
+  Host, panel and page announce a prompt in the same words
+    ✔ the extension host summarizes prompts the same way as the task list
+    ✔ the host names a request whose prompt is not text
+    ✔ the host says the words of the first of several requests, and how many there are
+    ✔ the panel omits the prompt when strip-markdown did not load
+    ✔ the panel summarizes prompts the same way as the task list
+    ✔ the compiled webview summarizes prompts the same way as the task list
+  Extension host language sync (real SSE)
+    ✔ host re-reads the server language when SSE connects and on config_changed (641ms)
+  Images kept by the host for a recreated panel
+    ✔ a new page is handed back what it kept, and nothing when nothing was kept
+    ✔ the latest snapshot replaces the previous one, so an answered task is dropped
+    ✔ only images are kept, with a name, and within the limits
+  Host: the first question after the Web UI starts (fresh activation)
+    ✔ a question asked while the Web UI was down is announced as soon as the Web UI answers (1565ms)
+    ✔ a question that was already open while the Web UI was up at activation is not announced, the next one is (514ms)
+    ✔ a question that was already answered when the host first saw it is not announced, the next open one is (745ms)
+    ✔ after an outage, finished tasks are not announced; open and active ones are (1375ms)
+    ✔ the panel in view still decides: after an outage the host stays quiet while it is visible (1193ms)
+    ✔ a panel that was never opened in the window does not keep the host quiet (1285ms)
+    ✔ a serverUrl change starts over: a new address that answers at once is read as it stands (657ms)
+    ✔ a serverUrl change to an address that is down: its first answer announces what is open there (1137ms)
+    ✔ a serverUrl change while the old address is still thinking: its late failure does not count against the new one (420ms)
+    ✔ a task list that did not answer in time at the start counts as down: its first answer announces what is open (1610ms)
+    ✔ a serverUrl change while a poll is running: the refused stream at the new address is enough to count it as down (2439ms)
+    ✔ after an outage, a question the panel already reported is not announced again (435ms)
+    ✔ a Web UI that answered with an error at the start was not down: what it lists afterwards counts as already there (1409ms)
+    ✔ a poll that is running when the stream opens is followed by exactly one more, never by two at once (1782ms)
+    ✔ after the Web UI went away for a while, the host is back within about five seconds of its return (12751ms)
+  Host: the stream and the poll (the extension VS Code activated)
+    ✔ the task list is read as soon as the stream opens, not at the next scheduled poll (1534ms)
+    ✔ a stream that is accepted and ended at once backs off 1, 2, 4, 8 s and costs one poll per opening at most (17003ms)
+  Host: a changed configuration file is announced in the language of the host
+    ✔ the status bar says in en that the configuration file changed, for six seconds (439ms)
+    ✔ the status bar says in zh-CN that the configuration file changed, for six seconds (501ms)
+    ✔ the status bar says in zh-TW that the configuration file changed, for six seconds (473ms)
+    ✔ the three languages say it in three different ways
+    ✔ the hint the server sends is not what the status bar shows (268ms)
+    ✔ an event without a readable body is announced all the same (258ms)
+    ✔ the message is in the language the change left the host with, not the one it had before (262ms)
+    ✔ the message is shown when the language of the server cannot be found out (164ms)
+    ✔ every event is announced once (646ms)
+  Extension Test Suite
+    ✔ Sample test
+    ✔ 编译产物应包含 Webview 插入代码、提交护栏与关键契约
+    ✔ Notification config prefetch ignores stale server URL responses
+    ✔ Server language prefetch ignores stale server URL responses
+    ✔ Webview helpers 应覆盖 macOS / 剪贴板 / 主题同步兼容逻辑
+    ✔ Logger 应避免在 LogOutputChannel 上重复前缀
+    ✔ Logger 在普通 OutputChannel 上应保持可读格式
+    ✔ Extension version 不应为 fallback 值 0.0.0
+    ✔ i18n key coverage: 扩展 JS 中所有 t() key 必须在 locale 文件中存在
+    ✔ Locale parity: 扩展 en.json 和 zh-CN.json 应有相同的键结构
+    ✔ webview.ts 编译产物应包含版本号注入逻辑（非 require 方式）
+    ✔ i18n runtime: 加载模块后 t() 翻译所有扩展的 key 不应返回原始 key
+    ✔ i18n runtime: setLang() 应正确切换语言，翻译内容应不同
+    ✔ i18n runtime: 不存在的 key 应返回原始 key（降级而非崩溃）
+    ✔ i18n runtime: 参数插值 {{param}} 应正确替换
+  AppleScript Executor
+    ✔ applescript-executor.js 应随扩展发布（仅 macOS）
+    ✔ toAppleScriptStringLiteral 应正确转义引号/反斜杠/换行
+    ✔ 非 macOS 平台应返回 Platform not supported，且不触发执行
+    ✔ stderr 非空时应作为错误抛出
+    ✔ 成功时应返回 stdout
+    ✔ 超时应映射为 APPLE_SCRIPT_TIMEOUT
+    ✔ maxBuffer 溢出应映射为 APPLE_SCRIPT_OUTPUT_TOO_LARGE，而不是误判 timeout
+    ✔ 失败时应携带 details（exitCode / injectedEnvKeys / stderr 等）
+  202 passing (1m)
+  2 pending
+[90m[main 2026-12-14T20:28:37.109Z][0m Extension host with pid 62852 exited with code: 0, signal: unknown.
+Exit code:   0
+(left out 1 line VS Code printed about --no-cached-data, a flag @vscode/test-electron passes to it)
+npm notice run ai-intervention-agent-root@1.9.2 vscode:package
+npm notice run node scripts/package_vscode_vsix.mjs
+BUILD_ID 注入：745fa13f
+npm notice run ai-intervention-agent@1.9.2 npx
+npm notice run 'vsce' package --no-dependencies --no-rewrite-relative-links --out /Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/packages/vscode/ai-intervention-agent-1.9.2.vsix
+ INFO  Files included in the VSIX:
+ai-intervention-agent-1.9.2.vsix
+├─ [Content_Types].xml
+├─ extension.vsixmanifest
+└─ extension/ (108 files) [6.49 MB]
+
+=> Run vsce ls --tree to see all included files.
+
+ DONE  Packaged: /Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/packages/vscode/ai-intervention-agent-1.9.2.vsix (110 files, 2.94 MB)
+已生成 VSIX：/Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/packages/vscode/ai-intervention-agent-1.9.2.vsix
+VSIX 尺寸预算检查：实际 2.94 MB（3087831 字节）；提醒线 ≥ 3 MB；上限 ≥ 5 MB
+EXIT:0
+=== npm run vscode:lint
+npm notice run ai-intervention-agent-root@1.9.2 vscode:lint
+npm notice run npm -w ai-intervention-agent run lint
+npm notice run ai-intervention-agent@1.9.2 lint
+npm notice run eslint .
+EXIT:0
+=== real notifier vscode test
+npm notice run ai-intervention-agent-root@1.9.2 vscode:test
+npm notice run npm -w ai-intervention-agent test
+npm notice run ai-intervention-agent@1.9.2 pretest
+npm notice run npm run compile && npm run lint
+npm notice run ai-intervention-agent@1.9.2 compile
+npm notice run tsc -p .
+npm notice run ai-intervention-agent@1.9.2 lint
+npm notice run eslint .
+npm notice run ai-intervention-agent@1.9.2 test
+npm notice run node ../../scripts/run_vscode_host_tests.mjs
+- Resolving version...
+✔ Validated version: 1.110.0
+✔ Found existing install in /Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/packages/vscode/.vscode-test/vscode-darwin-arm64-1.110.0
+[90m[main 2026-12-14T20:28:41.266Z][0m update#setState disabled
+[90m[main 2026-12-14T20:28:41.266Z][0m update#ctor - updates are disabled by the environment
+Started local extension host with pid 63561.
+MCP Registry configured: https://api.mcp.github.com
+Loading development extension at /Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/packages/vscode
+Settings Sync: Account status changed from uninitialized to unavailable
+
+  Webview window focus (VS Code)
+    ✔ a window state change reaches the page as it happens, both ways
+    ✔ a page that has not reported ready hears nothing, then hears how things stand when it does (141ms)
+    ✔ a panel that is shown again is told, not left with what it heard before it was hidden
+    ✔ hiding the panel says nothing about the window
+  Webview ready timeout (VS Code)
+    ✔ a page that reports ready leaves no warning, not even about the HTML it was given
+    ✔ a visible page that never reports ready is reported once
+    ✔ a reload while the view is visible is reported once when the page stays silent
+    ✔ a reload while the view is hidden is not reported: a hidden webview loads nothing
+    ✔ the wait starts again when the hidden view is shown and the page stays silent
+    ✔ a hidden view that loads after it is shown and reports ready raises nothing
+    ✔ showing the view before the first wait ends replaces that wait instead of adding one
+    ✔ hiding and showing a view whose page is alive starts no wait
+  Webview pending messages (VS Code)
+    ✔ a message queued for a page that was closed before it reported ready is not sent to the next page (134ms)
+    ✔ a message queued for a page that is replaced without a close is not sent to the next page (132ms)
+    ✔ a closed page leaves nothing queued
+    ✔ a message queued for the page that is there is sent when it reports ready, once (376ms)
+    ✔ what is queued while the provider takes the next page is sent to that page and nothing of the earlier one (129ms)
+    ✔ a message queued before the page is reloaded for another server is not sent to the reloaded page (132ms)
+    ✔ a message queued for the next page after the first one closed is sent to it, once (131ms)
+  Webview CSP compatibility (VS Code)
+    ✔ style-src trusts the per-load page nonce so MathJax stylesheets apply
+    ✔ images load only from the Web UI server, data: URLs and the panel itself, never from a remote address
+    ✔ the CSP refuses inline styles, so the template must not rely on them
+    ✔ layout that used to be inline lives in webview.css and is reachable from the markup
+  SSE parser
+    ✔ parses id / event / multi-line data and ignores comments
+    ✔ is invariant to chunk boundaries and matches the legacy split-based parser (42ms)
+    ✔ a line of exactly the limit is accepted, one char more overflows
+    ✔ an unterminated line overflows as soon as it passes the limit
+    ✔ a complete over-long line inside a single chunk overflows too
+    ✔ many small data lines of one event are bounded as a whole
+    ✔ state is released after every event (no accumulation across events)
+    ✔ default limit stays at 1 MiB
+    ✔ hostile 64 MiB line is rejected in linear time without buffering it
+    ✔ a long unterminated line built from tiny chunks costs linear time
+    ✔ a long well-formed stream of small events parses in linear time
+    ✔ LF line ends: the stream gives the same events at every split and one char at a time
+    ✔ CRLF line ends: the stream gives the same events at every split and one char at a time
+    ✔ CR line ends: the stream gives the same events at every split and one char at a time
+    ✔ a CRLF cut between its CR and its LF is one line end, not an empty line
+    ✔ an empty chunk between the CR and the LF of one CRLF changes nothing
+    ✔ a CR at the end of a chunk ends its line when no LF follows
+    ✔ an LF at the start of a chunk is an empty line unless a CR just before it ended the line
+    ✔ the pending CR of an earlier chunk is forgotten once the next chunk has text
+    ✔ line ends may be mixed inside one stream
+    ✔ a byte order mark in front of the stream is not part of the first field name
+    ✔ only one byte order mark, the one in front of the stream, is dropped
+    ✔ random streams with random line ends give the events of their LF form, at any chunk size (84ms)
+    ✔ LF line ends: a line of exactly the limit is accepted, one char more overflows
+    ✔ CRLF line ends: a line of exactly the limit is accepted, one char more overflows
+    ✔ CR line ends: a line of exactly the limit is accepted, one char more overflows
+    ✔ a long CRLF stream of small events parses in linear time (43ms)
+  Settings panel markup
+    ✔ the macOS row is rendered visible on a macOS host
+    ✔ the macOS row is rendered hidden on every other host
+    ✔ the platform the panel script is told is the one the row was decided with
+    ✔ the panel is a labelled dialog with the title the locale provides
+  serverUrl normalisation
+    ✔ a listening address is replaced by localhost, whatever way it is written
+    ✔ an address a client can connect to is kept as it is
+    ✔ a missing scheme is http, and everything after the host and port is dropped
+    ✔ an empty, malformed or non-http value is the default address
+  Notification Providers (VS Code)
+    ✔ VSCodeApiNotificationProvider 默认走状态栏提示
+    ✔ AppleScriptNotificationProvider 不应依赖 enableAppleScript（原生通知默认开启）
+    ✔ AppleScriptNotificationProvider 注入 bundleId 失败时应回退为不注入重试
+    ✔ AppleScriptNotificationProvider 失败应保存诊断信息，且 diagnostic 模式不弹窗
+  MacOSNativeNotificationProvider values for terminal-notifier
+    ✔ escapeTerminalNotifierValue puts one backslash in front of any value
+    ✔ send hands terminal-notifier an escaped title and an escaped message
+    ✔ send keeps the default title and escapes it as well
+    ✔ send leaves -sound, -activate and -execute alone
+    ✔ the AppleScript fallback still gets the text as it was, not the escaped one
+    ✔ the bundled binary shows every escaped text as it is, at once (56011ms)
+    ✔ the bundled binary still misreads these texts when they are not escaped (25373ms)
+  Notification Center (VS Code)
+    ✔ 通知中心相关文件应随扩展发布
+    ✔ NotificationCenter 应并行分发且失败隔离
+    ✔ NotificationCenter dedupeKey 命中时应跳过分发
+  discardResponseBody
+    ✔ cancels an unread body so the connection can be released
+    ✔ tolerates responses without a body, null and malformed shapes
+    ✔ never throws when cancel() throws synchronously or rejects (63ms)
+    ✔ an already locked or consumed body does not surface an unhandled rejection (99ms)
+  Host message formatting
+    ✔ lookupMessage walks dotted keys and only returns strings
+    ✔ placeholders are filled and unknown ones are left alone
+    ✔ English plurals pick one/other and substitute #
+    ✔ languages with a single plural form always use other
+    ✔ an exact =N option wins over the plural category
+    ✔ a plural without a matching option falls back to other, then to empty
+    ✔ a missing or non-numeric count renders as zero
+    ✔ parameter values are inserted verbatim and never interpreted
+    ✔ large counts are grouped for the language like the webview runtime does
+    ✔ every host notification string renders exactly like the webview i18n runtime
+  UI language resolution (VS Code)
+    ✔ lang.js ships with the extension
+    ✔ normalizeUiLang maps every zh variant to the right Chinese locale
+    ✔ resolveUiLang prefers an explicit server language and falls back to VS Code for auto
+    ✔ host language mapping stays in sync with the webview i18n.js normalizeLang
+    ✔ generated webview HTML follows the cached server language, including zh-TW
+    ✔ zh-TW webview HTML ships Traditional Chinese strings, not Simplified
+    ✔ icon buttons expose data-i18n-aria-label so aria-labels follow runtime language switches
+    ✔ langDetected from the webview updates the cache and notifies the host, including auto
+    ✔ after auto the regenerated HTML falls back to the VS Code language
+    ✔ syncServerLanguage bypasses the cache so a running host follows server changes
+    ✔ a failed syncServerLanguage keeps the last known server language
+    ✔ syncServerLanguage aborts an in-flight prefetch so the older answer can never win
+    ✔ server language prefetch reports both explicit and auto languages to the host
+  Image viewer markup
+    ✔ every label of the viewer is the text of the locale, not the key that was looked up
+    ✔ the labels follow the language of the page
+    ✔ the viewer is a modal dialog that starts closed and holds an image nobody has asked for yet
+    ✔ nothing in the viewer needs an inline style, which the page policy would refuse
+    ✔ the policy lets the viewer show what the message shows: pictures of the server, attachments and the extension
+  Host: the status bar tooltip speaks the language of the window
+    ✔ the counts of the tasks are labelled in en
+    ✔ the reason of a failed poll is written in the punctuation of en (50ms)
+    ✔ the counts of the tasks are labelled in zh-CN (54ms)
+    ✔ the reason of a failed poll is written in the punctuation of zh-CN (70ms)
+    ✔ the counts of the tasks are labelled in zh-TW
+    ✔ the reason of a failed poll is written in the punctuation of zh-TW
+  Extension host SSE / HTTP hardening (real extension host)
+    ✔ an SSE line that never ends is cut off at the buffer limit, then the stream reconnects (1909ms)
+    ✔ a stream framed with CRLF is understood: the next connect carries the id of its event (2010ms)
+    ✔ reconnect backoff keeps growing while the stream flaps instead of resetting on every 200 (12465ms)
+    ✔ a non-OK /api/tasks response has its body cancelled instead of left open (448ms)
+  Host notification delivery
+    ✔ notifications on, macOS banner off: a VS Code toast, no banner
+    ✔ notifications on, macOS banner on, host on macOS: banner plus the quiet status-bar message
+    ✔ macOS banner switched on but the host is not macOS (Windows, Linux, a remote host): toast, banner dropped
+    ✔ macOS banner off on a host that is not macOS: toast
+    ✔ notifications off: nothing is dispatched, whatever the other switch says
+    ✔ the rest of the event is untouched by the decision
+    ✔ an event that names its presentation is left alone (status messages stay in the status bar)
+    ✔ a test notification from the settings page is decided the same way
+    ✔ a bad event never throws out of the dispatcher
+    ✔ through the real centre and provider: the toast is a VS Code information message, the status message is not
+    ✔ with the banner on and no macOS host nothing asks the platform-specific provider to run
+  Host notification delivery when the banner fails
+    ✔ a banner that could not be shown: the notification comes again as a toast
+    ✔ a banner that was shown: nothing more (control)
+    ✔ a dispatch that was skipped (a duplicate) raises nothing more
+    ✔ an event that asked for the status bar itself stays there when the banner fails
+    ✔ the test button goes the same way: a failed banner gives the toast
+    ✔ through the real centre and providers: status-bar message, then the toast, once per task
+  Host notification config cache
+    ✔ a settings save in the panel makes the next notification use the new settings
+    ✔ the cache window is short, so a change made elsewhere is picked up within seconds
+  Webview events meet the host decision
+    ✔ what the panel sends for a new task reaches the user as a toast when the banner is off
+    ✔ with the banner on (and a macOS host) the panel event keeps the status-bar message and the banner
+    ✔ with notifications off the panel sends nothing at all
+  Host new-task notification language
+    ✔ English reads naturally for one task, several tasks and a prompt summary
+    ✔ every supported language renders exactly what the webview renders for the same task set
+    ✔ traditional and simplified Chinese stay distinct
+    ✔ the language follows the server setting between two notifications
+    ✔ automatic language follows the VS Code display language, an explicit server language wins
+    ✔ works before the panel was ever opened (locales are read on demand)
+    ✔ a missing locale file falls back to English instead of showing raw keys
+    ✔ without any locale data the key is shown rather than throwing
+    ✔ the dispatched event keeps its routing metadata
+  Host, panel and page announce a prompt in the same words
+    ✔ the extension host summarizes prompts the same way as the task list
+    ✔ the host names a request whose prompt is not text
+    ✔ the host says the words of the first of several requests, and how many there are
+    ✔ the panel omits the prompt when strip-markdown did not load
+    ✔ the panel summarizes prompts the same way as the task list
+    ✔ the compiled webview summarizes prompts the same way as the task list
+  Extension host language sync (real SSE)
+    ✔ host re-reads the server language when SSE connects and on config_changed (596ms)
+  Images kept by the host for a recreated panel
+    ✔ a new page is handed back what it kept, and nothing when nothing was kept
+    ✔ the latest snapshot replaces the previous one, so an answered task is dropped
+    ✔ only images are kept, with a name, and within the limits
+  Host: the first question after the Web UI starts (fresh activation)
+    ✔ a question asked while the Web UI was down is announced as soon as the Web UI answers (1523ms)
+    ✔ a question that was already open while the Web UI was up at activation is not announced, the next one is (599ms)
+    ✔ a question that was already answered when the host first saw it is not announced, the next open one is (779ms)
+    ✔ after an outage, finished tasks are not announced; open and active ones are (1336ms)
+    ✔ the panel in view still decides: after an outage the host stays quiet while it is visible (1194ms)
+    ✔ a panel that was never opened in the window does not keep the host quiet (1238ms)
+    ✔ a serverUrl change starts over: a new address that answers at once is read as it stands (653ms)
+    ✔ a serverUrl change to an address that is down: its first answer announces what is open there (1190ms)
+    ✔ a serverUrl change while the old address is still thinking: its late failure does not count against the new one (499ms)
+    ✔ a task list that did not answer in time at the start counts as down: its first answer announces what is open (1614ms)
+    ✔ a serverUrl change while a poll is running: the refused stream at the new address is enough to count it as down (2472ms)
+    ✔ after an outage, a question the panel already reported is not announced again (446ms)
+    ✔ a Web UI that answered with an error at the start was not down: what it lists afterwards counts as already there (1442ms)
+    ✔ a poll that is running when the stream opens is followed by exactly one more, never by two at once (1756ms)
+    ✔ after the Web UI went away for a while, the host is back within about five seconds of its return (12769ms)
+  Host: the stream and the poll (the extension VS Code activated)
+    ✔ the task list is read as soon as the stream opens, not at the next scheduled poll (1460ms)
+    ✔ a stream that is accepted and ended at once backs off 1, 2, 4, 8 s and costs one poll per opening at most (16932ms)
+  Host: a changed configuration file is announced in the language of the host
+    ✔ the status bar says in en that the configuration file changed, for six seconds (295ms)
+    ✔ the status bar says in zh-CN that the configuration file changed, for six seconds (472ms)
+    ✔ the status bar says in zh-TW that the configuration file changed, for six seconds (504ms)
+    ✔ the three languages say it in three different ways
+    ✔ the hint the server sends is not what the status bar shows (237ms)
+    ✔ an event without a readable body is announced all the same (252ms)
+    ✔ the message is in the language the change left the host with, not the one it had before (189ms)
+    ✔ the message is shown when the language of the server cannot be found out (163ms)
+    ✔ every event is announced once (644ms)
+  Extension Test Suite
+    ✔ Sample test
+    ✔ 编译产物应包含 Webview 插入代码、提交护栏与关键契约
+    ✔ Notification config prefetch ignores stale server URL responses
+    ✔ Server language prefetch ignores stale server URL responses
+    ✔ Webview helpers 应覆盖 macOS / 剪贴板 / 主题同步兼容逻辑
+    ✔ Logger 应避免在 LogOutputChannel 上重复前缀
+    ✔ Logger 在普通 OutputChannel 上应保持可读格式
+    ✔ Extension version 不应为 fallback 值 0.0.0
+    ✔ i18n key coverage: 扩展 JS 中所有 t() key 必须在 locale 文件中存在
+    ✔ Locale parity: 扩展 en.json 和 zh-CN.json 应有相同的键结构
+    ✔ webview.ts 编译产物应包含版本号注入逻辑（非 require 方式）
+    ✔ i18n runtime: 加载模块后 t() 翻译所有扩展的 key 不应返回原始 key
+    ✔ i18n runtime: setLang() 应正确切换语言，翻译内容应不同
+    ✔ i18n runtime: 不存在的 key 应返回原始 key（降级而非崩溃）
+    ✔ i18n runtime: 参数插值 {{param}} 应正确替换
+  AppleScript Executor
+    ✔ applescript-executor.js 应随扩展发布（仅 macOS）
+    ✔ toAppleScriptStringLiteral 应正确转义引号/反斜杠/换行
+    ✔ 非 macOS 平台应返回 Platform not supported，且不触发执行
+    ✔ stderr 非空时应作为错误抛出
+    ✔ 成功时应返回 stdout
+    ✔ 超时应映射为 APPLE_SCRIPT_TIMEOUT
+    ✔ maxBuffer 溢出应映射为 APPLE_SCRIPT_OUTPUT_TOO_LARGE，而不是误判 timeout
+    ✔ 失败时应携带 details（exitCode / injectedEnvKeys / stderr 等）
+  204 passing (3m)
+[90m[main 2026-12-14T20:31:20.943Z][0m Extension host with pid 63561 exited with code: 0, signal: unknown.
+Exit code:   0
+(left out 1 line VS Code printed about --no-cached-data, a flag @vscode/test-electron passes to it)
+EXIT:0
+=== actionlint
+EXIT:0
+=== make dependency-audit
+uv run --frozen python scripts/dependency_audit.py --gate local
+[dependency-audit] gate=local
+[dependency-audit] PASS: npm audit has no unaccepted findings
+[dependency-audit] NOTE: Rust crates (Cargo.lock) are not audited by this script. `make dependency-audit` runs `cargo audit --no-yanked` and `scripts/yanked_crates.py`. The release workflow runs `cargo-audit audit`. A pass here says nothing about them.
+cargo audit --no-yanked
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1645 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Scanning Cargo.lock for vulnerabilities (455 crate dependencies)
+uv run --frozen python scripts/yanked_crates.py
+yanked-crates: PASS: 445 crates.io packages, 0 yanked
+EXIT:0
+BINARY_AFTER 3e03cc3a9b67d82ef5f6aa4c00051df2bd9952a0d6c8865d417e16e258ffd6ba  target/debug/ai-intervention-agent
+END 2026-12-14T20:31:34Z
