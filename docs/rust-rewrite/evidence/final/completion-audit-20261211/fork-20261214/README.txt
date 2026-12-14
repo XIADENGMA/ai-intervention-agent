@@ -22,7 +22,9 @@ make-ci.txt
     contract verify: 285 pass. mcp-verify: 118 pass.
     size-gate brotli: 423400, budget 430000. Page version aa315d1686de.
     lottie-scan: 7 files, 0 failed.
-    The log has no warning: or error: line.
+    The log has no diagnostic line that starts with warning: or error:.
+    Five lines contain the substring error: inside passing test names
+    in mcp::pyerror and service::error. Those lines end in ok.
 
 gates.txt
     make pre-commit, cargo xtask e2e, cargo xtask contract mcp-verify --slow,
