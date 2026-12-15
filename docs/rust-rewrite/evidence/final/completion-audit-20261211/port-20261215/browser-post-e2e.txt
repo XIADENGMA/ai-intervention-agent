@@ -1,0 +1,89 @@
+# Full browser suite on post–spot-e2e binary d0cb0d7d (accept tip @ cf4d224c).
+# Wrapper log /tmp/aiia-f2/browser-cf4d224c-post-e2e.log
+# Work dir /private/tmp/aiia-browser-runs-cf4d224c-post-e2e
+# Prior acceptance green on bcab38f7 remains browser-recheck.txt (MATRIX_GREEN 34/34).
+
+START 2026-12-15T10:40:59Z
+18:40  up 7 days,  8:57, 1 user, load averages: 4.11 4.10 3.96
+binary Dec 15 18:31:53
+HEAD cf4d224cbd932af55db8b74ad654fe9670aeb7c9
+BINARY d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a  target/debug/ai-intervention-agent
+WASM 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93  crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+s1_foundation chromium 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 16 Rust pages
+s1b_server chromium 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live chromium 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 91 lines allowed; 18 Rust pages
+s3_tabs chromium 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit chromium 168/168
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 45 lines allowed; 21 Rust pages
+s5_composer chromium 385/385
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 33 Rust pages
+s6_images chromium 183/183
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 4 Rust pages
+s7_render chromium 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+s9_settings chromium 346/346
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 41 lines allowed; 28 Rust pages
+s10_theme chromium 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 27 lines allowed; 26 Rust pages
+s11_story chromium 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 4 Rust pages
+s12_pages chromium 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y chromium 27/27
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a chromium 237/237
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 12 Rust pages
+g_page_b chromium 104/104
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 8 Rust pages
+g_page_c chromium 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+s1_foundation webkit 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages
+s1b_server webkit 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live webkit 44/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 74 lines allowed; 18 Rust pages
+  [webkit] H-11 FAIL  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"settled":true,"created":200,"fresh":[2,true,true],"old":[3,true,true],"shownAt":{"fresh":423,"old":30511},"reads":{"fresh":[95,253,263,428,30427],"old":[93,193,200,377,30381,30479,30484,30491]},"state":{"fresh":null,"old":null}})
+s3_tabs webkit 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit webkit 164/164
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 20 Rust pages
+s5_composer webkit 380/380
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 33 Rust pages
+s6_images webkit 184/184
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 4 Rust pages
+s7_render webkit 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify webkit 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+s9_settings webkit 345/345
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 39 lines allowed; 28 Rust pages
+s10_theme webkit 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 16 lines allowed; 26 Rust pages
+s11_story webkit 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 10 lines allowed; 4 Rust pages
+s12_pages webkit 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y webkit 27/27
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a webkit 237/237
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 46 lines allowed; 12 Rust pages
+g_page_b webkit 104/104
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 11 lines allowed; 8 Rust pages
+g_page_c webkit 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+BROWSER_EXIT:1
+END 2026-12-15T12:32:43Z
+
+SOLE_FAIL webkit s2_live H-11 (old page reported 3 documents vs required 2)
+CHROMIUM 17/17 suite cells green (2623/2623 checks)
+WEBKIT 16/17 suite cells green; s2_live 44/45 (2613/2614 checks)
+MATRIX_GREEN 33/34 full-score cells; webkit s2_live is the only miss
+HISTORICAL_GREEN browser-recheck.txt on bcab38f7 — MATRIX_GREEN 34/34 unchanged
+VERDICT FAIL — BROWSER_EXIT:1; sole failure H-11 in webkit s2_live on binary d0cb0d7d
