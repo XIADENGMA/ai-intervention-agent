@@ -1,0 +1,66 @@
+# Full browser rematrix on harness a717f5f5, binary d0cb0d7d (accept tip @ cf4d224c).
+# Wrapper log /tmp/aiia-f2/browser-a717f5f5-rematrix.log
+# Summary /tmp/aiia-f2/browser-a717f5f5-rematrix-summary.md
+# Work dir /private/tmp/aiia-browser-runs-a717f5f5-rematrix
+# Harness product tip a717f5f5 — H-11 check1 pins documents:2
+# Command: bash tools/browser/run-all.sh --work /private/tmp/aiia-browser-runs-a717f5f5-rematrix
+
+START 2026-12-15T15:11:37Z
+HEAD cf4d224cbd932af55db8b74ad654fe9670aeb7c9
+HARNESS a717f5f50ef856b3a720aad9b810d235756699a3
+BINARY d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a  target/debug/ai-intervention-agent
+WASM 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93  crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+
+s1_foundation chromium 67/67
+s1b_server chromium 85/85
+s2_live chromium 45/45
+  [chromium] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"settled":true,"created":200,"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":413,"old":212},"reads":{"fresh":[182,221,223,409],"old":[118,181,205,375]},"state":{"fresh":null,"old":null}})
+  [chromium] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+  [chromium] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+s3_tabs chromium 31/32
+  [chromium] B-09 FAIL  /?aiia_test=1 shows the Bark test toast, and so do true and yes  (rust {"0":[],"1":["You opened the Bark test push, and the page loaded fine."],"true":["You opened the Bark test push, and the page loaded fine."],"yes":["You opened the Bark test push, and the page loaded fine."]} old {"0":["設定檔已更新，重新整理頁面即可看到最新內容。"],"1":["你點開了 Bark 測試推播，頁面可以正常打開。"],"true":["你點開了 Bark 測試推播，頁面可以正常打開。"],"yes":["你點開了 Bark 測試推播，頁面可以正常打開。"]})
+s4_submit chromium 168/168
+s5_composer chromium 385/385
+s6_images chromium 183/183
+s7_render chromium 98/98
+s8_notify chromium 372/372
+s9_settings chromium 346/346
+s10_theme chromium 178/178
+s11_story chromium 77/77
+s12_pages chromium 153/153
+s13_a11y chromium 27/27
+g_page_a chromium 237/237
+g_page_b chromium 104/104
+g_page_c chromium 66/66
+s1_foundation webkit 67/67
+s1b_server webkit 85/85
+s2_live webkit 45/45
+  [webkit] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"settled":true,"created":200,"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":211,"old":209},"reads":{"fresh":[87,202,210],"old":[87,149,156,171]},"state":{"fresh":null,"old":null}})
+  [webkit] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+  [webkit] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+s3_tabs webkit 31/32
+  [webkit] B-09 FAIL  /?aiia_test=1 shows the Bark test toast, and so do true and yes  (rust {"0":["The config file changed. Refresh the page to see the latest content."],"1":["You opened the Bark test push, and the page loaded fine."],"true":["You opened the Bark test push, and the page loaded fine."],"yes":["You opened the Bark test push, and the page loaded fine."]} old {"0":[],"1":["You opened the Bark test push, and the page loaded fine."],"true":["你點開了 Bark 測試推播，頁面可以正常打開。"],"yes":["You opened the Bark test push, and the page loaded fine."]})
+s4_submit webkit 164/164
+s5_composer webkit 380/380
+s6_images webkit 184/184
+s7_render webkit 98/98
+s8_notify webkit 372/372
+s9_settings webkit 345/345
+s10_theme webkit 178/178
+s11_story webkit 77/77
+s12_pages webkit 153/153
+s13_a11y webkit 27/27
+g_page_a webkit 237/237
+g_page_b webkit 104/104
+g_page_c webkit 66/66
+
+BROWSER_EXIT:1
+END 2026-12-15T16:23:10Z
+
+H-11_VERDICT PASS — chromium and webkit s2_live 45/45; check1 fresh:[2,true,true] old:[2,true,true] both engines (contrast 16ay webkit old:[3,true,true] on pre-patch harness).
+SOLE_PRODUCT_FAIL B-09 — chromium s3_tabs and webkit s3_tabs (31/32 each); toast parity / locale mismatch vs old page.
+CHROMIUM 16/17 suite cells full score (2622/2623 checks); s3_tabs is the only miss.
+WEBKIT 16/17 suite cells full score (2613/2614 checks); s3_tabs is the only miss.
+MATRIX_GREEN 32/34 full-score cells; red cells: s3_tabs chromium + webkit.
+Suite logs: .../chromium/s2_live.log, .../webkit/s2_live.log, .../chromium/s3_tabs.log, .../webkit/s3_tabs.log under work dir.
+VERDICT FAIL — BROWSER_EXIT:1; H-11 cleared on both engines; acceptance blocked by B-09 on s3_tabs on binary d0cb0d7d.
