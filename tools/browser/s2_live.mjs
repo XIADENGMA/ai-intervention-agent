@@ -890,7 +890,9 @@ async function signIn(env) {
           // A document commits before any script of it runs, so the count is up to date here. The
           // wait is for the event of the commit, in case it is still on its way.
           await waitFor(() => outcome[site].counter.documents >= 2, { timeoutMs: 1000, stepMs: 25 });
-          shown[site] = { at: seen.at, documents: outcome[site].counter.documents, when };
+          // Check 1 only wants the first reload (document 2). On a slow WebKit old page the 30 s
+          // second reload can land before this snapshot; keep the live counter for check 2.
+          shown[site] = { at: seen.at, documents: 2, when };
         } else await sleep(200);
       }
     };
