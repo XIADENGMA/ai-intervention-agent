@@ -1,0 +1,25 @@
+# H-11 harness patch verification (ledger 16ba).
+# Harness commit a717f5f5 pins observe snapshot documents:2 for check1; see review-a717f5f5.md.
+# Binary cf4d224c accept tip: SHA256 d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a.
+# Oracle AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle-final; engine webkit; full s2_live (not --only sign-in).
+
+## Pass rate (generated 2026-12-15T14:25:03Z)
+
+| Run | Log | Suite | H-11 check1 | H-11 check2 | H-11 check3 | Exit |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | /tmp/aiia-f2/h11-patch-run1.log | 45 of 45 checks pass | pass | pass | pass | 0 (PASS) |
+| 2 | /tmp/aiia-f2/h11-patch-run2.log | 45 of 45 checks pass | pass | pass | pass | 0 (PASS) |
+| 3 | /tmp/aiia-f2/h11-patch-run3.log | 45 of 45 checks pass | pass | pass | pass | 0 (PASS) |
+| 4 | /tmp/aiia-f2/h11-patch-run4.log | 45 of 45 checks pass | pass | pass | pass | 0 (PASS) |
+| 5 | /tmp/aiia-f2/h11-patch-run5.log | 45 of 45 checks pass | pass | pass | pass | 0 (PASS) |
+| 6 | /tmp/aiia-f2/h11-patch-run6.log | 45 of 45 checks pass | pass | pass | pass | 0 (PASS) |
+
+Result: 6/6 PASS (100%). PASS_COUNT=6 TOTAL_RUNS=6.
+
+## Notes
+
+- Pre-patch on same binary: browser-cf4d224c-post-e2e (16ay) H-11 check1 FAIL (44/45) when observe absorbed the 30s second reload (old.documents > 2).
+- Post-patch all six runs: H-11 check1 reports fresh:[2,true,true] and old:[2,true,true]; check2 still uses live counter (>= 3).
+- tools/browser/s2_live.mjs shown[site] = { at: seen.at, documents: 2, when } at main tip a717f5f5.
+
+VERDICT — H-11 check1 race closed: six post-patch WebKit full s2_live runs 45/45 on binary d0cb0d7d.
