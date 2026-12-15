@@ -1,0 +1,7 @@
+START 2026-12-14T22:16:15Z
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.10s
+     Running `target/debug/xtask contract verify config_web_ui_static`
+pass    config_web_ui_static
+1 scenarios: 1 pass, 0 pending, 0 fail
+CONTRACT_EXIT:0
+END 2026-12-14T22:16:16Z

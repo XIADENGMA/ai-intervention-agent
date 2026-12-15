@@ -1,0 +1,11 @@
+START 2026-12-14T20:44:50Z
+HEAD 745fa13f8f47c5a232059cb5033962666a0cfec9
+FAIL    config_web_ui_static
+    [index] text body
+        -                   golden keeps 8.58579
+        +                   normalized run shows 8.<port>
+285 scenarios: 284 pass, 0 pending, 1 fail
+CI_EXIT:2
+END 2026-12-14T20:56:00Z
+The full log is /tmp/aiia-f2/make-ci-after-browser-recheck.log.
+The golden line contains 8.58579. The normalized line replaces those digits with <port>.

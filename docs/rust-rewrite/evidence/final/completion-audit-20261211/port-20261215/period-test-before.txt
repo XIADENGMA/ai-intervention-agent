@@ -1,0 +1,21 @@
+   Compiling aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent/crates/aiia-contract)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 1.03s
+     Running unittests src/lib.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/debug/build/aiia-contract/46d786d96929371a/out/aiia_contract-3db495a7fdff65d6)
+
+running 1 test
+
+thread 'compare::tests::a_port_followed_by_a_sentence_period_still_becomes_a_placeholder' (24675714) panicked at crates/aiia-contract/src/compare.rs:854:9:
+assertion `left == right` failed
+  left: Text { text: "listening on 59554. version 59554.25" }
+ right: Text { text: "listening on <port>. version 59554.25" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test compare::tests::a_port_followed_by_a_sentence_period_still_becomes_a_placeholder ... FAILED
+
+failures:
+
+failures:
+    compare::tests::a_port_followed_by_a_sentence_period_still_becomes_a_placeholder
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 110 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p aiia-contract --lib`

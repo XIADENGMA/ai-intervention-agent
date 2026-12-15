@@ -1,0 +1,26 @@
+PORT 58579
+   Compiling aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/crates/aiia-contract)
+   Compiling xtask v1.9.2 (/Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/xtask)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.94s
+     Running `target/debug/xtask contract verify config_web_ui_static`
+pass    config_web_ui_static
+1 scenarios: 1 pass, 0 pending, 0 fail
+PORT 58579 EXIT:0
+PORT 59554
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.10s
+     Running `target/debug/xtask contract verify config_web_ui_static`
+pass    config_web_ui_static
+1 scenarios: 1 pass, 0 pending, 0 fail
+PORT 59554 EXIT:0
+PORT 61337
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.10s
+     Running `target/debug/xtask contract verify config_web_ui_static`
+pass    config_web_ui_static
+1 scenarios: 1 pass, 0 pending, 0 fail
+PORT 61337 EXIT:0
+PORT 50001
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.10s
+     Running `target/debug/xtask contract verify config_web_ui_static`
+pass    config_web_ui_static
+1 scenarios: 1 pass, 0 pending, 0 fail
+PORT 50001 EXIT:0

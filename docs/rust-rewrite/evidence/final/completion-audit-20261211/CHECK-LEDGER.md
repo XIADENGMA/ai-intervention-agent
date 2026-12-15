@@ -1,6 +1,6 @@
 # `/check` completion ledger — 2026-12-13 full acceptance
 
-Gates: live 2026-12-14; after the cargo fork install, `make ci`, remaining gates, dependency-audit, and the browser suite on `745fa13f`. **Not pushed.**
+Gates: live 2026-12-15; `make ci`, remaining gates, and the browser suite on `97fd4bb0` after the contract port fix. **Not pushed.**
 
 ## Ledger
 
@@ -49,6 +49,11 @@ Gates: live 2026-12-14; after the cargo fork install, `make ci`, remaining gates
 | 16z | diff-comb of the later audit evidence | done | `--commit a0565554`, coverage 7/7, no findings, exit 0, receipt `20261214T200811Z-fb46825c`. |
 | 16aa | diff-comb of the audit receipt commit | done | `--commit 622211b9`, coverage 4/4, no findings, exit 0, receipt `20261214T201402Z-e63ef59b`. |
 | 16ab | remaining gates after the browser rerun | done | `fork-20261214-gates-again/gates.txt`. e2e 13, MCP slow 122, vscode-check 202, real-notifier 204, pre-commit Passed, actionlint empty, dependency-audit exit 0. Binary hash unchanged. No `warning:` or `error:` line. |
+| 16ac | later make ci failed on a port that matched a page decimal | done | `port-20261215/failed-ci.txt`. `745fa13f` make ci exited 2. `config_web_ui_static` rewrote `8.58579` to `8.<port>`. |
+| 16ad | contract keeps a port or pid that sits inside a decimal | done | `97fd4bb0`. Sentence-period test failed before the follow-up. Forced colliding ports passed on the accept tree. |
+| 16ae | make ci and remaining gates on `97fd4bb0` | done | `port-20261215/make-ci.txt` and `port-20261215/gates.txt`. make ci exit 0, pytest 6695 passed and 2 skipped, contract 285, mcp 118. Remaining gates exit 0. Binary `0334cf46...`. |
+| 16af | browser suite on `97fd4bb0` | done | `port-20261215/run-all.txt`. Exit 0, 34 full scores. Score lines equal `fork-20261214-browser-again/run-all.txt`. H-05 bound unchanged. The earlier aborted run is `port-20261215/aborted-run.txt`. |
+| 16ag | diff-comb of the remaining-gate evidence and the port fixes | done | `f9aab4c0` receipt `20261214T204120Z-b2598d88`. `e5833aac` receipt `20261214T231638Z-e687423b`, finding fixed in `97fd4bb0`. `97fd4bb0` receipt `20261214T234513Z-e3046557`, finding `e27a7137619a` dismissed. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |

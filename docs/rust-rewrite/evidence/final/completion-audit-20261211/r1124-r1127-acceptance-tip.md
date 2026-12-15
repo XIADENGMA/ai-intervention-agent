@@ -1,6 +1,6 @@
 # Acceptance tip snapshot — 2026-12-13
 
-Gates: live re-run 2026-12-14; after the cargo fork install, `make ci`, remaining gates, dependency-audit, and the browser suite on `745fa13f`. Local only; **not pushed**.
+Gates: live re-run 2026-12-15; `make ci`, remaining gates, and the browser suite on `97fd4bb0`. Local only; **not pushed**.
 
 ## Product surface
 
@@ -58,4 +58,11 @@ Gates: live re-run 2026-12-14; after the cargo fork install, `make ci`, remainin
 - diff-comb `--commit a0565554`: coverage 7/7, no findings, exit 0, receipt `20261214T200811Z-fb46825c`.
 - diff-comb `--commit 622211b9`: coverage 4/4, no findings, exit 0, receipt `20261214T201402Z-e63ef59b`.
 - Remaining gates after the browser rerun: all exit 0. e2e 13, MCP slow 122, vscode-check 202, real-notifier 204. The binary hash did not change. Log: `fork-20261214-gates-again/gates.txt`.
+- A later `make ci` on `745fa13f` exited 2 because a server port equal to `58579` rewrote `8.58579` to `8.<port>`. The contract now keeps those digits when a digit sits on the far side of the dot. `97fd4bb0`.
+- `make ci` on `97fd4bb0`: exit 0, pytest 6695 passed and 2 skipped, contract 285, mcp 118, brotli 423400. Log: `port-20261215/make-ci.txt`.
+- Remaining gates on `97fd4bb0`: all exit 0. e2e 13, MCP slow 122, vscode-check 202, real-notifier 204. Binary hash unchanged. Log: `port-20261215/gates.txt`.
+- Browser suite on that binary: exit 0, 34 full scores. Score lines equal `fork-20261214-browser-again/run-all.txt`. H-05 bound unchanged. Log: `port-20261215/run-all.txt`.
+- diff-comb `--commit f9aab4c0`: coverage 6/6, no findings, receipt `20261214T204120Z-b2598d88`.
+- diff-comb `--commit e5833aac`: coverage 2/2, receipt `20261214T231638Z-e687423b`. The sentence-period finding was fixed in `97fd4bb0`.
+- diff-comb `--commit 97fd4bb0`: coverage 1/1, receipt `20261214T234513Z-e3046557`. Finding `e27a7137619a` was dismissed.
 - MCP 签收 required before closing `/goal`.

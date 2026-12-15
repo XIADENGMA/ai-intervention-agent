@@ -1,15 +1,15 @@
 # `/check` report — 2026-12-13 full acceptance
 
-status: after the cargo fork install, `make ci`, remaining gates, and dependency-audit green on `745fa13f`; a later browser suite missed one chromium H-05 fade check, and the full rerun exited 0; **ahead of origin, not pushed**  
-files changed: permission dismiss, CSP strip helper, browser harness, product proxy install files, dependency-audit note, evidence  
+status: `make ci`, remaining gates, and the browser suite are green on `97fd4bb0`; the contract no longer rewrites a page decimal whose digits equal the server port; **ahead of origin, not pushed**  
+files changed: contract port and pid normalizer, acceptance evidence  
 scope: on target (`/goal /check 完整验收项目`)  
-user-visible delta: WebKit dismiss stays closed; notification bodies still strip without `new Function`; the page under test loads this checkout's manifest, icons, sounds and worker script; the audit note now names the local yanked check  
+user-visible delta: the page itself is unchanged; a contract run whose port equals a page coordinate fraction no longer fails `config_web_ui_static`  
 review depth: deep (whole-project acceptance + live gates)  
 risk tier: CI/release/install surfaces reviewed by actionlint + live local gates; human 签收 pending  
 hard stops: push/tag/release deferred (no auth); F8 owner decision; dirty `uv.lock` left uncommitted  
 sibling sweep: strip helper order locked by pytest; permission bar compared only after the shared controls; install-file routes now come from this checkout; the audit note, recovery docs, and scripts README name the same local yanked check  
 specialists: security and architecture read of the dirty diff; the earlier high finding that `renderCurrentPage` ignores a custom first task was dismissed after reading the page template; the medium finding that the proxy left `/manifest.webmanifest` on the oracle is fixed in `946794e3`  
-verification: fork rerun on `745fa13f`: browser suite EXIT 0, 34 full scores / make ci EXIT 0, no diagnostic warning line / pytest 6679 / e2e 13 / mcp slow 122 / vscode-check 202 / real-notifier 204 / pre-commit Passed / size 423400 / dependency-audit EXIT 0 after earlier SSL read failures / actionlint EXIT 0 / later rerun make ci EXIT 0, pytest 6695 passed and 2 skipped / later browser suite EXIT 0, 34 full scores / diff-comb `04384a9c` coverage 7/7, no findings / diff-comb `208b45b6` coverage 8/9, no findings, receipt `20261214T073855Z-c57a9a14` / diff-comb `6a764409` coverage 5/5, no findings, receipt `20261214T082551Z-6fb7fe5d` / diff-comb `04e8ffce` coverage 8/9, no findings, receipt `20261214T113629Z-e023b18c` / diff-comb `246d08eb` coverage 4/4, no findings, receipt `20261214T115801Z-b2def9a0` / later dependency-audit EXIT 0, 1643 advisories, yanked 445/0 / diff-comb `f77728d2` coverage 7/7, no findings, receipt `20261214T122513Z-89658b26` / another make ci EXIT 0, pytest 6695 passed and 2 skipped / diff-comb `39fe0a36` coverage 6/7, no findings, receipt `20261214T130110Z-526dac7e` / later browser suite EXIT 1 on one chromium H-05 fade, old 73 ms, Rust 148 ms / isolated chromium s8 EXIT 0, 372/372 / browser suite rerun EXIT 0, 34 full scores / diff-comb `14e592e8` coverage 8/8, no findings, receipt `20261214T183507Z-70247640` / diff-comb `b04a3a85` coverage 4/4, no findings, receipt `20261214T184725Z-e022d171` / diff-comb `0abd2b42` coverage 5/5, no findings, receipt `20261214T190604Z-62274fd6` / later dependency-audit EXIT 0, 1645 advisories, yanked 445/0 / bare cargo audit EXIT 0 with 28 yanked timeout lines / diff-comb `a0565554` coverage 7/7, no findings, receipt `20261214T200811Z-fb46825c` / diff-comb `622211b9` coverage 4/4, no findings, receipt `20261214T201402Z-e63ef59b` / remaining gates after the browser rerun EXIT 0, e2e 13, mcp slow 122, vscode-check 202, real-notifier 204, binary hash unchanged  
+verification: earlier fork gates on `745fa13f` are recorded in STATUS.md / later `make ci` on `745fa13f` EXIT 2, `config_web_ui_static` rewrote `8.58579` to `8.<port>` / a later run rewrote `3.59554` to `3.<port>` / a control run before the fix passed / the accept-tree forced ports `58579`, `59554`, `61337`, and `50001` passed / `97fd4bb0` make ci EXIT 0, pytest 6695 passed and 2 skipped, contract 285, mcp 118, brotli 423400, no diagnostic warning line / remaining gates EXIT 0, e2e 13, mcp slow 122, vscode-check 202, real-notifier 204, dependency-audit 1645 advisories and yanked 445/0, binary hash unchanged / browser suite EXIT 0, 34 full scores, score lines equal the previous green suite, H-05 bound unchanged / diff-comb `f9aab4c0` coverage 6/6, no findings, receipt `20261214T204120Z-b2598d88` / diff-comb `e5833aac` coverage 2/2, receipt `20261214T231638Z-e687423b`, sentence-period finding fixed in `97fd4bb0` / diff-comb `97fd4bb0` coverage 1/1, receipt `20261214T234513Z-e3046557`, finding `e27a7137619a` dismissed / bare cargo audit still EXIT 0 with yanked timeout lines  
 
 ## Project audit scorecard (audit_signals + live tip gates)
 
@@ -32,7 +32,7 @@ verification: fork rerun on `745fa13f`: browser suite EXIT 0, 34 full scores / m
 
 ### no issues found
 
-Against the live gate surface of this continuation: no new product defect left open after the boot-order fix, the install-file proxy fix, and the browser rerun.
+Against the live gate surface of this continuation: the port collision is fixed in the contract normalizer. The page goldens were not rerecorded. F2 stays open.
 
 ### Top 3 leverage moves (post-acceptance)
 
