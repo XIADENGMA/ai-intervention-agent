@@ -131,11 +131,13 @@ Accept worktree fast-forward to gates tip
     Binary on disk unchanged: bcab38f701ab9fc7ccedf735637f341f2b2fb8a8d3ea34262c744203b1c530a0 (prefix bcab38f7).
     Ledger row 16aw.
 
-Post-spot-e2e binary and browser (ledger 16ay — open until suite finishes)
+Post-spot-e2e binary and browser (ledger 16ay — recorded)
     Spot cargo xtask e2e on accept tip @ cf4d224c (spot-e2e.log): 13/13, EXIT 0.
     e2e rebuilt target/debug/ai-intervention-agent from bcab38f7... to d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a.
-    Full browser wrapper /tmp/aiia-f2/browser-cf4d224c-post-e2e.log — running at last write; work /private/tmp/aiia-browser-runs-cf4d224c-post-e2e.
-    Prior 34/34 on bcab38f7 remains browser-recheck.txt; this run re-validates the post-e2e hash.
+    Full browser wrapper /tmp/aiia-f2/browser-cf4d224c-post-e2e.log; work /private/tmp/aiia-browser-runs-cf4d224c-post-e2e.
+    Suite finished 2026-12-15T12:32:43Z with BROWSER_EXIT:1. Evidence browser-post-e2e.txt.
+    Chromium 17/17 green. WebKit s2_live 44/45 — sole miss [webkit] H-11 in sign-in (old page documents 3 vs 2). All other 33 matrix cells full scores.
+    Prior 34/34 on bcab38f7 remains browser-recheck.txt (historical green unchanged).
 
 Human MCP 签收 is still required before the goal closes.
 
