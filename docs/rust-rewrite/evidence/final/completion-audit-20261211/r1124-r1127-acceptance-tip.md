@@ -73,4 +73,7 @@ Gates: live re-run 2026-12-15; `make ci`, remaining gates, and the browser suite
 - Restored-tree `make ci`: exit 0, pytest 6679 passed and 18 skipped, contract 285, mcp 118, brotli 423400. Binary hash after rebuild `bcab38f7...`. Wasm hash unchanged. Log: `/tmp/aiia-f2/make-ci-97fd4bb0-recheck.log`.
 - crates.io still lists cargo-audit 0.23.0 as the newest version. F2 stays open.
 - diff-comb `--commit eb00d79b`: coverage 6/6, no findings, exit 0, receipt `20261215T054505Z-df243998`.
+- **157b3002** retries yanked sparse-index **IncompleteRead** so `make dependency-audit` can finish on flaky mirrors. Measured PASS: official index and USTC default home, **1650** advisories, yanked **445/0**, logs under `port-20261215/dependency-audit-after-157b-*.txt`.
+- Browser recheck on **`bcab38f7...`** started **2026-12-15T06:42:24Z**; Chromium **17/17** green; WebKit through **s12_pages** green; **webkit s13_a11y–g_page_c** tail **resumed** after abort — `port-20261215/browser-recheck.txt`. Wrapper `/tmp/aiia-f2/browser-97fd4bb0-recheck.log`.
+- diff-comb **`157b3002`**: coverage 3/3, no findings, exit 0, receipt **`20261215T090957Z-26391ebe`**.
 - MCP 签收 required before closing `/goal`.

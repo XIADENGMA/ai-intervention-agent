@@ -60,6 +60,9 @@ Gates: live 2026-12-15; `make ci`, remaining gates, and the browser suite on `97
 | 16ak | diff-comb of that receipt commit | done | `--commit 44a82c43`, coverage 6/6, no findings, exit 0, receipt `20261215T052844Z-86cfde2b`. |
 | 16al | restored accept worktree and reran make ci | done | worktree `/Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0` at `97fd4bb0`. make ci exit 0. pytest 6679 passed and 18 skipped. Binary `bcab38f7...`. Wasm hash unchanged. |
 | 16am | diff-comb of the next receipt commit | done | `--commit eb00d79b`, coverage 6/6, no findings, exit 0, receipt `20261215T054505Z-df243998`. |
+| 16an | dependency-audit after IncompleteRead fix (157b3002) | done | Official + USTC PASS → `port-20261215/dependency-audit-after-157b-*.txt`. yanked 445/0, 1650 advisories. |
+| 16ao | browser recheck on rebuilt binary bcab38f7 | in progress | `port-20261215/browser-recheck.txt`. Chromium 17/17 green. WebKit s12 complete; tail from webkit s13_a11y resumed. Prior canonical `port-20261215/run-all.txt`. Wrapper `/tmp/aiia-f2/browser-97fd4bb0-recheck.log`. |
+| 16ap | diff-comb 157b3002 | done | `port-20261215/review-157b3002.md`, receipt `20261215T090957Z-26391ebe`, exit 0. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |

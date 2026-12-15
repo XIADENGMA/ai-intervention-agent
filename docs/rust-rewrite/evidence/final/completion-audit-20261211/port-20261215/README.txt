@@ -126,3 +126,20 @@ Log: /tmp/aiia-f2/make-ci-97fd4bb0-recheck.log.
 crates.io still lists cargo-audit 0.23.0 as the newest version.
 
 Human MCP 签收 is still required before the goal closes.
+
+Fix 157b3002 (yanked gate IncompleteRead)
+    IncompleteRead on a sparse index read was outside the caught transport errors, so make dependency-audit could abort before yanked_crates printed FAIL.
+    The fix retries truncated reads up to four times and requeues failed crate names at 8, then 2, then 1 worker.
+    Measured PASS on tip 157b3002 atop acceptance 97fd4bb0:
+    dependency-audit-after-157b-official.txt — index.crates.io path, EXIT:0, 1650 advisories, yanked 445/0, 2026-12-15T07:25:56Z–07:28:29Z.
+    dependency-audit-after-157b-ustc.txt — default cargo home USTC mirror, EXIT:0, same counts, 2026-12-15T07:34:05Z–07:35:53Z.
+    Source logs: /tmp/aiia-f2/gates-97fd4bb0-audit-fixed-official.log and gates-97fd4bb0-audit-fixed-ustc.log.
+    A bare cargo audit may still print yanked timeout lines (F2 product limit). The local gate path is what make ci uses.
+
+Browser recheck on rebuilt binary (bcab38f7...)
+    Wrapper log /tmp/aiia-f2/browser-97fd4bb0-recheck.log.
+    Evidence file browser-recheck.txt — Chromium 17/17 green; WebKit through s12_pages green; first run aborted mid webkit s13_a11y; WebKit tail from s13_a11y resumed (see browser-recheck.txt).
+    Prior green suite on 0334cf46... remains run-all.txt until recheck finishes 34/34 and EXIT:0.
+
+Review
+    diff-comb --commit 157b3002: coverage 3/3, no findings, exit 0, receipt 20261215T090957Z-26391ebe. review-157b3002.md.
