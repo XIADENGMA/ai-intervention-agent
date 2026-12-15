@@ -572,6 +572,11 @@ async function copy(env) {
 
 // B-08 and B-09.
 async function links(env) {
+  // B-02 may leave the oracle language on zh-TW while the Rust shell stays English. Resync before
+  // toast-text parity (B-09), the same way plural() restores English after G-12.
+  await env.pair.oracle.render("en");
+  const rendered = await renderCurrentPage("en");
+  env.pair.fresh.state.shells.set("auto", makeShell(rendered.html, rendered.csp, env.pair.version));
   const forms = [
     ["task_id", "dl-b"],
     ["taskId", "dl-c"],
