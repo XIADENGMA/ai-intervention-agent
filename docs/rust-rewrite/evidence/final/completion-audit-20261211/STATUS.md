@@ -98,3 +98,5 @@ All exit 0 unless noted:
 - diff-comb `--commit 84aedcb4`: coverage 4/4, no findings, exit 0, receipt `20261215T102100Z-a6c23ee1`. `port-20261215/review-84aedcb4.md`.
 - @ `750e3acd`: `scripts/yanked_crates.py` closes `HTTPError` response sockets; tests join the serve thread on teardown. `uv run pytest tests/test_yanked_crates.py`: **9 passed**.
 - diff-comb `--commit 750e3acd`: coverage 2/2, no findings, exit 0, receipt `20261215T102125Z-4346a7f0`. `port-20261215/review-750e3acd.md`.
+- diff-comb `--commit cf4d224c`: coverage 3/3, no findings, exit 0, receipt `20261215T103719Z-c256b84b`. `port-20261215/review-cf4d224c.md`.
+- Spot `cargo xtask e2e` on the accept tip @ `cf4d224c` rebuilt `target/debug/ai-intervention-agent` to SHA256 `d0cb0d7d…` (was acceptance `bcab38f7…`). e2e **13/13**; log `/tmp/aiia-f2/spot-e2e.log`. Post-e2e browser recheck **running** — ledger **16ay** **open** until 34/34; wrapper `/tmp/aiia-f2/browser-cf4d224c-post-e2e.log`.
