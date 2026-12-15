@@ -63,6 +63,7 @@ Gates: live 2026-12-15; `make ci`, remaining gates, and the browser suite on `97
 | 16an | dependency-audit after IncompleteRead fix (157b3002) | done | Official + USTC PASS → `port-20261215/dependency-audit-after-157b-*.txt`. yanked 445/0, 1650 advisories. |
 | 16ao | browser recheck on rebuilt binary bcab38f7 | in progress | `port-20261215/browser-recheck.txt`. Chromium 17/17 green. WebKit s12 complete; tail from webkit s13_a11y resumed. Prior canonical `port-20261215/run-all.txt`. Wrapper `/tmp/aiia-f2/browser-97fd4bb0-recheck.log`. |
 | 16ap | diff-comb 157b3002 | done | `port-20261215/review-157b3002.md`, receipt `20261215T090957Z-26391ebe`, exit 0. |
+| 16aq | F2 bare Mac `cargo audit` @ `157b3002` | done | `/tmp/aiia-f2/bare-cargo-audit-157b3002.log`. exit **0**, **28** `error: couldn't check if the package is yanked:` lines, 1650 advisories, 455 deps scanned. Note: `/tmp/aiia-f2/f2-bare-audit-note.md`. **F2 accepted:** residual = bare Mac timeout noise; yanked gate closed via `make dependency-audit` + Linux `cargo-audit audit`. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |

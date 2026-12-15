@@ -100,3 +100,5 @@ uv run python scripts/dependency_audit.py --gate pr
 ```
 
 `npm ls` lists nothing until `npm ci` has installed the packages. `gh` needs a login.
+
+On macOS, when a bare `cargo audit` (full yanked check) prints `error: couldn't check if the package is yanked:` timeout lines but exits 0, prefer `make dependency-audit` for Rust lockfile coverage: it runs `cargo audit --no-yanked` plus `scripts/yanked_crates.py`, which is the fail-closed local gate. Those bare timeout lines are the documented F2 residual (cargo-audit 0.23.0 parallel 10 s lookups against a slow or mirrored crates.io path); they are not a gate failure while `make dependency-audit` passes. Authoritative full yanked coverage remains `make dependency-audit` locally and `cargo-audit audit` on Linux CI/release.
