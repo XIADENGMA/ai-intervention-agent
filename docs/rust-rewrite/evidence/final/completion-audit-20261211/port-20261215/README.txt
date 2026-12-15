@@ -158,6 +158,12 @@ Browser rematrix on harness a717f5f5 (ledger 16bc)
     2026-12-15T15:11:37Z–16:23:10Z, BROWSER_EXIT:1. Evidence browser-a717f5f5-rematrix.txt.
     H-11 PASS both engines (s2_live 45/45). B-09 FAIL s3_tabs 31/32 chromium and webkit. 32/34 matrix cells green.
 
+B-09 diagnosis and isolated s3_tabs retry (ledger 16bd)
+    Diagnosis b09-diagnosis.md (archived from /tmp/aiia-f2/b09-diagnosis.md): harness language drift after B-02; not a717f5f5 product regression.
+    Harness fix: commit 367dcf71 — English resync at start of links() in tools/browser/s3_tabs.mjs (oracle.render + renderCurrentPage + shells.set).
+    Isolated --only s3_tabs on d0cb0d7d: /tmp/aiia-f2/browser-s3-retry1.log — chromium 32/32, webkit 32/32, BROWSER_EXIT:0, 2026-12-15T16:41:27Z–16:53:09Z.
+    Evidence browser-s3-retry.txt. 16bc B-09 classified harness flake.
+
 Human MCP 签收 is still required before the goal closes.
 
 Fix 157b3002 (yanked gate IncompleteRead)
