@@ -181,6 +181,13 @@ Isolated chromium s8_notify retries on d0cb0d7d (ledger 16bg)
     Retry 2: /tmp/aiia-f2/browser-s8-chromium-retry2.log — s8_notify chromium 372/372, S8_CHROMIUM_RETRY2_EXIT:0.
     Evidence browser-s8-chromium-retry.txt. 16be F-04 classified flake (sole miss not reproduced); harness explainNoise fix still tracks for stable 34/34.
 
+Browser rematrix after F-04 harness fix (ledger 16bh)
+    Full run-all on binary d0cb0d7d with harness 462371e7 (0eae9c0f explainNoise + 462371e7 per-scenario error-only console gate).
+    Wrapper /tmp/aiia-f2/browser-f04-fix-rematrix.log; work /private/tmp/aiia-browser-runs-f04-fix-rematrix.
+    2026-12-15T20:17:20Z–22:11:09Z, BROWSER_EXIT:1. Evidence browser-f04-fix-rematrix.txt; summary /tmp/aiia-f2/browser-f04-fix-rematrix-summary.md.
+    F-04 PASS both engines (zero 429 console noise on chromium s8_notify). B-09 and H-11 PASS both engines.
+    Sole miss H-05 chromium s8_notify 371/372 (fade-in old 40 ms vs Rust 133 ms on stored-not-dismissed iPhone row). 33/34 matrix cells green.
+
 Human MCP 签收 is still required before the goal closes.
 
 Fix 157b3002 (yanked gate IncompleteRead)
@@ -204,4 +211,8 @@ Review
     diff-comb --commit 157b3002: coverage 3/3, no findings, exit 0, receipt 20261215T090957Z-26391ebe. review-157b3002.md.
     diff-comb --commit df545673: coverage 3/3, no findings, exit 0, receipt 20261215T172409Z-836aa0e6. review-df545673.md.
     diff-comb --commit 367dcf71 --force: coverage 1/1, no findings, exit 0, receipt 20261215T190904Z-bd408a68. review-367dcf71.md.
+    diff-comb --commit e63a048: coverage 5/5, no findings, exit 0, receipt 20261215T210434Z-76231ad9. review-e63a048.md.
+    diff-comb --commit be6a3d47: coverage 5/5, 1 low (d7868ae7a33f off-by-one 12th→11th in f04-diagnosis), exit 0, receipt 20261215T212439Z-7e2078ea. review-be6a3d47.md. Working-tree fix applied.
+    diff-comb --commit 0eae9c0f: coverage 1/1, no findings, exit 0, receipt 20261215T211203Z-33ff2b23. review-0eae9c0f.md.
+    diff-comb --commit 462371e7: coverage 1/1, no findings, exit 0, receipt 20261215T211817Z-479fa83c. review-462371e7.md.
     Docs-only DYLD §26 pointers in docs/workflow.md, docs/workflow.zh-CN.md, tools/browser/README.md.

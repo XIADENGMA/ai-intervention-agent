@@ -54,7 +54,7 @@ K-02 Rust-page console: 3 errors, 0 warnings and 0 page errors that no check all
 
 1. The Rust waiting/task app **normally** calls `GET /api/get-feedback-prompts` during startup (three times per load; see `api-usage.md` / `s10_theme.mjs` comment block).
 2. The oracle applies a **60/minute** cap on that route when the route has no dedicated limit.
-3. `s8_notify` opens **one fresh Rust page per scenario** (46 Rust pages in the run per K-02). By the **12th** scenario (`new task, tab hidden, permission denied`), cumulative prompt traffic plus **extra fetches during the long title-flash waits** produces **three 429 responses** on the Rust page.
+3. `s8_notify` opens **one fresh Rust page per scenario** (46 Rust pages in the run per K-02). By the **11th** scenario (`new task, tab hidden, permission denied`), cumulative prompt traffic plus **extra fetches during the long title-flash waits** produces **three 429 responses** on the Rust page.
 4. Chromium logs each failed load as a **console `error`** (“Failed to load resource… 429”).
 5. The scenario ends with a check that counts **raw** console errors (`records.rust.errors` from `entry.type === "error"`) **without** subtracting oracle-limit noise (`tools/browser/s8_notify.mjs` ~1231–1232). That path bypasses `explainNoise`, so both **F-04** and **K-02** fail even though notification behavior matched the old page.
 

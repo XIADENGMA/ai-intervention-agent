@@ -1,0 +1,66 @@
+# Full browser rematrix after F-04 harness fixes (0eae9c0f explainNoise + 462371e7 error-only gate), binary d0cb0d7d (accept tip @ cf4d224c).
+# Wrapper log /tmp/aiia-f2/browser-f04-fix-rematrix.log
+# Summary /tmp/aiia-f2/browser-f04-fix-rematrix-summary.md
+# Work dir /private/tmp/aiia-browser-runs-f04-fix-rematrix
+# Harness tip 462371e7787ec98810985066ecf580d5aa417bba; fixes 0eae9c0f9d932caeeeb9e5199f454f9a354ec25b + 462371e7
+# Pre-gate: isolated chromium s8_notify 372/372 ×2 + explainNoise @ 0eae9c0f (browser-s8-chromium-retry1.log, browser-s8-f04-retry2.log)
+# Command: bash tools/browser/run-all.sh --work /private/tmp/aiia-browser-runs-f04-fix-rematrix
+
+START 2026-12-15T20:17:20Z
+HEAD cf4d224cbd932af55db8b74ad654fe9670aeb7c9
+HARNESS 462371e7787ec98810985066ecf580d5aa417bba
+HARNESS_FIX_0eae9c0f 0eae9c0f9d932caeeeb9e5199f454f9a354ec25b
+HARNESS_FIX_462371e7 462371e7787ec98810985066ecf580d5aa417bba
+BINARY d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a  target/debug/ai-intervention-agent
+WASM 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93  crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+
+s1_foundation chromium 58/58
+s1b_server chromium 85/85
+s2_live chromium 45/45
+s3_tabs chromium 32/32
+s4_submit chromium 168/168
+s5_composer chromium 385/385
+s6_images chromium 183/183
+s7_render chromium 98/98
+s8_notify chromium 371/372
+  [chromium] H-05 FAIL  iPhone, the stored entry says not dismissed: the fade-in class follows within a frame or two  (old 40 ms, Rust 133 ms)
+s9_settings chromium 346/346
+s10_theme chromium 178/178
+s11_story chromium 77/77
+s12_pages chromium 153/153
+s13_a11y chromium 27/27
+g_page_a chromium 237/237
+g_page_b chromium 104/104
+g_page_c chromium 66/66
+s1_foundation webkit 67/67
+s1b_server webkit 85/85
+s2_live webkit 45/45
+s3_tabs webkit 32/32
+s4_submit webkit 164/164
+s5_composer webkit 380/380
+s6_images webkit 184/184
+s7_render webkit 98/98
+s8_notify webkit 372/372
+s9_settings webkit 345/345
+s10_theme webkit 178/178
+s11_story webkit 77/77
+s12_pages webkit 153/153
+s13_a11y webkit 27/27
+g_page_a webkit 237/237
+g_page_b webkit 104/104
+g_page_c webkit 66/66
+
+BROWSER_EXIT:1
+END 2026-12-15T22:11:09Z
+
+F-04_VERDICT PASS — chromium and webkit s8_notify: 33 F-04 pass lines each, 0 F-04 FAIL; errors:[]; no 429 console noise on chromium (contrast 16be three 429 lines).
+H-11_VERDICT PASS — chromium and webkit s2_live 45/45.
+B-09_VERDICT PASS — chromium and webkit s3_tabs 32/32.
+SOLE_CHECK_FAIL H-05 — chromium s8_notify 371/372; one fade-in timing miss on "iPhone, the stored entry says not dismissed" (old 40 ms, Rust 133 ms; gate in h05-bound.txt). WebKit s8_notify 372/372 (37 H-05 pass, 0 FAIL).
+CHROMIUM 16/17 suite cells full score (2613/2614 checks); s8_notify is the only miss.
+WEBKIT 17/17 suite cells full score (2614/2614 checks).
+MATRIX_GREEN 33/34 full-score cells; red cell: s8_notify chromium only (H-05 fade, not F-04).
+K-02 chromium s8_notify: 0 unallowed errors, warnings, page errors.
+Note: chromium s1_foundation scored 58/58 but suite process exit 1 after page.waitForFunction timeout in openOld post–S1-no-wasm (webkit 67/67).
+Suite logs: .../chromium/s8_notify.log:311 (H-05), .../webkit/s8_notify.log under work dir.
+VERDICT FAIL — BROWSER_EXIT:1; F-04 cleared on both engines after harness explainNoise; B-09 and H-11 remain green; acceptance blocked by single chromium H-05 fade-in timing miss on s8_notify.
