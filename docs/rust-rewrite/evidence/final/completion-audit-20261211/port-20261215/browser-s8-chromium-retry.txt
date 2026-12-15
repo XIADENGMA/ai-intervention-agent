@@ -1,0 +1,28 @@
+# Isolated chromium s8_notify on post–spot-e2e binary d0cb0d7d (ledger 16bg).
+# Context: B-09 fix rematrix (16be) reported sole chromium s8_notify F-04 miss 371/372; see browser-b09-fix-rematrix.txt.
+# These runs execute only s8_notify in Chromium against the same binary to test whether F-04 429 console is a harness flake under full-matrix load.
+
+## Retry 1 — /tmp/aiia-f2/browser-s8-chromium-retry1.log
+
+START 2026-12-15T19:54:40Z
+load averages: 2.34 2.62 3.10
+binary Dec 15 18:31:53
+HEAD cf4d224cbd932af55db8b74ad654fe9670aeb7c9
+HARNESS e63a048fcd9c9c0f69af79cebb62927b37c173dc  (B-09 367dcf71 + H-11 a717f5f5 on main)
+AIIA_RUST_BINARY=/Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0/target/debug/ai-intervention-agent
+BINARY d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a  (verified on disk at commit time)
+WASM 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93
+AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle-final
+WORK /private/tmp/aiia-browser-s8-chromium-retry1
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+BROWSER_EXIT:0
+END 2026-12-15T20:00:50Z
+
+## Retry 2 — /tmp/aiia-f2/browser-s8-chromium-retry2.log
+
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+S8_CHROMIUM_RETRY2_EXIT:0
+
+VERDICT — 16be F-04 429 console classified flake under full-matrix load: two isolated chromium reruns 372/372 on binary d0cb0d7d; sole 16be miss not reproduced. Harness explainNoise for /api/get-feedback-prompts still recommended — see f04-diagnosis.md.
