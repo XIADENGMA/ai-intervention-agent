@@ -6,18 +6,21 @@ request 10 seconds. On this machine that burst leaves timeout lines in the log
 and still exits 0, so a crate that was not read does not fail the command.
 
 This check reads the same registry replacement that cargo uses, asks for at
-most 8 crates at a time, and fails when a request fails, a locked version is
-missing, or that version is yanked. `make dependency-audit` runs it after
-`cargo audit --no-yanked`. The release workflow still runs the full
-`cargo-audit audit`.
+most 8 crates at a time, retries truncated or failed reads, and retries the
+failed names at 2 workers then 1 worker. It fails when a request still fails,
+a locked version is missing, or that version is yanked. `make dependency-audit`
+runs it after `cargo audit --no-yanked`. The release workflow still runs the
+full `cargo-audit audit`.
 """
 
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import sys
+import time
 import tomllib
 import urllib.error
 import urllib.request
@@ -29,7 +32,16 @@ CRATES_IO_SOURCE = "registry+https://github.com/rust-lang/crates.io-index"
 DEFAULT_INDEX = "https://index.crates.io"
 WORKERS = 8
 TIMEOUT_SECONDS = 10
+FETCH_ATTEMPTS = 4
 USER_AGENT = "ai-intervention-agent-yanked-crates"
+FETCH_ERRORS = (
+    urllib.error.URLError,
+    TimeoutError,
+    OSError,
+    http.client.IncompleteRead,
+    http.client.HTTPException,
+    UnicodeError,
+)
 
 
 def index_path(name: str) -> str:
@@ -129,10 +141,17 @@ def _fetch(url: str) -> str:
 
 def read_crate(base: str, name: str) -> str:
     url = f"{base}/{index_path(name)}"
-    try:
-        return _fetch(url)
-    except (urllib.error.URLError, TimeoutError, OSError):
-        return _fetch(url)
+    last_error: BaseException | None = None
+    for attempt in range(FETCH_ATTEMPTS):
+        try:
+            return _fetch(url)
+        except FETCH_ERRORS as exc:
+            last_error = exc
+            if attempt + 1 >= FETCH_ATTEMPTS:
+                break
+            time.sleep(0.25 * (attempt + 1))
+    assert last_error is not None
+    raise last_error
 
 
 def version_state(body: str, version: str) -> str:
@@ -157,15 +176,29 @@ def check(lock_path: Path, start: Path) -> tuple[int, list[str]]:
     def load(name: str) -> tuple[str, str | None, str | None]:
         try:
             return name, read_crate(base, name), None
-        except (urllib.error.URLError, TimeoutError, OSError, UnicodeError) as exc:
+        except FETCH_ERRORS as exc:
             return name, None, f"{type(exc).__name__}: {exc}"
 
-    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        for name, body, problem in pool.map(load, names):
-            if problem is not None or body is None:
-                failures.append(f"yanked-crates: FAIL: {name}: {problem}")
-            else:
-                bodies[name] = body
+    pending = list(names)
+    worker_passes: list[int] = []
+    for workers in (WORKERS, 2, 1):
+        if workers >= 1 and workers not in worker_passes:
+            worker_passes.append(workers)
+    worker_passes.sort(reverse=True)
+    for workers in worker_passes:
+        if not pending:
+            break
+        retry: list[str] = []
+        last_pass = workers == worker_passes[-1]
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for name, body, problem in pool.map(load, pending):
+                if problem is not None or body is None:
+                    retry.append(name)
+                    if last_pass:
+                        failures.append(f"yanked-crates: FAIL: {name}: {problem}")
+                else:
+                    bodies[name] = body
+        pending = retry
 
     yanked = 0
     for name, version in packages:

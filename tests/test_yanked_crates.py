@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -99,8 +100,10 @@ def test_a_yanked_version_fails(tmp_path: Path) -> None:
     assert lines == ["yanked-crates: FAIL: serde 1.0.229 is yanked"]
 
 
-def test_a_failed_index_read_fails(tmp_path: Path) -> None:
+def test_a_failed_index_read_fails(tmp_path: Path, monkeypatch) -> None:
     server, base = _serve({"/se/rd/serde": (500, "no")})
+    monkeypatch.setattr(yanked_crates, "FETCH_ATTEMPTS", 1)
+    monkeypatch.setattr(yanked_crates, "WORKERS", 1)
     try:
         lock = _write_project(tmp_path, base, _lock("serde", "1.0.0"))
         code, lines = yanked_crates.check(lock, tmp_path)
@@ -109,6 +112,22 @@ def test_a_failed_index_read_fails(tmp_path: Path) -> None:
         server.server_close()
     assert code == 1
     assert lines and lines[0].startswith("yanked-crates: FAIL: serde:")
+
+
+def test_read_crate_retries_an_incomplete_read(monkeypatch) -> None:
+    hits = {"n": 0}
+
+    def flaky_fetch(url: str) -> str:
+        hits["n"] += 1
+        if hits["n"] == 1:
+            raise http.client.IncompleteRead(b"partial")
+        assert "example.test" in url
+        return "body"
+
+    monkeypatch.setattr(yanked_crates, "_fetch", flaky_fetch)
+    monkeypatch.setattr(yanked_crates, "FETCH_ATTEMPTS", 2)
+    assert yanked_crates.read_crate("http://example.test", "serde") == "body"
+    assert hits["n"] == 2
 
 
 def test_a_missing_version_fails(tmp_path: Path) -> None:
