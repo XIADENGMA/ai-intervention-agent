@@ -125,6 +125,12 @@ Wasm hash stayed 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac9
 Log: /tmp/aiia-f2/make-ci-97fd4bb0-recheck.log.
 crates.io still lists cargo-audit 0.23.0 as the newest version.
 
+Accept worktree fast-forward to gates tip
+    /Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0 fast-forwarded from 97fd4bb0 to cf4d224c (docs-only tip; no rebuild).
+    Accept HEAD now includes 750e3acd and the evidence commits after it through cf4d224c.
+    Binary on disk unchanged: bcab38f701ab9fc7ccedf735637f341f2b2fb8a8d3ea34262c744203b1c530a0 (prefix bcab38f7).
+    Ledger row 16aw.
+
 Human MCP 签收 is still required before the goal closes.
 
 Fix 157b3002 (yanked gate IncompleteRead)
