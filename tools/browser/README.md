@@ -26,7 +26,7 @@ A script that needs the oracle and finds none prints `skipped:` with these steps
 
 ## Prerequisites
 
-1. `cargo xtask build-ui` writes the build of the page. Then `cargo build -p ai-intervention-agent` makes a binary that holds it. The scripts find the binary through `AIIA_RUST_BINARY`, `--binary` or the debug binary of `CARGO_TARGET_DIR`.
+1. `cargo xtask build-ui` writes the build of the page. Then `cargo build -p ai-intervention-agent` makes a binary that holds it. The scripts find the binary through `AIIA_RUST_BINARY`, `--binary` or the debug binary of `CARGO_TARGET_DIR`. On macOS, if that build prints `rust-objcopy` / `libLLVM.dylib` warnings, export `DYLD_FALLBACK_LIBRARY_PATH="$(rustc --print sysroot)/lib"` first ([troubleshooting §26](../../docs/troubleshooting.md#26-cargo-xtask-build-ui-stops-with-the-wasm32-target-is-not-installed)).
 2. Playwright 1.64.0 in `PLAYWRIGHT_DIR`, which is `/private/tmp/aiia-pw` by default. `tools/ui-dev/README.md` has the steps.
 
 ## Commands
