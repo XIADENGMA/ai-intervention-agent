@@ -65,4 +65,5 @@ Gates: live re-run 2026-12-15; `make ci`, remaining gates, and the browser suite
 - diff-comb `--commit f9aab4c0`: coverage 6/6, no findings, receipt `20261214T204120Z-b2598d88`.
 - diff-comb `--commit e5833aac`: coverage 2/2, receipt `20261214T231638Z-e687423b`. The sentence-period finding was fixed in `97fd4bb0`.
 - diff-comb `--commit 97fd4bb0`: coverage 1/1, receipt `20261214T234513Z-e3046557`. Finding `e27a7137619a` was dismissed.
+- diff-comb `--commit e90af018`: coverage 27/28, no findings, exit 0, receipt `20261215T041227Z-bfc693b3`. The skipped file is `port-20261215/make-ci.txt`. A hand check matched 413 ok, pytest 6695 passed and 2 skipped, and brotli 423400.
 - MCP 签收 required before closing `/goal`.
