@@ -170,6 +170,17 @@ Browser rematrix after B-09 fix (ledger 16be)
     2026-12-15T17:47:08Z–19:41:08Z, BROWSER_EXIT:1. Evidence browser-b09-fix-rematrix.txt.
     H-11 PASS and B-09 PASS both engines. Sole miss F-04 chromium s8_notify 371/372 (429 console lines). 33/34 matrix cells green.
 
+F-04 diagnosis (ledger 16bf)
+    Diagnosis f04-diagnosis.md (archived from /tmp/aiia-f2/f04-429-diagnosis.md).
+    Oracle 60/min on /api/get-feedback-prompts; s8_notify missing s10_theme-style explainNoise.
+    Functional F-04 parity passed on rematrix; failure is console-only on Chromium.
+
+Isolated chromium s8_notify retries on d0cb0d7d (ledger 16bg)
+    After 16be, two isolated s8_notify chromium runs on the same post-e2e binary d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a.
+    Retry 1: /tmp/aiia-f2/browser-s8-chromium-retry1.log — s8_notify chromium 372/372, BROWSER_EXIT:0, 2026-12-15T19:54:40Z–20:00:50Z.
+    Retry 2: /tmp/aiia-f2/browser-s8-chromium-retry2.log — s8_notify chromium 372/372, S8_CHROMIUM_RETRY2_EXIT:0.
+    Evidence browser-s8-chromium-retry.txt. 16be F-04 classified flake (sole miss not reproduced); harness explainNoise fix still tracks for stable 34/34.
+
 Human MCP 签收 is still required before the goal closes.
 
 Fix 157b3002 (yanked gate IncompleteRead)
