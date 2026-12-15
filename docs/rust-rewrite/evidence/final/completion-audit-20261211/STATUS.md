@@ -80,3 +80,5 @@ All exit 0 unless noted:
 - diff-comb `--commit e5833aac`: coverage 2/2, exit 0, receipt `20261214T231638Z-e687423b`. Finding `649cfac5191d` was confirmed by the failing sentence-period test and fixed in `97fd4bb0`.
 - diff-comb `--commit 97fd4bb0`: coverage 1/1, exit 0, receipt `20261214T234513Z-e3046557`. Finding `e27a7137619a` was dismissed. The original word-boundary rule already replaced `.59554`. The helper keeps `3.59554`.
 - diff-comb `--commit e90af018`: coverage 27/28, no findings, exit 0, receipt `20261215T041227Z-bfc693b3`. `port-20261215/make-ci.txt` was skipped as too large. A hand check of that log matched 413 `test result: ok` lines, pytest 6695 passed and 2 skipped, and brotli 423400. Log: `port-20261215/make-ci-hand-check.txt`.
+- diff-comb `--commit 8ea6537f`: coverage 7/7, no findings, exit 0, receipt `20261215T050742Z-34cebfca`.
+- After those gates, `/Users/xiadengma/Downloads/arch/aiia-accept-745fa13f` is missing. git still lists that worktree as prunable. The recorded binary hash is the hash measured while the directory existed. The main checkout binary hash is different and is not the acceptance hash.
