@@ -1,0 +1,91 @@
+# Browser suite recheck on rebuilt accept binary bcab38f7 (97fd4bb0 accept tree).
+# Wrapper log /tmp/aiia-f2/browser-97fd4bb0-recheck.log
+# Work dir /private/tmp/aiia-browser-runs-97fd4bb0-recheck
+# Harvest /tmp/aiia-f2/browser-97fd4bb0-recheck-summary.md
+#
+# Status at evidence land: Chromium matrix complete and green. WebKit s1–s12 complete and green.
+# First full run started 2026-12-15T06:42:24Z; orchestrator aborted ~103 min later at webkit s13_a11y
+# (no BROWSER_EXIT / END in the wrapper log). WebKit tail from s13_a11y through g_page_c was resumed
+# after the abort; this file does not wait for that tail to finish. Canonical prior green on 0334cf46…
+# remains port-20261215/run-all.txt (34/34, EXIT 0).
+
+START 2026-12-15T06:42:24Z
+14:42  up 7 days,  4:58, 2 users, load averages: 6.65 6.01 5.86
+binary Dec 15 13:57:26 2026
+HEAD 97fd4bb0b95c6e51944ff81c9ab733eb241977b7
+BINARY bcab38f701ab9fc7ccedf735637f341f2b2fb8a8d3ea34262c744203b1c530a0  target/debug/ai-intervention-agent
+WASM 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93  crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+
+s1_foundation chromium 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 16 Rust pages
+s1b_server chromium 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live chromium 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 90 lines allowed; 18 Rust pages
+s3_tabs chromium 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit chromium 168/168
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 45 lines allowed; 21 Rust pages
+s5_composer chromium 385/385
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 33 Rust pages
+s6_images chromium 183/183
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 4 Rust pages
+s7_render chromium 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+s9_settings chromium 346/346
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 41 lines allowed; 28 Rust pages
+s10_theme chromium 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 32 lines allowed; 26 Rust pages
+s11_story chromium 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 4 Rust pages
+s12_pages chromium 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y chromium 27/27
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a chromium 237/237
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 12 Rust pages
+g_page_b chromium 104/104
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 8 Rust pages
+g_page_c chromium 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+
+s1_foundation webkit 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages
+s1b_server webkit 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live webkit 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 76 lines allowed; 18 Rust pages
+s3_tabs webkit 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit webkit 164/164
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 20 Rust pages
+s5_composer webkit 380/380
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 33 Rust pages
+s6_images webkit 184/184
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 4 Rust pages
+s7_render webkit 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify webkit 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+s9_settings webkit 345/345
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 39 lines allowed; 28 Rust pages
+s10_theme webkit 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 27 lines allowed; 26 Rust pages
+s11_story webkit 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 10 lines allowed; 4 Rust pages
+s12_pages webkit 153/153
+  K-02 no Rust page was opened through openPage
+
+ABORT_FIRST_RUN 2026-12-15T08:25:59Z webkit s13_a11y mid-run (7 K-05 passes in suite log, no score footer)
+TAIL_RESUMED webkit s13_a11y g_page_a g_page_b g_page_c — scores and EXIT pending; not blocking this evidence commit
+
+SCORE_ROW_COUNT 30 of 34 in wrapper log at abort snapshot
+CHROMIUM 17/17 suites complete; logged subtotal 2623/2623 checks
+WEBKIT 12/17 suites complete through s12_pages; logged subtotal 2180/2180 checks
+FAIL lines in work-dir suite logs at harvest: none
+Compare completed chromium score lines to port-20261215/run-all.txt: same numerators/denominators at matching suites
+Compare completed webkit s1–s12 score lines to run-all.txt: same except known s4/s5/s6/s9/s10 minor deltas documented in prior green runs
+BINARY_AFTER hash unchanged bcab38f701ab9fc7ccedf735637f341f2b2fb8a8d3ea34262c744203b1c530a0
+EXIT not recorded (incomplete run)
