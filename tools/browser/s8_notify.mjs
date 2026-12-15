@@ -50,7 +50,7 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 
-import { allowNoise, captureConsole, fetchReadable, loadPlaywright, openPage, skipWithoutOracle, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, captureConsole, explainNoise, fetchReadable, loadPlaywright, noiseText, openPage, skipWithoutOracle, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -79,6 +79,48 @@ const OUT = option("out", path.join(WORK, "report.json"));
 
 const playwright = loadPlaywright();
 const VERSION = wasmManifest().version;
+
+// A context that remembers which routes answered 429 to each of its pages, for `oracleConsoleNoise`.
+async function newContext(browser, options) {
+  const context = await browser.newContext(options);
+  context.on("response", (response) => {
+    if (response.status() !== 429) return;
+    const frame = response.frame();
+    const page = frame && frame.page();
+    if (page) (page.limitedPaths ||= []).push(new URL(response.url()).pathname);
+  });
+  return context;
+}
+
+// The oracle limits a route without its own cap to 60 answers a minute. Each page asks for
+// feedback prompts three times at start; one fresh Rust page per scenario eventually hits 429 on
+// `/api/get-feedback-prompts`. Chromium logs each failed load as a console error. The same pattern
+// as `s10_theme.mjs` explains only as many of those lines as the page actually received on that route.
+const LIMITED_ROUTE = "/api/get-feedback-prompts";
+const OLD_PROMPTS_WARNING = /^Failed to fetch feedback prompts; using in-memory defaults:(?:[\s\S]*HTTP 429| Error$)/;
+const onLimitedRoute = (entry) => (noiseText(entry).split(" @ ")[1] || "").split("?")[0] === LIMITED_ROUTE;
+const explainedOracleLimit = (logs) => {
+  const limited = ((logs.page && logs.page.limitedPaths) || []).filter((path) => path === LIMITED_ROUTE).length;
+  let spareStatus = limited;
+  let spareWarning = limited;
+  const lines = new Set();
+  for (const entry of logs.console) {
+    if (!["error", "warning"].includes(entry.type)) continue;
+    if (spareStatus > 0 && /status of 429/i.test(entry.text) && onLimitedRoute(entry)) {
+      spareStatus -= 1;
+      lines.add(entry);
+    } else if (spareWarning > 0 && OLD_PROMPTS_WARNING.test(entry.text)) {
+      spareWarning -= 1;
+      lines.add(entry);
+    }
+  }
+  return lines;
+};
+explainNoise(`the oracle limits ${LIMITED_ROUTE} and both pages ask for it three times at the start`, explainedOracleLimit);
+const oracleConsoleNoise = (logs) => {
+  const lines = explainedOracleLimit(logs);
+  return logs.console.filter((entry) => ["error", "warning"].includes(entry.type) && !lines.has(entry));
+};
 
 const results = [];
 function check(engine, row, name, pass, detail = "") {
@@ -1167,12 +1209,13 @@ const SCENARIOS = [
 
 async function openRust(context, running) {
   const opened = await openPage(context, `${running.site.base}/`);
+  opened.logs.page = opened.page;
   await sleep(300);
   return opened;
 }
 
 async function runScenario(engine, browser, running, scenario) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US" });
   await context.addInitScript({ content: worldScript(scenario.world) });
   const row = scenario.row;
   const origins = { old: running.oracle.base, rust: running.site.base };
@@ -1228,8 +1271,9 @@ async function runScenario(engine, browser, running, scenario) {
       const messageThere = engine !== "firefox" || rustErrors.every((text) => text.endsWith("createBufferSource refused by the test"));
       check(engine, row, `${scenario.name}: both pages log the same console errors, first line`, same(oldErrors.map(upToColon), rustErrors.map(upToColon)) && messageThere && rust.logs.errors.length === 0, JSON.stringify({ old: oldErrors, rust: rustErrors, pageErrors: rust.logs.errors }));
     } else {
-      const noise = rust.logs.errors.length + records.rust.errors.length;
-      check(engine, row, `${scenario.name}: no console error or page error in the Rust page`, noise === 0, JSON.stringify({ errors: rust.logs.errors, console: records.rust.errors }));
+      const consoleErrors = oracleConsoleNoise(rust.logs).map((entry) => entry.text);
+      const noise = rust.logs.errors.length + consoleErrors.length;
+      check(engine, row, `${scenario.name}: no console error or page error in the Rust page`, noise === 0, JSON.stringify({ errors: rust.logs.errors, console: consoleErrors }));
     }
   } finally {
     await context.close();
