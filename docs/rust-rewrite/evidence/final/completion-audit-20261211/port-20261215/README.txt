@@ -186,5 +186,5 @@ Browser recheck on rebuilt binary (bcab38f7...)
 Review
     diff-comb --commit 157b3002: coverage 3/3, no findings, exit 0, receipt 20261215T090957Z-26391ebe. review-157b3002.md.
     diff-comb --commit df545673: coverage 3/3, no findings, exit 0, receipt 20261215T172409Z-836aa0e6. review-df545673.md.
-    diff-comb --commit 367dcf71: coverage 0/1 incomplete (timeout), receipt 20261215T172547Z-daee0cc0. review-367dcf71.md.
+    diff-comb --commit 367dcf71 --force: coverage 1/1, no findings, exit 0, receipt 20261215T190904Z-bd408a68. review-367dcf71.md.
     Docs-only DYLD §26 pointers in docs/workflow.md, docs/workflow.zh-CN.md, tools/browser/README.md.
