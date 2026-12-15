@@ -27,6 +27,7 @@
   - `cargo xtask build-ui` 写出页面文件，`cargo xtask size-gate` 在 Brotli 体积超过 430,000 字节时失败
   - `cargo xtask lottie-scan` 在遇到页面播放器画不出来的 Lottie 文件时失败
   - `cargo xtask e2e` 构建二进制并跑端到端测试（`e2e_session`、`e2e_state`、`e2e_stories`）
+  - 在 macOS 上，若重建时出现 `rust-objcopy` / `libLLVM.dylib` 相关警告，在跑 `cargo xtask e2e`、`cargo xtask contract …` 或 `cargo build -p ai-intervention-agent` 之前，按[故障排查 §26](troubleshooting.zh-CN.md#26-cargo-xtask-build-ui-停在-the-wasm32-target-is-not-installed) 导出 `DYLD_FALLBACK_LIBRARY_PATH`。
 - 保留下来的 Python 工具（检查、生成器和保留文件的测试）。`make` 快捷命令不会改写 `uv.lock`，因为 Makefile 设了 `UV_FROZEN`。直接跑 `uv sync` 和 `uv run` 可能更新它。改了依赖先跑 `make lock`。
   - `make install` ≡ `uv sync --frozen --all-groups`
   - `uv run ruff check .`（`--fix` 自动修）

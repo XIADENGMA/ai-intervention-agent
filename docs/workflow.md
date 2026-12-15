@@ -27,6 +27,7 @@ Development and release steps for this repo. Reusable notes live here because `T
   - `cargo xtask build-ui` writes the page files, and `cargo xtask size-gate` fails when their Brotli size is above 430,000 bytes
   - `cargo xtask lottie-scan` fails on a Lottie file that the page player does not draw
   - `cargo xtask e2e` builds the binary and runs the end-to-end tests (`e2e_session`, `e2e_state`, `e2e_stories`)
+  - On macOS, if a rebuild prints `rust-objcopy` / `libLLVM.dylib` warnings, export `DYLD_FALLBACK_LIBRARY_PATH` as in [troubleshooting §26](troubleshooting.md#26-cargo-xtask-build-ui-stops-with-the-wasm32-target-is-not-installed) before `cargo xtask e2e`, `cargo xtask contract …`, or `cargo build -p ai-intervention-agent`.
 - Python tools that stay (checks, generators and the tests of kept files). The `make` shortcuts never rewrite `uv.lock`, because the Makefile sets `UV_FROZEN`. Plain `uv sync` and `uv run` may update it. After a dependency change, run `make lock` first.
   - `make install` ≡ `uv sync --frozen --all-groups`
   - `uv run ruff check .` (`--fix` to apply)
