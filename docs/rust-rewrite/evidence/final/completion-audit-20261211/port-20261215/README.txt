@@ -1,8 +1,11 @@
 Contract port collision, then the gates on 97fd4bb0.
 
 Goal: finish /goal /check 完整验收项目 on the current tip.
-The live gates ran on the detached worktree /Users/xiadengma/Downloads/arch/aiia-accept-745fa13f.
-That worktree stayed at 97fd4bb0 and stayed clean. Local main is the same commit. Not pushed.
+The live gates ran on the detached worktree /Users/xiadengma/Downloads/arch/aiia-accept-745fa13f while that directory existed.
+That worktree was at 97fd4bb0 and stayed clean through the gates.
+The directory is now missing. git still lists it as prunable.
+Local main is 97fd4bb0 plus the evidence commits. Not pushed.
+The main checkout binary is not the acceptance binary. Its hash is not the hash recorded below.
 
 failed-ci.txt
     make ci on 745fa13f exited 2.
@@ -24,7 +27,8 @@ The fix
     replace_whole_number keeps a match when a digit sits on the far side of a neighboring dot.
     A sentence period does not keep the digits.
     HTTP ports and MCP ports and pids use that helper.
-    Tests: 6e1dd0fe and f2cdcb4f failed before the matching fixes.
+    decimal-test-before.txt shows the two decimal tests failed before e5833aac.
+    period-test-before.txt shows the sentence-period test failed before 97fd4bb0.
     Fixes: e5833aac and 97fd4bb0.
     contract-lib-after-fix.txt: 110 passed.
     contract-lib-after-period.txt: 111 passed.
@@ -108,5 +112,7 @@ F2 stays open. A bare cargo audit still prints yanked timeout lines.
 The dirty uv.lock stays uncommitted.
 diff-comb `--commit e90af018`: coverage 27/28, no findings, exit 0, receipt `20261215T041227Z-bfc693b3`.
 `make-ci.txt` was skipped as too large. `make-ci-hand-check.txt` records the hand check.
+
+diff-comb `--commit 8ea6537f`: coverage 7/7, no findings, exit 0, receipt `20261215T050742Z-34cebfca`.
 
 Human MCP 签收 is still required before the goal closes.

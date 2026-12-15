@@ -1,0 +1,53 @@
+   Compiling syn v3.0.10
+   Compiling synstructure v0.14.0
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling serde_derive v1.0.230
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling serde v1.0.230
+   Compiling icu_provider v2.4.0
+   Compiling serde_urlencoded v0.7.1
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling tower-http v0.6.11
+   Compiling reqwest v0.13.5
+   Compiling aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent/crates/aiia-contract)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 5.57s
+     Running unittests src/lib.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/debug/build/aiia-contract/2f63c32bda469ad6/out/aiia_contract-3db495a7fdff65d6)
+
+running 2 tests
+
+thread 'compare::tests::a_port_beside_a_colon_becomes_a_placeholder_and_the_same_digits_inside_a_decimal_stay' (24389264) panicked at crates/aiia-contract/src/compare.rs:825:9:
+assertion `left == right` failed
+  left: Text { text: "http://127.0.0.1:<port>/ and the coordinate 3.<port>" }
+ right: Text { text: "http://127.0.0.1:<port>/ and the coordinate 3.59554" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test compare::tests::a_port_beside_a_colon_becomes_a_placeholder_and_the_same_digits_inside_a_decimal_stay ... FAILED
+
+thread 'mcp::normalize::tests::a_port_or_a_pid_beside_other_text_becomes_a_placeholder_and_the_same_digits_inside_a_decimal_stay' (24389265) panicked at crates/aiia-contract/src/mcp/normalize.rs:753:9:
+assertion `left == right` failed
+  left: Some("http://127.0.0.1:<port>/ pid <pid> and 3.<port> and 9.<pid>")
+ right: Some("http://127.0.0.1:<port>/ pid <pid> and 3.59554 and 9.4321")
+test mcp::normalize::tests::a_port_or_a_pid_beside_other_text_becomes_a_placeholder_and_the_same_digits_inside_a_decimal_stay ... FAILED
+
+failures:
+
+failures:
+    compare::tests::a_port_beside_a_colon_becomes_a_placeholder_and_the_same_digits_inside_a_decimal_stay
+    mcp::normalize::tests::a_port_or_a_pid_beside_other_text_becomes_a_placeholder_and_the_same_digits_inside_a_decimal_stay
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 108 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p aiia-contract --lib`
