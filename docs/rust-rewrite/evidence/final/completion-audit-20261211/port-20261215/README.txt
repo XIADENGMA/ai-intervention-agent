@@ -1,0 +1,109 @@
+Contract port collision, then the gates on 97fd4bb0.
+
+Goal: finish /goal /check 完整验收项目 on the current tip.
+The live gates ran on the detached worktree /Users/xiadengma/Downloads/arch/aiia-accept-745fa13f.
+That worktree stayed at 97fd4bb0 and stayed clean. Local main is the same commit. Not pushed.
+
+failed-ci.txt
+    make ci on 745fa13f exited 2.
+    Contract was 284 pass and 1 fail. The failed scenario is config_web_ui_static.
+    The index body keeps 8.58579 in the golden. The normalized run wrote 8.<port>.
+    The word boundary treats the dot as a boundary, so a server port equal to those digits rewrote the page.
+
+forced-59554-before.txt
+    config_web_ui_static failed. The golden keeps 3.59554. The run shows 3.<port>.
+    That rewrite shows the server port digits were 59554.
+    forced-before-commands.txt records the temporary override command.
+    The override is not in the current tree. claim_port has no AIIA_CONTRACT_PORT.
+
+forced-50001-before.txt
+    The same scenario passed. This log does not print the port.
+    The later accept-tree log names PORT 50001 and passes.
+
+The fix
+    replace_whole_number keeps a match when a digit sits on the far side of a neighboring dot.
+    A sentence period does not keep the digits.
+    HTTP ports and MCP ports and pids use that helper.
+    Tests: 6e1dd0fe and f2cdcb4f failed before the matching fixes.
+    Fixes: e5833aac and 97fd4bb0.
+    contract-lib-after-fix.txt: 110 passed.
+    contract-lib-after-period.txt: 111 passed.
+    clippy.txt: cargo clippy -p aiia-contract --all-targets -- -D warnings on 97fd4bb0, CLIPPY_EXIT:0.
+
+period-test-before.txt
+    The sentence-period test failed on the first helper.
+    The body stayed listening on 59554. version 59554.25.
+
+forced-after-fix.txt
+    On the accept tree, forced ports 58579, 59554, 61337, and 50001 all passed config_web_ui_static.
+    forced-main-no-wasm.txt is the same forced run on the main checkout. It failed because that tree had no wasm page. The log says GET / answers 503 without one.
+    The accept tree is the live contract surface.
+
+mcp-slow.txt
+    After the first fix, MCP slow passed 122/122. Exit 0.
+
+make-ci-e5833aac.txt
+    make ci on e5833aac exited 0. pytest 6695 passed, 2 skipped. Contract 285. MCP 118. brotli 423400.
+
+make-ci.txt
+    make ci on 97fd4bb0 started 2026-12-14T23:39:28Z and ended 2026-12-14T23:52:06Z.
+    Exit 0. Contract 285. MCP 118. pytest 6695 passed, 2 skipped, 1344 subtests.
+    Workspace tests: 413 test result ok lines, 0 FAILED.
+    size-gate brotli 423400. Page version aa315d1686de.
+    app_bg.wasm 1299042 bytes, brotli 404939.
+    No line starts with warning: or error:.
+    Five lines contain error: inside passing test names.
+    Binary before: 5eb3866f8a9a0576f92b0136a8f718a7e599f29ec92ca8359a1b97df0af28936.
+    Binary after: 0334cf46333cb3fd2fd9ae0c9a7c136f1efe05700d6ce53013990261d04bc4b2.
+
+gates.txt
+    Remaining gates on 97fd4bb0 started 2026-12-15T00:01:44Z and ended 2026-12-15T00:08:24Z.
+    All exit 0. pre-commit Passed. e2e 13/13. MCP slow 122/122.
+    npm ci found 0 vulnerabilities. vscode-check 202 passing, 2 pending.
+    vscode lint exit 0. real notifier 204 passing. actionlint exit 0.
+    dependency-audit exit 0. 1645 advisories. yanked checker 445 packages, 0 yanked.
+    VSIX BUILD_ID 97fd4bb0. vsix-strip.txt lists extension/strip-markdown.js at 3193 bytes.
+    Binary hash before and after stayed 0334cf46333cb3fd2fd9ae0c9a7c136f1efe05700d6ce53013990261d04bc4b2.
+    Wasm hash 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93.
+    No diagnostic warning or error line.
+
+aborted-run.txt
+    The first browser run on 97fd4bb0 started 2026-12-15T00:15:35Z.
+    The wrapper scores stopped at s3_tabs chromium 32/32.
+    The wrapper log does not print an abort line.
+
+aborted-s4.txt
+    The chromium s4_submit log from that work dir has three FAIL lines.
+    Two name a closed browser or context. One says fetch failed.
+    Those failures are the host stop. They are not a product failure.
+
+run-all.txt
+    Full suite rerun started 2026-12-15T01:20:08Z and ended 2026-12-15T03:12:09Z.
+    Exit 0. Load at start was 5.49.
+    Binary dated Dec 15 07:49:18. HEAD 97fd4bb0.
+    Binary 0334cf46333cb3fd2fd9ae0c9a7c136f1efe05700d6ce53013990261d04bc4b2.
+    Wasm 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93.
+    34 score rows, each full, no skip.
+    The score lines equal fork-20261214-browser-again/run-all.txt.
+    Every K-02 line that opened a Rust page reports 0 unallowed errors, warnings, and page errors.
+    Both s12 rows say no Rust page was opened through openPage.
+    The 34 detail logs have no failed check. The text FAIL appears only inside ERR_FAILED on allowed lines.
+    h05-bound.txt copies the fade check from tools/browser/s8_notify.mjs.
+    The bound is delay >= 0 and delay < 400, and delay < 120 or delay <= other + 50.
+    Both sides must pass. The worktree stayed clean. The binary hash did not change.
+
+h05-fade.txt
+    Chromium fade: nothing stored old 24 ms Rust 37 ms; stored entry old 14 ms Rust 43 ms; non-JSON old 2 ms Rust 35 ms.
+    WebKit fade: nothing stored old 11 ms Rust 6 ms; stored entry old 7 ms Rust 5 ms; non-JSON old 10 ms Rust 13 ms.
+
+Reviews
+    diff-comb --commit f9aab4c0: coverage 6/6, no findings, exit 0, receipt 20261214T204120Z-b2598d88.
+    diff-comb --commit e5833aac: coverage 2/2, exit 0, receipt 20261214T231638Z-e687423b.
+    Finding 649cfac5191d, medium: a trailing period stopped replacement. The failing sentence-period test confirmed it. Fixed in 97fd4bb0.
+    diff-comb --commit 97fd4bb0: coverage 1/1, exit 0, receipt 20261214T234513Z-e3046557.
+    Finding e27a7137619a, medium: leading-dot decimals such as .59554 are masked.
+    Dismissed. The original word-boundary rule already replaced .59554. The current helper matches that replacement and keeps 3.59554. The page golden has no leading-dot five-digit fraction.
+
+F2 stays open. A bare cargo audit still prints yanked timeout lines.
+The dirty uv.lock stays uncommitted.
+Human MCP 签收 is still required before the goal closes.

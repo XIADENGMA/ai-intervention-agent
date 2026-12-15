@@ -1,0 +1,230 @@
+PORT 58579
+   Compiling aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent/crates/aiia-contract)
+   Compiling xtask v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent/xtask)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 1.45s
+     Running `target/debug/xtask contract verify config_web_ui_static`
+note: crates/ai-intervention-agent/assets/wasm holds no build of the page. The scenarios that read GET / answer 503 without one and fail. Run `cargo xtask build-ui`, then run this again.
+FAIL    config_web_ui_static
+    [index] status
+        expected 200, actual 503
+    [index] header content-security-policy
+        expected "base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'"
+        actual   "base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'"
+    [index] header cache-control is extra
+        actual "no-store"
+    [index] text body
+        - <html lang="en" dir="ltr">
+        -   <head>
+        -     <meta charset="UTF-8" />
+        -     <meta
+        -       name="viewport"
+        -       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+        -     />
+        -     <title>AI Intervention Agent</title>
+        -
+        -     <link
+        -       rel="icon"
+        -       type="image/svg+xml"
+        -       href="/icons/icon.svg?v=1.9.2"
+        -       sizes="any"
+        -     />
+        -     <link
+        -       rel="icon"
+        -       type="image/png"
+        -       sizes="32x32"
+        -       href="/icons/favicon-32.png?v=1.9.2"
+        -     />
+        -     <link
+        -       rel="icon"
+        -       type="image/png"
+        -       sizes="16x16"
+        -       href="/icons/favicon-16.png?v=1.9.2"
+        -     />
+        -     <link
+        -       rel="mask-icon"
+        -       href="/icons/icon.svg?v=1.9.2"
+        -       color="#D97757"
+        -     />
+        -     <link
+        -       rel="apple-touch-icon"
+        -       sizes="180x180"
+        -       href="/icons/apple-touch-icon.png?v=1.9.2&amp;r=00000000"
+        -     />
+        -     <link rel="manifest" href="/manifest.webmanifest" />
+        -     <meta name="theme-color" content="#D97757" />
+        -     <meta name="application-name" content="AI Intervention Agent" />
+        ... and 2378 more
+1 scenarios: 0 pass, 0 pending, 1 fail
+Error: contract verification failed
+PORT 58579 EXIT:1
+PORT 59554
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.10s
+     Running `target/debug/xtask contract verify config_web_ui_static`
+note: crates/ai-intervention-agent/assets/wasm holds no build of the page. The scenarios that read GET / answer 503 without one and fail. Run `cargo xtask build-ui`, then run this again.
+FAIL    config_web_ui_static
+    [index] status
+        expected 200, actual 503
+    [index] header content-security-policy
+        expected "base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'"
+        actual   "base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'"
+    [index] header cache-control is extra
+        actual "no-store"
+    [index] text body
+        - <html lang="en" dir="ltr">
+        -   <head>
+        -     <meta charset="UTF-8" />
+        -     <meta
+        -       name="viewport"
+        -       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+        -     />
+        -     <title>AI Intervention Agent</title>
+        -
+        -     <link
+        -       rel="icon"
+        -       type="image/svg+xml"
+        -       href="/icons/icon.svg?v=1.9.2"
+        -       sizes="any"
+        -     />
+        -     <link
+        -       rel="icon"
+        -       type="image/png"
+        -       sizes="32x32"
+        -       href="/icons/favicon-32.png?v=1.9.2"
+        -     />
+        -     <link
+        -       rel="icon"
+        -       type="image/png"
+        -       sizes="16x16"
+        -       href="/icons/favicon-16.png?v=1.9.2"
+        -     />
+        -     <link
+        -       rel="mask-icon"
+        -       href="/icons/icon.svg?v=1.9.2"
+        -       color="#D97757"
+        -     />
+        -     <link
+        -       rel="apple-touch-icon"
+        -       sizes="180x180"
+        -       href="/icons/apple-touch-icon.png?v=1.9.2&amp;r=00000000"
+        -     />
+        -     <link rel="manifest" href="/manifest.webmanifest" />
+        -     <meta name="theme-color" content="#D97757" />
+        -     <meta name="application-name" content="AI Intervention Agent" />
+        ... and 2378 more
+1 scenarios: 0 pass, 0 pending, 1 fail
+Error: contract verification failed
+PORT 59554 EXIT:1
+PORT 61337
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.10s
+     Running `target/debug/xtask contract verify config_web_ui_static`
+note: crates/ai-intervention-agent/assets/wasm holds no build of the page. The scenarios that read GET / answer 503 without one and fail. Run `cargo xtask build-ui`, then run this again.
+FAIL    config_web_ui_static
+    [index] status
+        expected 200, actual 503
+    [index] header content-security-policy
+        expected "base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'"
+        actual   "base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'"
+    [index] header cache-control is extra
+        actual "no-store"
+    [index] text body
+        - <html lang="en" dir="ltr">
+        -   <head>
+        -     <meta charset="UTF-8" />
+        -     <meta
+        -       name="viewport"
+        -       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+        -     />
+        -     <title>AI Intervention Agent</title>
+        -
+        -     <link
+        -       rel="icon"
+        -       type="image/svg+xml"
+        -       href="/icons/icon.svg?v=1.9.2"
+        -       sizes="any"
+        -     />
+        -     <link
+        -       rel="icon"
+        -       type="image/png"
+        -       sizes="32x32"
+        -       href="/icons/favicon-32.png?v=1.9.2"
+        -     />
+        -     <link
+        -       rel="icon"
+        -       type="image/png"
+        -       sizes="16x16"
+        -       href="/icons/favicon-16.png?v=1.9.2"
+        -     />
+        -     <link
+        -       rel="mask-icon"
+        -       href="/icons/icon.svg?v=1.9.2"
+        -       color="#D97757"
+        -     />
+        -     <link
+        -       rel="apple-touch-icon"
+        -       sizes="180x180"
+        -       href="/icons/apple-touch-icon.png?v=1.9.2&amp;r=00000000"
+        -     />
+        -     <link rel="manifest" href="/manifest.webmanifest" />
+        -     <meta name="theme-color" content="#D97757" />
+        -     <meta name="application-name" content="AI Intervention Agent" />
+        ... and 2378 more
+1 scenarios: 0 pass, 0 pending, 1 fail
+Error: contract verification failed
+PORT 61337 EXIT:1
+PORT 50001
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.10s
+     Running `target/debug/xtask contract verify config_web_ui_static`
+note: crates/ai-intervention-agent/assets/wasm holds no build of the page. The scenarios that read GET / answer 503 without one and fail. Run `cargo xtask build-ui`, then run this again.
+FAIL    config_web_ui_static
+    [index] status
+        expected 200, actual 503
+    [index] header content-security-policy
+        expected "base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'"
+        actual   "base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'"
+    [index] header cache-control is extra
+        actual "no-store"
+    [index] text body
+        - <html lang="en" dir="ltr">
+        -   <head>
+        -     <meta charset="UTF-8" />
+        -     <meta
+        -       name="viewport"
+        -       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+        -     />
+        -     <title>AI Intervention Agent</title>
+        -
+        -     <link
+        -       rel="icon"
+        -       type="image/svg+xml"
+        -       href="/icons/icon.svg?v=1.9.2"
+        -       sizes="any"
+        -     />
+        -     <link
+        -       rel="icon"
+        -       type="image/png"
+        -       sizes="32x32"
+        -       href="/icons/favicon-32.png?v=1.9.2"
+        -     />
+        -     <link
+        -       rel="icon"
+        -       type="image/png"
+        -       sizes="16x16"
+        -       href="/icons/favicon-16.png?v=1.9.2"
+        -     />
+        -     <link
+        -       rel="mask-icon"
+        -       href="/icons/icon.svg?v=1.9.2"
+        -       color="#D97757"
+        -     />
+        -     <link
+        -       rel="apple-touch-icon"
+        -       sizes="180x180"
+        -       href="/icons/apple-touch-icon.png?v=1.9.2&amp;r=00000000"
+        -     />
+        -     <link rel="manifest" href="/manifest.webmanifest" />
+        -     <meta name="theme-color" content="#D97757" />
+        -     <meta name="application-name" content="AI Intervention Agent" />
+        ... and 2378 more
+1 scenarios: 0 pass, 0 pending, 1 fail
+Error: contract verification failed
+PORT 50001 EXIT:1

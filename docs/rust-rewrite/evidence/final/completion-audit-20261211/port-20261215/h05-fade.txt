@@ -1,0 +1,8 @@
+chromium
+[chromium] H-05 pass  iPhone, nothing stored: the fade-in class follows within a frame or two  (old 24 ms, Rust 37 ms)
+[chromium] H-05 pass  iPhone, the stored entry says not dismissed: the fade-in class follows within a frame or two  (old 14 ms, Rust 43 ms)
+[chromium] H-05 pass  iPhone, the stored text is not JSON: the fade-in class follows within a frame or two  (old 2 ms, Rust 35 ms)
+webkit
+[webkit] H-05 pass  iPhone, nothing stored: the fade-in class follows within a frame or two  (old 11 ms, Rust 6 ms)
+[webkit] H-05 pass  iPhone, the stored entry says not dismissed: the fade-in class follows within a frame or two  (old 7 ms, Rust 5 ms)
+[webkit] H-05 pass  iPhone, the stored text is not JSON: the fade-in class follows within a frame or two  (old 10 ms, Rust 13 ms)

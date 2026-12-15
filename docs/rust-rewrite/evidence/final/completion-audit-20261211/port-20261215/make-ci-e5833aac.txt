@@ -1,0 +1,12 @@
+START 2026-12-14T23:12:35Z
+HEAD e5833aac5faf9f0c30530154c94e29d624d8cedb
+BIN_BEFORE 662296cdae0ed13a90d726d6c090472c5098220b20f01860d6673a0eb3048a85  target/debug/ai-intervention-agent
+  version aa315d1686de
+total           1442247      531789      423400
+total           1442247      531789      423400
+285 scenarios: 285 pass, 0 pending, 0 fail
+118 scenarios: 118 pass, 0 pending, 0 fail
+6695 passed, 2 skipped, 1344 subtests passed in 40.58s
+CI_EXIT:0
+BIN_AFTER 5eb3866f8a9a0576f92b0136a8f718a7e599f29ec92ca8359a1b97df0af28936  target/debug/ai-intervention-agent
+END 2026-12-14T23:25:07Z

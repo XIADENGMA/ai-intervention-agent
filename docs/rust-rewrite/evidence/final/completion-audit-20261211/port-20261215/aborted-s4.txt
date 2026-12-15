@@ -1,0 +1,5 @@
+Work dir /private/tmp/aiia-browser-runs-97fd4bb0
+chromium s4_submit FAIL lines after the host abort:
+[chromium] S4-close FAIL  the section close ran to its end  (Error: fresh page: page.evaluate: Target page, context or browser has been closed |     at bothPages (file:///Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/tools/browser/s4_submit.mjs:331:13) |     at async closeSection (file:///Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/tools/browser/s4_submit.mjs:777:21))
+[chromium] S4-real FAIL  the section real ran to its end  (TypeError: fetch failed)
+[chromium] S4-timeline FAIL  the section timeline ran to its end  (browser.newContext: Target page, context or browser has been closed |     at async timelineScenario (/Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/tools/browser/s4_submit.mjs:900:19) |     at async timelineRun (/Users/xiadengma/Downloads/arch/aiia-accept-745fa13f/tools/browser/s4_submit.mjs:953:19))

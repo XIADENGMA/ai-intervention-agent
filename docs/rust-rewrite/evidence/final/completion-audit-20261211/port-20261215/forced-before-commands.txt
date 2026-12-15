@@ -1,0 +1,6 @@
+The forced-port runs used a temporary AIIA_CONTRACT_PORT override in claim_port. The override was removed after the repro.
+AIIA_CONTRACT_PORT=59554 cargo xtask contract verify config_web_ui_static
+Log: forced-59554-before.txt
+AIIA_CONTRACT_PORT=50001 cargo xtask contract verify config_web_ui_static
+Log: forced-50001-before.txt
+The later accept-tree log prints PORT itself.

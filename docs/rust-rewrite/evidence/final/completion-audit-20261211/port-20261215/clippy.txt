@@ -1,0 +1,3 @@
+HEAD 97fd4bb0b95c6e51944ff81c9ab733eb241977b7
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.07s
+CLIPPY_EXIT:0
