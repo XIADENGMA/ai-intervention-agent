@@ -139,6 +139,12 @@ Post-spot-e2e binary and browser (ledger 16ay — recorded)
     Chromium 17/17 green. WebKit s2_live 44/45 — sole miss [webkit] H-11 in sign-in (old page documents 3 vs 2). All other 33 matrix cells full scores.
     Prior 34/34 on bcab38f7 remains browser-recheck.txt (historical green unchanged).
 
+Isolated WebKit s2_live retries on d0cb0d7d (ledger 16az)
+    After 16ay, two isolated s2_live webkit runs on the same post-e2e binary d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a.
+    Retry 1: /tmp/aiia-f2/browser-s2-webkit-retry1.log — s2_live webkit 45/45, BROWSER_EXIT:0, 2026-12-15T13:00:20Z–13:05:34Z.
+    Retry 2: /tmp/aiia-f2/browser-s2-webkit-retry2.log — s2_live webkit 45/45, S2_WEBKIT_RETRY2_EXIT:0, 2026-12-15T13:01:01Z–13:06:16Z.
+    Evidence browser-s2-webkit-retry.txt. Post-e2e H-11 classified flake (sole 16ay miss not reproduced).
+
 Human MCP 签收 is still required before the goal closes.
 
 Fix 157b3002 (yanked gate IncompleteRead)

@@ -1,0 +1,30 @@
+# Isolated WebKit s2_live on post–spot-e2e binary d0cb0d7d (ledger 16az).
+# Context: full post-e2e suite (16ay) reported sole webkit s2_live H-11 miss 44/45; see browser-post-e2e.txt.
+# These runs execute only s2_live in WebKit against the same binary to test whether H-11 is a harness flake under suite load.
+
+## Retry 1 — /tmp/aiia-f2/browser-s2-webkit-retry1.log
+
+START 2026-12-15T13:00:20Z
+load averages: 3.64 4.15 3.95
+binary Dec 15 18:31:53
+HEAD cf4d224cbd932af55db8b74ad654fe9670aeb7c9
+AIIA_RUST_BINARY=/Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0/target/debug/ai-intervention-agent
+BINARY d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a  (verified on disk at commit time)
+AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle-final
+s2_live webkit 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 76 lines allowed; 18 Rust pages
+BROWSER_EXIT:0
+END 2026-12-15T13:05:34Z
+
+## Retry 2 — /tmp/aiia-f2/browser-s2-webkit-retry2.log
+
+START 2026-12-15T13:01:01Z
+WORK /private/tmp/aiia-browser-s2-webkit-retry2
+ORACLE /private/tmp/aiia-oracle-final
+BINARY d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a
+s2_live webkit 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 78 lines allowed; 18 Rust pages
+S2_WEBKIT_RETRY2_EXIT:0
+END 2026-12-15T13:06:16Z
+
+VERDICT — post-e2e webkit H-11 classified flake: two isolated reruns 45/45 on binary d0cb0d7d; sole 16ay miss not reproduced.
