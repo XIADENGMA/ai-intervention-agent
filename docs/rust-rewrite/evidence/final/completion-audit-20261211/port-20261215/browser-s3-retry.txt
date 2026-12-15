@@ -1,0 +1,21 @@
+# Isolated s3_tabs on post–spot-e2e binary d0cb0d7d (ledger 16bd).
+# Context: rematrix (16bc) reported sole miss B-09 on s3_tabs 31/32 chromium + webkit; diagnosis port-20261215/b09-diagnosis.md (source /tmp/aiia-f2/b09-diagnosis.md).
+# Harness: links() English resync at top of tools/browser/s3_tabs.mjs (oracle.render + renderCurrentPage + shells.set), same pattern as plural() shellIn — applied locally atop git HEAD 140ae992 for this run; landed on main as 367dcf71 after verify.
+
+## Isolated run — /tmp/aiia-f2/browser-s3-retry1.log
+
+START 2026-12-15T16:41:27Z
+HEAD cf4d224cbd932af55db8b74ad654fe9670aeb7c9
+HARNESS 140ae99257a70c27254ad0b471267f43d1276903  (main tip at run; s3_tabs links() resync present in worktree)
+BINARY d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a  target/debug/ai-intervention-agent
+WASM 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93  crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle-final
+WORK /private/tmp/aiia-browser-s3-retry1
+s3_tabs chromium 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s3_tabs webkit 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+BROWSER_EXIT:0
+END 2026-12-15T16:53:09Z
+
+VERDICT — rematrix **16bc** B-09 miss classified **harness flake** (oracle language drift after B-02, not product regression on d0cb0d7d). With **links() resync**, isolated **s3_tabs** **32/32** chromium and **32/32** webkit; B-09 toast parity restored.
