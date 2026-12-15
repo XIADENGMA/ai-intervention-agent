@@ -116,5 +116,13 @@ diff-comb `--commit e90af018`: coverage 27/28, no findings, exit 0, receipt `202
 diff-comb `--commit 8ea6537f`: coverage 7/7, no findings, exit 0, receipt `20261215T050742Z-34cebfca`.
 diff-comb `--commit e4e2c359`: coverage 7/7, no findings, exit 0, receipt `20261215T051817Z-efc6b958`.
 diff-comb `--commit 44a82c43`: coverage 6/6, no findings, exit 0, receipt `20261215T052844Z-86cfde2b`.
+diff-comb `--commit eb00d79b`: coverage 6/6, no findings, exit 0, receipt `20261215T054505Z-df243998`.
+
+A later check found the old accept worktree directory missing. A new detached worktree was added at /Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0 on 97fd4bb0.
+make ci on that tree exited 0. pytest 6679 passed, 18 skipped. That skip count matches the earlier clean fork run before root node_modules existed.
+Binary after the rebuild: bcab38f701ab9fc7ccedf735637f341f2b2fb8a8d3ea34262c744203b1c530a0.
+Wasm hash stayed 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93.
+Log: /tmp/aiia-f2/make-ci-97fd4bb0-recheck.log.
+crates.io still lists cargo-audit 0.23.0 as the newest version.
 
 Human MCP 签收 is still required before the goal closes.

@@ -58,6 +58,8 @@ Gates: live 2026-12-15; `make ci`, remaining gates, and the browser suite on `97
 | 16ai | diff-comb of the evidence receipt commit | done | `--commit 8ea6537f`, coverage 7/7, no findings, exit 0, receipt `20261215T050742Z-34cebfca`. |
 | 16aj | diff-comb of the missing-worktree note | done | `--commit e4e2c359`, coverage 7/7, no findings, exit 0, receipt `20261215T051817Z-efc6b958`. |
 | 16ak | diff-comb of that receipt commit | done | `--commit 44a82c43`, coverage 6/6, no findings, exit 0, receipt `20261215T052844Z-86cfde2b`. |
+| 16al | restored accept worktree and reran make ci | done | worktree `/Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0` at `97fd4bb0`. make ci exit 0. pytest 6679 passed and 18 skipped. Binary `bcab38f7...`. Wasm hash unchanged. |
+| 16am | diff-comb of the next receipt commit | done | `--commit eb00d79b`, coverage 6/6, no findings, exit 0, receipt `20261215T054505Z-df243998`. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |

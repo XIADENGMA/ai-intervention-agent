@@ -83,4 +83,7 @@ All exit 0 unless noted:
 - diff-comb `--commit 8ea6537f`: coverage 7/7, no findings, exit 0, receipt `20261215T050742Z-34cebfca`.
 - diff-comb `--commit e4e2c359`: coverage 7/7, no findings, exit 0, receipt `20261215T051817Z-efc6b958`.
 - diff-comb `--commit 44a82c43`: coverage 6/6, no findings, exit 0, receipt `20261215T052844Z-86cfde2b`.
-- After those gates, `/Users/xiadengma/Downloads/arch/aiia-accept-745fa13f` is missing. git still lists that worktree as prunable. The recorded binary hash is the hash measured while the directory existed. The main checkout binary hash is different and is not the acceptance hash.
+- After those gates, `/Users/xiadengma/Downloads/arch/aiia-accept-745fa13f` was missing. A new detached worktree was added at `/Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0` on `97fd4bb0`.
+- `make ci` on that restored worktree exited 0. pytest **6679 passed**, 18 skipped, 1344 subtests. That skip count matches the earlier clean fork run before root `node_modules` existed. Workspace tests: 413 `test result: ok` lines, 0 FAILED. contract **285**, mcp **118**. brotli **423400**, page version `aa315d1686de`. The log has no diagnostic line that starts with `warning:` or `error:`. Binary after the rebuild: `bcab38f701ab9fc7ccedf735637f341f2b2fb8a8d3ea34262c744203b1c530a0`. Wasm hash stayed `39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93`. Log: `/tmp/aiia-f2/make-ci-97fd4bb0-recheck.log`.
+- crates.io still lists cargo-audit **0.23.0** as the newest version. `cargo search` and a crates.io fetch both say so. F2 stays open.
+- diff-comb `--commit eb00d79b`: coverage 6/6, no findings, exit 0, receipt `20261215T054505Z-df243998`.
