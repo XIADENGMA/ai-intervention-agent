@@ -152,6 +152,12 @@ H-11 harness patch and verify (ledger 16ba / 16bb)
     Logs /tmp/aiia-f2/h11-patch-run1.log through h11-patch-run6.log — each 45/45, H-11 checks 1–3 pass.
     Evidence h11-patch-verify.txt. 6/6 PASS; closes 16ay check1 race (observe had absorbed 30s reload).
 
+Browser rematrix on harness a717f5f5 (ledger 16bc)
+    Full run-all on binary d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a with harness tip a717f5f5.
+    Wrapper /tmp/aiia-f2/browser-a717f5f5-rematrix.log; work /private/tmp/aiia-browser-runs-a717f5f5-rematrix.
+    2026-12-15T15:11:37Z–16:23:10Z, BROWSER_EXIT:1. Evidence browser-a717f5f5-rematrix.txt.
+    H-11 PASS both engines (s2_live 45/45). B-09 FAIL s3_tabs 31/32 chromium and webkit. 32/34 matrix cells green.
+
 Human MCP 签收 is still required before the goal closes.
 
 Fix 157b3002 (yanked gate IncompleteRead)
