@@ -164,6 +164,12 @@ B-09 diagnosis and isolated s3_tabs retry (ledger 16bd)
     Isolated --only s3_tabs on d0cb0d7d: /tmp/aiia-f2/browser-s3-retry1.log — chromium 32/32, webkit 32/32, BROWSER_EXIT:0, 2026-12-15T16:41:27Z–16:53:09Z.
     Evidence browser-s3-retry.txt. 16bc B-09 classified harness flake.
 
+Browser rematrix after B-09 fix (ledger 16be)
+    Full run-all on binary d0cb0d7d with harness d78abf5d (367dcf71 links resync on main).
+    Wrapper /tmp/aiia-f2/browser-b09-fix-rematrix.log; work /private/tmp/aiia-browser-runs-b09-fix-rematrix.
+    2026-12-15T17:47:08Z–19:41:08Z, BROWSER_EXIT:1. Evidence browser-b09-fix-rematrix.txt.
+    H-11 PASS and B-09 PASS both engines. Sole miss F-04 chromium s8_notify 371/372 (429 console lines). 33/34 matrix cells green.
+
 Human MCP 签收 is still required before the goal closes.
 
 Fix 157b3002 (yanked gate IncompleteRead)

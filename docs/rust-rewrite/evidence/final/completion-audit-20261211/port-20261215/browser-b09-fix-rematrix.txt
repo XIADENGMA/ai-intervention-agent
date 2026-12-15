@@ -1,0 +1,62 @@
+# Full browser rematrix after B-09 links() resync (367dcf71), binary d0cb0d7d (accept tip @ cf4d224c).
+# Wrapper log /tmp/aiia-f2/browser-b09-fix-rematrix.log
+# Summary /tmp/aiia-f2/browser-b09-fix-rematrix-summary.md
+# Work dir /private/tmp/aiia-browser-runs-b09-fix-rematrix
+# Harness tip d78abf5d (includes 16bd evidence + a717f5f5 H-11 patch); fix 367dcf71 — links() English resync
+# Pre-gate: isolated s3_tabs chromium 32/32 + webkit 32/32 (browser-s3-b09-verify.log)
+# Command: bash tools/browser/run-all.sh --work /private/tmp/aiia-browser-runs-b09-fix-rematrix
+
+START 2026-12-15T17:47:08Z
+HEAD cf4d224cbd932af55db8b74ad654fe9670aeb7c9
+HARNESS d78abf5d33e56ce2994069c7e89f3e64c16f5de4
+HARNESS_FIX 367dcf716a5a50e4623feaadca82e083a69f0ffc
+BINARY d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a  target/debug/ai-intervention-agent
+WASM 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93  crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+
+s1_foundation chromium 67/67
+s1b_server chromium 85/85
+s2_live chromium 45/45
+s3_tabs chromium 32/32
+s4_submit chromium 168/168
+s5_composer chromium 385/385
+s6_images chromium 183/183
+s7_render chromium 98/98
+s8_notify chromium 371/372
+  [chromium] F-04 FAIL  new task, tab hidden, permission denied: no console error or page error in the Rust page  ({"errors":[],"console":["Failed to load resource: the server responded with a status of 429 (Too Many Requests)","Failed to load resource: the server responded with a status of 429 (Too Many Requests)","Failed to load resource: the server responded with a status of 429 (Too Many Requests)"]})
+s9_settings chromium 346/346
+s10_theme chromium 178/178
+s11_story chromium 77/77
+s12_pages chromium 153/153
+s13_a11y chromium 27/27
+g_page_a chromium 237/237
+g_page_b chromium 104/104
+g_page_c chromium 66/66
+s1_foundation webkit 67/67
+s1b_server webkit 85/85
+s2_live webkit 45/45
+s3_tabs webkit 32/32
+s4_submit webkit 164/164
+s5_composer webkit 380/380
+s6_images webkit 184/184
+s7_render webkit 98/98
+s8_notify webkit 372/372
+s9_settings webkit 345/345
+s10_theme webkit 178/178
+s11_story webkit 77/77
+s12_pages webkit 153/153
+s13_a11y webkit 27/27
+g_page_a webkit 237/237
+g_page_b webkit 104/104
+g_page_c webkit 66/66
+
+BROWSER_EXIT:1
+END 2026-12-15T19:41:08Z
+
+H-11_VERDICT PASS — chromium and webkit s2_live 45/45 (harness a717f5f5 check1 pins documents:2).
+B-09_VERDICT PASS — chromium and webkit s3_tabs 32/32 (links() English resync 367dcf71; contrast 16bc 31/32 both engines).
+SOLE_CHECK_FAIL F-04 — chromium s8_notify 371/372; Rust console had three 429 (Too Many Requests) resource lines under “permission denied, tab hidden” scenario (rate-limit / load flake, not product logic miss on WebKit 372/372).
+CHROMIUM 16/17 suite cells full score (2622/2623 checks); s8_notify is the only miss.
+WEBKIT 17/17 suite cells full score (2614/2614 checks).
+MATRIX_GREEN 33/34 full-score cells; red cell: s8_notify chromium only.
+Suite logs: .../chromium/s8_notify.log, .../chromium/s3_tabs.log under work dir.
+VERDICT FAIL — BROWSER_EXIT:1; B-09 and H-11 cleared on both engines; acceptance blocked by chromium F-04 429 console check on s8_notify.
