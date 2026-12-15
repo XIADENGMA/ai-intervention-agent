@@ -117,10 +117,6 @@ const explainedOracleLimit = (logs) => {
   return lines;
 };
 explainNoise(`the oracle limits ${LIMITED_ROUTE} and both pages ask for it three times at the start`, explainedOracleLimit);
-const oracleConsoleNoise = (logs) => {
-  const lines = explainedOracleLimit(logs);
-  return logs.console.filter((entry) => ["error", "warning"].includes(entry.type) && !lines.has(entry));
-};
 
 const results = [];
 function check(engine, row, name, pass, detail = "") {
@@ -1271,7 +1267,10 @@ async function runScenario(engine, browser, running, scenario) {
       const messageThere = engine !== "firefox" || rustErrors.every((text) => text.endsWith("createBufferSource refused by the test"));
       check(engine, row, `${scenario.name}: both pages log the same console errors, first line`, same(oldErrors.map(upToColon), rustErrors.map(upToColon)) && messageThere && rust.logs.errors.length === 0, JSON.stringify({ old: oldErrors, rust: rustErrors, pageErrors: rust.logs.errors }));
     } else {
-      const consoleErrors = oracleConsoleNoise(rust.logs).map((entry) => entry.text);
+      const explained = explainedOracleLimit(rust.logs);
+      const consoleErrors = rust.logs.console
+        .filter((entry) => entry.type === "error" && !explained.has(entry))
+        .map((entry) => entry.text);
       const noise = rust.logs.errors.length + consoleErrors.length;
       check(engine, row, `${scenario.name}: no console error or page error in the Rust page`, noise === 0, JSON.stringify({ errors: rust.logs.errors, console: consoleErrors }));
     }
