@@ -1,0 +1,24 @@
+START 2026-12-15T05:45:44Z
+HEAD 97fd4bb0b95c6e51944ff81c9ab733eb241977b7
+cargo 1.102.0 (b5c018a28 2026-12-01) (huacnlee/cargo 0.103.0-2, https://huacnlee.github.io/cargo/)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --workspace --exclude ai-intervention-agent --exclude aiia-contract --exclude xtask --target wasm32-unknown-unknown --lib -- -D warnings
+cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+cargo xtask build-ui
+  version aa315d1686de
+total           1442247      531789      423400
+cargo xtask size-gate
+total           1442247      531789      423400
+cargo xtask lottie-scan
+cargo test --workspace --no-fail-fast
+cargo xtask contract verify
+285 scenarios: 285 pass, 0 pending, 0 fail
+cargo xtask contract mcp-verify
+118 scenarios: 118 pass, 0 pending, 0 fail
+6679 passed, 18 skipped, 1344 subtests passed in 77.47s (0:01:17)
+CI_EXIT:0
+bcab38f701ab9fc7ccedf735637f341f2b2fb8a8d3ea34262c744203b1c530a0  target/debug/ai-intervention-agent
+39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93  crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+END 2026-12-15T06:00:44Z

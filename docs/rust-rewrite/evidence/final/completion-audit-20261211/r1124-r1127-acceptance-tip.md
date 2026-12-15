@@ -69,5 +69,8 @@ Gates: live re-run 2026-12-15; `make ci`, remaining gates, and the browser suite
 - diff-comb `--commit 8ea6537f`: coverage 7/7, no findings, exit 0, receipt `20261215T050742Z-34cebfca`.
 - diff-comb `--commit e4e2c359`: coverage 7/7, no findings, exit 0, receipt `20261215T051817Z-efc6b958`.
 - diff-comb `--commit 44a82c43`: coverage 6/6, no findings, exit 0, receipt `20261215T052844Z-86cfde2b`.
-- The accept worktree directory is now missing. The gate logs remain in `port-20261215/`.
+- The old accept worktree directory was missing. A new detached worktree was added at `/Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0` on `97fd4bb0`.
+- Restored-tree `make ci`: exit 0, pytest 6679 passed and 18 skipped, contract 285, mcp 118, brotli 423400. Binary hash after rebuild `bcab38f7...`. Wasm hash unchanged. Log: `/tmp/aiia-f2/make-ci-97fd4bb0-recheck.log`.
+- crates.io still lists cargo-audit 0.23.0 as the newest version. F2 stays open.
+- diff-comb `--commit eb00d79b`: coverage 6/6, no findings, exit 0, receipt `20261215T054505Z-df243998`.
 - MCP 签收 required before closing `/goal`.
