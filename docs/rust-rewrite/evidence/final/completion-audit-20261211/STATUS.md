@@ -79,3 +79,4 @@ All exit 0 unless noted:
 - diff-comb `--commit f9aab4c0`: coverage 6/6, no findings, exit 0, receipt `20261214T204120Z-b2598d88`.
 - diff-comb `--commit e5833aac`: coverage 2/2, exit 0, receipt `20261214T231638Z-e687423b`. Finding `649cfac5191d` was confirmed by the failing sentence-period test and fixed in `97fd4bb0`.
 - diff-comb `--commit 97fd4bb0`: coverage 1/1, exit 0, receipt `20261214T234513Z-e3046557`. Finding `e27a7137619a` was dismissed. The original word-boundary rule already replaced `.59554`. The helper keeps `3.59554`.
+- diff-comb `--commit e90af018`: coverage 27/28, no findings, exit 0, receipt `20261215T041227Z-bfc693b3`. `port-20261215/make-ci.txt` was skipped as too large. A hand check of that log matched 413 `test result: ok` lines, pytest 6695 passed and 2 skipped, and brotli 423400. Log: `port-20261215/make-ci-hand-check.txt`.

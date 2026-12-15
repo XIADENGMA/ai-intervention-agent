@@ -106,4 +106,7 @@ Reviews
 
 F2 stays open. A bare cargo audit still prints yanked timeout lines.
 The dirty uv.lock stays uncommitted.
+diff-comb `--commit e90af018`: coverage 27/28, no findings, exit 0, receipt `20261215T041227Z-bfc693b3`.
+`make-ci.txt` was skipped as too large. `make-ci-hand-check.txt` records the hand check.
+
 Human MCP 签收 is still required before the goal closes.
