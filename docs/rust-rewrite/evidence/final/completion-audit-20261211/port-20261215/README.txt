@@ -138,8 +138,11 @@ Fix 157b3002 (yanked gate IncompleteRead)
 
 Browser recheck on rebuilt binary (bcab38f7...)
     Wrapper log /tmp/aiia-f2/browser-97fd4bb0-recheck.log.
-    Evidence file browser-recheck.txt — Chromium 17/17 green; WebKit through s12_pages green; first run aborted mid webkit s13_a11y; WebKit tail from s13_a11y resumed (see browser-recheck.txt).
-    Prior green suite on 0334cf46... remains run-all.txt until recheck finishes 34/34 and EXIT:0.
+    Harvest /tmp/aiia-f2/browser-97fd4bb0-webkit-tail2-summary.md.
+    Evidence file browser-recheck.txt — MATRIX_GREEN 34/34 after WEBKIT_TAIL2_EXIT:0 (2026-12-15T09:31:35Z).
+    Chromium 17/17 (2623/2623). WebKit 17/17 (2614/2614). Binary bcab38f701ab9fc7ccedf735637f341f2b2fb8a8d3ea34262c744203b1c530a0 unchanged.
+    Tail2 key scores: s13_a11y webkit 27/27; g_page_a webkit 237/237; g_page_b webkit 104/104; g_page_c webkit 66/66.
+    Prior green on 0334cf46... remains port-20261215/run-all.txt as the earlier full-run reference on that binary hash.
 
 Review
     diff-comb --commit 157b3002: coverage 3/3, no findings, exit 0, receipt 20261215T090957Z-26391ebe. review-157b3002.md.

@@ -1,13 +1,12 @@
 # Browser suite recheck on rebuilt accept binary bcab38f7 (97fd4bb0 accept tree).
 # Wrapper log /tmp/aiia-f2/browser-97fd4bb0-recheck.log
 # Work dir /private/tmp/aiia-browser-runs-97fd4bb0-recheck
-# Harvest /tmp/aiia-f2/browser-97fd4bb0-recheck-summary.md
+# Harvest /tmp/aiia-f2/browser-97fd4bb0-webkit-tail2-summary.md
 #
-# Status at evidence land: Chromium matrix complete and green. WebKit s1–s12 complete and green.
-# First full run started 2026-12-15T06:42:24Z; orchestrator aborted ~103 min later at webkit s13_a11y
-# (no BROWSER_EXIT / END in the wrapper log). WebKit tail from s13_a11y through g_page_c was resumed
-# after the abort; this file does not wait for that tail to finish. Canonical prior green on 0334cf46…
-# remains port-20261215/run-all.txt (34/34, EXIT 0).
+# Status at evidence land: acceptance matrix 34/34 green after WebKit tail2.
+# First full run started 2026-12-15T06:42:24Z; orchestrator aborted ~103 min later at webkit s13_a11y.
+# WebKit tail1 (no AIIA_ORACLE_ROOT): four suites skipped, WEBKIT_TAIL_EXIT:0.
+# WebKit tail2 (ORACLE /private/tmp/aiia-oracle-final): s13_a11y,g_page_a,g_page_b,g_page_c — WEBKIT_TAIL2_EXIT:0.
 
 START 2026-12-15T06:42:24Z
 14:42  up 7 days,  4:58, 2 users, load averages: 6.65 6.01 5.86
@@ -79,13 +78,31 @@ s12_pages webkit 153/153
   K-02 no Rust page was opened through openPage
 
 ABORT_FIRST_RUN 2026-12-15T08:25:59Z webkit s13_a11y mid-run (7 K-05 passes in suite log, no score footer)
-TAIL_RESUMED webkit s13_a11y g_page_a g_page_b g_page_c — scores and EXIT pending; not blocking this evidence commit
 
-SCORE_ROW_COUNT 30 of 34 in wrapper log at abort snapshot
-CHROMIUM 17/17 suites complete; logged subtotal 2623/2623 checks
-WEBKIT 12/17 suites complete through s12_pages; logged subtotal 2180/2180 checks
-FAIL lines in work-dir suite logs at harvest: none
-Compare completed chromium score lines to port-20261215/run-all.txt: same numerators/denominators at matching suites
-Compare completed webkit s1–s12 score lines to run-all.txt: same except known s4/s5/s6/s9/s10 minor deltas documented in prior green runs
+WEBKIT_TAIL_START 2026-12-15T09:16:39Z
+s13_a11y webkit skipped
+g_page_a webkit skipped
+g_page_b webkit skipped
+g_page_c webkit skipped
+WEBKIT_TAIL_EXIT:0
+WEBKIT_TAIL_END 2026-12-15T09:16:40Z
+
+WEBKIT_TAIL2_START 2026-12-15T09:22:27Z
+ORACLE /private/tmp/aiia-oracle-final
+s13_a11y webkit 27/27
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a webkit 237/237
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 46 lines allowed; 12 Rust pages
+g_page_b webkit 104/104
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 11 lines allowed; 8 Rust pages
+g_page_c webkit 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+WEBKIT_TAIL2_EXIT:0
+WEBKIT_TAIL2_END 2026-12-15T09:31:35Z
+
+SCORE_ROW_COUNT 34 of 34 (17 suites × 2 engines; tail2 supersedes tail1 skipped cells)
+CHROMIUM 17/17 suites green; suite checks 2623/2623
+WEBKIT 17/17 suites green; suite checks 2614/2614 (engine-specific counts on s4/s5/s6/s9; all cells passed == total)
+MATRIX_GREEN 34/34
 BINARY_AFTER hash unchanged bcab38f701ab9fc7ccedf735637f341f2b2fb8a8d3ea34262c744203b1c530a0
-EXIT not recorded (incomplete run)
+VERDICT PASS — browser acceptance matrix complete on bcab38f7 after WebKit tail2
