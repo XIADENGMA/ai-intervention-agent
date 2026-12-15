@@ -135,8 +135,13 @@ def locked_crates(lock_text: str) -> list[tuple[str, str]]:
 
 def _fetch(url: str) -> str:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-        return response.read().decode("utf-8")
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            return response.read().decode("utf-8")
+    except urllib.error.HTTPError as exc:
+        # HTTPError is also the response body; leave it open and the socket leaks.
+        exc.close()
+        raise
 
 
 def read_crate(base: str, name: str) -> str:

@@ -37,13 +37,25 @@ class _Index(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
 
+_SERVER_THREADS: dict[int, threading.Thread] = {}
+
+
 def _serve(routes: dict[str, tuple[int, str]]) -> tuple[ThreadingHTTPServer, str]:
     _Index.routes = routes
     server = ThreadingHTTPServer(("127.0.0.1", 0), _Index)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
+    _SERVER_THREADS[id(server)] = thread
     host, port = server.server_address[:2]
     return server, f"http://{host}:{port}"
+
+
+def _stop(server: ThreadingHTTPServer) -> None:
+    server.shutdown()
+    server.server_close()
+    thread = _SERVER_THREADS.pop(id(server), None)
+    if thread is not None:
+        thread.join(timeout=5.0)
 
 
 def _write_project(root: Path, registry: str, lock_text: str) -> Path:
@@ -80,8 +92,7 @@ def test_a_present_version_passes(tmp_path: Path) -> None:
         lock = _write_project(tmp_path, base, _lock("serde", "1.0.0"))
         code, lines = yanked_crates.check(lock, tmp_path)
     finally:
-        server.shutdown()
-        server.server_close()
+        _stop(server)
     assert code == 0
     assert lines == ["yanked-crates: PASS: 1 crates.io packages, 0 yanked"]
     assert all("error" not in line and "warning" not in line for line in lines)
@@ -94,8 +105,7 @@ def test_a_yanked_version_fails(tmp_path: Path) -> None:
         lock = _write_project(tmp_path, base, _lock("serde", "1.0.229"))
         code, lines = yanked_crates.check(lock, tmp_path)
     finally:
-        server.shutdown()
-        server.server_close()
+        _stop(server)
     assert code == 1
     assert lines == ["yanked-crates: FAIL: serde 1.0.229 is yanked"]
 
@@ -108,8 +118,7 @@ def test_a_failed_index_read_fails(tmp_path: Path, monkeypatch) -> None:
         lock = _write_project(tmp_path, base, _lock("serde", "1.0.0"))
         code, lines = yanked_crates.check(lock, tmp_path)
     finally:
-        server.shutdown()
-        server.server_close()
+        _stop(server)
     assert code == 1
     assert lines and lines[0].startswith("yanked-crates: FAIL: serde:")
 
@@ -137,8 +146,7 @@ def test_a_missing_version_fails(tmp_path: Path) -> None:
         lock = _write_project(tmp_path, base, _lock("serde", "9.9.9"))
         code, lines = yanked_crates.check(lock, tmp_path)
     finally:
-        server.shutdown()
-        server.server_close()
+        _stop(server)
     assert code == 1
     assert lines == ["yanked-crates: FAIL: serde 9.9.9 is not in the index"]
 
@@ -170,8 +178,7 @@ def test_a_replacement_split_across_config_files_is_used(tmp_path: Path) -> None
             yanked_crates.os.environ.pop("CARGO_HOME", None)
         else:
             yanked_crates.os.environ["CARGO_HOME"] = previous
-        server.shutdown()
-        server.server_close()
+        _stop(server)
     assert code == 0
     assert lines == ["yanked-crates: PASS: 1 crates.io packages, 0 yanked"]
 
