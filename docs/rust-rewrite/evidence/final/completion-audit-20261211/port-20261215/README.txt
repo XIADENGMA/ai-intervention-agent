@@ -131,6 +131,12 @@ Accept worktree fast-forward to gates tip
     Binary on disk unchanged: bcab38f701ab9fc7ccedf735637f341f2b2fb8a8d3ea34262c744203b1c530a0 (prefix bcab38f7).
     Ledger row 16aw.
 
+Post-spot-e2e binary and browser (ledger 16ay — open until suite finishes)
+    Spot cargo xtask e2e on accept tip @ cf4d224c (spot-e2e.log): 13/13, EXIT 0.
+    e2e rebuilt target/debug/ai-intervention-agent from bcab38f7... to d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a.
+    Full browser wrapper /tmp/aiia-f2/browser-cf4d224c-post-e2e.log — running at last write; work /private/tmp/aiia-browser-runs-cf4d224c-post-e2e.
+    Prior 34/34 on bcab38f7 remains browser-recheck.txt; this run re-validates the post-e2e hash.
+
 Human MCP 签收 is still required before the goal closes.
 
 Fix 157b3002 (yanked gate IncompleteRead)

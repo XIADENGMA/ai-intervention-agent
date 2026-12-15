@@ -70,6 +70,8 @@ Gates: live 2026-12-15; `make ci`, remaining gates, and the browser suite on `97
 | 16au | diff-comb `84aedcb4` | done | `port-20261215/review-84aedcb4.md` (`fd55ee0c`), receipt `20261215T102100Z-a6c23ee1`, exit 0. |
 | 16av | yanked HTTPError socket close `750e3acd` | done | `uv run pytest tests/test_yanked_crates.py` **9 passed** @ tip. diff-comb receipt `20261215T102125Z-4346a7f0`, `port-20261215/review-750e3acd.md`. |
 | 16aw | accept worktree fast-forward to gates tip | done | `/Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0` HEAD `cf4d224c` (FF from `97fd4bb0`). History includes `750e3acd` and later evidence commits. `target/debug/ai-intervention-agent` SHA256 still `bcab38f701ab9fc7ccedf735637f341f2b2fb8a8d3ea34262c744203b1c530a0`. No rebuild. |
+| 16ax | diff-comb `cf4d224c` | done | `port-20261215/review-cf4d224c.md`, receipt `20261215T103719Z-c256b84b`, coverage 3/3, no findings, exit 0. |
+| 16ay | browser on post–spot-e2e binary | **open** | Spot `cargo xtask e2e` on accept tip @ `cf4d224c` rebuilt binary SHA256 from `bcab38f7…` to `d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a` (log `/tmp/aiia-f2/spot-e2e.log`, **13/13**). Full browser wrapper `/tmp/aiia-f2/browser-cf4d224c-post-e2e.log`; work `/private/tmp/aiia-browser-runs-cf4d224c-post-e2e`. Close when 34/34 lands and evidence is committed. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |
