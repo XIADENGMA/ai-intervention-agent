@@ -145,6 +145,13 @@ Isolated WebKit s2_live retries on d0cb0d7d (ledger 16az)
     Retry 2: /tmp/aiia-f2/browser-s2-webkit-retry2.log — s2_live webkit 45/45, S2_WEBKIT_RETRY2_EXIT:0, 2026-12-15T13:01:01Z–13:06:16Z.
     Evidence browser-s2-webkit-retry.txt. Post-e2e H-11 classified flake (sole 16ay miss not reproduced).
 
+H-11 harness patch and verify (ledger 16ba / 16bb)
+    Harness commit a717f5f5 on main: s2_live sign-in observe snapshot pins documents:2 for check1.
+    diff-comb receipt 20261215T134118Z-64b6d789, coverage 1/1, no findings. review-a717f5f5.md.
+    Six WebKit full s2_live runs on binary d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a.
+    Logs /tmp/aiia-f2/h11-patch-run1.log through h11-patch-run6.log — each 45/45, H-11 checks 1–3 pass.
+    Evidence h11-patch-verify.txt. 6/6 PASS; closes 16ay check1 race (observe had absorbed 30s reload).
+
 Human MCP 签收 is still required before the goal closes.
 
 Fix 157b3002 (yanked gate IncompleteRead)
