@@ -114,5 +114,6 @@ diff-comb `--commit e90af018`: coverage 27/28, no findings, exit 0, receipt `202
 `make-ci.txt` was skipped as too large. `make-ci-hand-check.txt` records the hand check.
 
 diff-comb `--commit 8ea6537f`: coverage 7/7, no findings, exit 0, receipt `20261215T050742Z-34cebfca`.
+diff-comb `--commit e4e2c359`: coverage 7/7, no findings, exit 0, receipt `20261215T051817Z-efc6b958`.
 
 Human MCP 签收 is still required before the goal closes.
