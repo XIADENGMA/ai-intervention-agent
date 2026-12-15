@@ -64,6 +64,11 @@ Gates: live 2026-12-15; `make ci`, remaining gates, and the browser suite on `97
 | 16ao | browser recheck on rebuilt binary bcab38f7 | done | `port-20261215/browser-recheck.txt`. **34/34** matrix green; `WEBKIT_TAIL2_EXIT:0`. Chromium 2623/2623; WebKit 2614/2614. Binary `bcab38f7...` unchanged. Tail2 scores: s13_a11y 27/27, g_page_a 237/237, g_page_b 104/104, g_page_c 66/66. Wrapper `/tmp/aiia-f2/browser-97fd4bb0-recheck.log`; harvest `/tmp/aiia-f2/browser-97fd4bb0-webkit-tail2-summary.md`. |
 | 16ap | diff-comb 157b3002 | done | `port-20261215/review-157b3002.md`, receipt `20261215T090957Z-26391ebe`, exit 0. |
 | 16aq | F2 bare Mac `cargo audit` @ `157b3002` | done | `/tmp/aiia-f2/bare-cargo-audit-157b3002.log`. exit **0**, **28** `error: couldn't check if the package is yanked:` lines, 1650 advisories, 455 deps scanned. Note: `/tmp/aiia-f2/f2-bare-audit-note.md`. **F2 accepted:** residual = bare Mac timeout noise; yanked gate closed via `make dependency-audit` + Linux `cargo-audit audit`. |
+| 16ar | diff-comb 42a27e82 | done | `port-20261215/review-42a27e82.md` (`029c69b2`), receipt `20261215T092703Z-9dfca8ce`, exit 0. |
+| 16as | diff-comb 8ecdbba7 | done | `port-20261215/review-8ecdbba7.md` (`c295f22a`), receipt `20261215T093941Z-4f2f4349`, exit 0. |
+| 16at | browser evidence land `84aedcb4` | done | Refreshed `port-20261215/browser-recheck.txt`, README, STATUS, ledger **16ao**. **34/34**; `WEBKIT_TAIL2_EXIT:0`. |
+| 16au | diff-comb `84aedcb4` | done | `port-20261215/review-84aedcb4.md` (`fd55ee0c`), receipt `20261215T102100Z-a6c23ee1`, exit 0. |
+| 16av | yanked HTTPError socket close `750e3acd` | done | `uv run pytest tests/test_yanked_crates.py` **9 passed** @ tip. diff-comb receipt `20261215T102125Z-4346a7f0`, `port-20261215/review-750e3acd.md`. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |

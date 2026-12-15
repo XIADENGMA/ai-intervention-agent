@@ -92,3 +92,9 @@ All exit 0 unless noted:
 - diff-comb `--commit 157b3002`: coverage 3/3, no findings, exit 0, receipt `20261215T090957Z-26391ebe`. `port-20261215/review-157b3002.md`.
 - F2 bare measurement @ `157b3002` (2026-12-15): `/tmp/aiia-f2/bare-cargo-audit-157b3002.log` — exit **0**, **28** yanked-check timeout `error:` lines (`cargo-audit` 0.23.0; advisory scan complete). Same count as `fork-20261214-audit-again/`.
 - **F2 accepted.** Residual is bare Mac `cargo audit` timeout output only; local gate is closed (`make dependency-audit` exit 0, no `error:`/`warning:` in gate logs). Authoritative yanked coverage: `make dependency-audit` + release/daily Linux `cargo-audit audit`. Docs: `docs/security/dependency-audit.md`.
+- diff-comb `--commit 42a27e82`: coverage 8/8, no findings, exit 0, receipt `20261215T092703Z-9dfca8ce`. `port-20261215/review-42a27e82.md`.
+- diff-comb `--commit 8ecdbba7`: coverage 3/3, no findings, exit 0, receipt `20261215T093941Z-4f2f4349`. `port-20261215/review-8ecdbba7.md`.
+- Browser recheck evidence landed @ `84aedcb4`: **34/34**, `WEBKIT_TAIL2_EXIT:0`, binary `bcab38f7…` unchanged. Ledger **16ao**; `port-20261215/browser-recheck.txt`.
+- diff-comb `--commit 84aedcb4`: coverage 4/4, no findings, exit 0, receipt `20261215T102100Z-a6c23ee1`. `port-20261215/review-84aedcb4.md`.
+- @ `750e3acd`: `scripts/yanked_crates.py` closes `HTTPError` response sockets; tests join the serve thread on teardown. `uv run pytest tests/test_yanked_crates.py`: **9 passed**.
+- diff-comb `--commit 750e3acd`: coverage 2/2, no findings, exit 0, receipt `20261215T102125Z-4346a7f0`. `port-20261215/review-750e3acd.md`.
