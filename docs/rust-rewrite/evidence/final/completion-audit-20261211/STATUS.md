@@ -82,4 +82,5 @@ All exit 0 unless noted:
 - diff-comb `--commit e90af018`: coverage 27/28, no findings, exit 0, receipt `20261215T041227Z-bfc693b3`. `port-20261215/make-ci.txt` was skipped as too large. A hand check of that log matched 413 `test result: ok` lines, pytest 6695 passed and 2 skipped, and brotli 423400. Log: `port-20261215/make-ci-hand-check.txt`.
 - diff-comb `--commit 8ea6537f`: coverage 7/7, no findings, exit 0, receipt `20261215T050742Z-34cebfca`.
 - diff-comb `--commit e4e2c359`: coverage 7/7, no findings, exit 0, receipt `20261215T051817Z-efc6b958`.
+- diff-comb `--commit 44a82c43`: coverage 6/6, no findings, exit 0, receipt `20261215T052844Z-86cfde2b`.
 - After those gates, `/Users/xiadengma/Downloads/arch/aiia-accept-745fa13f` is missing. git still lists that worktree as prunable. The recorded binary hash is the hash measured while the directory existed. The main checkout binary hash is different and is not the acceptance hash.

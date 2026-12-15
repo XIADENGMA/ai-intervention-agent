@@ -68,5 +68,6 @@ Gates: live re-run 2026-12-15; `make ci`, remaining gates, and the browser suite
 - diff-comb `--commit e90af018`: coverage 27/28, no findings, exit 0, receipt `20261215T041227Z-bfc693b3`. The skipped file is `port-20261215/make-ci.txt`. A hand check matched 413 ok, pytest 6695 passed and 2 skipped, and brotli 423400.
 - diff-comb `--commit 8ea6537f`: coverage 7/7, no findings, exit 0, receipt `20261215T050742Z-34cebfca`.
 - diff-comb `--commit e4e2c359`: coverage 7/7, no findings, exit 0, receipt `20261215T051817Z-efc6b958`.
+- diff-comb `--commit 44a82c43`: coverage 6/6, no findings, exit 0, receipt `20261215T052844Z-86cfde2b`.
 - The accept worktree directory is now missing. The gate logs remain in `port-20261215/`.
 - MCP 签收 required before closing `/goal`.

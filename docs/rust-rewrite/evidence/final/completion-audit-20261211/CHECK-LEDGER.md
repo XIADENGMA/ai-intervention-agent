@@ -57,6 +57,7 @@ Gates: live 2026-12-15; `make ci`, remaining gates, and the browser suite on `97
 | 16ah | diff-comb of the `97fd4bb0` evidence commit | done | `--commit e90af018`, coverage 27/28, no findings, exit 0, receipt `20261215T041227Z-bfc693b3`. `make-ci.txt` was skipped as too large and was checked by hand. |
 | 16ai | diff-comb of the evidence receipt commit | done | `--commit 8ea6537f`, coverage 7/7, no findings, exit 0, receipt `20261215T050742Z-34cebfca`. |
 | 16aj | diff-comb of the missing-worktree note | done | `--commit e4e2c359`, coverage 7/7, no findings, exit 0, receipt `20261215T051817Z-efc6b958`. |
+| 16ak | diff-comb of that receipt commit | done | `--commit 44a82c43`, coverage 6/6, no findings, exit 0, receipt `20261215T052844Z-86cfde2b`. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |
