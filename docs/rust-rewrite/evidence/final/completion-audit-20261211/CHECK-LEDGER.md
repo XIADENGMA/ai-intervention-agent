@@ -69,6 +69,7 @@ Gates: live 2026-12-15; `make ci`, remaining gates, and the browser suite on `97
 | 16at | browser evidence land `84aedcb4` | done | Refreshed `port-20261215/browser-recheck.txt`, README, STATUS, ledger **16ao**. **34/34**; `WEBKIT_TAIL2_EXIT:0`. |
 | 16au | diff-comb `84aedcb4` | done | `port-20261215/review-84aedcb4.md` (`fd55ee0c`), receipt `20261215T102100Z-a6c23ee1`, exit 0. |
 | 16av | yanked HTTPError socket close `750e3acd` | done | `uv run pytest tests/test_yanked_crates.py` **9 passed** @ tip. diff-comb receipt `20261215T102125Z-4346a7f0`, `port-20261215/review-750e3acd.md`. |
+| 16aw | accept worktree fast-forward to gates tip | done | `/Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0` HEAD `cf4d224c` (FF from `97fd4bb0`). History includes `750e3acd` and later evidence commits. `target/debug/ai-intervention-agent` SHA256 still `bcab38f701ab9fc7ccedf735637f341f2b2fb8a8d3ea34262c744203b1c530a0`. No rebuild. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |
