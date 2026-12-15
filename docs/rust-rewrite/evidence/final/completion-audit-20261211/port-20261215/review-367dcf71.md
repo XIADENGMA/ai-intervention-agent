@@ -1,18 +1,22 @@
 # diff-comb review
 
 - **Scope:** commit 367dcf716a against 140ae99257
-- **Model:** `default`, reasoning `not set`
+- **Model:** `gpt-5.4-mini`, reasoning `high`
 - **Files:** 1 changed, 1 reviewed, 0 skipped
-- **Run:** 1 batch, 171,552 tokens, 20m 01s
-- **Coverage:** 0 of 1 changed file were reviewed. Gaps: 1 batch did not finish, so 1 file not read.
-- **Receipt:** `20261215T172547Z-daee0cc0`
+- **Run:** 1 batch, 493,124 tokens, 9m 11s
+- **Coverage:** All 1 changed file was reviewed.
+- **Receipt:** `20261215T190904Z-bd408a68`
 
-> **Incomplete:** 0 of 1 batches finished. The findings below come from those.
+**No findings.**
 
-**No findings from the batches that finished.**
+**Result:** no finding at or above `high`.
 
-## Batches that did not finish
+Exit 0.
 
-- batch 1, `tools/browser/s3_tabs.mjs`: failed (timeout): the run ended with "timeout"
-
-**Result:** could not decide, the review did not finish.
+---
+Archived from DC `review --commit 367dcf71 --force` on 2026-12-15T19:09:04Z.
+Commit: 367dcf716a5a50e4623feaadca82e083a69f0ffc
+Parent: 140ae99257
+Intent: B-09 harness fix — resync oracle English at links() start in s3_tabs.mjs before Bark toast parity (mirror plural() G-12 shellIn); classifies rematrix 16bc B-09 as harness flake not product regression.
+Progress log: /tmp/aiia-f2/diffcomb-367dcf71-progress.log
+Report source: /tmp/aiia-f2/diffcomb-367dcf71-report.md
