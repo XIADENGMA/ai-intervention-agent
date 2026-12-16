@@ -45,6 +45,7 @@
     "serialize-javascript": "^7.0.5",
     "diff": "^8.0.3",
     "glob": "^14.0.6",
-    "minimatch": "^11.0.8"
+    "minimatch": "^11.0.8",
+    "semver": "^7.8.6"
   }
 }
