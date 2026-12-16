@@ -1,0 +1,35 @@
+# Isolated chromium s8_notify on post–spot-e2e binary d0cb0d7d (ledger 16bj).
+# Context: F-04 post-fix rematrix (16bh) reported sole chromium s8_notify H-05 miss 371/372; see browser-f04-fix-rematrix.txt.
+# These runs execute only s8_notify in Chromium against harness tip 62997054 (F-04 explainNoise landed) to test H-05 fade sampling flake under load.
+
+## Retry 1 — /tmp/aiia-f2/browser-s8-h05-retry1.log
+
+START 2026-12-15T23:36:25Z
+load averages: 2.63 3.04 3.32
+binary Dec 15 18:31:53
+HEAD cf4d224cbd932af55db8b74ad654fe9670aeb7c9
+HARNESS 62997054dcd9965c9fdab0ea3ef50098055fcaa6  (tip harness, F-04 explainNoise)
+HARNESS_FIX_0eae9c0f 0eae9c0f9d932caeeeb9e5199f454f9a354ec25b
+HARNESS_FIX_462371e7 462371e7787ec98810985066ecf580d5aa417bba
+AIIA_RUST_BINARY=/Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0/target/debug/ai-intervention-agent
+BINARY d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a  (verified on disk at commit time)
+WASM 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93
+AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle-final
+WORK /private/tmp/aiia-browser-s8-h05-retry1
+s8_notify chromium 371/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+  [chromium] H-05 FAIL  iPhone, the stored entry says not dismissed: the fade-in class follows within a frame or two  (old 21 ms, Rust 143 ms)
+BROWSER_EXIT:1
+END 2026-12-15T23:42:34Z
+
+## Retry 2 — /tmp/aiia-f2/browser-s8-h05-retry2.log
+
+START 2026-12-15T23:44:38Z
+load averages: 3.70 3.31 3.32
+s8_notify chromium 371/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+  [chromium] H-05 FAIL  iPhone, the stored entry says not dismissed: the fade-in class follows within a frame or two  (old 127 ms, Rust 2 ms)
+BROWSER_EXIT:1
+END 2026-12-15T23:50:47Z
+
+VERDICT — 16bh H-05 fade miss reproduced isolated (two runs 371/372, sole H-05 each time) with **different** old/Rust ms pairs on the stored-not-dismissed row. Classifies as **Chromium rAF sampling flake under load**, not a stable Rust product fade regression — see h05-fade-diagnosis.md. Harness single-sample fade retry (bound unchanged) still tracks for stable 34/34.

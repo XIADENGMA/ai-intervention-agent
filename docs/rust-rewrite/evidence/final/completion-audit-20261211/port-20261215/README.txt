@@ -188,6 +188,12 @@ Browser rematrix after F-04 harness fix (ledger 16bh)
     F-04 PASS both engines (zero 429 console noise on chromium s8_notify). B-09 and H-11 PASS both engines.
     Sole miss H-05 chromium s8_notify 371/372 (fade-in old 40 ms vs Rust 133 ms on stored-not-dismissed iPhone row). 33/34 matrix cells green.
 
+H-05 diagnosis and isolated s8_notify retries (ledger 16bi / 16bj)
+    Diagnosis h05-fade-diagnosis.md (archived from /tmp/aiia-f2/h05-fade-diagnosis.md): Chromium rAF sampling flake under load; followed() bound unchanged.
+    Isolated s8_notify chromium on d0cb0d7d after 16bh: /tmp/aiia-f2/browser-s8-h05-retry1.log — 371/372, H-05 21→143 ms, BROWSER_EXIT:1, 2026-12-15T23:36:25Z–23:42:34Z.
+    Retry 2: /tmp/aiia-f2/browser-s8-h05-retry2.log — 371/372, H-05 127→2 ms, BROWSER_EXIT:1, 2026-12-15T23:44:38Z–23:50:47Z.
+    Evidence browser-s8-h05-retry.txt. 16bh H-05 reproduced isolated; harness fade single-retry still tracks.
+
 Human MCP 签收 is still required before the goal closes.
 
 Fix 157b3002 (yanked gate IncompleteRead)
