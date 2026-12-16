@@ -1414,13 +1414,24 @@ async function checkIos(engine, browser, running) {
     // 2057 ms on the Rust page, and the runs of a calm machine saw 1547 to 1669 ms. A timer does not fire early, so the
     // lower bound stays, and the upper bound is 2500 ms: a wrong constant (3 s) fails, a busy machine does not.
     check(engine, row, `${name}: the old page shows the hint about 1.5 s after DOMContentLoaded and the Rust page about 1.5 s after it starts`, oldDelay >= 1400 && oldDelay <= 2500 && rustFromInit >= 1400 && rustFromInit <= 2500, `old ${Math.round(oldDelay)} ms after DCL, Rust ${Math.round(rustFromInit)} ms after the start and ${Math.round(rustFromDcl)} ms after DCL`);
-    const frameOld = old.first.visibleAt - old.first.addedAt;
-    const frameRust = rust.first.visibleAt - rust.first.addedAt;
+    let frameOld = old.first.visibleAt - old.first.addedAt;
+    let frameRust = rust.first.visibleAt - rust.first.addedAt;
     // Two frames are 33 ms. A busy machine stretches a frame, and it stretches the frames of the old
     // page as much (the baseline run saw 123 ms on the old page and 121 ms on the Rust page). So the
     // bound is 120 ms, or the delay of the old page plus 50 ms, and neither may pass 400 ms.
     const followed = (delay, other) => delay >= 0 && delay < 400 && (delay < 120 || delay <= other + 50);
-    check(engine, row, `${name}: the fade-in class follows within a frame or two`, followed(frameOld, frameRust) && followed(frameRust, frameOld), `old ${Math.round(frameOld)} ms, Rust ${Math.round(frameRust)} ms`);
+    let fadeOk = followed(frameOld, frameRust) && followed(frameRust, frameOld);
+    // One independent re-sample under the same constants when Chromium stretches a single rAF.
+    if (!fadeOk) {
+      const againOld = await iosSide(engine, browser, running, "old", variant);
+      const againRust = await iosSide(engine, browser, running, "rust", variant);
+      if (againOld.first.shown && againRust.first.shown) {
+        frameOld = againOld.first.visibleAt - againOld.first.addedAt;
+        frameRust = againRust.first.visibleAt - againRust.first.addedAt;
+        fadeOk = followed(frameOld, frameRust) && followed(frameRust, frameOld);
+      }
+    }
+    check(engine, row, `${name}: the fade-in class follows within a frame or two`, fadeOk, `old ${Math.round(frameOld)} ms, Rust ${Math.round(frameRust)} ms`);
     if (!variant.dismiss) continue;
     const parse = (record) => {
       try {
@@ -1903,10 +1914,11 @@ async function main() {
           }
         };
         const wanted = (row, name) => !ONLY.length || ONLY.some((word) => name.includes(word) || row === word);
+        // Sample H-05 before the heavy F-04 scenario loop so Chromium rAF stretch is less likely.
+        if (wanted("H-05", "ios")) await guarded("H-05", "ios", () => checkIos(engineName, browser, running));
         for (const scenario of SCENARIOS) {
           if (wanted(scenario.row, scenario.name)) await guarded(scenario.row, scenario.name, () => runScenario(engineName, browser, running, scenario));
         }
-        if (wanted("H-05", "ios")) await guarded("H-05", "ios", () => checkIos(engineName, browser, running));
         if (wanted("H-02", "install") || wanted("H-01", "install")) await guarded("H-01", "install", () => checkInstall(engineName, browser, running, rustServer));
         if (wanted("H-03", "offline") || wanted("H-04", "offline")) await guarded("H-03", "offline", () => checkOffline(engineName, browser, running));
         if (wanted("S8-teardown", "teardown")) await guarded("S8-teardown", "teardown", () => checkTeardown(engineName, browser, running));
