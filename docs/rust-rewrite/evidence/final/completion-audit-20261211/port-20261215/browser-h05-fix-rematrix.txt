@@ -1,0 +1,67 @@
+# Full browser rematrix after H-05 harness fix (36b6f3bb ios order + fade re-sample; bound unchanged), binary d0cb0d7d (accept tip @ cf4d224c).
+# Preferred wrapper log /tmp/aiia-f2/browser-h05-fix-rematrix.log aborted after s2_live chromium; no BROWSER_EXIT.
+# Completed wrapper log /tmp/aiia-f2/browser-h05-fix-rematrix2.log
+# Summary /tmp/aiia-f2/browser-h05-fix-rematrix2-summary.md (same body as browser-h05-fix-rematrix-summary.md)
+# Work dir /private/tmp/aiia-browser-runs-h05-fix-rematrix2
+# Harness tip 8506236da8dbecbe6ceb04614eb104ef2f1244be; H-05 fix 36b6f3bbfc5449026bcf74162ce7663550941e20
+# Pre-gate: isolated chromium s8_notify 372/372 ×3 (browser-s8-h05-iso{1,2,3}.log); later this-worker ×3 recorded in browser-s8-h05-iso.txt
+# Command: bash tools/browser/run-all.sh --work /private/tmp/aiia-browser-runs-h05-fix-rematrix2
+# Reverified against rematrix2 wrapper + work logs at evidence land. Signoff scores are rematrix2, not the aborted first wrapper.
+
+START 2026-12-16T02:34:18Z
+HEAD cf4d224cbd932af55db8b74ad654fe9670aeb7c9
+HARNESS 8506236da8dbecbe6ceb04614eb104ef2f1244be
+HARNESS_H05 36b6f3bbfc5449026bcf74162ce7663550941e20
+HARNESS_F04 0eae9c0f9d932caeeeb9e5199f454f9a354ec25b
+HARNESS_CONSOLE 462371e7787ec98810985066ecf580d5aa417bba
+BINARY d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a  target/debug/ai-intervention-agent
+WASM 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93  crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+
+s1_foundation chromium 67/67
+s1b_server chromium 85/85
+s2_live chromium 45/45
+s3_tabs chromium 32/32
+s4_submit chromium 168/168
+s5_composer chromium 385/385
+s6_images chromium 183/183
+s7_render chromium 98/98
+s8_notify chromium 372/372
+s9_settings chromium 346/346
+s10_theme chromium 178/178
+s11_story chromium 77/77
+s12_pages chromium 153/153
+s13_a11y chromium 27/27
+g_page_a chromium 237/237
+g_page_b chromium 104/104
+g_page_c chromium 66/66
+s1_foundation webkit 67/67
+s1b_server webkit 85/85
+s2_live webkit 45/45
+s3_tabs webkit 32/32
+s4_submit webkit 164/164
+s5_composer webkit 380/380
+s6_images webkit 184/184
+s7_render webkit 98/98
+s8_notify webkit 372/372
+s9_settings webkit 345/345
+s10_theme webkit 178/178
+s11_story webkit 77/77
+s12_pages webkit 153/153
+s13_a11y webkit 27/27
+g_page_a webkit 237/237
+g_page_b webkit 104/104
+g_page_c webkit 66/66
+
+BROWSER_EXIT:0
+END 2026-12-16T04:26:07Z
+
+H-05_VERDICT PASS — chromium and webkit s8_notify 372/372; 37 H-05 pass, 0 FAIL each; stored-not-dismissed fade chromium old 16 ms / Rust 22 ms, webkit old 8 ms / Rust 7 ms.
+F-04_VERDICT PASS — chromium and webkit s8_notify: 33 F-04 pass, 0 F-04 FAIL; no 429 console noise.
+H-11_VERDICT PASS — chromium and webkit s2_live 45/45; check1 fresh/old [2,true,true].
+B-09_VERDICT PASS — chromium and webkit s3_tabs 32/32.
+CHROMIUM 17/17 suite cells full score (2623/2623 checks).
+WEBKIT 17/17 suite cells full score (2614/2614 checks).
+MATRIX_GREEN 34/34 full-score cells; red cells none.
+K-02 chromium g_page_b OPEN — 1 unallowed error: Failed to load resource: net::ERR_NETWORK_IO_SUSPENDED @ /api/events. Suite still 104/104; run-all BROWSER_EXIT:0. WebKit g_page_b K-02 unallowed 0. Prior B-09 and F-04 rematrices recorded chromium g_page_b K-02 as 0 unallowed. Diagnosis not landed; keep OPEN until diagnosis.
+Preferred log browser-h05-fix-rematrix.log aborted after 3 chromium suites; signoff uses rematrix2.
+VERDICT — rematrix2 BROWSER_EXIT:0; 34/34 scores; H-05 37/0 both engines after 36b6f3bb. Chromium g_page_b K-02 unallowed 1 remains OPEN until diagnosis.

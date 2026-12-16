@@ -1,0 +1,104 @@
+# Isolated chromium s8_notify after H-05 harness fix 36b6f3bb (ledger 16bk).
+# Context: 16bj reproduced the pre-fix H-05 fade miss isolated (371/372 twice). 36b6f3bb runs checkIos before SCENARIOS and re-samples fade once under the same followed() constants.
+# These runs execute only s8_notify in Chromium against harness tip 8506236d on binary d0cb0d7d.
+
+## Iso 1 — /tmp/aiia-f2/browser-s8-h05-iso1.log
+
+START 2026-12-16T02:00:44Z
+load averages: 5.73 5.68 5.06
+binary Dec 15 18:31:53
+HEAD cf4d224cbd932af55db8b74ad654fe9670aeb7c9
+HARNESS 8506236da8dbecbe6ceb04614eb104ef2f1244be  (main tip)
+HARNESS_H05 36b6f3bbfc5449026bcf74162ce7663550941e20  (ios order + fade re-sample; bound unchanged)
+AIIA_RUST_BINARY=/Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0/target/debug/ai-intervention-agent
+BINARY d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a  (verified on disk at commit time)
+WASM 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93
+s8_notify.mjs SHA256 19a2c440ee04a5a985e3af6ecd9e7cd64f5c13230659ce4bd10b32811dc83a51
+AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle-final
+WORK /private/tmp/aiia-browser-s8-h05-iso1
+FOLLOWED 1422:    const followed = (delay, other) => delay >= 0 && delay < 400 && (delay < 120 || delay <= other + 50);
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 40 lines allowed; 46 Rust pages
+BROWSER_EXIT:0
+END 2026-12-16T02:06:53Z
+H-05 pass:37 fail:0 total:37
+  nothing stored: old 38 ms, Rust 7 ms
+  stored not dismissed: old 47 ms, Rust 14 ms
+  stored text not JSON: old 22 ms, Rust 47 ms
+
+## Iso 2 — /tmp/aiia-f2/browser-s8-h05-iso2.log
+
+START 2026-12-16T02:18:50Z
+load averages: 4.23 6.77 7.17
+WORK /private/tmp/aiia-browser-s8-h05-iso2
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 40 lines allowed; 46 Rust pages
+BROWSER_EXIT:0
+END 2026-12-16T02:24:58Z
+H-05 pass:37 fail:0 total:37
+  nothing stored: old 5 ms, Rust 25 ms
+  stored not dismissed: old 0 ms, Rust 72 ms
+  stored text not JSON: old 66 ms, Rust 75 ms
+
+## Iso 3 — /tmp/aiia-f2/browser-s8-h05-iso3.log
+
+START 2026-12-16T02:24:58Z
+load averages: 5.11 6.28 6.82
+WORK /private/tmp/aiia-browser-s8-h05-iso3
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 46 Rust pages
+BROWSER_EXIT:0
+END 2026-12-16T02:31:05Z
+H-05 pass:37 fail:0 total:37
+  nothing stored: old 5 ms, Rust 32 ms
+  stored not dismissed: old 41 ms, Rust 1 ms
+  stored text not JSON: old 0 ms, Rust 20 ms
+
+Summary: /tmp/aiia-f2/browser-s8-h05-iso-3x-summary.log — ISO1/2/3 rc=0, fail=0, 2026-12-16T02:31:05Z.
+
+## Later this-worker iso 1 — /tmp/aiia-f2/browser-s8-h05-iso-this-worker1.log
+
+START 2026-12-16T06:04:01Z
+load averages: 5.46 5.13 5.79
+S8_SHA256 19a2c440ee04a5a985e3af6ecd9e7cd64f5c13230659ce4bd10b32811dc83a51
+WORK /private/tmp/aiia-browser-s8-h05-iso-this-worker1
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+BROWSER_EXIT:0
+END 2026-12-16T06:10:09Z
+H-05 pass:37 fail:0 total:37
+  nothing stored: old 40 ms, Rust 69 ms
+  stored not dismissed: old 1 ms, Rust 27 ms
+  stored text not JSON: old 45 ms, Rust 6 ms
+
+## Later this-worker iso 2 — /tmp/aiia-f2/browser-s8-h05-iso-this-worker2.log
+
+START 2026-12-16T06:18:05Z
+load averages: 3.29 4.22 4.94
+WORK /private/tmp/aiia-browser-s8-h05-iso-this-worker2
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+BROWSER_EXIT:0
+END 2026-12-16T06:24:14Z
+H-05 pass:37 fail:0 total:37
+  nothing stored: old 73 ms, Rust 33 ms
+  stored not dismissed: old 51 ms, Rust 20 ms
+  stored text not JSON: old 48 ms, Rust 43 ms
+
+## Later this-worker iso 3 — /tmp/aiia-f2/browser-s8-h05-iso-this-worker3.log
+
+START 2026-12-16T06:24:14Z
+load averages: 4.95 5.29 5.23
+WORK /private/tmp/aiia-browser-s8-h05-iso-this-worker3
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 40 lines allowed; 46 Rust pages
+BROWSER_EXIT:0
+END 2026-12-16T06:30:21Z
+H-05 pass:37 fail:0 total:37
+  nothing stored: old 33 ms, Rust 5 ms
+  stored not dismissed: old 27 ms, Rust 30 ms
+  stored text not JSON: old 41 ms, Rust 53 ms
+
+Work-log corroboration: each of the six chromium s8_notify logs prints `372 of 372 checks pass` and H-05 37 pass / 0 FAIL. followed() constants unchanged at line 1422.
+
+VERDICT — post-H-05-fix isolated chromium s8_notify **372/372 ×3** (`browser-s8-h05-iso{1,2,3}.log`) and later this-worker **372/372 ×3** (`browser-s8-h05-iso-this-worker{1,2,3}.log`). Pre-fix 16bj 371/372 H-05 miss did not repeat. Bound unchanged. Full-matrix rematrix2 is `browser-h05-fix-rematrix.txt`.
