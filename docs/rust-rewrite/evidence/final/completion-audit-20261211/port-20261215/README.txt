@@ -211,7 +211,7 @@ Browser rematrix2 after H-05 harness fix (ledger 16bl / 16bm)
     2026-12-16T02:34:18Z–04:26:07Z, BROWSER_EXIT:0. Evidence browser-h05-fix-rematrix.txt.
     34/34 matrix cells full scores. H-05 37/0 both engines (s8_notify 372/372). F-04, B-09, H-11 PASS both engines.
     Chromium 2623/2623. WebKit 2614/2614.
-    Chromium g_page_b score 104/104 with K-02 unallowed 1 (ERR_NETWORK_IO_SUSPENDED @ /api/events). Diagnosis k02-gpageb-diagnosis.md (archived from /tmp/aiia-f2/k02-gpageb-diagnosis.md) classifies that miss as a flake. Ledger 16bm done.
+    Chromium g_page_b score 104/104 with K-02 unallowed 1 (ERR_NETWORK_IO_SUSPENDED @ /api/events). Diagnosis k02-gpageb-diagnosis.md (archived from /tmp/aiia-f2/k02-gpageb-diagnosis.md) classifies that miss as a flake. Rematrix4 later recorded chromium g_page_b K-02 unallowed 0. Ledger 16bm done.
 
 diff-comb of H-05 harness fix 36b6f3bb (ledger 16bo)
     review-36b6f3bb.md. Coverage 1/1, no findings, exit 0, receipt 20261216T093933Z-84346cef.
@@ -221,7 +221,18 @@ Browser rematrix3 after H-05 harness fix (ledger 16bn)
     Host-aborted 2026-12-16T08:14:30Z mid webkit s10_theme. Work log 51/55 after Target page, context or browser has been closed.
     Last wrapper score s9_settings webkit 345/345. 27/34 N/N. No BROWSER_EXIT. No END.
     Chromium g_page_b 104/104 with K-02 unallowed 0. Evidence browser-h05-fix-rematrix3.txt.
-    Not a complete 34-cell historic-clean rematrix. Ledger 16bn remaining.
+    Not a complete 34-cell historic-clean rematrix. Ledger 16bn done as the abort record.
+
+Browser rematrix4 after rematrix3 abort (ledger 16bp)
+    Full run-all on binary d0cb0d7d with harness tip b54e2a25 (36b6f3bb H-05 fix on main).
+    Wrapper /tmp/aiia-f2/browser-h05-fix-rematrix4.log; work /private/tmp/aiia-browser-runs-h05-fix-rematrix4.
+    2026-12-16T12:00:41Z–13:50:07Z, BROWSER_EXIT:0. Evidence browser-h05-fix-rematrix4.txt; summary /tmp/aiia-f2/browser-h05-fix-rematrix4-summary.md.
+    34/34 matrix cells full scores. H-05 37/0 both engines (s8_notify 372/372). Stored-not-dismissed fade chromium old 11 ms / Rust 1 ms; webkit old 9 ms / Rust 5 ms.
+    F-04, B-09, H-11 PASS both engines. Chromium 2623/2623. WebKit 2614/2614.
+    K-02 unallowed 0 on every cell, including chromium g_page_b 104/104. Complete historic-clean rematrix after rematrix3 abort.
+
+diff-comb of evidence commit b54e2a25 (ledger 16bq)
+    review-b54e2a25.md. Coverage 7/7, no findings, exit 0, receipt 20261216T132951Z-b4001a60. Timeout after findings recorded.
 
 Human MCP 签收 is still required before the goal closes.
 
@@ -251,4 +262,5 @@ Review
     diff-comb --commit 0eae9c0f: coverage 1/1, no findings, exit 0, receipt 20261215T211203Z-33ff2b23. review-0eae9c0f.md.
     diff-comb --commit 462371e7: coverage 1/1, no findings, exit 0, receipt 20261215T211817Z-479fa83c. review-462371e7.md.
     diff-comb --commit 36b6f3bb: coverage 1/1, no findings, exit 0, receipt 20261216T093933Z-84346cef. review-36b6f3bb.md.
+    diff-comb --commit HEAD at b54e2a25: coverage 7/7, no findings, exit 0, receipt 20261216T132951Z-b4001a60. review-b54e2a25.md.
     Docs-only DYLD §26 pointers in docs/workflow.md, docs/workflow.zh-CN.md, tools/browser/README.md.

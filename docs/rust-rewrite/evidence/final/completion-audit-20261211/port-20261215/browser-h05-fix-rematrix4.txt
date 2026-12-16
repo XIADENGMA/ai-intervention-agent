@@ -1,0 +1,103 @@
+# Full browser rematrix4 after H-05 harness fix (36b6f3bb ios order + fade re-sample; bound unchanged), binary d0cb0d7d (accept tip @ cf4d224c).
+# Wrapper log /tmp/aiia-f2/browser-h05-fix-rematrix4.log
+# Summary /tmp/aiia-f2/browser-h05-fix-rematrix4-summary.md
+# Work dir /private/tmp/aiia-browser-runs-h05-fix-rematrix4
+# Harness tip at START b54e2a2552a0d248ea154d23d068b6a3fa151af3; H-05 fix 36b6f3bbfc5449026bcf74162ce7663550941e20
+# NOTE rematrix3 host-aborted mid webkit s10_theme; this is rematrix4
+# This wrapper is the rematrix4 restart START 2026-12-16T12:00:41Z. An earlier rematrix4 run START 2026-12-16T09:50:58Z completed and that wrapper log was overwritten by this restart.
+# Command: bash tools/browser/run-all.sh --work /private/tmp/aiia-browser-runs-h05-fix-rematrix4
+# Reverified against rematrix4 wrapper + work logs at evidence land.
+
+START 2026-12-16T12:00:41Z
+HEAD cf4d224cbd932af55db8b74ad654fe9670aeb7c9
+HARNESS b54e2a2552a0d248ea154d23d068b6a3fa151af3
+HARNESS_H05 36b6f3bbfc5449026bcf74162ce7663550941e20
+HARNESS_F04 0eae9c0f9d932caeeeb9e5199f454f9a354ec25b
+HARNESS_CONSOLE 462371e7787ec98810985066ecf580d5aa417bba
+BINARY d0cb0d7de19c257cb32929d3ba0a8319a81b017b93b3a47b48434e2c4998e60a  target/debug/ai-intervention-agent
+WASM 39d08a2524a4242f34802ca46ae563fb32170f89bf2d6e6cac2e27938bbbac93  crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+S8_SHA256 19a2c440ee04a5a985e3af6ecd9e7cd64f5c13230659ce4bd10b32811dc83a51
+NOTE rematrix3 host-aborted mid webkit s10_theme; this is rematrix4
+
+s1_foundation chromium 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 16 Rust pages
+s1b_server chromium 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live chromium 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 93 lines allowed; 18 Rust pages
+s3_tabs chromium 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit chromium 168/168
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 45 lines allowed; 21 Rust pages
+s5_composer chromium 385/385
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 33 Rust pages
+s6_images chromium 183/183
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 4 Rust pages
+s7_render chromium 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+s9_settings chromium 346/346
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 41 lines allowed; 28 Rust pages
+s10_theme chromium 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 16 lines allowed; 26 Rust pages
+s11_story chromium 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 4 Rust pages
+s12_pages chromium 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y chromium 27/27
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a chromium 237/237
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 12 Rust pages
+g_page_b chromium 104/104
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 8 Rust pages
+g_page_c chromium 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+s1_foundation webkit 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages
+s1b_server webkit 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live webkit 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 73 lines allowed; 18 Rust pages
+s3_tabs webkit 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit webkit 164/164
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 20 Rust pages
+s5_composer webkit 380/380
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 33 Rust pages
+s6_images webkit 184/184
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 4 Rust pages
+s7_render webkit 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify webkit 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+s9_settings webkit 345/345
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 39 lines allowed; 28 Rust pages
+s10_theme webkit 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 28 lines allowed; 26 Rust pages
+s11_story webkit 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 10 lines allowed; 4 Rust pages
+s12_pages webkit 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y webkit 27/27
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a webkit 237/237
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 46 lines allowed; 12 Rust pages
+g_page_b webkit 104/104
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 11 lines allowed; 8 Rust pages
+g_page_c webkit 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+
+BROWSER_EXIT:0
+END 2026-12-16T13:50:07Z
+
+H-05_VERDICT PASS — chromium and webkit s8_notify 372/372; 37 H-05 pass, 0 FAIL each; stored-not-dismissed fade chromium old 11 ms / Rust 1 ms, webkit old 9 ms / Rust 5 ms. Other fade pairs: chromium nothing-stored 15/11, not-JSON 16/14 ms; webkit 10/8 and 6/10 ms.
+F-04_VERDICT PASS — chromium and webkit s8_notify: 33 F-04 pass, 0 F-04 FAIL; no 429 console noise.
+H-11_VERDICT PASS — chromium and webkit s2_live 45/45; check1 fresh/old [2,true,true].
+B-09_VERDICT PASS — chromium and webkit s3_tabs 32/32.
+CHROMIUM 17/17 suite cells full score (2623/2623 checks).
+WEBKIT 17/17 suite cells full score (2614/2614 checks).
+MATRIX_GREEN 34/34 full-score cells; red cells none.
+K-02 unallowed 0 on every cell, including chromium g_page_b 104/104 (9 lines allowed; 8 Rust pages). Work log /private/tmp/aiia-browser-runs-h05-fix-rematrix4/chromium/g_page_b.log ends 104 of 104 checks pass. Rematrix2 chromium g_page_b K-02 unallowed 1 stays a classified flake (ledger 16bm). Keep K-02 at unallowed 0; no harness allow.
+All 34 work logs print N of N checks pass. Check-level FAIL hunt ] SUITE FAIL is 0. Five chromium work-log FAIL substrings are allowed net::ERR_FAILED console text, not check FAIL.
+VERDICT — rematrix4 BROWSER_EXIT:0; 34/34 scores; H-05 37/0 both engines after 36b6f3bb; K-02 unallowed 0 including chromium g_page_b. This is the complete historic-clean rematrix after rematrix3 host abort. Ledger 16bp. Closes 16bn remaining complete rematrix.
