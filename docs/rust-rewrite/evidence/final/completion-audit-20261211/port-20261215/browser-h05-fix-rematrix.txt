@@ -62,6 +62,6 @@ B-09_VERDICT PASS — chromium and webkit s3_tabs 32/32.
 CHROMIUM 17/17 suite cells full score (2623/2623 checks).
 WEBKIT 17/17 suite cells full score (2614/2614 checks).
 MATRIX_GREEN 34/34 full-score cells; red cells none.
-K-02 chromium g_page_b OPEN — 1 unallowed error: Failed to load resource: net::ERR_NETWORK_IO_SUSPENDED @ /api/events. Suite still 104/104; run-all BROWSER_EXIT:0. WebKit g_page_b K-02 unallowed 0. Prior B-09 and F-04 rematrices recorded chromium g_page_b K-02 as 0 unallowed. Diagnosis not landed; keep OPEN until diagnosis.
+K-02 chromium g_page_b — rematrix2 recorded 1 unallowed error: Failed to load resource: net::ERR_NETWORK_IO_SUSPENDED @ /api/events. Suite still 104/104; run-all BROWSER_EXIT:0. WebKit g_page_b K-02 unallowed 0. Diagnosis k02-gpageb-diagnosis.md classifies the rematrix2 miss as a flake. Rematrix3 chromium g_page_b later recorded K-02 unallowed 0 on the same binary and harness. Keep K-02 at unallowed 0; no harness allow. Rematrix2 stays score-green / K-02-dirty on this one cell.
 Preferred log browser-h05-fix-rematrix.log aborted after 3 chromium suites; signoff uses rematrix2.
-VERDICT — rematrix2 BROWSER_EXIT:0; 34/34 scores; H-05 37/0 both engines after 36b6f3bb. Chromium g_page_b K-02 unallowed 1 remains OPEN until diagnosis.
+VERDICT — rematrix2 BROWSER_EXIT:0; 34/34 scores; H-05 37/0 both engines after 36b6f3bb. Chromium g_page_b K-02 unallowed 1 classified flake after archived diagnosis; rematrix3 chromium g_page_b K-02 unallowed 0. Rematrix3 later host-aborted and is not a complete replacement matrix.
