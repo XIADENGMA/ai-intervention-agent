@@ -192,7 +192,26 @@ H-05 diagnosis and isolated s8_notify retries (ledger 16bi / 16bj)
     Diagnosis h05-fade-diagnosis.md (archived from /tmp/aiia-f2/h05-fade-diagnosis.md): Chromium rAF sampling flake under load; followed() bound unchanged.
     Isolated s8_notify chromium on d0cb0d7d after 16bh: /tmp/aiia-f2/browser-s8-h05-retry1.log — 371/372, H-05 21→143 ms, BROWSER_EXIT:1, 2026-12-15T23:36:25Z–23:42:34Z.
     Retry 2: /tmp/aiia-f2/browser-s8-h05-retry2.log — 371/372, H-05 127→2 ms, BROWSER_EXIT:1, 2026-12-15T23:44:38Z–23:50:47Z.
-    Evidence browser-s8-h05-retry.txt. 16bh H-05 reproduced isolated; harness fade single-retry still tracks.
+    Evidence browser-s8-h05-retry.txt. 16bh H-05 reproduced isolated; harness fade single-retry landed later as 36b6f3bb.
+
+Isolated chromium s8_notify after H-05 fix (ledger 16bk)
+    Harness 36b6f3bb: checkIos before SCENARIOS; one fade re-sample; followed() bound unchanged.
+    Iso 1: /tmp/aiia-f2/browser-s8-h05-iso1.log — s8_notify chromium 372/372, H-05 37/0, BROWSER_EXIT:0, 2026-12-16T02:00:44Z–02:06:53Z.
+    Iso 2: /tmp/aiia-f2/browser-s8-h05-iso2.log — 372/372, H-05 37/0, BROWSER_EXIT:0, 2026-12-16T02:18:50Z–02:24:58Z.
+    Iso 3: /tmp/aiia-f2/browser-s8-h05-iso3.log — 372/372, H-05 37/0, BROWSER_EXIT:0, 2026-12-16T02:24:58Z–02:31:05Z.
+    Later this-worker 1: /tmp/aiia-f2/browser-s8-h05-iso-this-worker1.log — 372/372, H-05 37/0, BROWSER_EXIT:0, 2026-12-16T06:04:01Z–06:10:09Z.
+    Later this-worker 2: /tmp/aiia-f2/browser-s8-h05-iso-this-worker2.log — 372/372, H-05 37/0, BROWSER_EXIT:0, 2026-12-16T06:18:05Z–06:24:14Z.
+    Later this-worker 3: /tmp/aiia-f2/browser-s8-h05-iso-this-worker3.log — 372/372, H-05 37/0, BROWSER_EXIT:0, 2026-12-16T06:24:14Z–06:30:21Z.
+    Evidence browser-s8-h05-iso.txt. 16bj H-05 miss not reproduced after the fix.
+
+Browser rematrix2 after H-05 harness fix (ledger 16bl / 16bm)
+    Full run-all on binary d0cb0d7d with harness 8506236d (36b6f3bb H-05 fix on main).
+    Preferred wrapper /tmp/aiia-f2/browser-h05-fix-rematrix.log aborted after s2_live chromium; no BROWSER_EXIT. Signoff uses rematrix2.
+    Completed wrapper /tmp/aiia-f2/browser-h05-fix-rematrix2.log; work /private/tmp/aiia-browser-runs-h05-fix-rematrix2.
+    2026-12-16T02:34:18Z–04:26:07Z, BROWSER_EXIT:0. Evidence browser-h05-fix-rematrix.txt.
+    34/34 matrix cells full scores. H-05 37/0 both engines (s8_notify 372/372). F-04, B-09, H-11 PASS both engines.
+    Chromium 2623/2623. WebKit 2614/2614.
+    Chromium g_page_b score 104/104 with K-02 unallowed 1 (ERR_NETWORK_IO_SUSPENDED @ /api/events). Keep OPEN until diagnosis. Ledger 16bm remaining.
 
 Human MCP 签收 is still required before the goal closes.
 
