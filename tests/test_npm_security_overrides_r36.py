@@ -1,7 +1,7 @@
-"""根 ``package.json`` 须保留安全相关的 ``overrides``（flatted、serialize-javascript、diff、glob、minimatch）。
+"""根 ``package.json`` 须保留安全相关的 ``overrides``（flatted、serialize-javascript、diff、glob、minimatch、semver）。
 
 传递依赖版本低于补丁时由 overrides 拉高；详情见 ``docs/security/dependency-audit.md``。
-静态检查五个条目，不跑 ``npm audit``（CI 可能无网或无 npm）。
+静态检查这些条目，不跑 ``npm audit``（CI 可能无网或无 npm）。
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ REQUIRED_OVERRIDES: dict[str, str] = {
     "diff": "^8.0.3",
     "glob": "^14.0.6",
     "minimatch": "^11.0.8",
+    "semver": "^7.8.6",
 }
 
 _SEMVER_RE = re.compile(
@@ -59,7 +60,7 @@ class TestNpmSecurityOverrides(unittest.TestCase):
         )
 
     def test_each_required_override_present(self) -> None:
-        """五个 overrides 缺一不可，且 caret 下限必须 ≥ patched 版本。"""
+        """每个登记的 override 缺一不可，且 caret 下限必须 ≥ patched 版本。"""
         pkg = _load_root_pkg()
         overrides = pkg.get("overrides", {})
         for name, expected_caret in REQUIRED_OVERRIDES.items():
