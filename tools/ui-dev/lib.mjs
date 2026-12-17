@@ -28,7 +28,7 @@
 //     (`oracleRoot()` says what to run), and `AIIA_ORACLE_PYTHON` names a Python that has the
 //     packages of the oracle. A script that needs the oracle calls `skipWithoutOracle()` first.
 
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
@@ -282,6 +282,34 @@ export function oraclePython(root = oracleRoot()) {
   return python;
 }
 
+// The number that the program under test says it is: the last word of the line that
+// `binary --version` prints. Null when the binary is not there or does not answer, so that a script
+// that needs only the oracle still starts.
+export function rustVersion(binary = rustBinary()) {
+  try {
+    const line = execFileSync(binary, ["--version"], { encoding: "utf8", timeout: 20000, stdio: ["ignore", "pipe", "ignore"] });
+    const number = line.trim().split(/\s+/).pop();
+    return /^\d+\.\d+\.\d+/.test(number) ? number : null;
+  } catch {
+    return null;
+  }
+}
+
+// A record of the Python package that says the oracle is installed as `version`: a `*.dist-info`
+// folder in `dir`, which the process finds when `dir` is on its `PYTHONPATH`. The oracle reads its
+// number with `importlib.metadata.version("ai-intervention-agent")` and, when no package says it,
+// from the `pyproject.toml` of its folder, which holds 1.9.2. The Rust program says what its
+// `Cargo.toml` says, and both pages show the number (the title of the link to GitHub in the
+// settings dialog). Without this record a run of a later version fails every check that reads that
+// text, and the screenshots of the settings dialog differ in the pixels of the number. The code of
+// the oracle is not touched. Returns `dir`.
+export function installOracleVersion(dir, version) {
+  const record = path.join(dir, `ai_intervention_agent-${version}.dist-info`);
+  fs.mkdirSync(record, { recursive: true });
+  fs.writeFileSync(path.join(record, "METADATA"), `Metadata-Version: 2.1\nName: ai-intervention-agent\nVersion: ${version}\n`);
+  return dir;
+}
+
 // Why the oracle cannot start, or null when it can. A check that cannot run is recorded as
 // skipped.
 export function oracleUnavailable() {
@@ -309,7 +337,10 @@ export function skipWithoutOracle() {
 //   host: `--host` of the server. The default is the loopback address.
 //   edit: a function from the text of `config.toml.default` to the text of the config file, which
 //     is written before the start. Without it the server makes its own file.
-// The process runs in the oracle folder with `PYTHONPATH` set to its `src`.
+// The process runs in the oracle folder with `PYTHONPATH` set to its `src`, and, when the binary of
+// the Rust program answers `--version`, to a record that says the oracle is installed as that
+// version (`installOracleVersion`). So both servers report one number, and a check that compares the
+// pages does not see the difference between 1.9.2 and the version that is built now.
 // Returns { port, base, state, configPath, render(lang), setLanguage(lang), stop() }.
 export async function startOracle({ work, prompt = "# Hello", options = "A|||B", env = {}, host, edit } = {}) {
   const root = oracleRoot();
@@ -320,6 +351,8 @@ export async function startOracle({ work, prompt = "# Hello", options = "A|||B",
   const home = path.join(work, "oracle-home");
   fs.mkdirSync(home, { recursive: true });
   fs.mkdirSync(state, { recursive: true });
+  const version = rustVersion();
+  const record = version ? installOracleVersion(path.join(work, "oracle-package"), version) : null;
   if (edit) {
     fs.writeFileSync(path.join(state, "config.toml"), edit(fs.readFileSync(path.join(REPO, "config.toml.default"), "utf8")));
   }
@@ -328,7 +361,7 @@ export async function startOracle({ work, prompt = "# Hello", options = "A|||B",
     ["tools/golden/serve.py", state, "--prompt", prompt, "--predefined-options", options, "--port", String(port), ...(host ? ["--host", host] : [])],
     {
       cwd: root,
-      env: { ...process.env, HOME: home, PYTHONPATH: path.join(root, "src"), PYTHONDONTWRITEBYTECODE: "1", ...env },
+      env: { ...process.env, HOME: home, PYTHONPATH: [record, path.join(root, "src")].filter(Boolean).join(path.delimiter), PYTHONDONTWRITEBYTECODE: "1", ...env },
       stdio: "ignore",
     },
   );
