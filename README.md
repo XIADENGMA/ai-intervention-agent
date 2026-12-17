@@ -49,9 +49,53 @@ It helps when an agent skips confirmation, picks the wrong branch because a requ
 
 ## Quick start
 
-There are no binaries to download yet. The `ai-intervention-agent` package on PyPI is the earlier Python release, not this build. Build the binary from source. It needs no Python and no Node.js at run time.
+Point your AI tool at the MCP server with `uvx`. It downloads the prebuilt program for your platform and runs it. The program is one native executable, so it needs no Python and no Node.js at run time:
 
-The build needs Rust 1.90 or newer ([rustup](https://rustup.rs)). `rust-toolchain.toml` pins the tested version, 1.100.1, with the `wasm32-unknown-unknown` target. The page is a WebAssembly build, so `cargo xtask build-ui` also needs the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` 0.2.130 (the version locked in `Cargo.lock`), and `wasm-opt` from [Binaryen](https://github.com/WebAssembly/binaryen):
+```json
+{
+  "mcpServers": {
+    "ai-intervention-agent": {
+      "command": "uvx",
+      "args": ["ai-intervention-agent"],
+      "timeout": 600,
+      "autoApprove": ["interactive_feedback"]
+    }
+  }
+}
+```
+
+[<img src="https://img.shields.io/badge/Install%20Server-Cursor-black?style=flat-square" alt="Install in Cursor">](https://cursor.com/en/install-mcp?name=ai-intervention-agent&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJhaS1pbnRlcnZlbnRpb24tYWdlbnQiXSwidGltZW91dCI6NjAwLCJhdXRvQXBwcm92ZSI6WyJpbnRlcmFjdGl2ZV9mZWVkYmFjayJdfQ%3D%3D)
+[<img src="https://img.shields.io/badge/Install%20Server-VS%20Code-0098FF?style=flat-square" alt="Install in VS Code">](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ai-intervention-agent%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522ai-intervention-agent%2522%255D%252C%2522timeout%2522%253A600%252C%2522autoApprove%2522%253A%255B%2522interactive_feedback%2522%255D%257D)
+
+`uvx ai-intervention-agent --version` prints the version that runs.
+
+> [!IMPORTANT]
+> Release 2.0 has a wheel for five platforms: Linux x86_64 and aarch64 (glibc 2.28 or newer), macOS arm64 and x86_64, and Windows x86_64. There is no source distribution. On any other platform (Linux with musl libc such as Alpine, Windows on ARM64, FreeBSD, or Linux with a glibc older than 2.28), `uvx` and `pip` skip the new release without an error. With Python 3.11 or newer they install the earlier Python release 1.9.2 instead, which is why the version does not change there. With an older Python they stop with an error and install nothing. Build the program from source on such a platform (see below).
+
+Add the prompt snippet below to your agent rules so the agent uses `interactive_feedback` instead of ending tasks silently.
+
+<details>
+<summary>Prompt snippet (copy/paste)</summary>
+
+```text
+- Only ask me through the MCP `ai-intervention-agent` tool; do not ask directly in chat or ask for end-of-task confirmation in chat.
+- If a tool call fails, keep asking again through `ai-intervention-agent` instead of making assumptions, until the tool call succeeds.
+
+ai-intervention-agent usage details:
+
+- If requirements are unclear, use `ai-intervention-agent` to ask for clarification with predefined options.
+- If there are multiple approaches, use `ai-intervention-agent` to ask instead of deciding unilaterally.
+- If a plan/strategy needs to change, use `ai-intervention-agent` to ask instead of deciding unilaterally.
+- Before finishing a request, always ask for feedback via `ai-intervention-agent`.
+- Do not end the conversation/request unless the user explicitly allows it via `ai-intervention-agent`.
+```
+
+</details>
+
+<details>
+<summary>Alternative: build from source</summary>
+
+Use this on a platform that has no wheel, or to run your own build. The build needs Rust 1.90 or newer ([rustup](https://rustup.rs)). `rust-toolchain.toml` pins the tested version, 1.100.1, with the `wasm32-unknown-unknown` target. The page is a WebAssembly build, so `cargo xtask build-ui` also needs the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` 0.2.130 (the version locked in `Cargo.lock`), and `wasm-opt` from [Binaryen](https://github.com/WebAssembly/binaryen):
 
 ```bash
 brew install binaryen   # or the Binaryen package of your system
@@ -81,38 +125,12 @@ On Windows with the MSVC toolchain, the cryptography library behind TLS (`aws-lc
 }
 ```
 
-[<img src="https://img.shields.io/badge/Install%20Server-Cursor-black?style=flat-square" alt="Install in Cursor">](https://cursor.com/en/install-mcp?name=ai-intervention-agent&config=eyJjb21tYW5kIjoiYWktaW50ZXJ2ZW50aW9uLWFnZW50IiwidGltZW91dCI6NjAwLCJhdXRvQXBwcm92ZSI6WyJpbnRlcmFjdGl2ZV9mZWVkYmFjayJdfQ%3D%3D)
-[<img src="https://img.shields.io/badge/Install%20Server-VS%20Code-0098FF?style=flat-square" alt="Install in VS Code">](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ai-intervention-agent%2522%252C%2522command%2522%253A%2522ai-intervention-agent%2522%252C%2522timeout%2522%253A600%252C%2522autoApprove%2522%253A%255B%2522interactive_feedback%2522%255D%257D)
-
-The `command` is a name that the tool looks up on `PATH`. If the tool cannot find `~/.cargo/bin`, use the absolute path that `which ai-intervention-agent` prints. The two buttons add the entry above, so they need the same lookup to work.
+The `command` is a name that the tool looks up on `PATH`. If the tool cannot find `~/.cargo/bin`, use the absolute path that `which ai-intervention-agent` prints.
 
 > [!NOTE]
 > The binary embeds the page when it is compiled, so run `cargo xtask build-ui` before `cargo install` or `cargo build`. A binary built without the page still starts and its API works, but `GET /` answers 503 with a short page that tells you to build it.
 
-Add the prompt snippet below to your agent rules so the agent uses `interactive_feedback` instead of ending tasks silently.
-
-<details>
-<summary>Prompt snippet (copy/paste)</summary>
-
-```text
-- Only ask me through the MCP `ai-intervention-agent` tool; do not ask directly in chat or ask for end-of-task confirmation in chat.
-- If a tool call fails, keep asking again through `ai-intervention-agent` instead of making assumptions, until the tool call succeeds.
-
-ai-intervention-agent usage details:
-
-- If requirements are unclear, use `ai-intervention-agent` to ask for clarification with predefined options.
-- If there are multiple approaches, use `ai-intervention-agent` to ask instead of deciding unilaterally.
-- If a plan/strategy needs to change, use `ai-intervention-agent` to ask instead of deciding unilaterally.
-- Before finishing a request, always ask for feedback via `ai-intervention-agent`.
-- Do not end the conversation/request unless the user explicitly allows it via `ai-intervention-agent`.
-```
-
-</details>
-
-<details>
-<summary>Alternative: run the binary from the build folder</summary>
-
-Build in the release profile without installing:
+To run the binary from the build folder without installing it:
 
 ```bash
 cargo xtask build-ui
@@ -150,8 +168,8 @@ Please configure my IDE / AI tool to use the `ai-intervention-agent` MCP server:
     `~/.claude.json` for Claude Code,
     `.vscode/mcp.json` for VS Code).
 2. Add this entry under `mcpServers`:
-   - command: `ai-intervention-agent`
-     (the absolute path of the binary if the tool cannot find it on `PATH`)
+   - command: `uvx`
+   - args: `["ai-intervention-agent"]`
    - timeout: 600
    - autoApprove: `["interactive_feedback"]`
    Keep every other server and setting in the file exactly as it is.

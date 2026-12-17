@@ -12,7 +12,7 @@ resolution-markers = [
 
 [[package]]
 name = "ai-intervention-agent"
-version = "1.9.2"
+version = "2.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "brotli" },
