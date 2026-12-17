@@ -13,7 +13,7 @@ use similar::{ChangeTag, TextDiff};
 
 use super::scenario::McpScenario;
 use super::transcript::{FileState, McpContext, McpExchange, McpTranscript};
-use crate::compare::{Mismatch, replace_whole_number};
+use crate::compare::{Mismatch, OWN_VERSION, replace_version, replace_whole_number};
 use crate::scenario::Fuzzy;
 use crate::transcript::Body;
 
@@ -88,8 +88,17 @@ const INFO_REWRITES: &[(&str, &str)] = &[
 ];
 
 /// A copy of `raw` with every run-specific value replaced by a placeholder.
+///
+/// `raw` comes from the Rust server of this workspace. A transcript from the oracle goes through
+/// [`normalize_as`] with [`ORACLE_VERSION`](crate::ORACLE_VERSION).
 pub fn normalize(raw: &McpTranscript, scenario: &McpScenario) -> McpTranscript {
-    let norm = Normalizer::new(&raw.context, scenario);
+    normalize_as(raw, scenario, OWN_VERSION)
+}
+
+/// [`normalize`] for a transcript that a program of `version` made. The number becomes
+/// `<version>`, and any other number stays in the text.
+pub fn normalize_as(raw: &McpTranscript, scenario: &McpScenario, version: &str) -> McpTranscript {
+    let norm = Normalizer::new(&raw.context, scenario, version);
     McpTranscript {
         scenario: raw.scenario.clone(),
         recorded_with: raw.recorded_with.clone(),
@@ -101,6 +110,8 @@ pub fn normalize(raw: &McpTranscript, scenario: &McpScenario) -> McpTranscript {
 
 struct Normalizer {
     replacements: Vec<(String, String)>,
+    /// The version of the program that made the transcript.
+    version: String,
     port: u64,
     port_re: Regex,
     pid_res: Vec<Regex>,
@@ -112,7 +123,7 @@ struct Normalizer {
 }
 
 impl Normalizer {
-    fn new(ctx: &McpContext, scenario: &McpScenario) -> Self {
+    fn new(ctx: &McpContext, scenario: &McpScenario, version: &str) -> Self {
         let mut replacements: Vec<(String, String)> = Vec::new();
         for (dir, label) in [
             (&ctx.web_state_dir, "<web-state>"),
@@ -143,6 +154,7 @@ impl Normalizer {
         };
         Self {
             replacements,
+            version: version.to_owned(),
             port: u64::from(ctx.web_port),
             port_re: Regex::new(&format!(r"\b{port}\b")).expect("port regex is valid"),
             pid_res: ctx
@@ -352,6 +364,9 @@ impl Normalizer {
     }
 
     fn string(&self, text: &str) -> String {
+        // First, so that the length and the digest of a long text do not depend on the version.
+        let text = replace_version(text, &self.version);
+        let text = text.as_str();
         if text.chars().count() > LONG_STRING_LIMIT && !text.starts_with("data:") {
             return format!(
                 "<string of {} characters, sha256 {}>",
@@ -753,6 +768,71 @@ mod tests {
         assert_eq!(
             files["note.txt"].text.as_deref(),
             Some("http://127.0.0.1:<port>/ pid <pid> and 3.59554 and 9.4321")
+        );
+    }
+
+    /// A run with one exchange, in which the server sent `replies`.
+    fn run_with_replies(replies: Vec<Value>) -> McpTranscript {
+        let mut run = run_with_pushes(&[]);
+        run.exchanges = vec![McpExchange::Rpc {
+            step: "init".to_owned(),
+            sent: json!({"method": "initialize"}),
+            replies,
+            timed_out: false,
+            eof: false,
+        }];
+        run
+    }
+
+    fn first_reply(transcript: &McpTranscript) -> &Value {
+        let McpExchange::Rpc { replies, .. } = &transcript.exchanges[0] else {
+            panic!("not an exchange of requests");
+        };
+        &replies[0]
+    }
+
+    #[test]
+    fn the_version_of_the_server_becomes_a_placeholder_in_a_reply_a_log_line_and_the_info_text() {
+        let reply = json!({"result": {
+            "serverInfo": {"name": "x", "version": "2.0.0"},
+            "log": "event=server.boot version=2.0.0 transport=stdio",
+            "contents": [{
+                "uri": INFO_URI,
+                "text": r#"{"version": "2.0.0", "uptime_seconds": 1.5}"#,
+            }],
+        }});
+        let out = normalize_as(&run_with_replies(vec![reply]), &scenario(), "2.0.0");
+        assert_eq!(
+            first_reply(&out),
+            &json!({"result": {
+                "serverInfo": {"name": "x", "version": "<version>"},
+                "log": "event=server.boot version=<version> transport=stdio",
+                "contents": [{
+                    "uri": INFO_URI,
+                    "text": r#"{"version": "<version>", "uptime_seconds": <number>}"#,
+                }],
+            }})
+        );
+    }
+
+    #[test]
+    fn a_server_that_reports_another_version_than_its_own_shows_the_number() {
+        let reply = json!({"result": {"serverInfo": {"version": "1.9.2"}}});
+        let out = normalize_as(&run_with_replies(vec![reply]), &scenario(), "2.0.0");
+        assert_eq!(
+            first_reply(&out)["result"]["serverInfo"]["version"],
+            "1.9.2"
+        );
+    }
+
+    #[test]
+    fn the_digest_of_a_long_text_does_not_depend_on_the_version() {
+        let long = |version: &str| format!("{} v{version} {}", "x".repeat(5000), "y".repeat(5000));
+        let old = run_with_replies(vec![json!({"result": {"text": long("1.9.2")}})]);
+        let new = run_with_replies(vec![json!({"result": {"text": long("2.0.0")}})]);
+        assert_eq!(
+            first_reply(&normalize_as(&old, &scenario(), "1.9.2")),
+            first_reply(&normalize_as(&new, &scenario(), "2.0.0"))
         );
     }
 }

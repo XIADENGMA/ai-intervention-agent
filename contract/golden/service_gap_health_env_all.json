@@ -70,7 +70,7 @@
             "status": "healthy",
             "ts_unix": 0,
             "uptime_seconds": 0,
-            "version": "1.9.2",
+            "version": "<version>",
             "web_ui_env_overrides": {
               "AI_INTERVENTION_AGENT_WEB_UI_HOST": "0.0.0.0",
               "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "zh-CN",

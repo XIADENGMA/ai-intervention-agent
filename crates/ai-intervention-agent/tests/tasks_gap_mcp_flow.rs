@@ -211,7 +211,7 @@ impl HangsUp {
                         return;
                     }
                     let body = if line.contains("/api/health") {
-                        json!({"status": "ok", "version": "1.9.2"})
+                        json!({"status": "ok", "version": env!("CARGO_PKG_VERSION")})
                     } else {
                         json!({"status": "ok", "success": true, "leases": 1})
                     }

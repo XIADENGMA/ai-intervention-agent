@@ -29,7 +29,7 @@
           "kind": "json",
           "value": {
             "status": "ok",
-            "version": "1.9.2"
+            "version": "<version>"
           }
         }
       }
@@ -132,7 +132,7 @@
               "sse": true
             },
             "protocol_version": "1.0.0",
-            "server_version": "1.9.2"
+            "server_version": "<version>"
           }
         }
       }
@@ -226,7 +226,7 @@
           "kind": "json",
           "value": {
             "status": "ok",
-            "version": "1.9.2"
+            "version": "<version>"
           }
         }
       }
@@ -262,7 +262,7 @@
           "kind": "json",
           "value": {
             "status": "ok",
-            "version": "1.9.2"
+            "version": "<version>"
           }
         }
       }
@@ -297,7 +297,7 @@
           "kind": "json",
           "value": {
             "status": "ok",
-            "version": "1.9.2"
+            "version": "<version>"
           }
         }
       }
@@ -332,7 +332,7 @@
           "kind": "json",
           "value": {
             "status": "ok",
-            "version": "1.9.2"
+            "version": "<version>"
           }
         }
       }

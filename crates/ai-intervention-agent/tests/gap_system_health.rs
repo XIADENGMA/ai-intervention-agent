@@ -136,7 +136,7 @@ async fn the_answer_holds_the_status_the_clock_the_four_checks_and_the_host_fact
     for name in ["notification", "recent_errors", "sse_bus", "task_queue"] {
         assert_eq!(body["checks"][name]["ok"], true, "{name}");
     }
-    assert_eq!(body["version"], "1.9.2");
+    assert_eq!(body["version"], env!("CARGO_PKG_VERSION"));
     assert!(body["uptime_seconds"].is_number());
     assert!(body["config_file_path"].is_string());
     // The Python test asks for the three names and for text in each.
@@ -179,7 +179,7 @@ async fn a_visitor_from_the_network_gets_the_checks_and_no_host_details() {
         sorted_keys(&body["checks"]),
         ["notification", "recent_errors", "sse_bus", "task_queue"]
     );
-    assert_eq!(body["version"], "1.9.2");
+    assert_eq!(body["version"], env!("CARGO_PKG_VERSION"));
     for key in ["config_file_path", "web_ui_env_overrides", "build"] {
         assert!(body[key].is_null(), "{key} is hidden from a stranger");
     }

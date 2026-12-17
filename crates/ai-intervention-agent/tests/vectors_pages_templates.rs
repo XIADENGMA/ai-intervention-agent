@@ -75,8 +75,18 @@ fn the_offline_page_matches_jinja2() {
     }
 }
 
+/// The recording holds the version of the Python release that rendered it. The offline page does
+/// not name a version, so no replay above reads it as the version of this program.
 #[test]
 fn the_version_is_the_one_python_reports() {
     let data = vectors::load("pages_templates").expect("load vectors");
-    assert_eq!(data["version"].as_str(), Some(env!("CARGO_PKG_VERSION")));
+    assert_eq!(
+        data["version"].as_str(),
+        Some(aiia_contract::ORACLE_VERSION)
+    );
+    let page = template::render_offline("NONCE").expect("render");
+    assert!(
+        !page.contains(aiia_contract::ORACLE_VERSION) && !page.contains(env!("CARGO_PKG_VERSION")),
+        "the offline page names a version, so a replay has to read it as the version of this program"
+    );
 }

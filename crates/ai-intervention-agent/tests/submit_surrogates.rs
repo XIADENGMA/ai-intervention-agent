@@ -500,7 +500,9 @@ async fn web_ui_that_answers(result: &str) -> u16 {
     let router = Router::new()
         .route(
             "/api/health",
-            get(|| async { axum::Json(json!({"status": "ok", "version": "1.9.2"})) }),
+            get(|| async {
+                axum::Json(json!({"status": "ok", "version": env!("CARGO_PKG_VERSION")}))
+            }),
         )
         .route(
             "/api/tasks/{id}",

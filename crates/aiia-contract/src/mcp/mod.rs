@@ -121,8 +121,8 @@ pub fn record(layout: &Layout, scenario: &McpScenario) -> Result<McpTranscript> 
     if let Some(why) = &second.aborted {
         bail!("scenario {} stopped on the oracle: {why}", scenario.name);
     }
-    let first = normalize::normalize(&first, scenario);
-    let second = normalize::normalize(&second, scenario);
+    let first = normalize::normalize_as(&first, scenario, crate::ORACLE_VERSION);
+    let second = normalize::normalize_as(&second, scenario, crate::ORACLE_VERSION);
     let diffs = normalize::compare_normalized(&first, &second);
     if !diffs.is_empty() {
         let report: Vec<String> = diffs.iter().map(ToString::to_string).collect();

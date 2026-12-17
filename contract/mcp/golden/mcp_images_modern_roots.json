@@ -174,7 +174,7 @@
             "_meta": {
               "io.modelcontextprotocol/serverInfo": {
                 "name": "AI Intervention Agent MCP",
-                "version": "1.9.2",
+                "version": "<version>",
                 "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
                 "icons": [
                   {

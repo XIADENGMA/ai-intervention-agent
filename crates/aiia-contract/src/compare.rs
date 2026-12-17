@@ -71,10 +71,34 @@ impl fmt::Display for Mismatch {
 
 // -------------------------------------------------------------- normalize
 
+/// The version of the Python server that every golden file was recorded from (the tag
+/// `python-oracle-final`). The oracle is frozen, so this number does not move.
+pub const ORACLE_VERSION: &str = "1.9.2";
+
+/// The version of the program that this workspace builds. The harness and the server share one
+/// version, so a verification run of the Rust server reports this number.
+pub const OWN_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// What stands for the version of the program that made a transcript.
+pub(crate) const VERSION_PLACEHOLDER: &str = "<version>";
+
 /// A copy of `raw` with every run-specific value replaced by a placeholder.
+///
+/// `raw` comes from the Rust server of this workspace. A transcript from the oracle goes through
+/// [`normalize_as`] with [`ORACLE_VERSION`].
 pub fn normalize(raw: &Transcript, scenario: &Scenario) -> Transcript {
+    normalize_as(raw, scenario, OWN_VERSION)
+}
+
+/// [`normalize`] for a transcript that a program of `version` made.
+///
+/// The version is the one value that differs between the oracle and the Rust server by design, and
+/// that a release changes. It becomes `<version>`, so a golden file stays valid after a release.
+/// Only the number of the program that made the transcript is replaced. Any other number stays
+/// in the text, so a server that answers with a stale version still differs from the golden.
+pub fn normalize_as(raw: &Transcript, scenario: &Scenario, version: &str) -> Transcript {
     let fuzzies = Fuzzies::new(&scenario.fuzzy);
-    let norm = Normalizer::new(&raw.context);
+    let norm = Normalizer::new(&raw.context, version);
     let rewrites = scenario.text_rewrites();
     Transcript {
         scenario: raw.scenario.clone(),
@@ -227,8 +251,94 @@ fn part_of_decimal(text: &str, start: usize, end: usize) -> bool {
     before_decimal || after_decimal
 }
 
+/// A text of a golden file, with `<version>` replaced by the version of this program.
+///
+/// A golden file stores the version as a placeholder, so that a release does not change it. A
+/// test that reads the file and compares it with what the program says needs the number back.
+pub fn fill_version(text: &str) -> String {
+    text.replace(VERSION_PLACEHOLDER, OWN_VERSION)
+}
+
+/// [`fill_version`] for every string of a JSON value, the keys of an object excepted.
+pub fn fill_version_in(value: &Value) -> Value {
+    map_strings(value, &fill_version)
+}
+
+/// A text that the oracle wrote, with the version of the oracle read as the version of this program.
+///
+/// A vector file holds the text that Python made, and Python was at [`ORACLE_VERSION`]. A page or
+/// an answer of this program says [`OWN_VERSION`] where Python said its own number. Only the whole
+/// number of the oracle changes: `1.9.2` is not part of `11.9.2`, `1.9.20` or `1.9.2.1`. A text
+/// that holds another version stays as it is, so a server that says a stale number still differs.
+pub fn as_this_version(text: &str) -> String {
+    replace_whole(text, ORACLE_VERSION, OWN_VERSION)
+}
+
+/// [`as_this_version`] for every string of a JSON value, the keys of an object excepted.
+pub fn as_this_version_in(value: &Value) -> Value {
+    map_strings(value, &as_this_version)
+}
+
+fn map_strings(value: &Value, change: &dyn Fn(&str) -> String) -> Value {
+    match value {
+        Value::String(text) => Value::String(change(text)),
+        Value::Array(items) => {
+            Value::Array(items.iter().map(|item| map_strings(item, change)).collect())
+        }
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .map(|(key, item)| (key.clone(), map_strings(item, change)))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+/// Replace each whole `version` in `text` by `<version>`.
+///
+/// `1.9.2` is not part of `11.9.2`, `1.9.20`, `1.9.2.1` or `0.1.9.2`: a dotted number that goes on
+/// in front of the match or behind it is another number. A letter, a dash or a sentence period on
+/// either side leaves the match whole (`v1.9.2`, `agent-1.9.2`, `1.9.2-rc1`, `at 1.9.2.`).
+pub(crate) fn replace_version(text: &str, version: &str) -> String {
+    replace_whole(text, version, VERSION_PLACEHOLDER)
+}
+
+/// Replace each whole `version` in `text` by `with`.
+fn replace_whole(text: &str, version: &str, with: &str) -> String {
+    if version.is_empty() || !text.contains(version) {
+        return text.to_owned();
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut copied = 0;
+    for (start, found) in text.match_indices(version) {
+        let end = start + found.len();
+        if !whole_version(text, start, end) {
+            continue;
+        }
+        out.push_str(&text[copied..start]);
+        out.push_str(with);
+        copied = end;
+    }
+    out.push_str(&text[copied..]);
+    out
+}
+
+fn whole_version(text: &str, start: usize, end: usize) -> bool {
+    let digit_before = text[..start]
+        .chars()
+        .next_back()
+        .is_some_and(|c| c.is_ascii_digit());
+    let digit_after = text[end..]
+        .chars()
+        .next()
+        .is_some_and(|c| c.is_ascii_digit());
+    !digit_before && !digit_after && !part_of_decimal(text, start, end)
+}
+
 struct Normalizer {
     replacements: Vec<(String, String)>,
+    /// The version of the program that made the transcript.
+    version: String,
     port: u64,
     port_re: Regex,
     timestamp: Regex,
@@ -237,7 +347,7 @@ struct Normalizer {
 }
 
 impl Normalizer {
-    fn new(ctx: &Context) -> Self {
+    fn new(ctx: &Context, version: &str) -> Self {
         let mut replacements: Vec<(String, String)> = Vec::new();
         if !ctx.state_dir.is_empty() {
             replacements.push((ctx.state_dir.clone(), "<state>".into()));
@@ -260,6 +370,7 @@ impl Normalizer {
         };
         Self {
             replacements,
+            version: version.to_owned(),
             port: u64::from(ctx.port),
             port_re: Regex::new(&format!(r"\b{port}\b")).expect("port regex"),
             timestamp: Regex::new(
@@ -278,6 +389,7 @@ impl Normalizer {
                 s = s.replace(from.as_str(), to);
             }
         }
+        let s = replace_version(&s, &self.version);
         let s = replace_whole_number(&s, &self.port_re, "<port>");
         let s = self.timestamp.replace_all(&s, "<timestamp>");
         let s = self.nonce_token.replace_all(&s, "nonce-<nonce>");
@@ -879,5 +991,156 @@ mod tests {
         let mut without = limited("10");
         without.exchanges[0].response.headers.clear();
         assert_eq!(compare(&golden, &without, &fuzzy).len(), 1);
+    }
+
+    fn versions(texts: &[&str]) -> Vec<String> {
+        texts
+            .iter()
+            .map(|text| replace_version(text, "1.9.2"))
+            .collect()
+    }
+
+    #[test]
+    fn the_version_becomes_a_placeholder_in_every_place_that_a_page_or_a_reply_holds_it() {
+        assert_eq!(
+            versions(&[
+                r#"{"version": "1.9.2"}"#,
+                r#"<link href="/icons/icon.svg?v=1.9.2&amp;r=00000000">"#,
+                "AI Intervention Agent 1.9.2</span>",
+                r#"aiia_build_info{version="1.9.2",git_commit="unknown"} 1"#,
+                "event=server.boot version=1.9.2 transport=stdio",
+                "agent-1.9.2.crate and v1.9.2, 1.9.2-rc1 or at 1.9.2.",
+            ]),
+            [
+                r#"{"version": "<version>"}"#,
+                r#"<link href="/icons/icon.svg?v=<version>&amp;r=00000000">"#,
+                "AI Intervention Agent <version></span>",
+                r#"aiia_build_info{version="<version>",git_commit="unknown"} 1"#,
+                "event=server.boot version=<version> transport=stdio",
+                "agent-<version>.crate and v<version>, <version>-rc1 or at <version>.",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_number_that_only_holds_the_version_is_another_number() {
+        let others = [
+            "11.9.2", "1.9.20", "1.9.2.1", "0.1.9.2", "1.9.22", "21.9.2", "1.9.2.5", "11.9.21",
+        ];
+        assert_eq!(versions(&others), others);
+    }
+
+    #[test]
+    fn a_version_in_front_of_a_decimal_point_that_ends_a_sentence_is_still_the_version() {
+        assert_eq!(
+            versions(&["the server is 1.9.2. The next one", "1.9.2, 1.9.2; 1.9.2"]),
+            [
+                "the server is <version>. The next one",
+                "<version>, <version>; <version>"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_placeholder_gives_the_version_of_this_program_back() {
+        assert_eq!(
+            fill_version("v=<version>&r=<version>"),
+            format!("v={OWN_VERSION}&r={OWN_VERSION}")
+        );
+        assert_eq!(
+            fill_version_in(&json!({"a": ["<version>", 1, null], "<version>": "x <version>"})),
+            json!({"a": [OWN_VERSION, 1, null], "<version>": format!("x {OWN_VERSION}")})
+        );
+    }
+
+    #[test]
+    fn the_version_of_the_oracle_in_a_vector_is_read_as_the_version_of_this_program() {
+        assert_eq!(
+            as_this_version(r#"<link href="/icons/icon.svg?v=1.9.2&amp;r=1"> and "1.9.2""#),
+            format!(r#"<link href="/icons/icon.svg?v={OWN_VERSION}&amp;r=1"> and "{OWN_VERSION}""#)
+        );
+        assert_eq!(
+            as_this_version_in(&json!({"a": ["1.9.2", 1, null], "1.9.2": "x 1.9.2."})),
+            json!({"a": [OWN_VERSION, 1, null], "1.9.2": format!("x {OWN_VERSION}.")})
+        );
+    }
+
+    #[test]
+    fn only_the_whole_version_of_the_oracle_in_a_vector_changes() {
+        let others = [
+            "11.9.2",
+            "1.9.20",
+            "1.9.2.1",
+            "0.1.9.2",
+            "1.9.1",
+            "1.8.0",
+            "0.0.0+local",
+            "<version>",
+        ];
+        for other in others {
+            assert_eq!(as_this_version(other), other);
+        }
+    }
+
+    fn version_scenario() -> Scenario {
+        rewriting(json!([]))
+    }
+
+    #[test]
+    fn a_golden_with_the_placeholder_matches_the_run_of_a_server_of_any_version() {
+        let scenario = version_scenario();
+        let golden = normalize_as(
+            &transcript(&[text(r#"{"version": "1.9.2"} on 1.9.2"#)]),
+            &scenario,
+            "1.9.2",
+        );
+        assert_eq!(
+            golden.exchanges[0].response.body,
+            text(r#"{"version": "<version>"} on <version>"#)
+        );
+        let run = transcript(&[text(&format!(
+            r#"{{"version": "{OWN_VERSION}"}} on {OWN_VERSION}"#
+        ))]);
+        assert!(compare(&golden, &run, &scenario).is_empty());
+    }
+
+    #[test]
+    fn a_server_that_answers_with_a_stale_version_still_differs_from_the_golden() {
+        let scenario = version_scenario();
+        let golden = normalize_as(
+            &transcript(&[text(r#"{"version": "1.9.2"}"#)]),
+            &scenario,
+            "1.9.2",
+        );
+        let stale = transcript(&[text(r#"{"version": "1.9.2"}"#)]);
+        let mismatches = compare(&golden, &stale, &scenario);
+        assert_eq!(mismatches.len(), 1, "{mismatches:?}");
+        let other = transcript(&[text(r#"{"version": "0.0.1"}"#)]);
+        assert_eq!(compare(&golden, &other, &scenario).len(), 1);
+    }
+
+    #[test]
+    fn the_version_is_replaced_in_json_values_headers_and_the_path_of_the_request() {
+        let scenario = version_scenario();
+        let mut run = transcript(&[Body::Json {
+            value: json!({"server": {"version": "2.0.0", "list": ["2.0.0", 2]}}),
+        }]);
+        run.exchanges[0].request.path = "/api/x?v=2.0.0".into();
+        run.exchanges[0]
+            .response
+            .headers
+            .push(("X-Agent".into(), "agent 2.0.0".into()));
+        let out = normalize_as(&run, &scenario, "2.0.0");
+        assert_eq!(out.exchanges[0].request.path, "/api/x?v=<version>");
+        assert_eq!(
+            out.exchanges[0].response.body,
+            Body::Json {
+                value: json!({"server": {"version": "<version>", "list": ["<version>", 2]}})
+            }
+        );
+        assert_eq!(
+            out.exchanges[0].response.headers,
+            [("x-agent".to_owned(), "agent <version>".to_owned())]
+        );
     }
 }

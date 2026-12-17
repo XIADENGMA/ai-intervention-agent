@@ -56,7 +56,9 @@ impl MockWebUi {
         let router = Router::new()
             .route(
                 "/api/health",
-                get(|| async { Json(json!({"status": "ok", "version": "1.9.2"})) }),
+                get(|| async {
+                    Json(json!({"status": "ok", "version": env!("CARGO_PKG_VERSION")}))
+                }),
             )
             .route("/api/tasks", post(create_task).get(list_tasks))
             .route("/api/system/sse-stats", get(sse_stats))

@@ -196,7 +196,7 @@ async fn the_health_route_reports_the_clock_and_the_state_it_was_given() {
     let report = rig.get("/api/system/health", &[]).await.json();
     assert_eq!(report["status"], "healthy");
     assert_eq!(report["ts_unix"], NOW as i64);
-    assert_eq!(report["version"], "1.9.2");
+    assert_eq!(report["version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(
         report["checks"]["task_queue"],
         json!({ "ok": true, "total": 0, "max_tasks": DEFAULT_MAX_TASKS })
