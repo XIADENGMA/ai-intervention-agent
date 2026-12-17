@@ -31,6 +31,7 @@ export function findTsc() {
 // `run.sh` sets) gets that one.
 export function compileExtension(outDir = path.join(runRoot(), "ext-build")) {
   if (process.env.AIIA_VSC_BUILD && fs.existsSync(path.join(process.env.AIIA_VSC_BUILD, "extension.js"))) {
+    placeRootFiles(process.env.AIIA_VSC_BUILD);
     return process.env.AIIA_VSC_BUILD;
   }
   const tsc = findTsc();
@@ -39,7 +40,22 @@ export function compileExtension(outDir = path.join(runRoot(), "ext-build")) {
   if (result.status !== 0) {
     throw new Error(`tsc -p . failed with ${result.status}\n${tail(`${result.stdout}\n${result.stderr}`, 6000)}`);
   }
+  placeRootFiles(outDir);
   return outDir;
+}
+
+// In the shipped extension `dist/` sits beside the files of the package root, and the compiled `webview.js` reads
+// one of them: `require("../strip-markdown.js")` (R1127). The build goes to a folder outside the repository, so the
+// same file is copied next to that folder. Without it the host and the page stories die with "cannot find".
+// The steps of `run.sh` call this at the same time, so a copy that is already right is left alone and a new copy
+// goes in by a rename: no step reads a half-written file.
+function placeRootFiles(buildDir) {
+  const from = path.join(EXT_DIR, "strip-markdown.js");
+  const to = path.join(path.dirname(path.resolve(buildDir)), "strip-markdown.js");
+  if (fs.existsSync(to) && fs.readFileSync(to).equals(fs.readFileSync(from))) return;
+  const part = `${to}.${process.pid}.part`;
+  fs.copyFileSync(from, part);
+  fs.renameSync(part, to);
 }
 
 // The modules of the extension that import nothing from `vscode`: the real SSE parser, the
