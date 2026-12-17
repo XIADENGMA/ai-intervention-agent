@@ -82,7 +82,7 @@ nix = { version = "0.31", default-features = false, features = ["resource", "tim
 subtle = "2"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 clap = { version = "4", features = ["derive", "env"] }
-mdns-sd = { version = "0.22", default-features = false, features = ["logging"] }
+mdns-sd = { version = "0.23", default-features = false, features = ["logging"] }
 notify-rust = "4"
 similar = "3"
 tempfile = "3"
