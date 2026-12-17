@@ -3,9 +3,10 @@ r"""``docs/mcp_tools{,.zh-CN}.md`` 中加粗的 ``MAX_*`` 数字须与 Rust 常�
 断言 ``**<N>**`` 子串出现；改常量须同步改两份文档。
 
 常量在 ``crates/ai-intervention-agent/src/mcp/options.rs`` 与 ``constants.rs``，工具元数据
-（tags、版本）在 ``crates/ai-intervention-agent/src/mcp/handshake/tool.json``，版本号的来源是
-``Cargo.toml``。（切换到 Rust 之前，这些来自 ``server_config``、``task_constants`` 和 FastMCP
-对象。）
+（tags）在 ``crates/ai-intervention-agent/src/mcp/handshake/tool.json``。该文件是 Python 版
+（1.9.2）握手的抓取，里面的版本号不随发布变化；服务端回答 ``tools/list`` 时由
+``mcp/protocol.rs`` 的 ``tool_entry`` 换成本次构建的版本，来源是 ``Cargo.toml``。（切换到
+Rust 之前，这些来自 ``server_config``、``task_constants`` 和 FastMCP 对象。）
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ CRATE = REPO_ROOT / "crates" / "ai-intervention-agent"
 OPTIONS_RS = CRATE / "src" / "mcp" / "options.rs"
 CONSTANTS_RS = CRATE / "src" / "constants.rs"
 TOOL_JSON = CRATE / "src" / "mcp" / "handshake" / "tool.json"
+PROTOCOL_RS = CRATE / "src" / "mcp" / "protocol.rs"
 CARGO_TOML = REPO_ROOT / "Cargo.toml"
 
 
@@ -148,9 +150,23 @@ class TestMcpToolsDocMetadataMatchesCode(unittest.TestCase):
             self.assertIn("timeout", text)
 
     def test_docs_mention_tool_level_version(self) -> None:
+        # The capture keeps the version of the Python release. The server answers with the
+        # version of its own build, which is the one of Cargo.toml (a Rust test pins the answer).
+        fastmcp = _tool()["_meta"]["fastmcp"]
+        self.assertEqual(fastmcp["versions"], [fastmcp["version"]])
+        protocol = PROTOCOL_RS.read_text(encoding="utf-8")
+        self.assertIn(
+            'pub const SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");', protocol
+        )
+        for key, value in (
+            ("versions", "json!([SERVER_VERSION])"),
+            ("version", "json!(SERVER_VERSION)"),
+        ):
+            self.assertIn(f'fastmcp.insert("{key}".to_owned(), {value});', protocol)
         workspace = tomllib.loads(CARGO_TOML.read_text(encoding="utf-8"))
-        version = workspace["workspace"]["package"]["version"]
-        self.assertEqual(_tool()["_meta"]["fastmcp"]["version"], version)
+        self.assertRegex(
+            workspace["workspace"]["package"]["version"], r"^\d+\.\d+\.\d+$"
+        )
 
         for path in DOC_PATHS:
             text = path.read_text(encoding="utf-8")
