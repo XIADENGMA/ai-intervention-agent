@@ -1,0 +1,47 @@
+binary sha256: 4e0b70516d84a5163b33afe22ae50f05e531793d4eef518038258286dde368d0
+date: 2026-12-17T17:43:06Z
+note: the ERROR lines of item 7 and the WARNING line of item 9 are the answers that the changelog promises
+      for the bad input of those two items. They are the expected result, not a fault of the run.
+
+1. --version
+ai-intervention-agent 2.0.0
+
+2. the flags of the web command
+--auto-resubmit-timeout --exit-when-unused --external-base-url --help --host --mdns-hostname --output-file --port --predefined-options --prompt --task-id --trusted-hosts
+
+3. GET / : status line, Content-Security-Policy, and no Server header
+HTTP/1.1 200 OK
+content-security-policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; bas
+(a header line that starts with Server would be listed above)
+
+4. GET /apidocs and /apidocs/ answer one fixed page
+/apidocs 200 text/html; charset=utf-8
+<title>API docs disabled</title>
+/apidocs/ 200 text/html; charset=utf-8
+<title>API docs disabled</title>
+
+5. a request body with NaN, Infinity, an integer beyond 64 bits, or no JSON gets 400; a valid body gets 200
+{"task_id":"c1","prompt":NaN}                                          400
+{"task_id":"c2","prompt":"x","n":Infinity}                             400
+{"task_id":"c3","prompt":"x","n":123456789012345678901234567890}       400
+not json                                                               400
+{"task_id":"c4","prompt":"x"}                                          409
+
+6. a dynamic route is not compressed, a static file is sent as its .br copy
+/api/config  no content-encoding
+/static/css/main.css  content-encoding: br
+
+7. an integer beyond 64 bits in config.toml: ERROR with line and column, defaults, file not rewritten
+2026-12-17T17:43:06.334897Z ERROR ai_intervention_agent::config::manager: 加载配置文件失败: <home>/Library/Application Support/ai-intervention-agent/config.toml: integer number overflowed at line 3 col 8
+2026-12-17T17:43:06.335182Z ERROR ai_intervention_agent::config::manager_netsec: 读取 network_security 配置失败，又没有上一份可用的配置，按最保守的方式运行：只监听本机（127.0.0.1）、只放行本机访问。<home>/Library/Application Support/ai-intervent
+config.toml hash before=fca693d05deb after=fca693d05deb
+
+8. a log line has no traceback under it: the web log of this run
+0 lines of a traceback in the web log
+
+9. AI_AGENT_ENABLE_SWAGGER only makes the start log one WARNING
+WARN lines that name swagger or apidocs: 1
+2026-12-18 01:43:06,371 - ai_intervention_agent.web.routes.apidocs - WARNING - AI_AGENT_ENABLE_SWAGGER is on, but this server has no live API documentation: /apidocs shows the page that says the docs are off
+GET /apidocs with the variable set: 200
+
+done
