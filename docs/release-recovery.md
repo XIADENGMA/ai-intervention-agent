@@ -1,7 +1,5 @@
 # Release recovery
 
-> **Publishing is deferred.** `.github/workflows/release.yml` builds the Rust binary into wheels and publishes them, but it has not run on GitHub yet. Run it once by hand before the first tag (see [Before the first tag](#before-the-first-tag)). The `macos-x86_64` and `windows-x86_64` legs have not run anywhere else. The steps that still hold for a version bump are under [Release](workflow.md#release) in `workflow.md`.
-
 What to do when pushing `v*.*.*` starts `.github/workflows/release.yml` and a job fails or only part of the release ships. Chinese mirror: [`release-recovery.zh-CN.md`](release-recovery.zh-CN.md).
 
 `release.yml` jobs and the job each one waits for:
@@ -18,23 +16,23 @@ Rule: once PyPI or Open VSX accepts a version, that number is burned. Do not upl
 
 The wheels have no source distribution beside them. A platform that has no wheel (Linux with musl libc, for example) cannot install this release. `pip` and `uvx` skip it without a message and install the earlier Python release 1.9.2 instead, because that release is one wheel for every platform. That needs Python 3.11 or newer, as release 1.9.2 does: an older Python gets an error (pip says `requires a different Python`, uv says `No solution found when resolving dependencies`), and nothing is installed. A request for this exact version fails with an error. Neither command builds from source. A user on such a platform builds the binary with `cargo install` (see the README).
 
-## Before the first tag
+## Try the workflow without publishing
 
-Do this once. The workflow has not run on GitHub yet, and the `macos-x86_64` and `windows-x86_64` legs have not run anywhere. A run by hand publishes nothing, because the publish jobs run on a tag push only.
+A run by hand builds everything and publishes nothing, because the publish jobs run on a tag push only. Use it after a change to `release.yml`, to `packaging/pypi` or to the Rust toolchain, and before a release that follows such a change.
 
 ```bash
 gh workflow run release.yml --ref <branch>
 gh run watch
 ```
 
-A green run shows that every wheel builds, installs into a new virtual environment, starts, and serves the page. If a leg fails, the log of that leg names the step that stopped. Fix the cause, push, and run it again. When the run is green, look at one wheel yourself:
+A green run shows that every wheel builds, installs into a new virtual environment, starts, and serves the page. If a leg fails, the log of that leg names the step that stopped. Fix the cause, push, and run it again. Then look at one wheel yourself:
 
 ```bash
 gh run download <run-id> --name wheel-linux-x86_64 --dir wheel
 uvx --from wheel/*.whl ai-intervention-agent --version
 ```
 
-Then read the names of the two macOS wheels. They are in the log of the Build job (the line `ls -l dist`), and `gh run download <run-id> --name wheel-macos-arm64` fetches one. The wheel-set check accepts any deployment target in them (`macosx_*_arm64`, `macosx_*_x86_64`), because no run on a GitHub runner has shown which one the runners give. A wheel tagged `macosx_15_0` does not install on macOS 14. The wheel that the Mac built for the first check is `macosx_11_0_arm64`. When the run is green, put the two tags that it shows into the `expected` list of the wheel-set check in the `build` job of `release.yml` and into `tests/test_wheel_recipe_and_matrix_agree.py` (its table of tags and its example file names), and drop this paragraph.
+The wheel-set check of the Build job pins the platform tag of every wheel, the two macOS wheels included: `macosx_11_0_arm64` and `macosx_10_12_x86_64`, the tags that the first run gave (2026-12-17, branch `release/2.0.0-rc1`, all jobs green). A wheel tagged `macosx_15_0` does not install on macOS 14, so a runner or a toolchain that moves the deployment target fails the Build job and ships nothing. If the move is on purpose, read the new names in the line `ls -l dist` of the Build log, and change the `expected` list of the step `检查 wheel 的集合与版本` in `release.yml` together with the table of tags in `tests/test_wheel_recipe_and_matrix_agree.py`.
 
 ## Tests, a wheel or Build failed (no publish ran)
 

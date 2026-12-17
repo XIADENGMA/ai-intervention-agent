@@ -1,7 +1,5 @@
 # Release 恢复手册
 
-> **发布暂缓。** `.github/workflows/release.yml` 把 Rust 二进制打成 wheel 并发布，但它还没有在 GitHub 上跑过。第一次打 tag 之前，先手动跑一次（见[第一次打 tag 之前](#第一次打-tag-之前)）。`macos-x86_64` 与 `windows-x86_64` 两格在别处也没有跑过。版本号变更时仍然有效的步骤见 `workflow.zh-CN.md` 的[发布](workflow.zh-CN.md#发布)一节。
-
 `v*.*.*` tag 推送触发 `.github/workflows/release.yml` 后，某个 job 失败或只发布了一部分时按本页操作。英文版：[`release-recovery.md`](release-recovery.md)。
 
 `release.yml` 的 job，以及各自等待的前置 job：
@@ -18,23 +16,23 @@
 
 wheel 旁边没有源码包。没有 wheel 的平台（例如使用 musl libc 的 Linux）装不了这个发布：`pip` 和 `uvx` 会不加提示地跳过它，改装更早的 Python 发布 1.9.2，因为那个发布只有一个对所有平台都适用的 wheel。这要求 Python 3.11 或更新，发布 1.9.2 本身就是这个要求：更旧的 Python 会得到错误（pip 写「requires a different Python」，uv 写「No solution found when resolving dependencies」），什么也不装。指名要这个确切版本时会报错。两个命令都不会从源码构建。这样的平台上的用户用 `cargo install` 自己构建二进制（见 README）。
 
-## 第一次打 tag 之前
+## 不发布地试跑 workflow
 
-只做一次。这个 workflow 还没有在 GitHub 上跑过，`macos-x86_64` 与 `windows-x86_64` 两格在别处也没有跑过。手动跑一次不会发布任何东西，因为发布 job 只在 tag 推送时运行。
+手动跑一次会构建全部产物，但不发布任何东西，因为发布 job 只在 tag 推送时运行。改了 `release.yml`、`packaging/pypi` 或 Rust 工具链之后，在跟着这些改动的发布之前，先这样试跑。
 
 ```bash
 gh workflow run release.yml --ref <branch>
 gh run watch
 ```
 
-全绿说明每个 wheel 都能构建、装进新的虚拟环境、启动并提供页面。某一格失败时，那一格的日志会指出停在哪一步。修好原因，推送，再跑一次。全绿之后，自己看一个 wheel：
+全绿说明每个 wheel 都能构建、装进新的虚拟环境、启动并提供页面。某一格失败时，那一格的日志会指出停在哪一步。修好原因，推送，再跑一次。然后自己看一个 wheel：
 
 ```bash
 gh run download <run-id> --name wheel-linux-x86_64 --dir wheel
 uvx --from wheel/*.whl ai-intervention-agent --version
 ```
 
-再看两个 macOS wheel 的文件名。它们在 Build job 的日志里（`ls -l dist` 那一行），也可以用 `gh run download <run-id> --name wheel-macos-arm64` 下载一个。wheel 集合检查对它们的部署目标（deployment target）不设限（`macosx_*_arm64`、`macosx_*_x86_64`），因为还没有一次 GitHub runner 上的运行显示过 runner 会给出哪一个。标成 `macosx_15_0` 的 wheel 装不进 macOS 14。本机为第一次检查构建的 wheel 是 `macosx_11_0_arm64`。全绿之后，把运行里看到的两个标签写进 `release.yml` 的 `build` job 里检查 wheel 集合那一步（`检查 wheel 的集合与版本`）的 `expected` 列表，也写进 `tests/test_wheel_recipe_and_matrix_agree.py`（它的标签表和示例文件名），然后删掉这一段。
+Build job 的 wheel 集合检查把每个 wheel 的平台标签都钉死，两个 macOS wheel 也一样：`macosx_11_0_arm64` 与 `macosx_10_12_x86_64`，是第一次运行给出的标签（2026-12-17，分支 `release/2.0.0-rc1`，所有 job 全绿）。标成 `macosx_15_0` 的 wheel 装不进 macOS 14，所以 runner 或工具链一旦改动部署目标，Build job 会失败，什么也不发布。改动是有意的，就在 Build 日志的 `ls -l dist` 那一行读新的文件名，同时改 `release.yml` 里 `检查 wheel 的集合与版本` 那一步的 `expected` 列表和 `tests/test_wheel_recipe_and_matrix_agree.py` 的标签表。
 
 ## Tests、某个 Wheel 或 Build 失败（未跑任何 Publish）
 

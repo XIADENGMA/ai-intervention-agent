@@ -30,8 +30,8 @@ RELEASE = REPO / ".github" / "workflows" / "release.yml"
 WHEEL_TAGS = {
     "linux-x86_64": "manylinux_2_28_x86_64",
     "linux-aarch64": "manylinux_2_28_aarch64",
-    "macos-arm64": "macosx_*_arm64",
-    "macos-x86_64": "macosx_*_x86_64",
+    "macos-arm64": "macosx_11_0_arm64",
+    "macos-x86_64": "macosx_10_12_x86_64",
     "windows-x86_64": "win_amd64",
 }
 
@@ -201,11 +201,24 @@ class TestTheWheelSetCheckOfTheBuildJob:
     def test_two_wheels_for_one_platform_are_refused(self, tmp_path: Path) -> None:
         names = [
             *self.names(),
-            "ai_intervention_agent-1.9.2-py3-none-macosx_14_0_arm64.whl",
+            "ai_intervention_agent-1.9.3-py3-none-macosx_11_0_arm64.whl",
         ]
         result = self.check(tmp_path, names)
         assert result.returncode == 1
         assert "实际有 2 个" in result.stdout
+
+    def test_a_macos_wheel_for_another_deployment_target_is_refused(
+        self, tmp_path: Path
+    ) -> None:
+        # The tags are the ones that the runners gave on the first run (2026-12-17). A wheel
+        # tagged macosx_15_0 does not install on macOS 14, so a leg that moves is not shipped.
+        names = [
+            name.replace("macosx_11_0_arm64", "macosx_15_0_arm64")
+            for name in self.names()
+        ]
+        result = self.check(tmp_path, names)
+        assert result.returncode == 1
+        assert "macosx_11_0_arm64" in result.stdout
 
     def test_a_wheel_of_another_package_is_refused(self, tmp_path: Path) -> None:
         names = [*self.names(), "other-1.9.2-py3-none-any.whl"]

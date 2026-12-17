@@ -46,7 +46,7 @@ Development and release steps for this repo. Reusable notes live here because `T
 
 ## Release
 
-Publishing is deferred. `.github/workflows/release.yml` builds the Rust binary into one wheel for each of five platforms and publishes them when a tag is pushed, but it has not run on GitHub yet (see [Before the first tag](release-recovery.md#before-the-first-tag)). A tag push runs `Tests` again, builds and smoke-tests the five wheels, and then publishes. [`release-checklist.md`](release-checklist.md) lists the steps in order. In short:
+`.github/workflows/release.yml` builds the Rust binary into one wheel for each of five platforms and publishes them when a tag is pushed. A tag push runs `Tests` again, builds and smoke-tests the five wheels, and then publishes. `gh workflow run release.yml --ref <branch>` runs everything except the publishing (see [Try the workflow without publishing](release-recovery.md#try-the-workflow-without-publishing)). [`release-checklist.md`](release-checklist.md) lists the steps in order. In short:
 
 - Run `export UV_FROZEN=1` first and keep it set for the whole bump. With it set, `uv` never rewrites `uv.lock`. Without it, a uv config that makes a package mirror the default index rewrites the lock.
 - Sync versions (no `v` prefix on the argument): `uv run python scripts/bump_version.py X.Y.Z`
