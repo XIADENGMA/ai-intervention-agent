@@ -5,13 +5,17 @@
 // record) read the record while a poll of the page was on its way to the server, and reported a
 // request without a CORS header. The proxy now says when a request has no answer yet, and when the
 // browser dropped it.
+//
+// Two more guard the flake that three runs on the 2.0.0 candidate showed in P16 (the summary of the
+// messages that the page posted): one line of the page depends on whether a submit or the
+// `task_changed` event that it causes arrives first, and the summary no longer counts it.
 
 import assert from "node:assert/strict";
 import http from "node:http";
 import test from "node:test";
 
 import { Story, WEBVIEW_ORIGIN } from "./lib.mjs";
-import { summarizeExchanges } from "./page.mjs";
+import { isOrderDependentLog, summarizeExchanges, summarizeMessages } from "./page.mjs";
 import { startWebviewProxy } from "./proxy.mjs";
 import { build, compareRuns, exitCode, renderCompare, renderMarkdown } from "./report.mjs";
 
@@ -178,6 +182,40 @@ test("a server that sent no CORS header still shows as a bad row", async () => {
 
 const row = (over = {}) => ({ id: "X01", title: "a check", step: "host", engine: "node", target: "rust", test: "t", status: "pass", detail: "", facts: { a: 1 }, ...over });
 const run = (...rows) => rows;
+
+// A context with only what the summary of the posted messages reads.
+function messagesCtx(posted) {
+  const log = (message) => ({ message: { type: "log", level: "debug", message } });
+  return {
+    server: { state: "/state/dir", port: 1111 },
+    bark: { port: 2222 },
+    panel: { proxy: { port: 3333 }, static: { port: 4444 }, posted: posted.map((line) => (typeof line === "string" ? log(line) : { message: line })), received: [] },
+  };
+}
+
+const RACY_LINE = "Submitted ans-image but vsc-2 is on screen; form left untouched";
+
+test("the summary of the posted messages does not see the line that only one order of two answers writes", () => {
+  const quiet = summarizeMessages(messagesCtx(["Switching to task: ans-image", { type: "ready" }]));
+  const racy = summarizeMessages(messagesCtx(["Switching to task: ans-image", RACY_LINE, { type: "ready" }]));
+  assert.deepEqual(racy, quiet, "the line made the summary of one run differ from the other");
+  assert.equal(quiet.posted.length, 2);
+  // Whatever the page shows at that moment: a task id, nothing, or the word null.
+  for (const shown of ["vsc-2", "null", "undefined", ""]) {
+    assert.equal(isOrderDependentLog({ type: "log", message: `Submitted ans-text but ${shown} is on screen; form left untouched` }), true, shown);
+  }
+});
+
+test("the summary of the posted messages still sees every other line, and a line of another type", () => {
+  const base = summarizeMessages(messagesCtx(["Switching to task: ans-image"]));
+  const other = summarizeMessages(messagesCtx(["Switching to task: ans-image", "Switching to task: ans-text"]));
+  assert.notDeepEqual(other, base);
+  const near = summarizeMessages(messagesCtx(["Switching to task: ans-image", "Submitted ans-image but vsc-2 is on screen"]));
+  assert.notDeepEqual(near, base, "a line that only starts like the listed one must still count");
+  const notALog = summarizeMessages(messagesCtx(["Switching to task: ans-image", { type: "showInfo", message: RACY_LINE }]));
+  assert.notDeepEqual(notALog, base, "only a log line is left out");
+  assert.equal(isOrderDependentLog(null), false);
+});
 
 test("three equal runs have no flake", () => {
   const same = () => run(row(), row({ target: "oracle" }), row({ id: "X02", facts: { b: [1, 2] } }));

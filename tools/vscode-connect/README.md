@@ -33,6 +33,12 @@ export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-
 
 Without the variable the oracle side of each check says `skip`, the run prints why, and the report counts the skips apart from the passes. The Rust checks run on the Rust server alone. The exit code is 0 when no check failed, no check differs from the oracle without a reason in `known.json`, and no step died without a result.
 
+## Flakes
+
+`--runs N` runs everything N times and names each row that changed from one run to the next. A flake is a fault, in the harness or in a server, and the exit code is 1. It is never a result to accept. When a row flips, find out which of the two it is and fix that. Do not run again until the run is green.
+
+One case is on the list in `page.mjs` (`ORDER_DEPENDENT_LOGS`). P16 compares the set of messages that the page posted to the host. A submit and the `task_changed` event that it causes reach the page on two connections, and no server promises which comes first. If the event comes first, the page already shows the next task when the answer arrives, leaves that form alone and writes `Submitted <id> but <id> is on screen; form left untouched` (`finishSuccessfulSubmit` in `webview-ui.js`). Both orders are right, so that one line is left out of the summary. Every other line still counts.
+
 ## Prerequisites
 
 - node 20 or newer.

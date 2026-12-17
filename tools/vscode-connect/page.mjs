@@ -436,7 +436,21 @@ export async function summarizeExchanges(ctx, { ms = 20000 } = {}) {
   return [...rows].sort();
 }
 
-function summarizeMessages(ctx) {
+// Lines that the page writes when two answers of the server reach it in one order and not in the
+// other. A submit and the `task_changed` event that it causes travel on two connections, and no
+// server promises which of them arrives first. When the event is first, the page already shows the
+// next task when the answer comes, so it leaves that form alone and writes this line instead of
+// clearing the form (`finishSuccessfulSubmit` in webview-ui.js). Both orders are right. A run that
+// has the line on one side only has found no difference between the servers; it made P16 flip
+// between runs (run 2 of 3 on e1d74d3f, Rust server, Chromium). The lines are left out of the
+// summary. A line that is not on this list still counts.
+const ORDER_DEPENDENT_LOGS = [/^Submitted .* but .* is on screen; form left untouched$/];
+
+export function isOrderDependentLog(message) {
+  return Boolean(message) && message.type === "log" && ORDER_DEPENDENT_LOGS.some((pattern) => pattern.test(String(message.message)));
+}
+
+export function summarizeMessages(ctx) {
   const normalize = normalizer(ctx);
   const shape = (message) => {
     const copy = { ...message };
@@ -451,7 +465,7 @@ function summarizeMessages(ctx) {
     if (copy.type === "notify") copy.event = scrub(copy.event, ["dedupeKey", "timestamp"]);
     return normalize(copy);
   };
-  const posted = new Set(ctx.panel.posted.map((entry) => canonical(shape(entry.message))));
+  const posted = new Set(ctx.panel.posted.filter((entry) => !isOrderDependentLog(entry.message)).map((entry) => canonical(shape(entry.message))));
   const received = new Set(ctx.panel.received.map((entry) => canonical(shape({ ...entry.message, requestId: entry.message.requestId ? "<id>" : undefined }))));
   return { posted: [...posted].sort(), received: [...received].sort() };
 }
