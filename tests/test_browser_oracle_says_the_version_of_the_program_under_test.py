@@ -19,6 +19,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -29,6 +30,9 @@ README = ROOT / "tools" / "ui-dev" / "README.md"
 
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="Node is not installed")
+needs_sh = pytest.mark.skipif(
+    sys.platform == "win32", reason="the fake binary of this test is a shell script"
+)
 
 
 def node(script: str, *args: str) -> str:
@@ -105,6 +109,7 @@ def test_the_real_oracle_reports_the_number_of_the_record(tmp_path: Path) -> Non
     assert asks(source) != "7.8.9"
 
 
+@needs_sh
 def test_rust_version_is_the_last_word_of_the_version_line(tmp_path: Path) -> None:
     script = tmp_path / "fake-binary"
     script.write_text('#!/bin/sh\necho "ai-intervention-agent 3.4.5"\n', "utf-8")
@@ -117,6 +122,7 @@ def test_rust_version_is_the_last_word_of_the_version_line(tmp_path: Path) -> No
     assert out == "3.4.5"
 
 
+@needs_sh
 def test_rust_version_is_null_for_a_missing_binary_and_for_an_answer_with_no_number(
     tmp_path: Path,
 ) -> None:
