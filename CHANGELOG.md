@@ -84,6 +84,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   GHSA-hqmv-qgp3-jx75). It sits in the VS Code dev toolchain only. The dependency audit passes again.
 - The root `package.json` holds `semver` at `^7.8.6`, and `package-lock.json` moves `semver` to 7.8.6
   (GHSA-rfgr-cjwv-66j6). It sits in the VS Code dev toolchain only. The dependency audit passes again.
+- `uv.lock` moves `filelock` to 4.3.2, which fixes 30 advisories (29 are fixed in 4.3.0, one in
+  4.2.12). `pre-commit` pulls it in. It belongs to the development tools of the repository and not
+  to the published package, which has no Python dependencies.
 
 ## [1.9.2] - 2026-11-28
 
