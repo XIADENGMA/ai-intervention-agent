@@ -111,8 +111,11 @@ class TestPytestXdistDeclaredInBothGroups(unittest.TestCase):
         """pyproject 里 pytest-xdist 旁注释须写 ``--dist=loadfile``，
         不得仍声称 CI 使用 worksteal。"""
         lines = _read(PYPROJECT).splitlines()
+        # floor 会随依赖更新上移（Dependabot），这里只认声明行，不钉具体版本号。
         xdist_line = next(
-            i for i, line in enumerate(lines) if '"pytest-xdist>=3.6.0"' in line
+            i
+            for i, line in enumerate(lines)
+            if re.search(r'"pytest-xdist>=\d+\.\d+(\.\d+)?"', line)
         )
         comment_block = "\n".join(lines[max(0, xdist_line - 8) : xdist_line])
 
