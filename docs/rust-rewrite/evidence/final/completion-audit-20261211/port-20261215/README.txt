@@ -264,3 +264,34 @@ Review
     diff-comb --commit 36b6f3bb: coverage 1/1, no findings, exit 0, receipt 20261216T093933Z-84346cef. review-36b6f3bb.md.
     diff-comb --commit HEAD at b54e2a25: coverage 7/7, no findings, exit 0, receipt 20261216T132951Z-b4001a60. review-b54e2a25.md.
     Docs-only DYLD §26 pointers in docs/workflow.md, docs/workflow.zh-CN.md, tools/browser/README.md.
+
+Independent rematrix4 work-log verify (ledger 16br)
+    /tmp/aiia-f2/rematrix4-independent-verify.md. Verdict PASS. Work logs under /private/tmp/aiia-browser-runs-h05-fix-rematrix4 only.
+    34/34 cells. H-05 37/0 both engines. F-04 0 FAIL. Check-level FAIL hunt 0.
+    Wrapper /tmp/aiia-f2/browser-h05-fix-rematrix4.log BROWSER_EXIT:0 END 2026-12-16T13:50:07Z.
+    This verify does not close the goal.
+
+Remaining cheap gates after rematrix4 (ledger 16bs)
+    /tmp/aiia-f2/gates-after-rematrix4.md on tip 3e8de805.
+    vscode-check 202 passing, 2 pending, BUILD_ID 3e8de805, VSCODE_CHECK_EXIT:0. Log /tmp/aiia-f2/gates-after-rematrix4-vscode-retry.log.
+    actionlint 1.7.12 empty output, exit 0. Log /tmp/aiia-f2/gates-after-rematrix4-actionlint-tip.log.
+    Clean detached worktree pre-commit Passed, PRECOMMIT_CLEAN_TIP_EXIT:0. Dirty main uv.lock still fails check-uv-lock-is-public.
+    MCP slow 122 pass, 0 pending, 0 fail, MCP_SLOW_EXIT:0 on rematrix binary d0cb0d7d.... Binary hash unchanged. Log /tmp/aiia-f2/gates-after-rematrix4-mcp-slow.log.
+    Real-notifier host run was not repeated. e2e last 13/13 on cf4d224c was not re-run.
+    make ci remains open / stale. Last full green is accept 97fd4bb0 / bcab38f7.... No make ci log exists for cf4d224c, b54e2a25, or 3e8de805. Ledger 16bw remaining.
+
+npm semver hold and tip dependency-audit (ledger 16bt / 16bu)
+    Commit 97441dbb holds npm semver at 7.8.6 so the audit clears GHSA-rfgr-cjwv-66j6.
+    Parent re-ran make dependency-audit on 3e8de805. Log /tmp/aiia-f2/gates-tip-audit-after-semver.log:
+    npm audit has no unaccepted findings. cargo audit --no-yanked loaded 1651 advisories and scanned 455 crate dependencies.
+    yanked-crates PASS: 445 crates.io packages, 0 yanked. The captured log has no explicit EXIT: line.
+    Independent slice /tmp/aiia-f2/pytest-yanked-override-3e8de805.log: pytest 14 passed with ResourceWarning not ignored and none printed; pytest_exit=0.
+    npm audit --audit-level=moderate exit 0, finding_count 0. yanked_crates.py PASS 445/0, yanked_crates_exit=0. Lock semver 7.8.6.
+    F2 bare Mac timeout noise is unchanged.
+
+diff-comb of 2adaa07f (ledger 16bv)
+    review-2adaa07f.md is the neighbor-format archive of DC review --commit 2adaa07f.
+    Coverage 4/5, 1 minified skip of CHECK-LEDGER.md, no findings, exit 0, receipt 20261216T100503Z-193f26ea.
+    The file is still untracked on main. Parent commit is still required.
+
+Human MCP 签收 is still required before the goal closes. F8 publish remains an owner decision.
