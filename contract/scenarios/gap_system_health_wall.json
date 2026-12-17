@@ -14,14 +14,14 @@
       "op": "request",
       "id": "stranger",
       "path": "/api/system/health",
-      "headers": { "X-Forwarded-For": "192.168.10.6" }
+      "headers": { "X-Forwarded-For": "192.168.1.20" }
     },
     {
       "op": "request",
       "id": "stranger_bearer",
       "path": "/api/system/health",
       "headers": {
-        "X-Forwarded-For": "192.168.10.6",
+        "X-Forwarded-For": "192.168.1.20",
         "Authorization": "Bearer wall-token-0123456789-abcdefgh"
       }
     },
@@ -30,7 +30,7 @@
       "id": "stranger_token_header",
       "path": "/api/system/health",
       "headers": {
-        "X-Forwarded-For": "192.168.10.6",
+        "X-Forwarded-For": "192.168.1.20",
         "X-API-Token": "wall-token-0123456789-abcdefgh"
       }
     },
@@ -39,7 +39,7 @@
       "id": "stranger_wrong_token",
       "path": "/api/system/health",
       "headers": {
-        "X-Forwarded-For": "192.168.10.6",
+        "X-Forwarded-For": "192.168.1.20",
         "X-API-Token": "xxxxxxxxxxxxxxxxxxxxxxxx"
       }
     },
@@ -62,7 +62,7 @@
       "op": "request",
       "id": "stranger_other_route",
       "path": "/api/system/api-token-info",
-      "headers": { "X-Forwarded-For": "192.168.10.6" }
+      "headers": { "X-Forwarded-For": "192.168.1.20" }
     }
   ]
 }

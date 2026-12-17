@@ -82,7 +82,7 @@
         "method": "GET",
         "path": "/api/system/health",
         "headers": {
-          "X-Forwarded-For": "192.168.10.6"
+          "X-Forwarded-For": "192.168.1.20"
         }
       },
       "response": {
@@ -156,7 +156,7 @@
         "path": "/api/system/health",
         "headers": {
           "Authorization": "Bearer wall-token-0123456789-abcdefgh",
-          "X-Forwarded-For": "192.168.10.6"
+          "X-Forwarded-For": "192.168.1.20"
         }
       },
       "response": {
@@ -229,7 +229,7 @@
         "method": "GET",
         "path": "/api/system/api-token-info",
         "headers": {
-          "X-Forwarded-For": "192.168.10.6"
+          "X-Forwarded-For": "192.168.1.20"
         }
       },
       "response": {
