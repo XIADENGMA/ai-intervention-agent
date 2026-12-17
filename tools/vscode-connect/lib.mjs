@@ -19,7 +19,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-import { REPO, freePort, loadPlaywright, oraclePython, oracleRoot, oracleUnavailable, rustBinary, sleep } from "../ui-dev/lib.mjs";
+import { REPO, freePort, installOracleVersion, loadPlaywright, oraclePython, oracleRoot, oracleUnavailable, rustBinary, rustVersion, sleep } from "../ui-dev/lib.mjs";
 
 export { REPO, freePort, loadPlaywright, sleep };
 
@@ -173,7 +173,8 @@ function cleanEnv(home, tmp, extra) {
 //         log. The state dir comes from `name`, so a restart gives the same name.
 // Returns { kind, base, port, state, home, tmp, configPath, tasksFile, log(), editConfig(fn),
 //           stop(), exited() }.
-// The oracle runs in the folder that `AIIA_ORACLE_ROOT` names, with `PYTHONPATH` set to its `src`.
+// The oracle runs in the folder that `AIIA_ORACLE_ROOT` names, with `PYTHONPATH` set to its `src` and,
+// when the Rust binary answers `--version`, to a record that says the oracle is that version.
 export async function startServer(kind, { story, name = kind, prompt = "", options = "", config, env = {}, deadlineMs = 90000, port: fixedPort = null, append = false }) {
   const root = path.join(story.dir, name);
   const state = path.join(root, "state");
@@ -201,8 +202,11 @@ export async function startServer(kind, { story, name = kind, prompt = "", optio
     cwd = oracleRoot();
     command = oraclePython(cwd);
     args = ["tools/golden/serve.py", state, "--prompt", prompt, "--predefined-options", options, "--port", String(port)];
+    // The oracle says the version of the Rust binary, as in `startOracle` of `tools/ui-dev/lib.mjs`.
+    const version = rustVersion();
+    const record = version ? installOracleVersion(path.join(root, "package"), version) : null;
     childEnv = cleanEnv(home, tmp, {
-      PYTHONPATH: path.join(cwd, "src"),
+      PYTHONPATH: [record, path.join(cwd, "src")].filter(Boolean).join(path.delimiter),
       PYTHONUNBUFFERED: "1",
       PYTHONDONTWRITEBYTECODE: "1",
       ...env,
