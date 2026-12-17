@@ -107,8 +107,27 @@ updates:
     #   microsoft/vscode-vsce src/validation.ts 的 major.minor 强校验。
     #   因此把 @types/vscode 的所有 semver 升级都交给人工，与 engines.vscode
     #   一起手动 bump（避免再次出现 dependabot 反复把它升超 engine 的循环）。
+    #
+    #   `marked` 同理，也交给人工，原因是它不是一个能单独升的依赖：
+    #   - 页面和 VS Code 面板各带一份拷贝（src/ai_intervention_agent/static/js/marked.js、
+    #     packages/vscode/marked.min.js），都必须与锁文件里 node_modules/marked/lib/marked.umd.js
+    #     逐字节一致（tests/test_vscode_marked_follows_the_lockfile_r1059.py、
+    #     tests/test_vendored_marked_hardened_r768.py）。Dependabot 只改 package.json 和锁文件，
+    #     这样的 PR 天生是红的，还会把同组的 eslint/globals 一起拖红。
+    #   - Rust 渲染器（crates/aiia-ui-render）按 marked 18.1.1 的输出录制的向量
+    #     （contract/vectors/ui_render_*.json.gz）逐字节对齐；升级 marked 等于重录向量、
+    #     重新对齐渲染器，再跑浏览器套件。
+    #   手动升级时：改版本范围，`npm install`，把 umd 文件拷到上面两处，运行
+    #   scripts/precompress_static.py，用 tools/golden/js/ui_render.mjs 重录向量，再跑完整门禁。
+    #   这里不会漏掉漏洞：公告照样产生 GitHub alert，`make dependency-audit`
+    #   （npm audit）也会拦下带公告的版本。
     ignore:
       - dependency-name: '@types/vscode'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: 'marked'
         update-types:
           - 'version-update:semver-major'
           - 'version-update:semver-minor'
