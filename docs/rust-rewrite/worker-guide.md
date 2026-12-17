@@ -19,7 +19,7 @@ AI Intervention Agent is an MCP server with a Web UI. An AI agent calls the `int
 9. **Stay in your slice.** Put code under the module directory your brief names. You may add `pub mod` lines, dependencies, and workspace entries that your slice needs. Do not edit other slices' modules, `contract/golden` files that you did not record, or the Python baseline. If you need a change elsewhere, say so in your report.
 10. **Never run `git push`, never switch branches, never touch other worktrees.** Commit on your own branch, in small verified units. Commit messages use the conventional form `type(scope): subject`, with a body that says why.
 11. **Never delete files with `rm` in the repository.** Use `git rm` for tracked files. Move untracked files to `~/.Trash`.
-12. **Do not bump versions.** The version stays 1.9.2.
+12. **Do not bump versions.** A release does it with `scripts/bump_version.py`. The goldens hold `<version>`, so a bump changes none of them.
 
 ## Environment
 

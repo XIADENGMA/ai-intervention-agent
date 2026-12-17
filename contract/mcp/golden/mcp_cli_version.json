@@ -7,7 +7,7 @@
       "step": "exit",
       "code": 0,
       "replies": [
-        "ai-intervention-agent 1.9.2"
+        "ai-intervention-agent <version>"
       ]
     }
   ]

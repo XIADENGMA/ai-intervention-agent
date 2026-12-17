@@ -24,6 +24,12 @@ Fourteen goldens hold the page that `GET /` answers: `pages_index_*` (eleven), `
 
 They match only when the server holds a build of the page. Run `cargo xtask build-ui` before `cargo xtask contract verify`. Without a build `GET /` answers 503 and a plain page, the fourteen scenarios fail, and `verify` prints a note before the run. The versions in the page are normalized, so a new build does not change the goldens.
 
+## The version of the program
+
+A golden holds no version number. Where Python said `1.9.2` and where the Rust server says its own number, the file holds `<version>`. `record` replaces the version of the program that made the transcript: `1.9.2` for the oracle, the version of this workspace for `--rust`. `verify` does the same to the run of the server, so a release does not change the goldens. A server that answers with a stale number still differs, because only its own number becomes the placeholder. A test that reads a golden and compares it with a live answer calls `aiia_contract::fill_version` first.
+
+A vector holds what the oracle made, so it keeps `1.9.2`. A replay whose answer names the version of the program reads the recorded number as the number of this build: `Replay::of_this_version()` for a table of answers and `aiia_contract::as_this_version` for a text. A vector whose recorder passes the version in as an input is not touched, because the Rust test passes the same input.
+
 ## Vectors
 
 `tools/golden/vectors/*.py` write `contract/vectors/<name>.json.gz`. Run one from the worktree of the tag:

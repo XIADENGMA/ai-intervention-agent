@@ -8,7 +8,7 @@
 
 use ai_intervention_agent::assets::embedded::Root;
 use ai_intervention_agent::assets::template::{self, Index};
-use aiia_contract::vectors;
+use aiia_contract::{as_this_version, vectors};
 use serde_json::Value;
 
 fn lines(value: &Value) -> Vec<&str> {
@@ -67,7 +67,9 @@ fn pinned(pin: &str) -> impl Fn(Root, &str) -> String + '_ {
 fn the_page_matches_what_jinja2_renders_with_the_switch_on() {
     let data = vectors::load("s1b_template").expect("load vectors");
     let pin = data["pin"].as_str().expect("pin");
-    let version = data["version"].as_str().expect("version");
+    // Jinja2 wrote the version of the Python release into the page, in the `?v=` of the icon and
+    // of the loader. The page of this program carries its own version there.
+    let version = as_this_version(data["version"].as_str().expect("version"));
     let versions = pinned(pin);
     let base = lines(&data["on_base"]);
     let cases = data["on"].as_array().expect("cases");
@@ -76,13 +78,13 @@ fn the_page_matches_what_jinja2_renders_with_the_switch_on() {
         let language = case["language"].as_str().expect("language");
         let nonce = case["nonce"].as_str().expect("nonce");
         let dismissed = case["dismissed"].as_bool().expect("dismissed");
-        let want = rebuild(&base, &case["ops"]);
+        let want = as_this_version(&rebuild(&base, &case["ops"]));
         let got = template::render_index_with(
             &Index {
                 nonce,
                 language,
                 ios_a2hs_dismissed: dismissed,
-                wasm_version: version,
+                wasm_version: &version,
             },
             &versions,
         )

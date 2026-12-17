@@ -70,7 +70,7 @@
             "status": "healthy",
             "ts_unix": 0,
             "uptime_seconds": 0,
-            "version": "1.9.2",
+            "version": "<version>",
             "web_ui_env_overrides": {}
           }
         }
@@ -143,7 +143,7 @@
             "status": "healthy",
             "ts_unix": 0,
             "uptime_seconds": 0,
-            "version": "1.9.2",
+            "version": "<version>",
             "web_ui_env_overrides": null
           }
         }
@@ -217,7 +217,7 @@
             "status": "healthy",
             "ts_unix": 0,
             "uptime_seconds": 0,
-            "version": "1.9.2",
+            "version": "<version>",
             "web_ui_env_overrides": null
           }
         }

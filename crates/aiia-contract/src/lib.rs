@@ -40,7 +40,10 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
-pub use compare::{Mismatch, compare, compare_normalized, normalize};
+pub use compare::{
+    Mismatch, ORACLE_VERSION, OWN_VERSION, as_this_version, as_this_version_in, compare,
+    compare_normalized, fill_version, fill_version_in, normalize, normalize_as,
+};
 pub use scenario::Scenario;
 pub use server::{Server, Target};
 pub use transcript::Transcript;
@@ -254,6 +257,14 @@ impl Source {
             Self::Rust { .. } => "the Rust server",
         }
     }
+
+    /// The version that the program answers with, which a golden file stores as `<version>`.
+    fn version(&self) -> &'static str {
+        match self {
+            Self::Oracle => ORACLE_VERSION,
+            Self::Rust { .. } => OWN_VERSION,
+        }
+    }
 }
 
 /// Record a scenario from the oracle. Two fresh runs must agree, else the scenario is flaky.
@@ -273,8 +284,8 @@ pub fn record_from(layout: &Layout, source: &Source, scenario: &Scenario) -> Res
         bail!("scenario {} stopped on {who}: {why}", scenario.name);
     }
     let second = run_once(layout, &target, scenario)?;
-    let mut first = normalize(&first, scenario);
-    let second = normalize(&second, scenario);
+    let mut first = normalize_as(&first, scenario, source.version());
+    let second = normalize_as(&second, scenario, source.version());
     let diffs = compare_normalized(&first, &second, scenario);
     if !diffs.is_empty() {
         let report: Vec<String> = diffs.iter().map(ToString::to_string).collect();

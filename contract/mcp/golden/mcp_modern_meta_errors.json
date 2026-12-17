@@ -28,7 +28,7 @@
             "_meta": {
               "io.modelcontextprotocol/serverInfo": {
                 "name": "AI Intervention Agent MCP",
-                "version": "1.9.2",
+                "version": "<version>",
                 "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
                 "icons": [
                   {
@@ -581,14 +581,14 @@
                 "_meta": {
                   "fastmcp": {
                     "versions": [
-                      "1.9.2"
+                      "<version>"
                     ],
                     "tags": [
                       "approval",
                       "feedback",
                       "human-in-the-loop"
                     ],
-                    "version": "1.9.2"
+                    "version": "<version>"
                   }
                 },
                 "annotations": {
@@ -880,7 +880,7 @@
             "_meta": {
               "io.modelcontextprotocol/serverInfo": {
                 "name": "AI Intervention Agent MCP",
-                "version": "1.9.2",
+                "version": "<version>",
                 "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
                 "icons": [
                   {
@@ -1115,14 +1115,14 @@
                 "_meta": {
                   "fastmcp": {
                     "versions": [
-                      "1.9.2"
+                      "<version>"
                     ],
                     "tags": [
                       "approval",
                       "feedback",
                       "human-in-the-loop"
                     ],
-                    "version": "1.9.2"
+                    "version": "<version>"
                   }
                 },
                 "annotations": {
@@ -1414,7 +1414,7 @@
             "_meta": {
               "io.modelcontextprotocol/serverInfo": {
                 "name": "AI Intervention Agent MCP",
-                "version": "1.9.2",
+                "version": "<version>",
                 "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
                 "icons": [
                   {
@@ -1531,14 +1531,14 @@
                 "_meta": {
                   "fastmcp": {
                     "versions": [
-                      "1.9.2"
+                      "<version>"
                     ],
                     "tags": [
                       "approval",
                       "feedback",
                       "human-in-the-loop"
                     ],
-                    "version": "1.9.2"
+                    "version": "<version>"
                   }
                 },
                 "annotations": {
@@ -1830,7 +1830,7 @@
             "_meta": {
               "io.modelcontextprotocol/serverInfo": {
                 "name": "AI Intervention Agent MCP",
-                "version": "1.9.2",
+                "version": "<version>",
                 "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
                 "icons": [
                   {
@@ -1949,14 +1949,14 @@
                 "_meta": {
                   "fastmcp": {
                     "versions": [
-                      "1.9.2"
+                      "<version>"
                     ],
                     "tags": [
                       "approval",
                       "feedback",
                       "human-in-the-loop"
                     ],
-                    "version": "1.9.2"
+                    "version": "<version>"
                   }
                 },
                 "annotations": {
@@ -2248,7 +2248,7 @@
             "_meta": {
               "io.modelcontextprotocol/serverInfo": {
                 "name": "AI Intervention Agent MCP",
-                "version": "1.9.2",
+                "version": "<version>",
                 "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
                 "icons": [
                   {
@@ -2472,7 +2472,7 @@
             "_meta": {
               "io.modelcontextprotocol/serverInfo": {
                 "name": "AI Intervention Agent MCP",
-                "version": "1.9.2",
+                "version": "<version>",
                 "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
                 "icons": [
                   {

@@ -21,7 +21,7 @@ use std::process::{Command, Stdio};
 use std::time::Duration;
 
 use ai_intervention_agent::service::version::own_version;
-use aiia_contract::Layout;
+use aiia_contract::{Layout, fill_version_in};
 use e2e_support::{Answer, INFO, LONG, Room};
 use rmcp::model::{CallToolRequestParams, ProtocolVersion, ReadResourceRequestParams};
 use rmcp::transport::TokioChildProcess;
@@ -81,7 +81,7 @@ fn recorded_calls(layout: &Layout) -> Vec<Recorded> {
                 .as_array()
                 .and_then(|all| all.iter().find(|exchange| exchange["step"] == "result"))
                 .and_then(|exchange| exchange["replies"].as_array()?.last())
-                .map(|reply| reply["result"].clone())
+                .map(|reply| fill_version_in(&reply["result"]))
                 .unwrap_or_else(|| panic!("the golden of {scenario} has no result"));
             Recorded {
                 scenario,
@@ -93,10 +93,11 @@ fn recorded_calls(layout: &Layout) -> Vec<Recorded> {
         .collect()
 }
 
-/// The one tool of the tool list in the golden of the oracle.
+/// The one tool of the tool list in the golden of the oracle, with the version of this build where
+/// the golden has the placeholder.
 fn recorded_tool(layout: &Layout) -> Value {
     let golden = read_json(&layout.mcp_golden_path("mcp_tools_list"));
-    golden["exchanges"][0]["replies"][0]["result"]["tools"][0].clone()
+    fill_version_in(&golden["exchanges"][0]["replies"][0]["result"]["tools"][0])
 }
 
 /// What a client saw, in the form of the protocol. Each client fills it in its own way.

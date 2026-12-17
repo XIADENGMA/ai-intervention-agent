@@ -279,7 +279,9 @@ fn assert_hides_the_details(id: &str, reply: &Reply) {
 async fn every_visit_gets_the_answer_that_python_gave() {
     let _turn = turn().await;
     let data = vector();
-    let mut replay = Replay::new();
+    // The answer names the version of the program, which is the number of this build here and
+    // the number of the Python release in the recording.
+    let mut replay = Replay::of_this_version();
     for row in rows(&data) {
         let rig = rig_of(row);
         let local = local_path(&rig).await;

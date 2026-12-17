@@ -103,7 +103,10 @@ fn check_rmcp_report(report: &Value, version: &str) {
         report["peer"]["serverInfo"]["name"],
         "AI Intervention Agent MCP"
     );
-    assert_eq!(report["peer"]["serverInfo"]["version"], "1.9.2");
+    assert_eq!(
+        report["peer"]["serverInfo"]["version"],
+        env!("CARGO_PKG_VERSION")
+    );
     assert!(
         report["peer"]["instructions"]
             .as_str()

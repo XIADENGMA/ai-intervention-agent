@@ -651,9 +651,11 @@ async fn handle(State(shared): State<Arc<Shared>>, request: Request) -> Response
 
     let segments: Vec<&str> = path.trim_start_matches('/').split('/').collect();
     let response = match (method.as_str(), segments.as_slice()) {
-        ("GET", ["api", "health"]) => {
-            Reply::Json(200, json!({"status": "ok", "version": "1.9.2"})).respond()
-        }
+        ("GET", ["api", "health"]) => Reply::Json(
+            200,
+            json!({"status": "ok", "version": env!("CARGO_PKG_VERSION")}),
+        )
+        .respond(),
         ("POST", ["api", "tasks"]) => {
             let post: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
             let id = post["task_id"].as_str().unwrap_or_default().to_owned();

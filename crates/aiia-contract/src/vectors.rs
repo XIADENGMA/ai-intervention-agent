@@ -73,6 +73,7 @@ pub fn alias_by_case(wanted: &std::path::Path) -> std::io::Result<bool> {
 pub struct Replay {
     cases: usize,
     failures: Vec<String>,
+    this_version: bool,
 }
 
 impl Replay {
@@ -80,11 +81,29 @@ impl Replay {
         Self::default()
     }
 
+    /// A replay for answers that name the version of the program.
+    ///
+    /// Python said [`ORACLE_VERSION`](crate::ORACLE_VERSION) in them, and the Rust program says its
+    /// own number, which a release changes. The recorded number is read as the number of this
+    /// program (see [`as_this_version`](crate::as_this_version)). Only the recorded side
+    /// changes, so an answer with a stale number still differs.
+    pub fn of_this_version() -> Self {
+        Self {
+            this_version: true,
+            ..Self::default()
+        }
+    }
+
     /// Compare `got` with `want` as JSON text. Text compare keeps the key order, which is part of
     /// a request body.
     pub fn check(&mut self, what: &str, input: &Value, got: &Value, want: &Value) {
         self.cases += 1;
-        let (got_text, want_text) = (got.to_string(), want.to_string());
+        let got_text = got.to_string();
+        let want_text = if self.this_version {
+            crate::as_this_version(&want.to_string())
+        } else {
+            want.to_string()
+        };
         if got_text != want_text {
             self.failures.push(format!(
                 "{what}\n  input: {}\n  rust:  {}\n  python: {}",
@@ -123,4 +142,52 @@ fn clip(text: &str) -> String {
     }
     let head: String = text.chars().take(MAX).collect();
     format!("{head}… ({} chars)", text.chars().count())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{ORACLE_VERSION, OWN_VERSION};
+    use serde_json::json;
+
+    #[test]
+    fn a_replay_of_this_version_reads_the_recorded_number_as_the_number_of_this_program() {
+        let mut replay = Replay::of_this_version();
+        replay.check(
+            "own number",
+            &json!({}),
+            &json!({"version": OWN_VERSION, "page": format!("/icon.svg?v={OWN_VERSION}")}),
+            &json!({"version": ORACLE_VERSION, "page": format!("/icon.svg?v={ORACLE_VERSION}")}),
+        );
+        assert!(replay.failures.is_empty(), "{:?}", replay.failures);
+    }
+
+    #[test]
+    fn a_replay_of_this_version_still_finds_a_program_that_says_the_old_number() {
+        let mut replay = Replay::of_this_version();
+        let said = json!({"version": ORACLE_VERSION});
+        replay.check("stale number", &json!({}), &said, &said);
+        replay.check(
+            "other number",
+            &json!({}),
+            &json!({"version": "0.0.1"}),
+            &said,
+        );
+        assert_eq!(replay.failures.len(), 2, "{:?}", replay.failures);
+    }
+
+    #[test]
+    fn a_plain_replay_keeps_the_recorded_number_as_it_is() {
+        let mut replay = Replay::new();
+        let said = json!({"version": ORACLE_VERSION});
+        replay.check("same", &json!({}), &said, &said);
+        assert!(replay.failures.is_empty());
+        replay.check(
+            "own number",
+            &json!({}),
+            &json!({"version": OWN_VERSION}),
+            &said,
+        );
+        assert_eq!(replay.failures.len(), 1);
+    }
 }

@@ -29,7 +29,7 @@
           "kind": "json",
           "value": {
             "status": "ok",
-            "version": "1.9.2"
+            "version": "<version>"
           }
         }
       }
@@ -61,7 +61,7 @@
           "kind": "json",
           "value": {
             "status": "ok",
-            "version": "1.9.2"
+            "version": "<version>"
           }
         }
       }
@@ -184,7 +184,7 @@
           "kind": "json",
           "value": {
             "status": "ok",
-            "version": "1.9.2"
+            "version": "<version>"
           }
         }
       }
@@ -219,7 +219,7 @@
           "kind": "json",
           "value": {
             "status": "ok",
-            "version": "1.9.2"
+            "version": "<version>"
           }
         }
       }
