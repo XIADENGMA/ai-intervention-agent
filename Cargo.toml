@@ -78,7 +78,7 @@ rmcp = { version = "3", default-features = false }
 # manager, without `unsafe`.
 rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
 # nix: the safe `getrusage` for the peak memory and the CPU time of `aiia://server/info`.
-nix = { version = "0.31", default-features = false, features = ["resource", "time"] }
+nix = { version = "0.32", default-features = false, features = ["resource", "time"] }
 subtle = "2"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 clap = { version = "4", features = ["derive", "env"] }
