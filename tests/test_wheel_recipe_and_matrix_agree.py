@@ -107,6 +107,36 @@ def test_the_container_script_is_bash_that_parses_and_builds_the_tag_of_the_imag
     assert "--compatibility manylinux_2_28" in script.read_text(encoding="utf-8")
 
 
+def test_the_container_script_runs_no_installer_that_it_has_not_checked_against_a_hash() -> (
+    None
+):
+    """rustup comes from a fixed release and a sha256 per CPU, not from the script at sh.rustup.rs.
+
+    The check runs before the file does: a wrong hash must stop the build (`set -e` and `pipefail`
+    are on). The hashes themselves are not tested here (that needs the network); their shape is.
+    """
+    text = (RECIPE / "build_manylinux.sh").read_text(encoding="utf-8")
+    code = "\n".join(
+        line for line in text.splitlines() if not line.lstrip().startswith("#")
+    )
+    assert "sh.rustup.rs" not in code
+    assert not re.search(r"\|\s*(ba)?sh\b", code), "a download is piped into a shell"
+    assert re.search(r"^rustup_version=\d+\.\d+\.\d+$", text, re.M)
+    hashes = re.findall(r"^\s+rustup_sha256=([0-9a-f]{64})$", text, re.M)
+    assert len(hashes) == 2 and hashes[0] != hashes[1], (
+        "one hash per CPU: x86_64 and aarch64"
+    )
+    targets = re.findall(r"^\s+rustup_target=(\S+)$", text, re.M)
+    assert targets == ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
+    assert re.search(r'^rustup_init="\$rustup_dir/rustup-init"$', text, re.M), (
+        "rustup runs as a proxy under any name but rustup-init (the first dry run died with: unknown proxy name: 'tmp')"
+    )
+    check = text.index("sha256sum --check")
+    assert check < text.index('"$rustup_init" -y'), (
+        "the hash is checked before the file runs"
+    )
+
+
 def test_the_matrix_has_the_five_legs_and_every_leg_has_a_wheel_tag() -> None:
     assert {leg["name"] for leg in legs()} == set(WHEEL_TAGS)
 

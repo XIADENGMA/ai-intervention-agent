@@ -21,6 +21,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   (Dependabot pull request #156). The `upload-sarif` step of the Scorecard workflow now uses the same release of
   `github/codeql-action` as the CodeQL workflow (4.39.7); its old pin carried a comment (`v3.30.11`) for a tag that
   does not exist.
+- The Linux wheel build of the release workflow installs a fixed release of rustup (1.29.4) and checks its sha256 before it
+  runs it, where it used to run the script that `sh.rustup.rs` serves on the day (Scorecard check `PinnedDependenciesID`). The
+  build container no longer prints pip's notice about running as root. The smoke test of a wheel
+  (`packaging/pypi/smoke_wheel.py`) makes its virtual environment with symlinks on Linux and macOS, as `python -m venv` does, so
+  that it also runs on a Mac whose Python comes from uv. No file of the product changes.
 
 ## [2.0.0] - 2026-12-17
 
