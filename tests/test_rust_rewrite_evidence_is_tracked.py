@@ -27,6 +27,11 @@ round 13 cannot see because the index no longer lists it. The six tests below lo
   `decisions.tsv`, and it reads a token without a `/` as a file name only when it ends in one of a closed list of
   extensions (in any letter case).
 
+Two more tests run that script on a small work tree that they build in a temporary folder. A checkout where the program
+has run holds a `config.toml` and a `logs/` at its root that `.gitignore` skips, and a README names both. The script
+leaves such a path out when it is outside `docs/rust-rewrite` and ignored (it failed on that before), and it still
+fails on an ignored log inside `docs/rust-rewrite`, which is the lost log that the first test is about.
+
 Limits, on purpose: the tests look at which files git knows, not at what is in them. A tracked record that was changed
 on the disk and not staged (`git status` shows ` M`) passes, and so does a staged record whose content differs from the
 commit. The commit that holds the records is the one that is checked, and a reader sees the commit. A deletion that is
@@ -143,6 +148,65 @@ def test_no_tracked_file_of_the_rust_rewrite_records_is_staged_for_deletion() ->
         f"Restore them (`git restore --staged --worktree -- <path>`), or, when the deletion is on purpose, commit it with "
         f'this test left out (-k "not staged_for_deletion"). The first: {removed[:5]}'
     )
+
+
+def _repo_with_readme(tmp_path: Path, readme: str) -> Path:
+    """A work tree whose one README is `readme`, with `config.toml` and `logs/` tracked once each under the records.
+
+    Both names then match a tracked path, so only the state of the disk decides the check.
+    """
+    git = shutil.which("git")
+    if git is None:
+        pytest.skip("git is not installed")
+    repo = tmp_path / "repo"
+    sample = repo / EVIDENCE / "evidence/sample"
+    (sample / "logs").mkdir(parents=True)
+    (sample / "config.toml").write_text("a = 1\n", encoding="utf-8")
+    (sample / "logs" / "kept.txt").write_text("kept\n", encoding="utf-8")
+    (repo / EVIDENCE / "README.md").write_text(readme, encoding="utf-8")
+    (repo / ".gitignore").write_text("/config.toml\n/logs/\n*.log\n", encoding="utf-8")
+    subprocess.run([git, "-C", str(repo), "init", "-q"], check=True, timeout=60)
+    subprocess.run([git, "-C", str(repo), "add", "-A"], check=True, timeout=60)
+    return repo
+
+
+def _run_check(repo: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(CHECK), str(repo), str(repo / EVIDENCE / "README.md")],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+
+
+def test_a_file_that_a_run_made_outside_the_records_is_no_missing_record(
+    tmp_path: Path,
+) -> None:
+    """A checkout where the program has run holds an ignored `config.toml` and `logs/`. A README names them. No record."""
+    if not CHECK.is_file():
+        pytest.skip("the check script of the records is not here")
+    repo = _repo_with_readme(
+        tmp_path, "The program writes `config.toml` and `logs/` where it runs.\n"
+    )
+    (repo / "config.toml").write_text("b = 2\n", encoding="utf-8")
+    (repo / "logs").mkdir()
+    (repo / "logs" / "run.txt").write_text("a line\n", encoding="utf-8")
+    done = _run_check(repo)
+    assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-1000:]
+
+
+def test_a_log_that_gitignore_skips_inside_the_records_still_fails_the_check(
+    tmp_path: Path,
+) -> None:
+    """Inside `docs/rust-rewrite` nothing is left out: an ignored log that a README names is the lost log of round 10b."""
+    if not CHECK.is_file():
+        pytest.skip("the check script of the records is not here")
+    repo = _repo_with_readme(tmp_path, "The record: `evidence/sample/run.log`.\n")
+    (repo / EVIDENCE / "evidence/sample/run.log").write_text("lost\n", encoding="utf-8")
+    done = _run_check(repo)
+    assert done.returncode == 1, done.stdout[-2000:] + done.stderr[-1000:]
+    assert "NOT TRACKED  evidence/sample/run.log" in done.stdout, done.stdout[-2000:]
 
 
 def test_every_path_that_the_records_name_is_tracked_or_listed() -> None:

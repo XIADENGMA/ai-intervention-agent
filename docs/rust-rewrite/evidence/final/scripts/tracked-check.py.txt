@@ -28,7 +28,10 @@ Two things fail the check (exit 1):
 
 1. A token that exists on the disk and has no tracked file (a folder: no tracked file below it). .gitignore skips
    `*.log` and `logs/`, so a log that an author made with `git add -A` stays on the disk of the author and is missing
-   for every reader. The audit links check looks at the disk and cannot see that.
+   for every reader. The audit links check looks at the disk and cannot see that. One kind of path is left out of this
+   rule: a path outside docs/rust-rewrite that .gitignore skips, such as the `config.toml` and the `logs/` that a run of the
+   program makes in the folder where it runs (a README names both, and a work tree where the program has run has both on the
+   disk). They are no records. Inside docs/rust-rewrite nothing is left out.
 2. A token that looks like a file and matches no tracked path (a path equal to it or ending with `/<token>`, also with
    `.gz` or `.txt` added: the vectors are kept gzipped and the scripts are kept as `.txt`) and is not in NOT_FILES, the
    list of names that are no files of this tree, each with its reason. A record that is missing from the disk and from
@@ -66,6 +69,21 @@ folders = {
     for name in tracked
     for part in (str(Path(name).parents[i]) for i in range(len(Path(name).parents) - 1))
 }
+
+def made_by_a_run(relative: str) -> bool:
+    """A path outside docs/rust-rewrite that .gitignore skips: what a run of the program or of a tool makes in a checkout.
+
+    The program writes `config.toml` and `logs/` into the folder where it runs, and a README names both. They are
+    no records, and on a work tree where the program has run they exist on the disk and in no commit. Inside
+    docs/rust-rewrite nothing is skipped: there an ignored file is exactly the lost log that rule 1 looks for.
+    """
+    if relative.startswith("docs/rust-rewrite/"):
+        return False
+    skipped = subprocess.run(
+        ["git", "-C", str(root), "check-ignore", "-q", "--", relative], capture_output=True, check=False
+    )
+    return skipped.returncode == 0
+
 
 PATHLIKE = re.compile(r"^[\w@+.,/-]+$")
 # What follows the name of a file in a text: a line (`:12`, `:12-30`, `:4:8`) or an anchor (`#part`).
@@ -168,6 +186,8 @@ for text in texts:
             if not path.exists():
                 continue
             relative = str(path.relative_to(root))
+            if made_by_a_run(relative):
+                continue
             checked += 1
             if path.is_dir():
                 if relative not in folders:
