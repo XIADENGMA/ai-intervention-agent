@@ -9,9 +9,56 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+
+- Nothing yet.
+
+## [2.0.0] - 2026-12-17
+
 ### Added
 
-- Python 3.15 is now tested in CI and listed as a supported version (3.11 to 3.15).
+- `ai-intervention-agent web` runs the Web UI server in the current process. It takes `--host`,
+  `--port`, `--prompt`, `--predefined-options`, `--auto-resubmit-timeout`, `--output-file`,
+  `--external-base-url`, `--mdns-hostname`, `--trusted-hosts` and `--exit-when-unused`.
+
+### Changed
+
+- The program is now written in Rust. The MCP server, the Web UI server and the page in the browser
+  were rewritten, and the Python code is gone. One native program, `ai-intervention-agent`, replaces
+  the Python package and its 15 direct dependencies. It needs no Python and no Node.js when it runs.
+  The tool `interactive_feedback`, `config.toml`, the HTTP routes, the event stream and the pages
+  behave as in 1.9.2, except for the points below. Recorded sessions of the Python program
+  (HTTP, MCP and page scenarios) replay against the new program and give the same answers. The
+  complete list of deliberate differences is in `docs/rust-rewrite/audit.md` (in Chinese).
+- Breaking: the PyPI package holds the program and no Python code. `import ai_intervention_agent`
+  fails, and so does `python -m ai_intervention_agent.server`. Start the server with
+  `uvx ai-intervention-agent`, or with the `ai-intervention-agent` command.
+- Breaking: PyPI has a wheel for Linux x86_64 and aarch64 (glibc 2.28 or newer), macOS arm64 and
+  x86_64, and Windows x86_64. There is no source distribution. On any other platform (Linux with
+  musl, Windows on ARM64, FreeBSD, glibc older than 2.28), `pip` and `uvx` skip this release without
+  an error and install 1.9.2 when the Python in use is 3.11 or newer. Build the program from source
+  there, as the README says.
+- The page is a WebAssembly module built from Rust. The `Content-Security-Policy` of `GET /` adds
+  `'wasm-unsafe-eval'` to `script-src`, and a browser that cannot run WebAssembly cannot show the
+  page. The styles, fonts, icons, sounds, translations and the libraries `marked`, Prism and MathJax
+  are carried over.
+- `GET /apidocs` and `GET /apidocs/` answer one fixed page that says the API documentation is not
+  available. The live Swagger UI is gone, and `AI_AGENT_ENABLE_SWAGGER` only makes the start log one
+  `WARNING`.
+- A request body with `NaN`, `Infinity` or an integer beyond 64 bits is invalid JSON and gets a 400.
+  In `config.toml`, an integer beyond 64 bits makes the whole file unreadable: the program logs an
+  `ERROR` with the line and column, runs with the defaults and does not rewrite the file.
+- Responses carry no `Server` header, and the dynamic routes no longer compress their answers.
+  Static files are still sent as `.br` or `.gz` copies by `Accept-Encoding`.
+- Saving a setting keeps every key, value and comment of `config.toml`. The layout of the written
+  file can differ in a few shapes, such as dotted keys and inline tables.
+- Log lines have no traceback under them. The error is written at the end of the line.
+
+### Removed
+
+- The Python modules, and the 15 Python packages they needed: `fastmcp`, `mcp`, `flask`,
+  `flask-compress`, `flask-cors`, `httpx`, `platformdirs`, `pydantic`, `plyer`, `psutil`, `tomlkit`,
+  `zeroconf`, `loguru`, `flasgger` and `brotli`.
 
 ### Fixed
 
@@ -28,8 +75,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Security
 
-- Raised the minimum versions of `fastmcp` to 4.1.2, `flask-cors` to 6.0.0 and `zeroconf` to 0.149.16.
-  The old minimums allowed releases with published advisories.
+- The 15 Python packages of 1.9.2, and every advisory filed against them, are no longer part of the
+  program. The release build stops on an advisory for a Rust crate (`cargo audit`), on a yanked
+  crate and on an npm advisory.
 - `package-lock.json` moves `glob` to 14.0.7 and `cross-spawn` to 7.1.2 (GHSA-qxr8-q827-836c,
   GHSA-ghv9-86vm-4v8m). Both sit in the VS Code dev toolchain only. The dependency audit passes again.
 - `package-lock.json` moves `minimatch` to 11.0.10 (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4,

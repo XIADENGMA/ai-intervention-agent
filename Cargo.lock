@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "ai-intervention-agent"
-version = "1.9.2"
+version = "2.0.0"
 dependencies = [
  "aiia-contract",
  "aiia-types",
@@ -69,7 +69,7 @@ dependencies = [
 
 [[package]]
 name = "aiia-contract"
-version = "1.9.2"
+version = "2.0.0"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -88,7 +88,7 @@ dependencies = [
 
 [[package]]
 name = "aiia-lottie-probe"
-version = "1.9.2"
+version = "2.0.0"
 dependencies = [
  "aiia-ui-lottie",
  "js-sys",
@@ -98,7 +98,7 @@ dependencies = [
 
 [[package]]
 name = "aiia-types"
-version = "1.9.2"
+version = "2.0.0"
 dependencies = [
  "aiia-contract",
  "serde",
@@ -107,7 +107,7 @@ dependencies = [
 
 [[package]]
 name = "aiia-ui"
-version = "1.9.2"
+version = "2.0.0"
 dependencies = [
  "aiia-contract",
  "aiia-types",
@@ -128,7 +128,7 @@ dependencies = [
 
 [[package]]
 name = "aiia-ui-core"
-version = "1.9.2"
+version = "2.0.0"
 dependencies = [
  "aiia-contract",
  "aiia-types",
@@ -140,7 +140,7 @@ dependencies = [
 
 [[package]]
 name = "aiia-ui-lottie"
-version = "1.9.2"
+version = "2.0.0"
 dependencies = [
  "aiia-contract",
  "anyhow",
@@ -155,7 +155,7 @@ dependencies = [
 
 [[package]]
 name = "aiia-ui-render"
-version = "1.9.2"
+version = "2.0.0"
 dependencies = [
  "aiia-contract",
  "comrak",
@@ -165,7 +165,7 @@ dependencies = [
 
 [[package]]
 name = "aiia-ui-web"
-version = "1.9.2"
+version = "2.0.0"
 dependencies = [
  "aiia-contract",
  "js-sys",
@@ -4467,7 +4467,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "xtask"
-version = "1.9.2"
+version = "2.0.0"
 dependencies = [
  "aiia-contract",
  "aiia-ui-lottie",

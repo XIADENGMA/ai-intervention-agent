@@ -7,9 +7,10 @@ the server sends static files. The repo has no benchmark gate for the Rust serve
 scripts of the Python server are removed, so no check fails when startup time, memory, or an
 answer time gets worse. Measure before and after a change that may affect them.
 
-The numbers below come from one release build of 1.9.2 on a Mac with an Apple M3 Max (16 cores)
-and macOS 27. Other jobs kept the load average between 30 and 35 during the runs. Each number
-depends on the machine and its load, so run the commands again on yours.
+The numbers below come from one release build of this program on a Mac with an Apple M3 Max (16
+cores) and macOS 27. The tree still said version 1.9.2 then, before the release as 2.0.0. Other
+jobs kept the load average between 30 and 35 during the runs. Each number depends on the machine
+and its load, so run the commands again on yours.
 
 ## Measure the server
 

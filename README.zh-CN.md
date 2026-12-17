@@ -49,9 +49,53 @@ AI Intervention Agent 是一个带 Web UI 的 MCP 服务。AI 智能体需要你
 
 ## 快速开始
 
-还没有可下载的二进制文件。PyPI 上的 `ai-intervention-agent` 包是更早的 Python 版本，不是这个构建。请从源码构建二进制文件，它运行时不需要 Python 和 Node.js。
+用 `uvx` 把你的 AI 工具指向这个 MCP 服务。它会下载适合你所在平台的预构建程序并运行。这个程序是单个原生可执行文件，运行时不需要 Python 和 Node.js：
 
-构建需要 Rust 1.90 及以上（[rustup](https://rustup.rs)）。`rust-toolchain.toml` 固定了测过的版本 1.100.1，并带上 `wasm32-unknown-unknown` 目标。页面是 WebAssembly 构建产物，所以 `cargo xtask build-ui` 还需要 `wasm32-unknown-unknown` 目标、`wasm-bindgen-cli` 0.2.130（`Cargo.lock` 锁定的版本），以及 [Binaryen](https://github.com/WebAssembly/binaryen) 的 `wasm-opt`：
+```json
+{
+  "mcpServers": {
+    "ai-intervention-agent": {
+      "command": "uvx",
+      "args": ["ai-intervention-agent"],
+      "timeout": 600,
+      "autoApprove": ["interactive_feedback"]
+    }
+  }
+}
+```
+
+[<img src="https://img.shields.io/badge/Install%20Server-Cursor-black?style=flat-square" alt="一键添加至 Cursor">](https://cursor.com/en/install-mcp?name=ai-intervention-agent&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJhaS1pbnRlcnZlbnRpb24tYWdlbnQiXSwidGltZW91dCI6NjAwLCJhdXRvQXBwcm92ZSI6WyJpbnRlcmFjdGl2ZV9mZWVkYmFjayJdfQ%3D%3D)
+[<img src="https://img.shields.io/badge/Install%20Server-VS%20Code-0098FF?style=flat-square" alt="一键添加至 VS Code">](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ai-intervention-agent%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522ai-intervention-agent%2522%255D%252C%2522timeout%2522%253A600%252C%2522autoApprove%2522%253A%255B%2522interactive_feedback%2522%255D%257D)
+
+`uvx ai-intervention-agent --version` 会打印正在运行的版本。
+
+> [!IMPORTANT]
+> 2.0 版为五个平台提供 wheel：Linux x86_64 和 aarch64（glibc 2.28 及以上）、macOS arm64 和 x86_64、Windows x86_64。没有源码分发包（sdist）。在其他平台上（使用 musl libc 的 Linux 如 Alpine、Windows on ARM64、FreeBSD，或 glibc 低于 2.28 的 Linux），`uvx` 和 `pip` 会不报错地跳过新版本。Python 为 3.11 及以上时，它们改为安装更早的 Python 版本 1.9.2，所以这些平台上版本号不会变。Python 更旧时，它们会报错退出，什么也不会安装。这类平台请从源码构建（见下文）。
+
+把下面的提示词追加到智能体规则，让智能体通过 `interactive_feedback` 询问你，而不是自行结束任务。
+
+<details>
+<summary>提示词（可复制）</summary>
+
+```text
+- 只能通过 MCP `ai-intervention-agent` 对我进行询问，禁止直接询问或结束任务询问
+- 如果调用工具发生错误，需要坚持再次使用 `ai-intervention-agent` 询问，而不是自作主张，直到工具调用成功
+
+ai-intervention-agent 工具使用细节：
+
+- 需求不明确时使用 `ai-intervention-agent` 询问澄清，提供预定义选项
+- 在有多个方案的时候，需要使用 `ai-intervention-agent` 询问，而不是自作主张
+- 在有方案/策略需要更新时，需要使用 `ai-intervention-agent` 询问，而不是自作主张
+- 即将完成请求前必须调用 `ai-intervention-agent` 请求反馈
+- 在没有明确通过使用 `ai-intervention-agent` 询问并得到可以完成任务/结束时，禁止主动结束对话/请求
+```
+
+</details>
+
+<details>
+<summary>备选：从源码构建</summary>
+
+没有 wheel 的平台，或想运行自己构建的版本时用这种方式。构建需要 Rust 1.90 及以上（[rustup](https://rustup.rs)）。`rust-toolchain.toml` 固定了测过的版本 1.100.1，并带上 `wasm32-unknown-unknown` 目标。页面是 WebAssembly 构建产物，所以 `cargo xtask build-ui` 还需要 `wasm32-unknown-unknown` 目标、`wasm-bindgen-cli` 0.2.130（`Cargo.lock` 锁定的版本），以及 [Binaryen](https://github.com/WebAssembly/binaryen) 的 `wasm-opt`：
 
 ```bash
 brew install binaryen   # 或你系统里的 Binaryen 包
@@ -81,38 +125,12 @@ cargo install --locked --path crates/ai-intervention-agent
 }
 ```
 
-[<img src="https://img.shields.io/badge/Install%20Server-Cursor-black?style=flat-square" alt="一键添加至 Cursor">](https://cursor.com/en/install-mcp?name=ai-intervention-agent&config=eyJjb21tYW5kIjoiYWktaW50ZXJ2ZW50aW9uLWFnZW50IiwidGltZW91dCI6NjAwLCJhdXRvQXBwcm92ZSI6WyJpbnRlcmFjdGl2ZV9mZWVkYmFjayJdfQ%3D%3D)
-[<img src="https://img.shields.io/badge/Install%20Server-VS%20Code-0098FF?style=flat-square" alt="一键添加至 VS Code">](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ai-intervention-agent%2522%252C%2522command%2522%253A%2522ai-intervention-agent%2522%252C%2522timeout%2522%253A600%252C%2522autoApprove%2522%253A%255B%2522interactive_feedback%2522%255D%257D)
-
-`command` 是工具在 `PATH` 里查找的名字。如果工具找不到 `~/.cargo/bin`，请改用 `which ai-intervention-agent` 打印出的绝对路径。上面两个按钮添加的就是这一项，同样依赖这个查找。
+`command` 是工具在 `PATH` 里查找的名字。如果工具找不到 `~/.cargo/bin`，请改用 `which ai-intervention-agent` 打印出的绝对路径。
 
 > [!NOTE]
 > 二进制在编译时把页面嵌进去，所以在 `cargo install` 或 `cargo build` 之前先运行 `cargo xtask build-ui`。没有页面就编出来的二进制照样能启动，API 也能用，但 `GET /` 会回 503，并用一个简短的页面告诉你去构建。
 
-把下面的提示词追加到智能体规则，让智能体通过 `interactive_feedback` 询问你，而不是自行结束任务。
-
-<details>
-<summary>提示词（可复制）</summary>
-
-```text
-- 只能通过 MCP `ai-intervention-agent` 对我进行询问，禁止直接询问或结束任务询问
-- 如果调用工具发生错误，需要坚持再次使用 `ai-intervention-agent` 询问，而不是自作主张，直到工具调用成功
-
-ai-intervention-agent 工具使用细节：
-
-- 需求不明确时使用 `ai-intervention-agent` 询问澄清，提供预定义选项
-- 在有多个方案的时候，需要使用 `ai-intervention-agent` 询问，而不是自作主张
-- 在有方案/策略需要更新时，需要使用 `ai-intervention-agent` 询问，而不是自作主张
-- 即将完成请求前必须调用 `ai-intervention-agent` 请求反馈
-- 在没有明确通过使用 `ai-intervention-agent` 询问并得到可以完成任务/结束时，禁止主动结束对话/请求
-```
-
-</details>
-
-<details>
-<summary>备选：直接使用构建目录里的二进制文件</summary>
-
-用 release 配置构建，不安装：
+不安装、直接运行构建目录里的二进制文件：
 
 ```bash
 cargo xtask build-ui
@@ -150,8 +168,8 @@ cargo build --release -p ai-intervention-agent
     Claude Code: `~/.claude.json`；
     VS Code: `.vscode/mcp.json`）。
 2. 在 `mcpServers` 下加入这一项：
-   - command: `ai-intervention-agent`
-     （工具在 `PATH` 里找不到时，改用二进制文件的绝对路径）
+   - command: `uvx`
+   - args: `["ai-intervention-agent"]`
    - timeout: 600
    - autoApprove: `["interactive_feedback"]`
    文件里的其他服务和设置原样保留。
