@@ -1,0 +1,52 @@
+Dependabot, 2026-12-17
+======================
+
+Part 1. State before main is pushed (read from GitHub at 2026-12-17T17:00Z, compared with the local tree at 6272db1e)
+-------------------------------------------------------------------------------------------------------------------
+
+Alerts are evaluated on the default branch. origin/main still holds the old lock files, so all 35 alerts are open
+until main is pushed. The local lock files already hold a version above the patched one of every alert:
+
+  alert  severity  ecosystem  package       manifest           patched in   local lock
+  110    high      npm        cross-spawn   package-lock.json  7.1.0        7.1.2
+  112    high      npm        cross-spawn   package-lock.json  7.1.1        7.1.2
+  79     high      npm        minimatch     package-lock.json  11.0.7       11.0.10
+  111    medium    npm        minimatch     package-lock.json  11.0.8       11.0.10
+  77     medium    npm        glob          package-lock.json  14.0.6       14.0.7
+  80 85 88 98 103   medium    pip filelock  uv.lock            4.3.0        4.3.2
+  81 82 84 86 87 89 90 91 92 93 94 95 96 97 99 100 101 102 104 105 106 107 108 109
+                    low       pip filelock  uv.lock            4.3.0        4.3.2
+  83                low       pip filelock  uv.lock            4.2.12       4.3.2
+  (3 high, 5 medium, 27 low: 35 alerts. 30 of them are filelock advisories: 29 fixed in 4.3.0, one in 4.2.12.)
+
+Read with: gh api "repos/XIADENGMA/ai-intervention-agent/dependabot/alerts?state=open&per_page=100" --paginate
+The local versions come from package-lock.json and uv.lock of the tree (a script read the "packages" table of the
+first and the "package" table of the second). `make dependency-audit` passed on e3b4888b (gates.txt): npm audit has no
+unaccepted finding, cargo audit loaded 1659 advisories and scanned 455 crates, yanked-crates 445 packages and 0 yanked.
+
+Open pull requests (14) and what happens to each
+------------------------------------------------
+
+  #136 @types/node 25.9.3 -> 26.6.6        applied by hand in d81cd654 (packages/vscode asks ^26.6.6, lock 26.6.12). Close.
+  #141 npm dev group: eslint, globals, marked   eslint ^10.16.0 (lock 10.17.0) and globals ^17.14.0 (lock 17.15.0) applied in d81cd654.
+                                                `marked` stays at 18.1.1 on purpose: the page and the VS Code panel carry byte
+                                                copies of it that the tests tie to the lock file, and the Rust renderer is aligned
+                                                to that version. dependabot.yml now ignores `marked` and `@types/vscode`. Close.
+  #145 zeroconf >=0.146.0 -> >=0.154.0     both dev tables of pyproject.toml ask >=0.154.0, uv.lock 0.154.0 (d81cd654). Close.
+  #146 pytest-xdist >=3.6.0 -> >=3.8.0     both dev tables ask >=3.8.0, uv.lock 3.8.0 (d81cd654). Close.
+  #147 actions group (5 updates)           every workflow already pins the five actions at the target versions. Close.
+  #94  actions/checkout 6.0.3 -> 7.0.1     every workflow already pins 3d3c42e5aac5ba805825da76410c181273ba90b1 (v7.0.1). Close.
+  #148 filelock 4.2.4 -> 4.3.0             uv.lock holds filelock 4.3.2, newer than the PR. Close.
+  #149 cross-spawn 7.0.6 -> 7.1.2          package-lock.json holds cross-spawn 7.1.2. Close.
+  #138 joserfc, #139 dnspython, #140 opentelemetry-api, #142 flasgger, #143 loguru, #144 fastmcp
+                                           these packages were runtime needs of the Python program. 2.0.0 is a Rust program,
+                                           and none of the six is in pyproject.toml or uv.lock any more. Nothing to update. Close.
+  Each PR is closed with a comment that gives its reason, and its branch is deleted (script: close-prs.sh of the run).
+
+Configuration
+-------------
+
+  .github/dependabot.yml (four ecosystems: cargo, pip, github-actions and npm; monthly; groups for the non-major updates)
+  validates against the JSON schema of Dependabot (schemastore, version 2) with no error. The npm `ignore` entries are
+  `@types/vscode` (it must not go above `engines.vscode`) and `marked` (see #141). Security updates do not follow the
+  schedule: Dependabot opens them at once.

@@ -1,0 +1,373 @@
+The remaining gates on the same clean worktree at e3b4888bfc973a68c6da91238e14904926ffee24.
+Script: make pre-commit; cargo xtask e2e; cargo xtask contract mcp-verify --slow; npm ci; make vscode-check;
+npm run vscode:lint; AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test; actionlint; make dependency-audit.
+Each step prints "=== name" before it and "EXIT:n" after it.
+START 2026-12-17T16:01:53Z
+HEAD e3b4888bfc973a68c6da91238e14904926ffee24
+=== make pre-commit
+uv run --frozen pre-commit run --all-files
+ruff (legacy alias)......................................................Passed
+ruff format..............................................................Passed
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check json...............................................................Passed
+check toml...............................................................Passed
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+mixed line ending........................................................Passed
+debug statements (python)................................................Passed
+check that scripts with shebangs are executable..........................Passed
+check that executables have shebangs.....................................Passed
+CSS 品牌色硬编码漂移检测.................................................Passed
+CSS 字符串引号一致性检测.................................................Passed
+CHANGELOG.md 已发布区段 diff 范围检查....................................Passed
+CHANGELOG.md 双反引号 inline-code 检测...................................Passed
+uv.lock 只含公共源地址...................................................Passed
+ty 静态类型检查..........................................................Passed
+locale / 静态资源预压缩副本新鲜度........................................Passed
+静态资源 .min.js / .min.css 新鲜度.......................................Passed
+i18n TypeScript .d.ts 新鲜度.............................................Passed
+pseudo locale 新鲜度.....................................................Passed
+PWA icons (PNG/ICO) 与源 SVG 新鲜度......................................Passed
+空态页 Lottie 动画是优化器的输出.........................................Passed
+VS Code strip-markdown.js 与 Web UI oracle 同步..........................Passed
+cargo fmt 格式检查.......................................................Passed
+EXIT:0
+=== cargo xtask e2e
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.12s
+     Running `target/debug/xtask e2e`
+built /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/target/debug/ai-intervention-agent
+   Compiling ai-intervention-agent v2.0.0 (/Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/crates/ai-intervention-agent)
+   Compiling aiia-contract v2.0.0 (/Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/crates/aiia-contract)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 4.19s
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+
+running 3 tests
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.24s
+
+
+running 7 tests
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.12s
+
+
+story            result  seconds  title
+4-rmcp           pass        0.8  rmcp client, handshake: list, read, three calls with text, options and an image
+4-rmcp-auto      pass        0.9  rmcp client, auto mode: discovers the 2026-07-28 era, same session
+8a               pass        0.4  two MCP processes start at once: the start lock lets one Web UI start
+8b               pass        2.8  the start lock holder dies with SIGKILL: the next process goes on, not after 20 s
+8c               pass        4.2  two leases: the first process ends and the Web UI stays, the second ends and it follows
+8d-keep          pass        0.5  an older Web UI with an open task is kept and the new process attaches to it
+8d-replace       pass        1.2  an older Web UI that no task uses is replaced
+8e               pass       42.1  an MCP process dies with SIGKILL: its lease runs out and the Web UI ends by itself
+8f               pass        6.6  the Web UI dies while a call waits: the manager starts it again and the task is back
+config-edit      pass        7.2  an edit of config.toml reaches an SSE client, the next page, the tasks and the MCP process
+persist-kill     pass        0.2  SIGKILL while tasks are added: every task that was acknowledged comes back
+persist-restart  pass        0.6  SIGTERM and a start on the same port and state directory: the open task is listed
+rig              pass        0.0  the rig: fake python and python3, nothing else on PATH or in the environment
+total 13: 13 pass, 0 fail, 0 skip
+the tests took 55 s
+EXIT:0
+=== cargo xtask contract mcp-verify --slow
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.13s
+     Running `target/debug/xtask contract mcp-verify --slow`
+pass    mcp_call_aliases
+pass    mcp_call_answer_texts
+pass    mcp_call_auto_resubmit
+pass    mcp_call_blank_message
+pass    mcp_call_cancel_at_once
+pass    mcp_call_cancel_text_id
+pass    mcp_call_cancel_unknown
+pass    mcp_call_cancelled
+pass    mcp_call_concurrent
+pass    mcp_call_image
+pass    mcp_call_image_only
+pass    mcp_call_input_closed
+pass    mcp_call_local_image_paths
+pass    mcp_call_local_images_input_closed
+pass    mcp_call_local_images_no_roots
+pass    mcp_call_local_images_roots
+pass    mcp_call_local_images_roots_error
+pass    mcp_call_local_images_roots_silent
+pass    mcp_call_local_images_temp
+pass    mcp_call_message_cleaning
+pass    mcp_call_options_only
+pass    mcp_call_oversize_message
+pass    mcp_call_plain
+pass    mcp_call_predefined_options
+pass    mcp_call_progress
+pass    mcp_call_text_and_options
+pass    mcp_call_timeout
+pass    mcp_call_web_ui_absent
+pass    mcp_call_web_ui_dies
+pass    mcp_call_web_ui_foreign
+pass    mcp_cli_print_config
+pass    mcp_cli_print_config_config_file_dir
+pass    mcp_cli_print_config_config_file_dir_empty
+pass    mcp_cli_print_config_config_file_dir_new
+pass    mcp_cli_print_config_env_all
+pass    mcp_cli_print_config_env_blank
+pass    mcp_cli_print_config_env_host
+pass    mcp_cli_print_config_env_language
+pass    mcp_cli_print_config_env_language_unsupported
+pass    mcp_cli_print_config_env_port
+pass    mcp_cli_print_config_env_port_digits
+pass    mcp_cli_print_config_env_port_invalid
+pass    mcp_cli_print_config_env_port_range
+pass    mcp_cli_print_config_env_port_underscore
+pass    mcp_cli_print_config_invalid_toml
+pass    mcp_cli_print_config_legacy_jsonc
+pass    mcp_cli_print_config_missing_file
+pass    mcp_cli_print_config_secrets
+pass    mcp_cli_print_config_unknown_sections_keys
+pass    mcp_cli_print_config_wrong_type_port
+pass    mcp_cli_unknown_argument
+pass    mcp_cli_version
+pass    mcp_images_all_refused
+pass    mcp_images_modern_roots
+pass    mcp_images_remote_only
+pass    mcp_initialize
+pass    mcp_initialize_invalid
+pass    mcp_initialize_negotiation
+pass    mcp_initialize_roots_flag
+pass    mcp_lifecycle
+pass    mcp_lifecycle_gate_order
+pass    mcp_lifecycle_initialized
+pass    mcp_logging_set_level
+pass    mcp_malformed_input
+pass    mcp_modern_call
+pass    mcp_modern_call_cancel_at_once
+pass    mcp_modern_call_cancel_text_id
+pass    mcp_modern_call_cancelled
+pass    mcp_modern_call_input_closed
+pass    mcp_modern_call_progress
+pass    mcp_modern_call_quiet
+pass    mcp_modern_call_warning
+pass    mcp_modern_discover
+pass    mcp_modern_dotted_keys
+pass    mcp_modern_error_stats
+pass    mcp_modern_first_frames_dropped
+pass    mcp_modern_first_frames_envelope
+pass    mcp_modern_first_frames_eof
+pass    mcp_modern_first_frames_kept
+pass    mcp_modern_first_frames_lines
+pass    mcp_modern_first_frames_lines_kept
+pass    mcp_modern_lists
+pass    mcp_modern_log_level
+pass    mcp_modern_meta_errors
+pass    mcp_modern_mixed_envelope_first
+pass    mcp_modern_mixed_handshake_first
+pass    mcp_modern_notifications
+pass    mcp_modern_prompts
+pass    mcp_modern_rate_limit
+pass    mcp_modern_removed_methods
+pass    mcp_modern_resources
+pass    mcp_modern_subscriptions
+pass    mcp_modern_tool_errors
+pass    mcp_modern_unsupported_version
+pass    mcp_notify_answer_not_held_by_bark
+pass    mcp_notify_bark_error_retried
+pass    mcp_notify_bark_off
+pass    mcp_notify_bark_server_error
+pass    mcp_notify_cancel_retracts
+pass    mcp_notify_cancel_while_pushing
+pass    mcp_notify_click_link
+pass    mcp_notify_click_link_loopback
+pass    mcp_notify_exit_bark_stuck
+pass    mcp_notify_exit_input_closed
+pass    mcp_notify_exit_signal_term
+pass    mcp_notify_markdown_long_prompt
+pass    mcp_notify_multibyte_cut
+pass    mcp_notify_push_and_retract
+pass    mcp_notify_retract_off
+pass    mcp_notify_title_auto_language
+pass    mcp_notify_title_env_language
+pass    mcp_ping_params
+pass    mcp_rate_limit
+pass    mcp_resources_list
+pass    mcp_resources_read_errors
+pass    mcp_resources_read_info
+pass    mcp_signal_term
+pass    mcp_signal_term_open_task
+pass    mcp_tool_bad_arguments
+pass    mcp_tool_unknown
+pass    mcp_tools_list
+pass    mcp_unknown_method
+122 scenarios: 122 pass, 0 pending, 0 fail
+EXIT:0
+=== npm ci
+
+added 202 packages, and audited 204 packages in 919ms
+
+56 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+EXIT:0
+=== make vscode-check
+npm run vscode:check
+npm notice run ai-intervention-agent-root@2.0.0 vscode:check
+npm notice run npm run vscode:test && npm run vscode:package
+npm notice run ai-intervention-agent-root@2.0.0 vscode:test
+npm notice run npm -w ai-intervention-agent test
+npm notice run ai-intervention-agent@2.0.0 pretest
+npm notice run npm run compile && npm run lint
+npm notice run ai-intervention-agent@2.0.0 compile
+npm notice run tsc -p .
+npm notice run ai-intervention-agent@2.0.0 lint
+npm notice run eslint .
+npm notice run ai-intervention-agent@2.0.0 test
+npm notice run node ../../scripts/run_vscode_host_tests.mjs
+- Resolving version...
+✔ Validated version: 1.110.0
+- Found at https://update.code.visualstudio.com/1.110.0/darwin-arm64/stable?released=true
+✔ Found at https://update.code.visualstudio.com/1.110.0/darwin-arm64/stable?released=true
+- Downloading (162.16 MB)
+✔ Downloaded VS Code (286f582d285a0bc8cb4c5cf3217fc5811544b39a) into /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/packages/vscode/.vscode-test/vscode-darwin-arm64-1.110.0
+[90m[main 2026-12-17T16:05:56.213Z][0m update#setState disabled
+[90m[main 2026-12-17T16:05:56.214Z][0m update#ctor - updates are disabled by the environment
+Started local extension host with pid 1779.
+Started initializing default profile extensions in extensions installation folder. file:///Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/packages/vscode/.vscode-test/extensions
+MCP Registry configured: https://api.mcp.github.com
+Completed initializing default profile extensions in extensions installation folder. file:///Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/packages/vscode/.vscode-test/extensions
+Loading development extension at /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/packages/vscode
+Settings Sync: Account status changed from uninitialized to unavailable
+
+  Webview window focus (VS Code)
+  Webview ready timeout (VS Code)
+  Webview pending messages (VS Code)
+  Webview CSP compatibility (VS Code)
+  SSE parser
+  Settings panel markup
+  serverUrl normalisation
+  Notification Providers (VS Code)
+  MacOSNativeNotificationProvider values for terminal-notifier
+    - the bundled binary shows every escaped text as it is, at once
+    - the bundled binary still misreads these texts when they are not escaped
+  Notification Center (VS Code)
+  discardResponseBody
+  Host message formatting
+  UI language resolution (VS Code)
+  Image viewer markup
+  Host: the status bar tooltip speaks the language of the window
+  Extension host SSE / HTTP hardening (real extension host)
+  Host notification delivery
+  Host notification delivery when the banner fails
+  Host notification config cache
+  Webview events meet the host decision
+  Host new-task notification language
+  Host, panel and page announce a prompt in the same words
+  Extension host language sync (real SSE)
+  Images kept by the host for a recreated panel
+  Host: the first question after the Web UI starts (fresh activation)
+  Host: the stream and the poll (the extension VS Code activated)
+  Host: a changed configuration file is announced in the language of the host
+  Extension Test Suite
+  AppleScript Executor
+  202 passing (1m)
+  2 pending
+[90m[main 2026-12-17T16:07:08.223Z][0m Extension host with pid 1779 exited with code: 0, signal: unknown.
+Exit code:   0
+(left out 1 line VS Code printed about --no-cached-data, a flag @vscode/test-electron passes to it)
+npm notice run ai-intervention-agent-root@2.0.0 vscode:package
+npm notice run node scripts/package_vscode_vsix.mjs
+BUILD_ID 注入：e3b4888b
+npm notice run ai-intervention-agent@2.0.0 npx
+npm notice run 'vsce' package --no-dependencies --no-rewrite-relative-links --out /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/packages/vscode/ai-intervention-agent-2.0.0.vsix
+ INFO  Files included in the VSIX:
+ai-intervention-agent-2.0.0.vsix
+├─ [Content_Types].xml
+├─ extension.vsixmanifest
+└─ extension/ (108 files) [6.49 MB]
+
+=> Run vsce ls --tree to see all included files.
+
+ DONE  Packaged: /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/packages/vscode/ai-intervention-agent-2.0.0.vsix (110 files, 2.94 MB)
+已生成 VSIX：/Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/packages/vscode/ai-intervention-agent-2.0.0.vsix
+VSIX 尺寸预算检查：实际 2.94 MB（3087829 字节）；提醒线 ≥ 3 MB；上限 ≥ 5 MB
+EXIT:0
+=== npm run vscode:lint
+npm notice run ai-intervention-agent-root@2.0.0 vscode:lint
+npm notice run npm -w ai-intervention-agent run lint
+npm notice run ai-intervention-agent@2.0.0 lint
+npm notice run eslint .
+EXIT:0
+=== real-notifier vscode:test
+npm notice run ai-intervention-agent-root@2.0.0 vscode:test
+npm notice run npm -w ai-intervention-agent test
+npm notice run ai-intervention-agent@2.0.0 pretest
+npm notice run npm run compile && npm run lint
+npm notice run ai-intervention-agent@2.0.0 compile
+npm notice run tsc -p .
+npm notice run ai-intervention-agent@2.0.0 lint
+npm notice run eslint .
+npm notice run ai-intervention-agent@2.0.0 test
+npm notice run node ../../scripts/run_vscode_host_tests.mjs
+- Resolving version...
+✔ Validated version: 1.110.0
+✔ Found existing install in /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/packages/vscode/.vscode-test/vscode-darwin-arm64-1.110.0
+[90m[main 2026-12-17T16:07:12.384Z][0m update#setState disabled
+[90m[main 2026-12-17T16:07:12.384Z][0m update#ctor - updates are disabled by the environment
+Started local extension host with pid 2458.
+MCP Registry configured: https://api.mcp.github.com
+Loading development extension at /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/packages/vscode
+Settings Sync: Account status changed from uninitialized to unavailable
+
+  Webview window focus (VS Code)
+  Webview ready timeout (VS Code)
+  Webview pending messages (VS Code)
+  Webview CSP compatibility (VS Code)
+  SSE parser
+  Settings panel markup
+  serverUrl normalisation
+  Notification Providers (VS Code)
+  MacOSNativeNotificationProvider values for terminal-notifier
+  Notification Center (VS Code)
+  discardResponseBody
+  Host message formatting
+  UI language resolution (VS Code)
+  Image viewer markup
+  Host: the status bar tooltip speaks the language of the window
+  Extension host SSE / HTTP hardening (real extension host)
+  Host notification delivery
+  Host notification delivery when the banner fails
+  Host notification config cache
+  Webview events meet the host decision
+  Host new-task notification language
+  Host, panel and page announce a prompt in the same words
+  Extension host language sync (real SSE)
+  Images kept by the host for a recreated panel
+  Host: the first question after the Web UI starts (fresh activation)
+  Host: the stream and the poll (the extension VS Code activated)
+  Host: a changed configuration file is announced in the language of the host
+  Extension Test Suite
+  AppleScript Executor
+  204 passing (2m)
+[90m[main 2026-12-17T16:09:29.056Z][0m Extension host with pid 2458 exited with code: 0, signal: unknown.
+Exit code:   0
+(left out 1 line VS Code printed about --no-cached-data, a flag @vscode/test-electron passes to it)
+EXIT:0
+=== actionlint
+EXIT:0
+=== make dependency-audit
+uv run --frozen python scripts/dependency_audit.py --gate local
+[dependency-audit] gate=local
+[dependency-audit] PASS: npm audit has no unaccepted findings
+[dependency-audit] NOTE: Rust crates (Cargo.lock) are not audited by this script. `make dependency-audit` runs `cargo audit --no-yanked` and `scripts/yanked_crates.py`. The release workflow runs `cargo-audit audit`. A pass here says nothing about them.
+cargo audit --no-yanked
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1659 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Scanning Cargo.lock for vulnerabilities (455 crate dependencies)
+uv run --frozen python scripts/yanked_crates.py
+yanked-crates: PASS: 445 crates.io packages, 0 yanked
+EXIT:0
+BINARY 4e0b70516d84a5163b33afe22ae50f05e531793d4eef518038258286dde368d0
+END 2026-12-17T16:09:50Z
+
+FILTER: dropped 13 lines of the form "test NAME ... ok", 0 pytest progress lines, 3 "Running tests/..." and "Doc-tests" lines, 406 mocha lines of the form "✔ NAME". Everything else is as printed.
