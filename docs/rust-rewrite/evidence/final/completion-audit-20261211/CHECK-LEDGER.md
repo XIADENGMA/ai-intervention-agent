@@ -1,6 +1,6 @@
 # `/check` completion ledger — 2026-12-13 full acceptance
 
-Gates: live 2026-12-15; `make ci`, remaining gates, and the browser suite on `97fd4bb0` after the contract port fix. **Not pushed.**
+Gates: live 2026-12-17. `make ci` and the remaining gates ran on `e3b4888b`, the 2.0.0 candidate (rows 16bw to 16by). The release workflow ran twice by hand on a branch (16bz). The browser suite ran on `6272db1e` (16ca, 16cb). Dependabot is row 16cc. The state of push, tag and release is in rows 17 to 19. Older rows keep the gates of the tips they name.
 
 ## Ledger
 
@@ -95,16 +95,20 @@ Gates: live 2026-12-15; `make ci`, remaining gates, and the browser suite on `97
 | 16bt | npm `semver` hold `97441dbb` and tip `make dependency-audit` | done | Commit **`97441dbb`** holds npm `semver` at **7.8.6** so the audit clears GHSA-rfgr-cjwv-66j6. Parent re-ran `make dependency-audit` on **`3e8de805`**. Log `/tmp/aiia-f2/gates-tip-audit-after-semver.log`: `[dependency-audit] PASS: npm audit has no unaccepted findings`; `cargo audit --no-yanked` loaded **1651** advisories and scanned **455** crate dependencies; `yanked-crates: PASS: 445 crates.io packages, 0 yanked`. The captured log has no explicit `EXIT:` line. Independent pytest/npm slice `/tmp/aiia-f2/pytest-yanked-override-3e8de805.log`: `npm audit --audit-level=moderate` exit **0**, finding_count **0**; lock semver **7.8.6**. F2 bare Mac timeout noise is unchanged. |
 | 16bu | yanked ResourceWarning recheck on `3e8de805` | done | `/tmp/aiia-f2/pytest-yanked-override-3e8de805.log`. `uv run --frozen pytest tests/test_yanked_crates.py tests/test_npm_security_overrides_r36.py` with `pytest.ini` `filterwarnings=error` and ResourceWarning not ignored: **14 passed**, ResourceWarning **none**, `pytest_exit=0`. `yanked_crates.py` live check PASS **445/0**, `yanked_crates_exit=0`. Prior **16av** 9-pass record stays the `750e3acd` socket-close land. |
 | 16bv | diff-comb of evidence commit `2adaa07f` | done | Untracked `port-20261215/review-2adaa07f.md` matches the neighbor archive format. `--commit 2adaa07f`, coverage 4/5, 1 minified skip of `CHECK-LEDGER.md`, no findings, exit 0, receipt `20261216T100503Z-193f26ea`. Receipt status complete. Parent commit still required. |
-| 16bw | `make ci` on current tip `3e8de805` | remaining | **open / stale**. Last full green is accept `97fd4bb0`. Cheap gates in **16bs** do not replace a full `make ci`. Goal stays open. |
+| 16bw | `make ci` on the 2.0.0 candidate `e3b4888b` | done | Clean detached worktree `/Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a`. `release-20261217/make-ci.txt`: exit 0, 2026-12-17T15:47:46Z–16:00:08Z. 413 `test result: ok`, 0 FAILED. contract 285/285, mcp 118/118. pytest 6710 passed, 18 skipped, 1346 subtests. size gate brotli 423794 ≤ 430000, page version `405af9d7c842`. The log has no `warning:` or `error:` line. Binary SHA256 `4e0b7051…368d0`. The older row text of this item (open, tip `3e8de805`) is closed by this run. |
+| 16bx | contract goldens hold `<version>`; vectors replay at the built version | done | `74b0c4d3`, `599aa4bd`, `b6ff870a`. The oracle stays 1.9.2 and the Rust program says 2.0.0. The goldens store a placeholder, and `Replay::of_this_version()` and `as_this_version` fill it. Four cargo test targets failed after the bump before this change; the 413 ok of 16bw include them. |
+| 16by | remaining gates on `e3b4888b` | done | `release-20261217/gates.txt`, 2026-12-17T16:01:53Z–16:09:50Z. pre-commit Passed; e2e 13/13; MCP slow 122/122; `make vscode-check` 202 passing, 2 pending; `vscode:lint` exit 0; real-notifier run 204 passing; actionlint exit 0 with empty output; `make dependency-audit` exit 0 (npm audit no unaccepted finding, 1659 advisories, 455 crates, yanked checker 445 packages and 0 yanked). No `warning:` or `error:` line. Same binary. |
+| 16bz | release workflow dry runs 1 and 2 on the branch `release/2.0.0-rc1` | done | `release-20261217/dry-run.txt`. Run `50093545714` (`e3b4888b`) success. Run `50098749807` (`b79c7537`) success on attempt 3: attempts 1 and 2 lost the `macos-arm64` leg because GitHub had no free runner ("The job was not acquired by Runner of type hosted"), and `gh run rerun --failed` fixed it. Both runs built five wheels and the VSIX and skipped the three publish jobs. Run 1 showed the real macOS wheel names, which `b79c7537` pins (`macosx_11_0_arm64`, `macosx_10_12_x86_64`). In run 2 the Build job passed the pinned wheel set, twine, cargo-audit, the npm release gate and the VS Code check (198 passing, VSIX 2.94 MB). |
+| 16ca | the oracle says the version of the program under test | done | `2b6fc5ad`, `6272db1e`. First browser run after the bump: `s9_settings` chromium 327/346, because the settings dialog shows the version (oracle 1.9.2, Rust 2.0.0). `startOracle` and the vscode-connect `startServer` put a `*.dist-info` record on the `PYTHONPATH` of the oracle that says it is the version that the Rust binary prints. Test file `tests/test_browser_oracle_says_the_version_of_the_program_under_test.py`, 6 tests. Isolated rerun `release-20261217/browser-s9.txt`: `s9_settings` chromium 346/346, webkit 345/345, K-02 unallowed 0, exit 0. |
 | 17 | Human MCP 签收 / close goal | remaining | awaiting owner |
 | 18 | push / tag / release | not applicable | hard stop without new auth |
 | 19 | F8 publish / version bump / first release dry-run | remaining | owner decision |
-| 20 | working-tree `uv.lock` mirror rewrite | not applicable | unrelated; left uncommitted |
+| 20 | working-tree `uv.lock` mirror rewrite | done | The rewrite was reverted at the start of the 2.0.0 work. `uv.lock` is the public lock, and the public-lock tests pass on the clean worktrees. |
 
 ## Audit signals
 
 - FILE SIZE HOTSPOTS: FAIL (存量超大文件；非本 tip 引入)
 - TEST AND CI SURFACE: PASS
-- VERSION SOURCE COUNT: PASS (1.9.2 ×3)
+- VERSION SOURCE COUNT: PASS (2.0.0; the nine targets of `scripts/bump_version.py --check` agree)
 - INSTALL URL PINNING: WARN, justified
 - DRIFT MARKERS: WARN (文档/脚本提及 drift；非门禁失败)

@@ -1,0 +1,77 @@
+Release workflow dry runs, 2026-12-17
+=====================================
+
+What a dry run is: `release.yml` started by hand (`workflow_dispatch`) on the branch `release/2.0.0-rc1`.
+That event builds and checks everything (Tests, `ui`, five wheel legs, Build: version check, wheel-set check, twine,
+cargo-audit, `dependency_audit.py --gate release`, VS Code Test + Package). The three publish jobs are skipped by
+their `if:` (PyPI, Open VSX and GitHub Release run only for a pushed tag), so nothing left the repository.
+Repository: XIADENGMA/ai-intervention-agent. The branch is not the tag. It is removed after the release.
+
+Run 1   https://github.com/XIADENGMA/ai-intervention-agent/actions/runs/50093545714
+        head e3b4888b ("chore(release): 2.0.0"), attempt 1, 15:50:46Z - 16:13:30Z, conclusion success
+        Tests (cargo fmt, cargo clippy, cargo test, contract, tools, ui): success
+        ui: success
+        Wheel legs: linux-x86_64, linux-aarch64, windows-x86_64, macos-arm64, macos-x86_64: success
+          (the macos-x86_64 leg ran 15:53:41Z - 16:11:06Z, 17 min)
+        Build (wheels + VSIX): success. The wheel-set check still had the wildcards
+          'macosx_*_arm64' and 'macosx_*_x86_64', so it passed on whatever name maturin chose.
+        Publish to PyPI, Publish to Open VSX, Create GitHub Release: skipped (as designed)
+        FINDING: the names that maturin and the runners give the macOS wheels are
+          ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl
+          ai_intervention_agent-2.0.0-py3-none-macosx_10_12_x86_64.whl
+        A runner image with another deployment target would change these names with no change of ours.
+        ACTION: b79c7537 pins both names in the wheel-set check and in tests/test_wheel_recipe_and_matrix_agree.py
+        (a wheel of another deployment target is refused: `test_a_macos_wheel_for_another_deployment_target_is_refused`).
+
+Run 2   https://github.com/XIADENGMA/ai-intervention-agent/actions/runs/50098749807
+        head b79c7537 ("build(release): pin the macOS wheel tags ..."), created 16:16:52Z, three attempts
+        attempt 1 and attempt 2: Wheel (macos-arm64) ended `cancelled` after about 15 minutes in the queue.
+          Annotation of the job: "The job was not acquired by Runner of type hosted even after multiple attempts".
+          The job never ran, so nothing was built. Cause: GitHub has no free macOS arm64 runner
+          (the notice of the job says: "Due to capacity constraints, jobs targeting macOS arm64 runners may
+          experience longer queue times."; community discussion #211885, GitHub staff: capacity is tight until
+          January - February 2027). Not a defect of the workflow or the code.
+        REMEDY: `gh run rerun 50098749807 --failed`. Attempt 3 got a runner at 16:52:18Z.
+        attempt 3: conclusion success, updated 17:00:41Z
+          Wheel (macos-arm64) 16:52:18Z - 16:58:01Z success; Wheel (macos-x86_64), (windows-x86_64), (linux-x86_64),
+          (linux-aarch64) success; Tests (6 jobs) success; ui success
+          Build (wheels + VSIX), job 154495681535, 16:58:04Z - 17:00:41Z, success. Its steps:
+            bump_version.py --check .......... "OK：所有目标文件版本号一致。"
+            wheel set and version ............ the five pinned names, dist holds exactly five wheels and nothing else:
+                ai_intervention_agent-2.0.0-py3-none-macosx_10_12_x86_64.whl   11865942 bytes
+                ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl     11542799 bytes
+                ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_aarch64.whl 11956401 bytes
+                ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_x86_64.whl 12388087 bytes
+                ai_intervention_agent-2.0.0-py3-none-win_amd64.whl             12192684 bytes
+            twine check dist/* ............... PASSED for all five wheels
+            cargo audit ...................... "Loaded 1659 security advisories", scanned 455 crate dependencies, no finding
+            dependency_audit.py --gate release "PASS: npm audit has no unaccepted findings"
+            VS Code extension Check .......... 198 passing, 6 pending, exit code 0
+            VSIX ............................. ai-intervention-agent-2.0.0.vsix, 110 files, 2.94 MB
+                                               (size budget: warn from 3 MB, limit 5 MB)
+          Publish to PyPI, Publish to Open VSX, Create GitHub Release: skipped (as designed)
+        Annotations of all 16 jobs of the run: one notice (the macOS capacity notice above). No warning, no error.
+
+Log lines that look like a warning in the logs of the Build job of run 2:
+        "npm warn deprecated @secretlint/secretlint-rule-preset-recommend@10.2.2: Built into secretlint v14 and
+        later. Remove this package; the rule id still works."
+        It comes from `npx --yes @vscode/vsce package` (scripts/package_vscode_vsix.mjs). The latest @vscode/vsce
+        (4.1.1) depends on that package, which npm marks deprecated. Only a pre-release (4.1.2-15, tag `next`)
+        has dropped it. It is a notice of npm about a package of a third party, it appears only on a cold npm
+        cache (the local runs of `make vscode-check` print none), and no file of this repository can remove it.
+        The step passes.
+
+Difference between the commit that was gated and the commit that is tagged
+        e3b4888b  gated by: make ci (clean worktree), gates.txt, dry run 1
+        b79c7537  workflow `expected` names, test, docs        (dry run 2 head)
+        32863b70  docs only (recovery notes)
+        26b47dce  CHANGELOG only
+        2b6fc5ad  tools/ui-dev/lib.mjs (browser harness: the oracle says the version of the program under test),
+                  its README and one test. No product code, no workflow.
+        and the commits of the evidence and the ledger that follow (files under docs/ only).
+        `git diff --stat e3b4888b..2b6fc5ad` lists 11 files: .github/workflows/release.yml (the two `expected` names),
+        CHANGELOG.md, docs/release-checklist.md, docs/release-recovery.md, docs/release-recovery.zh-CN.md,
+        docs/workflow.md, docs/workflow.zh-CN.md, tests/test_wheel_recipe_and_matrix_agree.py,
+        tests/test_browser_oracle_says_the_version_of_the_program_under_test.py (new), tools/ui-dev/README.md,
+        tools/ui-dev/lib.mjs. The same command restricted to crates, packages, pyproject.toml, Cargo.toml, Cargo.lock,
+        uv.lock, package.json and package-lock.json prints nothing. release.txt repeats the check at the tag commit.

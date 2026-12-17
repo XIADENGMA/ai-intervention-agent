@@ -1,0 +1,60 @@
+Browser suite, row s9_settings: before and after the oracle version record
+==========================================================================
+
+BEFORE. First suite run after the bump to 2.0.0 (worktree at e3b4888b, chromium rows in order, stopped by hand after the first failing row).
+The oracle says 1.9.2 (pyproject.toml of its tree), the Rust page says 2.0.0. Lines cut to 260 characters.
+------------------------------------------------------------------------------------------------------
+START 2026-12-17T16:13:17Z
+HEAD e3b4888bfc973a68c6da91238e14904926ffee24
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.25s
+     Cleaned 3010 stale build units, 24.0GiB freed (build.gc)
+BUILD_EXIT:0
+BINARY 4e0b70516d84a5163b33afe22ae50f05e531793d4eef518038258286dde368d0
+s1_foundation chromium 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 16 Rust pages
+s1b_server chromium 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live chromium 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 91 lines allowed; 18 Rust pages
+s3_tabs chromium 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit chromium 168/168
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 45 lines allowed; 21 Rust pages
+s5_composer chromium 385/385
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 33 Rust pages
+s6_images chromium 183/183
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 4 Rust pages
+s7_render chromium 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 46 Rust pages
+s9_settings chromium 327/346
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 41 lines allowed; 28 Rust pages
+  [chromium] G-02 FAIL  opening reads both settings  (at 22823: old "o see more shortcuts.\",\"\",\"\",\"\"],[\"\",\"AI Intervention Agent 1.9.2\",\"Open AI Intervention Agent on GitHub\",\"\",\"\"]],\"hiddenClass\":false,\"display\":\"flex\"" against new "o s
+  [chromium] G-02 FAIL  after a reload the dialog shows the same settings  (at 23721: old "o see more shortcuts.\",\"\",\"\",\"\"],[\"\",\"AI Intervention Agent 1.9.2\",\"Open AI Intervention Agent on GitHub\",\"\",\"\"]],\"hiddenClass\":false,\"display\":\"fl
+  [chromium] G-03 FAIL  a reset sends the defaults with the Bark address and key kept  (at 23963: old "o see more shortcuts.\",\"\",\"\",\"\"],[\"\",\"AI Intervention Agent 1.9.2\",\"Open AI Intervention Agent on GitHub\",\"\",\"\"]],\"hiddenClass\":false,\"di
+  [chromium] G-03 FAIL  after a reload the defaults are still there  (at 23422: old "o see more shortcuts.\",\"\",\"\",\"\"],[\"\",\"AI Intervention Agent 1.9.2\",\"Open AI Intervention Agent on GitHub\",\"\",\"\"]],\"hiddenClass\":false,\"display\":\"flex\""
+  [chromium] G-09 FAIL  the dialog starts in English  (at 8781: old "o see more shortcuts.\",\"\",\"\",\"\"],[\"\",\"AI Intervention Agent 1.9.2\",\"Open AI Intervention Agent on GitHub\",\"\",\"\"]],\"texts\":{\"settings-title\":\"Settings\"" against new "o s
+  [chromium] G-09 FAIL  the language select goes to zh-CN  (at 6792: old "/），或在输入框外按 ?，查看更多快捷键。\",\"\",\"\",\"\"],[\"\",\"AI Intervention Agent 1.9.2\",\"在 GitHub 打开 AI Intervention Agent\",\"\",\"\"]],\"texts\":{\"settings-title\":\"设置\",\"setting" against ne
+  [chromium] G-09 FAIL  the language select goes to zh-TW  (at 6809: old "/），或在輸入框外按 ?，查看更多快捷鍵。\",\"\",\"\",\"\"],[\"\",\"AI Intervention Agent 1.9.2\",\"在 GitHub 打開 AI Intervention Agent\",\"\",\"\"]],\"texts\":{\"settings-title\":\"設定\",\"setting" against ne
+  [chromium] G-09 FAIL  the language select goes to auto  (at 9037: old "o see more shortcuts.\",\"\",\"\",\"\"],[\"\",\"AI Intervention Agent 1.9.2\",\"Open AI Intervention Agent on GitHub\",\"\",\"\"]],\"texts\":{\"settings-title\":\"Settings\"" against new
+  [chromium] G-09 FAIL  the language select goes to en  (at 9031: old "o see more shortcuts.\",\"\",\"\",\"\"],[\"\",\"AI Intervention Agent 1.9.2\",\"Open AI Intervention Agent on GitHub\",\"\",\"\"]],\"texts\":{\"settings-title\":\"Settings\"" against new "o
+  [chromium] G-09 FAIL  the language select goes to zh-CN  (at 6792: old "/），或在输入框外按 ?，查看更多快捷键。\",\"\",\"\",\"\"],[\"\",\"AI Intervention Agent 1.9.2\",\"在 GitHub 打开 AI Intervention Agent\",\"\",\"\"]],\"texts\":{\"settings-title\":\"设置\",\"setting" against ne
+  [chromium] G-09 FAIL  a row of the followup list is written again in the new language  (at 6553: old "/），或在輸入框外按 ?，查看更多快捷鍵。\",\"\",\"\",\"\"],[\"\",\"AI Intervention Agent 1.9.2\",\"在 GitHub 打開 AI Intervention Agent\",\"\",\"\"]],\"texts\":{\"settings-title\
+(the run was stopped here: 19 checks of s9_settings failed on the same text, nothing else failed in the rows before it)
+
+AFTER. Isolated rerun of the row on the worktree at 2b6fc5ad, with the oracle version record (startOracle of tools/ui-dev/lib.mjs).
+Command: tools/browser/run-all.sh --only s9_settings --engines chromium,webkit   (wrapper: browser-only.sh)
+------------------------------------------------------------------------------------------------------
+START 2026-12-17T17:03:13Z
+HEAD 2b6fc5ad409eb454d10bf8d700ea0d9636e61454
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.21s
+BUILD_EXIT:0
+BINARY 4e0b70516d84a5163b33afe22ae50f05e531793d4eef518038258286dde368d0
+VERSION ai-intervention-agent 2.0.0
+s9_settings chromium 346/346
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 41 lines allowed; 28 Rust pages
+s9_settings webkit 345/345
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 39 lines allowed; 28 Rust pages
+BROWSER_EXIT:0
+END 2026-12-17T17:25:31Z

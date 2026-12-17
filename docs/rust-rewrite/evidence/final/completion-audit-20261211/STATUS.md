@@ -1,6 +1,19 @@
-# Status — 2026-12-13 permission, CSP strip, proxy install files, and browser acceptance
+# Status — 2026-12-17 version 2.0.0: gates, dry runs, Dependabot, release
 
-**Gates tip:** `make ci`, the remaining gates, and the browser suite are green on the clean accept worktree of `97fd4bb0`. **Not pushed.** The earlier green runs on `745fa13f` stay in the sections below.
+**Gates tip:** `make ci` and the remaining gates are green on the clean worktree of the 2.0.0 candidate `e3b4888b`. The release workflow built all five wheels and the VSIX in two manual runs on a branch. The sections below the 2.0.0 section keep the facts of the older tips.
+
+## 2.0.0 (2026-12-17)
+
+- Version 2.0.0 is the Rust program. Nine files agree on the number (`scripts/bump_version.py --check`). `CHANGELOG.md`, `README.md` and `README.zh-CN.md` describe the release.
+- `make ci` on `e3b4888b`, clean worktree: exit 0. 413 `test result: ok` lines, contract 285/285, mcp 118/118, pytest 6710 passed and 18 skipped, brotli 423794 ≤ 430000. The log has no `warning:` or `error:` line. Evidence: `release-20261217/make-ci.txt`.
+- Remaining gates on the same tree, all exit 0: pre-commit, e2e 13/13, MCP slow 122/122, `make vscode-check` 202 passing, real-notifier run 204 passing, `vscode:lint`, actionlint, `make dependency-audit`. Evidence: `release-20261217/gates.txt`.
+- Release workflow, two manual runs on the branch `release/2.0.0-rc1`: both success, publish jobs skipped. Run 1 showed the real macOS wheel names, and `b79c7537` pins them. In run 2 two attempts lost the `macos-arm64` leg to a shortage of GitHub runners, and a rerun of the failed job passed. Evidence: `release-20261217/dry-run.txt`.
+- The browser harness now tells the oracle which version it is (`2b6fc5ad`, `6272db1e`), so the settings dialog of both pages shows one number. Isolated `s9_settings`: chromium 346/346, webkit 345/345. Evidence: `release-20261217/browser-s9.txt`.
+- Dependabot: 14 pull requests and 35 alerts, with the reason for each. Evidence: `release-20261217/dependabot.txt`.
+
+## Older tips: permission, CSP strip, proxy install files, and browser acceptance (2026-12-13 to 2026-12-16)
+
+**Gates tip at that time:** `make ci`, the remaining gates, and the browser suite were green on the clean accept worktree of `97fd4bb0`. It was not pushed then. The earlier green runs on `745fa13f` stay in the sections below.
 
 This file records the live gates after the WebKit dismiss fix, the CSP strip helper, the browser-harness alignment, and the product proxy serving this checkout's install files.
 
