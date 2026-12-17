@@ -18,8 +18,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 ### Added
 
 - `ai-intervention-agent web` runs the Web UI server in the current process. It takes `--host`,
-  `--port`, `--prompt`, `--predefined-options`, `--auto-resubmit-timeout`, `--output-file`,
-  `--external-base-url`, `--mdns-hostname`, `--trusted-hosts` and `--exit-when-unused`.
+  `--port`, `--prompt`, `--predefined-options`, `--task-id`, `--auto-resubmit-timeout`,
+  `--output-file`, `--external-base-url`, `--mdns-hostname`, `--trusted-hosts` and
+  `--exit-when-unused`.
 
 ### Changed
 
