@@ -68,7 +68,7 @@ axum = { version = "0.8", features = ["macros", "multipart"] }
 tower = { version = "0.5", features = ["util"] }
 hmac = "0.13"
 idna = "1"
-if-addrs = "0.15"
+if-addrs = "0.16"
 minijinja = { version = "3", default-features = false, features = ["std_collections"] }
 percent-encoding = "2"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
