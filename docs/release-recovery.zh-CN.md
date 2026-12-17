@@ -38,7 +38,7 @@ Build job 的 wheel 集合检查把每个 wheel 的平台标签都钉死，两�
 
 **现象：** `Tests (test.yml)`、某个 `Wheel (...)` job 或 `Build (wheels + VSIX)` 红；PyPI、Open VSX、GitHub Release 为 skip；没有 Release。
 
-**处理：** 先看红色 job 的日志。`gh run rerun <run-id> --failed` 重跑失败的 job，它们后面的 job 随之运行：原因在 runner 或网络时用它。冒烟测试失败时，每项检查打印一行，`ok` 或 `FAIL`。`FAIL` 且写着 `GET / answered 503`，说明 wheel 里没有页面：去看 `ui` job 和它的 `release-page` 制品。
+**处理：** 先看红色 job 的日志。`gh run rerun <run-id> --failed` 重跑失败的 job，它们后面的 job 随之运行：原因在 runner 或网络时用它。某个 wheel 格以 `cancelled` 结束、注解写着 `The job was not acquired by Runner of type hosted`，说明它根本没有运行：GitHub 当时没有空闲的 macOS runner（2026-12-17 的 `macos-15`）。什么也没有构建或发布，再跑一次即可。冒烟测试失败时，每项检查打印一行，`ok` 或 `FAIL`。`FAIL` 且写着 `GET / answered 503`，说明 wheel 里没有页面：去看 `ui` job 和它的 `release-page` 制品。
 
 原因在代码里时，在 `main` 修好后删 tag 再重打。这是安全的，因为没有发布任何东西。
 
