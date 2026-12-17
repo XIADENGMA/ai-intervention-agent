@@ -1,6 +1,7 @@
 /** Shared NotificationManager.stripMarkdown for VS Code host + panel notify paths (R1127).
  * Generated from crates/aiia-ui/src/notifications/strip_markdown.inc.js by scripts/sync_vscode_strip_markdown.py — do not edit by hand.
  */
+;(function () {
 const NOTIFICATION_MARKDOWN_FENCE =
   /^[ \t]{0,3}(\x60{3,}|~{3,})[^\x60\n]*$(?:\n([\s\S]*?)(?:^[ \t]{0,3}\1[\x60~]*[ \t]*$|(?![\s\S])))?/gm
 const NOTIFICATION_MARKDOWN_HELD = /\\([\\\x60*_{}[\]()#+\-.!~<>|])|(\x60+)([^\x60][\s\S]*?)\2(?!\x60)/g
@@ -55,3 +56,4 @@ if (typeof module !== 'undefined' && module.exports) {
 if (typeof globalThis !== 'undefined') {
   globalThis.AIIA_stripMarkdown = stripMarkdown
 }
+})()

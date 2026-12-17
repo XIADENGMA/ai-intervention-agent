@@ -2,8 +2,9 @@
 """Keep ``packages/vscode/strip-markdown.js`` in lockstep with the Web UI oracle.
 
 The page ships ``crates/aiia-ui/src/notifications/strip_markdown.inc.js`` (ESM).
-The VS Code host needs the same algorithm as CommonJS. This script builds that
-file from the oracle and either writes it or fails in ``--check`` mode.
+The VS Code host needs the same algorithm as CommonJS, and the VS Code panel loads
+the same file as a classic script, possibly twice (see ``OPEN`` below). This script
+builds that file from the oracle and either writes it or fails in ``--check`` mode.
 
 Usage::
 
@@ -40,12 +41,21 @@ if (typeof globalThis !== 'undefined') {
 }
 """
 
+# The panel loads this file with a <script> tag, and loads it again by hand when a task arrives before that tag has
+# run (the lazy loader of webview-ui.js asks only whether ``AIIA_stripMarkdown`` exists). A classic script that
+# declares a top-level ``const`` cannot run twice in one page: the second run stops with "Identifier
+# 'NOTIFICATION_MARKDOWN_FENCE' has already been declared", the page's error handler shows that as a fatal error
+# and hides the task tabs. So every name of the file lives inside a function, and a second run only sets
+# ``AIIA_stripMarkdown`` again.
+OPEN = ";(function () {\n"
+CLOSE = "})()\n"
+
 
 def render(inc_text: str) -> str:
     body = inc_text.replace("export function stripMarkdown", "function stripMarkdown")
     if not body.endswith("\n"):
         body += "\n"
-    return HEADER + body + FOOTER
+    return HEADER + OPEN + body + FOOTER + CLOSE
 
 
 def main(argv: list[str] | None = None) -> int:

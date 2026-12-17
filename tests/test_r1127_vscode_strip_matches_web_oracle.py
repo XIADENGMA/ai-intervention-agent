@@ -33,6 +33,8 @@ def _normalize_oracle_source(text: str) -> str:
     """Drop packaging wrappers so CommonJS and ESM copies compare equal."""
     text = re.sub(r"^/\*\*.*?\*/\s*", "", text, count=1, flags=re.S)
     text = text.replace("export function stripMarkdown", "function stripMarkdown")
+    text = re.sub(r"\A;\(function \(\) \{\n", "", text)
+    text = re.sub(r"\n\}\)\(\)\n?\Z", "\n", text)
     text = re.sub(
         r"\nif \(typeof module !== 'undefined' && module\.exports\) \{\n"
         r"  module\.exports = \{ stripMarkdown \}\n\}\n?"
@@ -81,6 +83,69 @@ process.stdout.write(`${cases.length} ok\n`);
     if proc.returncode != 0:
         return [proc.stderr.strip() or proc.stdout.strip() or f"exit {proc.returncode}"]
     return []
+
+
+_RUN_TWICE_IN_ONE_PAGE = r"""
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync(0, 'utf8');
+const page = vm.createContext({});
+const errors = [];
+for (let run = 1; run <= 2; run += 1) {
+  try {
+    new vm.Script(source, { filename: `run ${run}` }).runInContext(page);
+  } catch (error) {
+    errors.push(`run ${run}: ${error.message}`);
+  }
+}
+process.stdout.write(JSON.stringify({
+  errors,
+  type: vm.runInContext('typeof AIIA_stripMarkdown', page),
+  leaked: vm.runInContext('typeof NOTIFICATION_MARKDOWN_FENCE', page),
+  plain: vm.runInContext("typeof AIIA_stripMarkdown === 'function' ? AIIA_stripMarkdown('**bold** and `code`') : ''", page),
+}));
+"""
+
+
+def _run_twice_in_one_page(source: str) -> dict[str, object]:
+    """Run ``source`` twice as a classic script in one global scope, as a page does with a script it loads twice."""
+    proc = subprocess.run(
+        ["node", "-e", _RUN_TWICE_IN_ONE_PAGE],
+        cwd=REPO_ROOT,
+        input=source,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr or proc.stdout
+    result = json.loads(proc.stdout)
+    assert isinstance(result, dict)
+    return result
+
+
+def test_the_panel_can_load_the_shared_strip_file_twice() -> None:
+    """The <script> tag and the lazy loader of webview-ui.js can both load the file.
+
+    The lazy loader asks only whether ``AIIA_stripMarkdown`` exists, so a task that arrives before the tag has run
+    loads the file a second time. With a top-level ``const`` that run stops with "Identifier
+    'NOTIFICATION_MARKDOWN_FENCE' has already been declared"; the page treats that as a fatal error, shows a toast
+    and hides the task tabs.
+    """
+    result = _run_twice_in_one_page(_read(SHARED_JS))
+    assert result["errors"] == []
+    assert result["type"] == "function"
+    assert result["leaked"] == "undefined"
+    assert result["plain"] == "bold and code"
+
+
+def test_a_script_with_a_top_level_const_fails_the_second_run_in_one_page() -> None:
+    """The control of the test above: this is what it catches."""
+    result = _run_twice_in_one_page(
+        "const NOTIFICATION_MARKDOWN_FENCE = 1\nglobalThis.AIIA_stripMarkdown = (text) => text\n"
+    )
+    assert result["errors"] == [
+        "run 2: Identifier 'NOTIFICATION_MARKDOWN_FENCE' has already been declared"
+    ]
 
 
 def test_vscode_shared_strip_source_matches_web_oracle() -> None:
