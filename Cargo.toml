@@ -51,7 +51,7 @@ getrandom = "0.4"
 indexmap = "2"
 libc = "0.2"
 regex = "1"
-fancy-regex = "0.14"
+fancy-regex = "0.21"
 scraper = "0.29"
 sha2 = "0.11"
 flate2 = "1"
@@ -68,7 +68,7 @@ axum = { version = "0.8", features = ["macros", "multipart"] }
 tower = { version = "0.5", features = ["util"] }
 hmac = "0.13"
 idna = "1"
-if-addrs = "0.15"
+if-addrs = "0.16"
 minijinja = { version = "3", default-features = false, features = ["std_collections"] }
 percent-encoding = "2"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
@@ -78,11 +78,11 @@ rmcp = { version = "3", default-features = false }
 # manager, without `unsafe`.
 rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
 # nix: the safe `getrusage` for the peak memory and the CPU time of `aiia://server/info`.
-nix = { version = "0.31", default-features = false, features = ["resource", "time"] }
+nix = { version = "0.32", default-features = false, features = ["resource", "time"] }
 subtle = "2"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 clap = { version = "4", features = ["derive", "env"] }
-mdns-sd = { version = "0.22", default-features = false, features = ["logging"] }
+mdns-sd = { version = "0.23", default-features = false, features = ["logging"] }
 notify-rust = "4"
 similar = "3"
 tempfile = "3"

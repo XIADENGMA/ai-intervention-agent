@@ -149,11 +149,11 @@ static RULES: LazyLock<Rules> = LazyLock::new(|| {
     }
 });
 
-fn group<'a>(caps: &'a Captures<'a>, i: usize) -> &'a str {
+fn group<'a>(caps: &'a Captures<'a, str>, i: usize) -> &'a str {
     caps.get(i).map(|m| m.as_str()).unwrap_or("")
 }
 
-fn apply_rule(repl: &RuleRepl, caps: &Captures<'_>) -> String {
+fn apply_rule(repl: &RuleRepl, caps: &Captures<'_, str>) -> String {
     match repl {
         RuleRepl::Empty => String::new(),
         RuleRepl::Group1 => group(caps, 1).to_owned(),
@@ -181,7 +181,7 @@ fn strip_markdown_inner(raw: &str) -> Result<String, Box<fancy_regex::Error>> {
 
     text = rules
         .fence
-        .replace_all(&text, |caps: &Captures| {
+        .replace_all(&text, |caps: &Captures<'_, str>| {
             let code = group(caps, 2);
             let code = code.strip_suffix('\n').unwrap_or(code);
             hold(code.to_owned())
@@ -190,7 +190,7 @@ fn strip_markdown_inner(raw: &str) -> Result<String, Box<fancy_regex::Error>> {
 
     text = rules
         .held
-        .replace_all(&text, |caps: &Captures| {
+        .replace_all(&text, |caps: &Captures<'_, str>| {
             if let Some(escaped) = caps.get(1) {
                 hold(escaped.as_str().to_owned())
             } else {
@@ -207,21 +207,23 @@ fn strip_markdown_inner(raw: &str) -> Result<String, Box<fancy_regex::Error>> {
             && pattern.as_str() == r"[ \t]+(?:\*\*|__|~~)[ \t]*$"
         {
             pattern
-                .replace(&text, |caps: &Captures| apply_rule(repl, caps))
+                .replace(&text, |caps: &Captures<'_, str>| apply_rule(repl, caps))
                 .into_owned()
         } else {
             pattern
-                .replace_all(&text, |caps: &Captures| apply_rule(repl, caps))
+                .replace_all(&text, |caps: &Captures<'_, str>| apply_rule(repl, caps))
                 .into_owned()
         };
     }
 
-    let restored = rules.restore.replace_all(&text, |caps: &Captures| {
-        let index: usize = group(caps, 1).parse().unwrap_or(usize::MAX);
-        held.get(index)
-            .cloned()
-            .unwrap_or_else(|| format!("{HOLD_OPEN}{index}{HOLD_CLOSE}"))
-    });
+    let restored = rules
+        .restore
+        .replace_all(&text, |caps: &Captures<'_, str>| {
+            let index: usize = group(caps, 1).parse().unwrap_or(usize::MAX);
+            held.get(index)
+                .cloned()
+                .unwrap_or_else(|| format!("{HOLD_OPEN}{index}{HOLD_CLOSE}"))
+        });
     Ok(restored.into_owned())
 }
 
