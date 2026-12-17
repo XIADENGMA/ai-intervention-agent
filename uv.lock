@@ -58,13 +58,13 @@ requires-dist = [
     { name = "markdown-it-py", marker = "extra == 'dev'", specifier = ">=4.0.0" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=4.0.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.3" },
-    { name = "pytest-xdist", marker = "extra == 'dev'", specifier = ">=3.6.0" },
+    { name = "pytest-xdist", marker = "extra == 'dev'", specifier = ">=3.8.0" },
     { name = "rcssmin", marker = "extra == 'dev'", specifier = ">=1.1.2" },
     { name = "rjsmin", marker = "extra == 'dev'", specifier = ">=1.2.5" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.8.0" },
     { name = "ty", marker = "extra == 'dev'" },
     { name = "werkzeug", marker = "extra == 'dev'", specifier = ">=3.1.0" },
-    { name = "zeroconf", marker = "extra == 'dev'", specifier = ">=0.149.16" },
+    { name = "zeroconf", marker = "extra == 'dev'", specifier = ">=0.154.0" },
 ]
 provides-extras = ["dev"]
 
@@ -75,13 +75,13 @@ dev = [
     { name = "markdown-it-py", specifier = ">=4.0.0" },
     { name = "pre-commit", specifier = ">=4.0.0" },
     { name = "pytest", specifier = ">=9.0.3" },
-    { name = "pytest-xdist", specifier = ">=3.6.0" },
+    { name = "pytest-xdist", specifier = ">=3.8.0" },
     { name = "rcssmin", specifier = ">=1.1.2" },
     { name = "rjsmin", specifier = ">=1.2.5" },
     { name = "ruff", specifier = ">=0.8.0" },
     { name = "ty" },
     { name = "werkzeug", specifier = ">=3.1.0" },
-    { name = "zeroconf", specifier = ">=0.149.16" },
+    { name = "zeroconf", specifier = ">=0.154.0" },
 ]
 
 [[package]]
