@@ -10,6 +10,8 @@
 - Release workflow, two manual runs on the branch `release/2.0.0-rc1`: both success, publish jobs skipped. Run 1 showed the real macOS wheel names, and `b79c7537` pins them. In run 2 two attempts lost the `macos-arm64` leg to a shortage of GitHub runners, and a rerun of the failed job passed. Evidence: `release-20261217/dry-run.txt`.
 - The browser harness now tells the oracle which version it is (`2b6fc5ad`, `6272db1e`), so the settings dialog of both pages shows one number. Isolated `s9_settings`: chromium 346/346, webkit 345/345. Evidence: `release-20261217/browser-s9.txt`.
 - Dependabot: 14 pull requests and 35 alerts, with the reason for each. Evidence: `release-20261217/dependabot.txt`.
+- The one `remove` row of the cutover table (`docs/{api,api.zh-CN}/**`, generated from the Python docstrings) had never been carried out. `c023cdb2` removes the 88 pages and keeps `index.md` and `config_manager.md` of each language as short pointers, because the readme of every older release and the header of `config.toml.default` link to them. The table has no `remove` row and no `defer` row left, and `tools/cutover/run.py files-check` exits 0.
+- Nine statements of the 2.0.0 changelog were run against the built program in an isolated home. All nine hold, and one list was incomplete: `web` also takes `--task-id`. `b8df0300` adds it. Evidence: `release-20261217/claims.txt`.
 
 ## Older tips: permission, CSP strip, proxy install files, and browser acceptance (2026-12-13 to 2026-12-16)
 
