@@ -61,14 +61,14 @@ tools/{decide.sh,check-main-untouched.sh,cutover/**}	tool	keep	worker decision l
 tools/mcp-clients/**	tool	keep	a second real MCP client, the official Python SDK, against the Rust binary; it needs a Python that can `import mcp` (the environment of the oracle)	none
 packages/vscode/**	vscode	keep	host code stays TypeScript and the webview JavaScript stays (decision); the READMEs name no Python tool; its copies of page files do not read the Python tree	none
 docs/rust-rewrite/**	docs	keep	port plan, API maps, briefs and this inventory; the lead decides what to keep after the cutover	none
-docs/{api,api.zh-CN}/**	docs-generated	remove	generated from Python docstrings by `generate_docs.py`	none; `cargo doc` if wanted
+docs/{api,api.zh-CN}/**	docs	rewrite	one page for each Python module was generated from the docstrings by `generate_docs.py` and is removed; `index.md` and `config_manager.md` of each language stay as short pointers, because the readme of every older release and the header of `config.toml.default` link to them	`docs/mcp_tools.md`, `docs/configuration.md`, `docs/architecture.md`; `cargo doc`
 docs/product{,.zh-CN}.md	docs	keep	product text; names no Python tool	none
 docs/mcp_tools{,.zh-CN}.md	docs	keep	tool reference; the one hit is a sample path in a prompt	none
 docs/observability/grafana-dashboard*.json	docs	keep	Grafana dashboards for `/api/system/metrics`	none
-docs/{release-checklist.md,release-recovery.md,release-recovery.zh-CN.md}	docs	defer	describes the Python release (PyPI, uv, wheel); publishing is deferred	write after the Rust release flow exists
+docs/{release-checklist.md,release-recovery.md,release-recovery.zh-CN.md}	docs	rewrite	described the Python release (PyPI, uv, wheel); rewritten for the Rust release flow of 2.0.0 (five wheels, two dry runs of the workflow, the checks of the wheel set)	none
 docs/**	docs	rewrite	names Python tools, files or commands; see docs.md	docs.md
 .github/workflows/test.yml	ci	rewrite	Python matrix 3.11-3.15 running `ci_gate.py`	new jobs; see ci.md
-.github/workflows/release.yml	ci	defer	builds wheel and sdist, publishes to PyPI and Open VSX; publishing is deferred	none
+.github/workflows/release.yml	ci	rewrite	built a wheel and an sdist; now builds the page, five maturin wheels and the VSIX, checks the wheel set, and publishes to PyPI, GitHub Releases and Open VSX	none
 .github/workflows/bump_version.yml	ci	keep	runs `scripts/bump_version.py`, which stays	none
 .github/workflows/codeql.yml	ci	rewrite	analyses `python` and `javascript-typescript`	analyse `rust` and `javascript-typescript`
 .github/workflows/{actionlint,dependency-review,scorecard,vscode}.yml	ci	keep	does not read the Python package	none
