@@ -38,7 +38,7 @@ The wheel-set check of the Build job pins the platform tag of every wheel, the t
 
 **Detect:** `Tests (test.yml)`, a `Wheel (...)` job or `Build (wheels + VSIX)` is red. PyPI, Open VSX, and GitHub Release show skipped. No Release exists.
 
-**Fix:** Read the log of the red job first. `gh run rerun <run-id> --failed` runs the failed jobs again, and the jobs after them follow: use it when the cause was the runner or the network. A failed smoke test prints one line per check, `ok` or `FAIL`. A `FAIL` with `GET / answered 503` means the wheel holds no page: look at the `ui` job and its `release-page` artifact.
+**Fix:** Read the log of the red job first. `gh run rerun <run-id> --failed` runs the failed jobs again, and the jobs after them follow: use it when the cause was the runner or the network. A wheel leg that ends `cancelled`, with the annotation `The job was not acquired by Runner of type hosted`, never ran: GitHub had no free macOS runner (`macos-15` on 2026-12-17). Nothing was built or published, so run it again. A failed smoke test prints one line per check, `ok` or `FAIL`. A `FAIL` with `GET / answered 503` means the wheel holds no page: look at the `ui` job and its `release-page` artifact.
 
 When the cause is in the code, fix it on `main`, then delete the tag and tag again. This is safe because nothing was published.
 
