@@ -47,7 +47,7 @@ jobs:
     steps:
       # 审计模式下 harden-runner 仅记录 egress，不 block；样本够了再切 block
       - name: Harden runner（audit）
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -59,7 +59,7 @@ jobs:
       # 固定版本，与 release.yml 里的那一步相同（该版本在这个 install-action 的清单里，下载带校验和）。
       # 升级时两处一起改，并在本机跑一次 `cargo-audit audit`。
       - name: 安装 cargo-audit
-        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-audit@0.23.0
 

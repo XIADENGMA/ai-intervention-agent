@@ -11,7 +11,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
-- Nothing yet.
+- Rust dependencies: `fancy-regex` 0.14 → 0.21 (the stripping of Markdown from notification text; the output is the same on
+  343,084 test inputs), `mdns-sd` 0.22 → 0.23, `if-addrs` 0.15 → 0.16, `nix` 0.31 → 0.32, and the minor and patch updates
+  `brotli` 9.1.6, `chrono` 0.4.46, `comrak` 1.4.0, `getrandom` 0.4.4, `indexmap` 2.15.0, `rmcp` 3.15.0, `similar` 3.3.0 and
+  `tokio` 1.54.2 (Dependabot pull requests #151 to #155).
+- The VS Code extension tests use `@vscode/test-cli` 0.0.16 (Dependabot pull request #150).
+- GitHub Actions, pinned by SHA: `actions/setup-node` 7.2.0, `astral-sh/setup-uv` 10.4.2, `github/codeql-action` 4.39.7,
+  `reviewdog/action-actionlint` 1.85.1, `step-security/harden-runner` 2.24.0 and `taiki-e/install-action` 2.91.1
+  (Dependabot pull request #156).
 
 ## [2.0.0] - 2026-12-17
 
