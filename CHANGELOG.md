@@ -59,6 +59,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - The Python modules, and the 15 Python packages they needed: `fastmcp`, `mcp`, `flask`,
   `flask-compress`, `flask-cors`, `httpx`, `platformdirs`, `pydantic`, `plyer`, `psutil`, `tomlkit`,
   `zeroconf`, `loguru`, `flasgger` and `brotli`.
+- The 88 API pages of `docs/api` and `docs/api.zh-CN`. A script generated one page for each Python
+  module from its docstrings, and the modules are gone. The two pages `index.md` and
+  `config_manager.md` of each language stay as short pointers, because the readme of every older
+  release and the header of `config.toml.default` link to them. The pages of 1.9.2 are in the git
+  history.
 
 ### Fixed
 

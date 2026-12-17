@@ -78,23 +78,6 @@ def live_middleware() -> list[str]:
 
 class TestTheMiddlewareChain:
     @pytest.mark.parametrize(
-        ("doc", "heading"),
-        [
-            ("api/index.md", "## Production-grade middleware"),
-            ("api.zh-CN/index.md", "## 生产级中间件"),
-        ],
-        ids=["en", "zh-CN"],
-    )
-    def test_the_api_index_names_every_stage_in_order(
-        self, live_middleware: list[str], doc: str, heading: str
-    ) -> None:
-        section = _section(_read(DOCS / doc), heading, "## ")
-        stages = [name.removesuffix("Middleware") for name in live_middleware]
-        positions = [section.find(f"`{stage}`") for stage in stages]
-        assert -1 not in positions, f"{doc} does not name every stage of {stages}"
-        assert positions == sorted(positions), f"{doc} names {stages} out of order"
-
-    @pytest.mark.parametrize(
         "doc", ["mcp_tools.md", "mcp_tools.zh-CN.md"], ids=["en", "zh-CN"]
     )
     def test_the_mcp_tools_page_names_every_class_in_order(
