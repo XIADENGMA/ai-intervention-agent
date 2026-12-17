@@ -18,7 +18,6 @@ GUIDES = (
     ROOT / "docs" / "contributor-guide-invariant-tests.md",
     ROOT / "docs" / "contributor-guide-invariant-tests.zh-CN.md",
 )
-GENERATED_PAGE_WITH_THE_TILDE_HEADING = ROOT / "docs" / "api.zh-CN" / "text_safety.md"
 
 SKIPPED_DIRS = frozenset(
     {
@@ -225,7 +224,6 @@ class TestEveryMarkdownFileOfTheRepositoryRendersAsWritten:
     def test_the_two_catalogues_are_in_the_scan(self) -> None:
         scanned = set(markdown_files())
         assert set(GUIDES) <= scanned
-        assert GENERATED_PAGE_WITH_THE_TILDE_HEADING in scanned
 
 
 def _section_six_markdown(guide_text: str) -> str:
@@ -277,14 +275,27 @@ class TestAgainstARealRenderer:
             assert rows, "rendered §6 table has no rows"
             assert {len(re.findall(r"<t[dh][ >]", row)) for row in rows} == {2}
 
-    def test_the_generated_page_with_a_tilde_heading_shows_its_sections(self) -> None:
+    def test_a_line_of_tildes_under_a_heading_swallows_the_page_and_dashes_do_not(
+        self,
+    ) -> None:
+        """What the generated API pages once did (the pages are gone), shown on a small text.
+
+        A row of tildes under a title is a fence, not a heading underline. The page below it becomes
+        code until the end of the file. A row of dashes under the title makes a heading.
+        """
         markdown_it = pytest.importorskip("markdown_it")
-        text = GENERATED_PAGE_WITH_THE_TILDE_HEADING.read_text(encoding="utf-8")
-        html = markdown_it.MarkdownIt("commonmark").enable("table").render(text)
+        render = markdown_it.MarkdownIt("commonmark").enable("table").render
+        swallowed = "Why\n~~~~~~~~~~~~~~~~~~\ntext\n\n## Functions\n"
+        html = render(swallowed)
+        assert "<pre>" in html
+        assert "<h2>Functions</h2>" not in html
+        assert unclosed_fence(swallowed) == 2
+        written = "Why\n---\ntext\n\n## Functions\n"
+        html = render(written)
         assert "<pre>" not in html
-        assert "<h2>函数</h2>" in html
-        assert html.count("<h3>") >= 4
-        assert unclosed_fence(text) is None
+        assert "<h2>Why</h2>" in html
+        assert "<h2>Functions</h2>" in html
+        assert unclosed_fence(written) is None
 
 
 def _git(tree: Path, *args: str) -> None:
