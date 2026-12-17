@@ -126,7 +126,9 @@ def fetch(url: str) -> tuple[int, str, bytes]:
 def install(wheel: Path, work: Path, env: dict[str, str]) -> tuple[Path, Path]:
     """A fresh virtual environment with the wheel in it: the program and the Python of the environment."""
     root = work / "venv"
-    venv.EnvBuilder(with_pip=True, clear=True).create(root)
+    # Symlinks on Linux and macOS, as `python -m venv` does: a copy of a Python that does not keep its library next to
+    # the program (the builds of uv and pyenv, for one) cannot start. On Windows `venv` copies, as it always did.
+    venv.EnvBuilder(with_pip=True, clear=True, symlinks=os.name != "nt").create(root)
     bin_dir = root / ("Scripts" if os.name == "nt" else "bin")
     python = bin_dir / ("python.exe" if os.name == "nt" else "python")
     run(
