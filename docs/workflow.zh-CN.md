@@ -46,7 +46,7 @@
 
 ## 发布
 
-发布已推迟。`.github/workflows/release.yml` 把 Rust 二进制打成五个平台各一个 wheel，推送 tag 时发布，但它还没有在 GitHub 上跑过（见[第一次打 tag 之前](release-recovery.zh-CN.md#第一次打-tag-之前)）。推送 tag 会再跑一遍 `Tests`，构建并冒烟测试这五个 wheel，然后发布。按顺序的步骤见 [`release-checklist.md`](release-checklist.md)。简要如下：
+`.github/workflows/release.yml` 把 Rust 二进制打成五个平台各一个 wheel，推送 tag 时发布。推送 tag 会再跑一遍 `Tests`，构建并冒烟测试这五个 wheel，然后发布。`gh workflow run release.yml --ref <branch>` 会跑除发布以外的全部步骤（见[不发布地试跑 workflow](release-recovery.zh-CN.md#不发布地试跑-workflow)）。按顺序的步骤见 [`release-checklist.md`](release-checklist.md)。简要如下：
 
 - 先执行 `export UV_FROZEN=1`，整个升版本过程一直保留。设了它，`uv` 不会改写 `uv.lock`。不设的话，本机的 uv 配置若把某个包镜像设成默认索引，就会改写锁文件。
 - 同步版本（参数不带 `v`）：`uv run python scripts/bump_version.py X.Y.Z`
