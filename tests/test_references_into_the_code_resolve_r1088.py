@@ -57,7 +57,6 @@ CODE_ROOTS = (
     ".github",
     "config.toml.default",
     "pyproject.toml",
-    "pytest.ini",
 )
 CODE_SUFFIXES = frozenset(
     {

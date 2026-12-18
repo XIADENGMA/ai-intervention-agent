@@ -78,9 +78,8 @@ docs/**	docs	rewrite	names Python tools, files or commands; see docs.md	docs.md
 .github/ISSUE_TEMPLATE/**	docs	rewrite	bug report asks for uvx, PyPI and Python version	docs.md
 .github/{CONTRIBUTING,CONTRIBUTING.zh-CN,PULL_REQUEST_TEMPLATE,PULL_REQUEST_TEMPLATE.zh-CN,SECURITY,SECURITY.zh-CN,SUPPORT,SUPPORT.zh-CN}.md	docs	rewrite	names uv, pytest, ruff or the Python package	docs.md
 .github/**	docs	keep	owners, conduct, screenshots	none
-pyproject.toml	build-config	rewrite	package metadata, build backend, dependencies and tool settings; Python stays for scripts and kept tests, so it shrinks to a tools-only project	Cargo.toml for the product
+pyproject.toml	build-config	rewrite	the Python tools only: the runtime dependency of the scripts, the dev dependency group, the settings of pytest (`[tool.pytest.ini_options]`, with `filterwarnings = error`), ruff and ty; the PyPI metadata is in packaging/pypi/pyproject.toml	Cargo.toml for the product
 uv.lock	build-config	rewrite	lock of the Python dependencies; regenerate after the trim	none
-pytest.ini	build-config	keep	settings for the kept pytest tests (`filterwarnings = error`)	none
 .pre-commit-config.yaml	build-config	rewrite	runs ruff, ty and uv hooks; add cargo fmt and clippy hooks	see ci.md
 Makefile	build-config	rewrite	targets call `uv run` and `ci_gate.py`	cargo targets; see ci.md
 package.json	build-config	keep	workspace root of the extension; `vscode:*` scripts	none

@@ -140,8 +140,9 @@ def _nav_anchors(lang: str) -> list[str]:
 
 
 def _pyproject() -> dict[str, Any]:
+    """The metadata of the wheel on PyPI. The root ``pyproject.toml`` describes the Python tools only."""
     data: dict[str, Any] = tomllib.loads(
-        (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        (ROOT / "packaging" / "pypi" / "pyproject.toml").read_text(encoding="utf-8")
     )
     return data
 

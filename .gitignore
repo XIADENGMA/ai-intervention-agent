@@ -1,250 +1,89 @@
-# Python 字节码/优化产物/DLL 文件
-__pycache__/
-*.py[cod]
-*$py.class
-
-# C 扩展
-*.so
-
-# Python 打包产物（``make clean`` 仍会清掉这三项）
-build/
-dist/
-*.egg-info/
-
-# PyInstaller（打包工具）
-*.manifest
-*.spec
-
-# 安装器日志
-pip-log.txt
-pip-delete-this-directory.txt
-
-# 单元测试/覆盖率报告
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.coverage_data/
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py,cover
-.hypothesis/
-.pytest_cache/
-cover/
-junit.xml
-test-results/
-
-# 翻译文件
-*.mo
-*.pot
-
-# Django 相关：
-*.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-
-# Scrapy 相关：
-.scrapy
-
-# Sphinx 文档
-docs/_build/
-
-# PyBuilder（构建工具）
-.pybuilder/
-
-# Cargo 构建产物：Rust 工作区的 target/
+# Rust：cargo 的构建目录
 target/
-
-# Jupyter Notebook（笔记本）
-.ipynb_checkpoints
-
-# IPython
-profile_default/
-ipython_config.py
-
-# pyenv
-# .python-version
-
-# pipenv
-# Pipfile.lock
-
-# poetry
-# poetry.lock
-
-# pdm
-# pdm.lock
-.pdm.toml
-
-# PEP 582（__pypackages__）
-__pypackages__/
-
-# Celery 相关
-celerybeat-schedule
-celerybeat.pid
-
-# SageMath 解析产物
-*.sage.py
-
-# 环境变量文件
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.envrc
-.venv
-.venv*/
-venv/
-venv*/
-ENV/
-env.bak/
-venv.bak/
-
-# Spyder 项目设置
-.spyderproject
-.spyproject
-
-# Rope 项目设置
-.ropeproject
-
-# mkdocs 文档
-/site
-
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
-
-# Pyre 类型检查器
-.pyre/
-
-# pytype 静态类型分析器
-.pytype/
-
-# Cython 调试符号
-cython_debug/
-
-# IDE 配置
-.idea/
-.vscode/
-*.code-workspace
-*.sublime-project
-*.sublime-workspace
-
-# Vim
-*.swp
-*.swo
-*~
-
-# Emacs
-*~
-\#*\#
-/.emacs.desktop
-/.emacs.desktop.lock
-*.elc
-auto-save-list
-tramp
-.\#*
-
-# 操作系统生成文件
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# 临时文件
-*.tmp
-*.temp
-*.bak
-*.backup
-
-# 日志
-*.log
-logs/
-
-# 运行时数据（任务持久化、状态文件）
-data/
-pids
-*.pid
-*.seed
-*.pid.lock
-
-# uv 相关文件与目录
-# uv.lock：如需忽略锁文件可取消注释（多数项目不建议）
-# uv.lock
-
-# uv 缓存目录（如果在项目内使用自定义缓存位置）
-.uv-cache/
-.uv/
-.ruff_cache/
-
-# uv 工具安装缓存（全局工具缓存）
-# 通常在系统缓存目录，但也可能放在项目内
-.uv-tools/
-
-# uv 虚拟环境（如果创建在项目目录内）
-.venv-uv/
-
-# uv 临时文件
-.uv-tmp/
-
-# Node.js / 前端
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-packages/**/out/
-packages/**/dist/
-packages/**/.vscode-test/
-*.vsix
-
-# 项目相关（AI 工具/编辑器）
-issues/
-plan/
-.cursor/
-.cursor/rules/
-.cursorignore
-.claude
-CLAUDE.md
-AGENTS.md
-
-# 配置文件（本地/敏感）
-config.toml
-config.jsonc
-config.json
-config.jsonc.bak
-config.json.bak
-# 通知 in-flight 持久化文件；与配置文件同目录，开发模式下可能在仓库根
-notification_inflight.json
-.ace-tool/
-
-# 个人笔记 / 待办
-TODO.md
-# 临时规划 / 草稿 / 一次性产物（文件名包含 .tmp. 中缀即被忽略，
-# 涵盖 *.tmp.md / *.tmp.py / *.tmp.json / *.tmp.yaml 等所有后缀）。
-# 草稿用 ``docs/code-reviews/``、``docs/triage/`` 等稳定路径入库；``*.tmp.*`` 一律忽略。
-*.tmp.*
-
-# 已移除的项目管理与覆盖率配置
-.specify/
-specs/
-.coveragerc
-
-# .min.js / .min.css 自 v1.8.1 起入库；fresh checkout 需带 .min，否则 tools job 的
-# minify_assets.py --check 会失败。与 ``.gz``/``.br`` 一样，CI 校验与源文件一致。
-
-# Rust 工作区：cargo 别名文件要入库（上面的 config.toml 规则会把它挡掉）
-!/.cargo/config.toml
 
 # `cargo xtask build-ui` 生成的页面 WASM、glue、loader 和它们的 .br/.gz 副本。
 # 只入库 .gitkeep，让新 checkout 里有这个目录（服务端用 rust-embed 内嵌它）。
 /crates/ai-intervention-agent/assets/wasm/*
 !/crates/ai-intervention-agent/assets/wasm/.gitkeep
+
+# 发布流程把各平台的 wheel 收进 dist/（.github/workflows/release.yml）
+dist/
+
+# Python 工具（scripts/、tests/、tools/）：字节码、虚拟环境、各工具的缓存
+__pycache__/
+*.py[cod]
+.venv
+.venv*/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# 覆盖率的输出（``make clean`` 会清掉）
+.coverage
+.coverage.*
+.coverage_data/
+coverage.xml
+htmlcov/
+
+# Node.js / VS Code 扩展
+node_modules/
+npm-debug.log*
+packages/**/out/
+packages/**/dist/
+packages/**/.vscode-test/
+*.vsix
+
+# 编辑器与操作系统生成的文件
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+*.swo
+*~
+.DS_Store
+._*
+Thumbs.db
+
+# 日志、运行时数据与临时文件
+*.log
+logs/
+data/
+*.tmp
+*.temp
+*.bak
+*.backup
+# 文件名含 ``.tmp.`` 中缀即被忽略，涵盖 *.tmp.md / *.tmp.py / *.tmp.json / *.tmp.yaml 等所有后缀。
+# 草稿用 ``docs/code-reviews/``、``docs/triage/`` 等稳定路径入库；``*.tmp.*`` 一律忽略。
+*.tmp.*
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+.envrc
+
+# 配置文件（本地 / 可能含密钥）。程序也认旧的 config.jsonc 与 config.json。
+config.toml
+config.jsonc
+config.json
+config.jsonc.bak
+config.json.bak
+# cargo 的别名文件要入库（上面的 config.toml 规则会把它挡掉）
+!/.cargo/config.toml
+# 通知 in-flight 持久化文件；与配置文件同目录，开发模式下可能在仓库根
+notification_inflight.json
+
+# 本地笔记与 AI 工具的文件
+issues/
+plan/
+TODO.md
+.cursor/
+.cursorignore
+.claude
+CLAUDE.md
+AGENTS.md
+.ace-tool/
+.specify/
+specs/
+.coveragerc

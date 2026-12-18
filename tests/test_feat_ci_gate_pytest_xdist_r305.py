@@ -2,7 +2,7 @@
 
 锁 ``.github/workflows/test.yml`` 的 ``tools`` 作业与 ``Makefile`` 的 ``ci`` 配方里
 pytest 命令为 ``-n 4 --dist=loadfile``，并保证 ``pytest-xdist>=3.6.0`` 在 pyproject
-两个 dev 依赖段各声明一次。禁止 ``--dist=worksteal``（会把同文件测试拆到不同 worker，
+的 dev 依赖组（``[dependency-groups].dev``）里声明一次。禁止 ``--dist=worksteal``（会把同文件测试拆到不同 worker，
 污染共享 root logger 状态）。
 
 ``-n 4`` 相对串行约 3.8× 加速；``-n 8`` 在本机 SSE 集成场景反而更慢，
@@ -55,23 +55,12 @@ def _makefile_pytest_commands() -> list[str]:
     ]
 
 
-# pyproject.toml：pytest-xdist 双 group 声明
-class TestPytestXdistDeclaredInBothGroups(unittest.TestCase):
-    """pytest-xdist 必须同时在 optional-deps 和 dependency-groups 中声明"""
+# pyproject.toml：pytest-xdist 在 dev 依赖组里声明
+class TestPytestXdistDeclaredInTheDevGroup(unittest.TestCase):
+    """pytest-xdist 必须在 ``[dependency-groups].dev`` 中声明（``uv sync --all-groups`` 装它）"""
 
     def setUp(self) -> None:
         self.cfg = _load_pyproject()
-
-    def test_pytest_xdist_in_optional_dependencies_dev(self) -> None:
-        """``[project.optional-dependencies].dev`` 必须含 pytest-xdist。"""
-        dev = self.cfg["project"]["optional-dependencies"]["dev"]
-        match = [d for d in dev if d.startswith("pytest-xdist")]
-        self.assertEqual(
-            len(match),
-            1,
-            f"[project.optional-dependencies].dev 必须恰好声明 1 个 "
-            f"pytest-xdist (找到 {len(match)}: {match})",
-        )
 
     def test_pytest_xdist_in_dependency_groups_dev(self) -> None:
         """``[dependency-groups].dev`` 必须含 pytest-xdist。"""
@@ -81,31 +70,27 @@ class TestPytestXdistDeclaredInBothGroups(unittest.TestCase):
             len(match),
             1,
             f"[dependency-groups].dev 必须恰好声明 1 个 pytest-xdist "
-            f"(找到 {len(match)}: {match})；否则 uv sync --all-groups "
-            f"会在 optional-dependencies 与 dependency-groups 间漂移",
+            f"(找到 {len(match)}: {match})",
         )
 
     def test_pytest_xdist_version_floor_3_6(self) -> None:
         """pytest-xdist 声明须 ``>= 3.6.0``（subTest 与 loadfile 稳定）。"""
-        dev_opt = self.cfg["project"]["optional-dependencies"]["dev"]
-        dev_grp = self.cfg["dependency-groups"]["dev"]
-
-        for spec in [dev_opt, dev_grp]:
-            xdist = next((d for d in spec if d.startswith("pytest-xdist")), None)
-            self.assertIsNotNone(xdist)
-            assert xdist is not None
-            m = re.search(r"pytest-xdist\s*>=\s*(\d+)\.(\d+)", xdist)
-            self.assertIsNotNone(
-                m,
-                f"pytest-xdist 必须用 >=X.Y 语法声明 floor 版本 (找到 {xdist!r})",
-            )
-            assert m is not None
-            major, minor = int(m.group(1)), int(m.group(2))
-            self.assertTrue(
-                (major, minor) >= (3, 6),
-                f"pytest-xdist >= 3.6.0 (找到 {major}.{minor}), "
-                f"低版本 worksteal/loadfile subTest 收集有 bug",
-            )
+        dev = self.cfg["dependency-groups"]["dev"]
+        xdist = next((d for d in dev if d.startswith("pytest-xdist")), None)
+        self.assertIsNotNone(xdist)
+        assert xdist is not None
+        m = re.search(r"pytest-xdist\s*>=\s*(\d+)\.(\d+)", xdist)
+        self.assertIsNotNone(
+            m,
+            f"pytest-xdist 必须用 >=X.Y 语法声明 floor 版本 (找到 {xdist!r})",
+        )
+        assert m is not None
+        major, minor = int(m.group(1)), int(m.group(2))
+        self.assertTrue(
+            (major, minor) >= (3, 6),
+            f"pytest-xdist >= 3.6.0 (找到 {major}.{minor}), "
+            f"低版本 worksteal/loadfile subTest 收集有 bug",
+        )
 
     def test_pyproject_xdist_comment_matches_locked_dist_mode(self) -> None:
         """pyproject 里 pytest-xdist 旁注释须写 ``--dist=loadfile``，

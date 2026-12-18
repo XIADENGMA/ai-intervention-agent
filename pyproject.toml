@@ -1,33 +1,12 @@
+# The Python tools of the repository: the scripts, the pytest files that stay, ruff and ty. The
+# product is the Rust workspace, and nothing builds or installs a Python package from this file.
+# The PyPI package (one wheel per platform that holds the Rust binary) is built from
+# packaging/pypi/pyproject.toml; its metadata (classifiers, URLs, licence) lives there only.
+
 [project]
 name = "ai-intervention-agent"
 version = "2.0.0"
-description = "MCP server with a Web UI. An AI agent calls interactive_feedback to ask you a question and waits for your reply, screenshots or option picks before it continues."
-readme = "README.md"
-license = "MIT"
 requires-python = ">=3.11"
-authors = [
-    { name = "xiadengma", email = "52972447+XIADENGMA@users.noreply.github.com" },
-]
-keywords = [
-    "mcp",
-    "ai",
-    "intervention",
-    "feedback",
-    "agent",
-    "claude",
-    "cursor",
-]
-classifiers = [
-    "Development Status :: 5 - Production/Stable",
-    "Environment :: Web Environment",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Natural Language :: Chinese (Simplified)",
-    "Natural Language :: Chinese (Traditional)",
-    "Natural Language :: English",
-    "Operating System :: OS Independent",
-    "Topic :: Scientific/Engineering :: Artificial Intelligence",
-]
 dependencies = [
     # brotli precompression of the static assets. scripts/precompress_static.py writes the
     # .br files and checks them, and tools/ui-dev/wasm-sizes.py sizes the page with it.
@@ -37,7 +16,11 @@ dependencies = [
     "brotli>=1.2.1",
 ]
 
-[project.optional-dependencies]
+[tool.uv]
+# uv installs the dependencies and leaves the project itself out.
+package = false
+
+[dependency-groups]
 dev = [
     "pre-commit>=4.0.0",
     # pytest >= 9.0.3 fixes CVE GHSA-6w46-j5rx-g56g (tmp_path
@@ -47,12 +30,12 @@ dev = [
     # 兼容 shim），本仓无引用，安全升级。
     "pytest>=9.0.3",
     # pytest-xdist：CI 用 ``-n 4 --dist=loadfile``，同文件测试留在同一 worker。
-    # pytest.ini 默认不开 -n，减轻本地单文件运行开销。
+    # 配置段 [tool.pytest.ini_options] 默认不开 -n，减轻本地单文件运行开销。
     "pytest-xdist>=3.8.0",
-    "ruff>=0.8.0",
-    "ty",
     "rcssmin>=1.1.2",
     "rjsmin>=1.2.5",
+    "ruff>=0.8.0",
+    "ty",
     # Kept tests import the next five, and no other dependency brings them.
     # tests/test_declared_dependencies_match_imports_r870.py checks that each one is used.
     # The two markdown tests skip without markdown-it-py, and a skip hides the whole file.
@@ -67,37 +50,36 @@ dev = [
     "zeroconf>=0.154.0",
 ]
 
-[project.urls]
-Homepage = "https://github.com/xiadengma/ai-intervention-agent"
-Repository = "https://github.com/xiadengma/ai-intervention-agent"
-Issues = "https://github.com/xiadengma/ai-intervention-agent/issues"
-Discussions = "https://github.com/xiadengma/ai-intervention-agent/discussions"
-Documentation = "https://github.com/xiadengma/ai-intervention-agent#readme"
-Changelog = "https://github.com/xiadengma/ai-intervention-agent/blob/main/CHANGELOG.md"
-"Release notes" = "https://github.com/xiadengma/ai-intervention-agent/releases"
+[tool.pytest.ini_options]
+# pytest 配置
 
-[tool.uv]
-# The product is the Rust workspace. This file describes the Python tools only: the scripts,
-# the pytest files that stay, ruff and ty. Nothing builds or installs a Python package, so
-# uv installs the dependencies and leaves the project itself out.
-package = false
+# 测试目录
+testpaths = ["tests"]
 
-[dependency-groups]
-dev = [
-    "pre-commit>=4.0.0",
-    # 与 ``[project.optional-dependencies].dev`` 同步（pytest 9.0.3+）。
-    "pytest>=9.0.3",
-    "pytest-xdist>=3.8.0",
-    "rcssmin>=1.1.2",
-    "rjsmin>=1.2.5",
-    "ruff>=0.8.0",
-    "ty",
-    "jinja2>=3.1.2",
-    "jsonschema>=4.20.0",
-    "markdown-it-py>=4.0.0",
-    "werkzeug>=3.1.0",
-    "zeroconf>=0.154.0",
-    # NOTE: 与 [project.optional-dependencies].dev 保持同步
+# 将项目根目录加入 sys.path，使测试文件可以直接 import 顶层模块
+pythonpath = ["."]
+
+# 显示测试输出
+addopts = "--tb=short --strict-markers"
+
+# 所有 Python warnings 在测试中视为失败，避免 CI 悄悄吞掉弃用或资源泄漏信号。
+filterwarnings = ["error"]
+
+# 忽略的目录
+norecursedirs = [".git", "__pycache__", "dist", "node_modules", ".venv"]
+
+# 日志配置
+# 默认不在运行中打印日志。很多用例故意走失败路径，它们写出的 WARNING / ERROR 日志
+# （连同 traceback）会让一次全部通过的运行看起来像出了错。用例失败时，pytest 仍会
+# 打印它捕获的日志。想在运行中看日志：加 ``--log-cli-level=INFO``。
+log_cli = false
+log_cli_level = "WARNING"
+
+# 测试标记
+markers = [
+    "slow: 标记为慢速测试",
+    "integration: 集成测试",
+    "concurrency: 并发测试",
 ]
 
 [tool.ruff]

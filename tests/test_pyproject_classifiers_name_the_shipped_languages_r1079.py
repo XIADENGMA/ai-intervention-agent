@@ -1,9 +1,10 @@
 """Package metadata must name every language the Web UI ships.
 
-``pyproject.toml`` ``Natural Language ::`` trove classifiers must match
-``src/ai_intervention_agent/static/locales``. Each shipped locale has a row in this module's
-table and no extra classifier may name a locale that is not shipped. Classifier strings must
-match ``trove-classifiers`` exactly or PyPI upload fails.
+The ``Natural Language ::`` trove classifiers of ``packaging/pypi/pyproject.toml`` (the metadata of
+the wheel on PyPI) must match ``src/ai_intervention_agent/static/locales``. Each shipped locale has
+a row in this module's table and no extra classifier may name a locale that is not shipped.
+Classifier strings must match ``trove-classifiers`` exactly or PyPI upload fails. The root
+``pyproject.toml`` describes the Python tools only and carries no classifiers.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import tomllib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+RECIPE = REPO_ROOT / "packaging" / "pypi" / "pyproject.toml"
 LOCALES = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
 PREFIX = "Natural Language :: "
 
@@ -30,7 +32,7 @@ def _shipped_locales() -> list[str]:
 
 
 def _metadata_languages() -> list[str]:
-    with (REPO_ROOT / "pyproject.toml").open("rb") as handle:
+    with RECIPE.open("rb") as handle:
         classifiers = tomllib.load(handle)["project"]["classifiers"]
     return [c for c in classifiers if c.startswith(PREFIX)]
 
@@ -44,13 +46,13 @@ def _problems(
             problems.append(f"locale {locale!r} ships but has no row in CLASSIFIER_OF")
         elif table[locale] not in listed:
             problems.append(
-                f"{table[locale]!r} is not a classifier of pyproject.toml ({locale!r} ships)"
+                f"{table[locale]!r} is not a classifier of packaging/pypi/pyproject.toml ({locale!r} ships)"
             )
     wanted = {table[locale] for locale in shipped if locale in table}
     for classifier in listed:
         if classifier not in wanted:
             problems.append(
-                f"{classifier!r} is a classifier of pyproject.toml but no shipped locale has it"
+                f"{classifier!r} is a classifier of packaging/pypi/pyproject.toml but no shipped locale has it"
             )
     return problems
 
@@ -95,5 +97,5 @@ class TestTheMetadataNamesTheShippedLanguages:
     ) -> None:
         assert sorted(CLASSIFIER_OF) == _shipped_locales(), (
             "a locale was added or removed: change CLASSIFIER_OF and the Natural Language "
-            "classifiers of pyproject.toml together"
+            "classifiers of packaging/pypi/pyproject.toml together"
         )

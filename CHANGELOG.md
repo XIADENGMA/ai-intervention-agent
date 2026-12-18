@@ -56,6 +56,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   every commit is the same. A clone from before that day needs a new clone, or `git fetch` and a reset. The
   `Co-authored-by` and `Signed-off-by` lines of Dependabot stay. The files of the 2.0.0 release are not rebuilt: their
   build information names the old hash `8fbf5c8b`.
+- The root of the repository holds fewer files and less leftover. `pytest.ini` is gone: its settings are the
+  `[tool.pytest.ini_options]` table of `pyproject.toml` now. The root `pyproject.toml` describes the Python tools and
+  nothing else: it no longer carries the metadata of a package that nothing builds (classifiers, keywords, URLs, licence,
+  authors, readme), and no second copy of the dev dependencies (`[project.optional-dependencies]` held the same list as
+  `[dependency-groups].dev`; `uv.lock` drops the copy too). The metadata of the wheel on PyPI is in
+  `packaging/pypi/pyproject.toml`, and the tests that read a classifier, a URL or the licence read that file. `.gitignore`
+  has 89 lines instead of 250 and `.gitattributes` 52 instead of 86: the rules for Django, Scrapy, Celery, Jupyter,
+  PyInstaller, Sphinx and other tools that this repository does not use are gone, and so are the rules for `build/` and
+  `*.egg-info/` (the release workflow still collects its wheels in `dist/`, which stays). A tree that has been built and
+  tested ignores the same paths as before, and every tracked file has the same line ending.
 - Rust dependencies: `fancy-regex` 0.14 → 0.21 (the stripping of Markdown from notification text; the output is the same on
   343,084 test inputs), `mdns-sd` 0.22 → 0.23, `if-addrs` 0.15 → 0.16, `nix` 0.31 → 0.32, and the minor and patch updates
   `brotli` 9.1.6, `chrono` 0.4.46, `comrak` 1.4.0, `getrandom` 0.4.4, `indexmap` 2.15.0, `rmcp` 3.15.0, `similar` 3.3.0 and

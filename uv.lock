@@ -18,22 +18,6 @@ dependencies = [
     { name = "brotli" },
 ]
 
-[package.optional-dependencies]
-dev = [
-    { name = "jinja2" },
-    { name = "jsonschema" },
-    { name = "markdown-it-py" },
-    { name = "pre-commit" },
-    { name = "pytest" },
-    { name = "pytest-xdist" },
-    { name = "rcssmin" },
-    { name = "rjsmin" },
-    { name = "ruff" },
-    { name = "ty" },
-    { name = "werkzeug" },
-    { name = "zeroconf" },
-]
-
 [package.dev-dependencies]
 dev = [
     { name = "jinja2" },
@@ -51,22 +35,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "brotli", specifier = ">=1.2.1" },
-    { name = "jinja2", marker = "extra == 'dev'", specifier = ">=3.1.2" },
-    { name = "jsonschema", marker = "extra == 'dev'", specifier = ">=4.20.0" },
-    { name = "markdown-it-py", marker = "extra == 'dev'", specifier = ">=4.0.0" },
-    { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=4.0.0" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0.3" },
-    { name = "pytest-xdist", marker = "extra == 'dev'", specifier = ">=3.8.0" },
-    { name = "rcssmin", marker = "extra == 'dev'", specifier = ">=1.1.2" },
-    { name = "rjsmin", marker = "extra == 'dev'", specifier = ">=1.2.5" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.8.0" },
-    { name = "ty", marker = "extra == 'dev'" },
-    { name = "werkzeug", marker = "extra == 'dev'", specifier = ">=3.1.0" },
-    { name = "zeroconf", marker = "extra == 'dev'", specifier = ">=0.154.0" },
-]
-provides-extras = ["dev"]
+requires-dist = [{ name = "brotli", specifier = ">=1.2.1" }]
 
 [package.metadata.requires-dev]
 dev = [

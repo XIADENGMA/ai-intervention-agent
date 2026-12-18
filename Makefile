@@ -165,7 +165,7 @@ release-check-cve:
 
 clean:
 	cargo clean
-	rm -rf build dist *.egg-info
+	rm -rf dist
 	rm -rf .coverage .coverage.* coverage.xml htmlcov
 	rm -rf .ruff_cache .pytest_cache .mypy_cache .ty_cache
 	rm -f packages/vscode/*.vsix

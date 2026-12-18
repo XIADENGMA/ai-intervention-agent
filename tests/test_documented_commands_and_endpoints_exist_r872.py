@@ -79,7 +79,6 @@ CODE_ROOTS = (
     ".github",
     "config.toml.default",
     "pyproject.toml",
-    "pytest.ini",
 )
 CODE_SUFFIXES = frozenset(
     {
@@ -774,7 +773,6 @@ class TestCorpus:
             ".github/workflows/x.yaml",
             "config.toml.default",
             "pyproject.toml",
-            "pytest.ini",
         ]
         skip = [
             "packages/vscode/node_modules/dep/index.js",
