@@ -24,8 +24,9 @@ use crate::pycompat::strip;
 
 use super::response::SuffixSettings;
 
-/// The sentence the AI reads when nobody answered, unless the configuration sets another.
-pub const RESUBMIT_PROMPT_DEFAULT: &str = "请立即调用 interactive_feedback 工具";
+/// The text the AI reads when nobody answered, unless the configuration sets another. The
+/// configuration model owns it, so the model and the tool settings cannot disagree.
+pub use crate::config::model::RESUBMIT_PROMPT_DEFAULT;
 
 const SUPPORTED_LANGUAGES: [&str; 4] = ["auto", "en", "zh-CN", "zh-TW"];
 

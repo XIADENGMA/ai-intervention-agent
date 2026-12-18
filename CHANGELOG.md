@@ -20,6 +20,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- The default `resubmit_prompt` and `prompt_suffix` are longer texts now. `resubmit_prompt` (what the AI reads when nobody
+  answered, or on an error) says that the user is away, that the AI keeps working on its own recommendation, and that it
+  calls `interactive_feedback` again for a decision or when the task is done. `prompt_suffix` (added to every answer) asks
+  the AI to ask only through `interactive_feedback`, to give a recommended answer with each question, to ask for
+  feedback before it finishes, and to keep trying when the tool fails. A `config.toml` that already holds the two keys
+  keeps its values, and the first start writes the new template only where no file exists. To get the new texts, delete the
+  two lines or copy them from `config.toml.default`. The recorded answers of the Python oracle were rewritten for the new
+  texts with `tools/golden/retext_defaults.py` (see `tools/golden/README.md`). The replay of the configuration manager
+  keeps the oracle's hashes and reads the new texts as the old ones before it hashes, so it still proves that the manager
+  behaves as the oracle did.
 - Rust dependencies: `fancy-regex` 0.14 → 0.21 (the stripping of Markdown from notification text; the output is the same on
   343,084 test inputs), `mdns-sd` 0.22 → 0.23, `if-addrs` 0.15 → 0.16, `nix` 0.31 → 0.32, and the minor and patch updates
   `brotli` 9.1.6, `chrono` 0.4.46, `comrak` 1.4.0, `getrandom` 0.4.4, `indexmap` 2.15.0, `rmcp` 3.15.0, `similar` 3.3.0 and

@@ -14,6 +14,7 @@ use std::os::unix::process::ExitStatusExt;
 use std::sync::{Mutex, PoisonError};
 
 use ai_intervention_agent::assets::wasm::Build;
+use ai_intervention_agent::config::model::PROMPT_SUFFIX_DEFAULT;
 use e2e_support::events::EventStream;
 use e2e_support::{
     ANSWER, Answer, INFO, LONG, Mcp, Room, STOP_LIMIT, WebProc, port_open, send_signal, until,
@@ -237,6 +238,11 @@ fn an_edit_of_the_config_reaches_the_page_the_tasks_and_the_mcp_process() {
         "no edit yet, so no event"
     );
 
+    // The template writes the default suffix as one TOML string. A JSON string is the same text.
+    let default_suffix = format!(
+        "prompt_suffix = {}",
+        serde_json::to_string(PROMPT_SUFFIX_DEFAULT).expect("a string is JSON")
+    );
     let edited = room.edit_config(&[
         (
             "language = \"auto\"",
@@ -244,7 +250,7 @@ fn an_edit_of_the_config_reaches_the_page_the_tasks_and_the_mcp_process() {
         ),
         ("frontend_countdown = 240", "frontend_countdown = 180"),
         (
-            r#"prompt_suffix = "\n请积极调用 interactive_feedback 工具""#,
+            default_suffix.as_str(),
             r#"prompt_suffix = " [suffix from the edit]""#,
         ),
     ]);

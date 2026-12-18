@@ -10,6 +10,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use ai_intervention_agent::config::model::PROMPT_SUFFIX_DEFAULT;
 use aiia_contract::server::write_config;
 use aiia_contract::{Layout, Scenario, Server, Target};
 use serde_json::{Map, Value, json};
@@ -17,7 +18,11 @@ use tempfile::TempDir;
 
 /// What the user types into the Web UI, and what the tool hands back with its suffix.
 pub const ANSWER_FORM: &str = "feedback_text=Yes%2C+go.";
-pub const TOOL_TEXT: &str = "用户输入: Yes, go.\n请积极调用 interactive_feedback 工具";
+
+/// What the tool hands back for `ANSWER_FORM`: the answer, then the default suffix.
+pub fn tool_text() -> String {
+    format!("用户输入: Yes, go.{PROMPT_SUFFIX_DEFAULT}")
+}
 
 pub struct Fixture {
     pub layout: Layout,

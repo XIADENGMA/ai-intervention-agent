@@ -9,6 +9,11 @@
 //! started but not run, as in the recorder. A scenario stops at its first step that differs,
 //! because the later steps build on it.
 //!
+//! Two default texts of `[feedback]` are not the ones of the oracle, on purpose (see
+//! [`OracleView`]). The vector holds hashes of what the oracle wrote, and a hash cannot follow an
+//! edit of the text, so the replay reads those two texts as the oracle's before it hashes or
+//! compares anything.
+//!
 //! To see what Rust has at one step, set `AIIA_EXPLAIN=SCENARIO:STEP`. `AIIA_SHOW_DIFFS=1` shows
 //! it at the first step that differs in every scenario, and `AIIA_ONLY=PART` replays the
 //! scenarios whose id contains `PART`. The recorder takes `--explain SCENARIO STEP` for the
@@ -21,14 +26,14 @@ use std::fs;
 use std::future::Future;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, UNIX_EPOCH};
 
 use ai_intervention_agent::clock::ManualClock;
 use ai_intervention_agent::config::env::MapEnv;
 use ai_intervention_agent::config::error::ConfigError;
 use ai_intervention_agent::config::files::decode_utf8_sig;
-use ai_intervention_agent::config::paths::{PathContext, Platform};
+use ai_intervention_agent::config::paths::{DEFAULT_CONFIG_TEMPLATE, PathContext, Platform};
 use ai_intervention_agent::config::pyjson::dumps_indent2;
 use ai_intervention_agent::config::timers::ManualTimers;
 use ai_intervention_agent::config::toml_engine::parse_toml;
@@ -51,6 +56,119 @@ impl Pace for NeverPace {
     fn wait(&mut self, _interval: Duration) -> impl Future<Output = ()> + Send {
         std::future::pending()
     }
+}
+
+/// The keys of `[feedback]` whose default text is not the default text of the oracle, on purpose.
+const DIVERGED_KEYS: [&str; 2] = ["resubmit_prompt", "prompt_suffix"];
+
+static VIEW: OnceLock<OracleView> = OnceLock::new();
+
+fn view() -> &'static OracleView {
+    VIEW.get().expect("the view is made before the replay")
+}
+
+/// What this program says in the places where its default texts show, said as the oracle said it.
+///
+/// The server has other defaults for `resubmit_prompt` and `prompt_suffix` than the oracle (the
+/// template and the model of `[feedback]`). A file that the manager writes from the template, and
+/// the configuration that it holds, carry those texts, so their hashes differ from the recorded
+/// ones. The replay maps the texts of this program back to the texts of the oracle at the three
+/// places where they show, and then it hashes: the comments above a key and the key line in a
+/// copy of the template, and the value in a dump. Nothing else is mapped, so any other difference
+/// still shows. The oracle's template is the one that the vector holds in its corpus.
+struct OracleView {
+    /// Pairs of (text of this program, text of the oracle) for lines of the template.
+    lines: Vec<(String, String)>,
+    /// Pairs of (value of this program, value of the oracle), as the quoted text that a dump or a
+    /// TOML line holds.
+    values: Vec<(String, String)>,
+}
+
+impl OracleView {
+    fn new(oracle_template: &str, template: &str) -> Self {
+        let mut lines = Vec::new();
+        let mut values = Vec::new();
+        for key in DIVERGED_KEYS {
+            let (new_comments, new_line) = key_lines(template, key);
+            let (old_comments, old_line) = key_lines(oracle_template, key);
+            lines.push((new_comments, old_comments));
+            lines.push((new_line, old_line));
+            let new_value = feedback_text(template, key);
+            let old_value = feedback_text(oracle_template, key);
+            values.push((quoted(&new_value), quoted(&old_value)));
+        }
+        Self { lines, values }
+    }
+
+    fn text(&self, text: &str) -> String {
+        let mut out = text.to_owned();
+        for (ours, oracle) in self.lines.iter().chain(&self.values) {
+            out = out.replace(ours, oracle);
+        }
+        out
+    }
+
+    fn bytes(&self, bytes: &[u8]) -> Vec<u8> {
+        match std::str::from_utf8(bytes) {
+            Ok(text) => self.text(text).into_bytes(),
+            Err(_) => bytes.to_vec(),
+        }
+    }
+
+    /// A value of a step, with each text that is a default of this program read as the oracle's.
+    fn value(&self, value: &Value) -> Value {
+        match value {
+            Value::String(text) => {
+                let quoted_text = quoted(text);
+                let found = self.values.iter().find(|(ours, _)| *ours == quoted_text);
+                match found {
+                    Some((_, oracle)) => serde_json::from_str(oracle).expect("a quoted text"),
+                    None => value.clone(),
+                }
+            }
+            Value::Array(items) => {
+                Value::Array(items.iter().map(|item| self.value(item)).collect())
+            }
+            Value::Object(map) => Value::Object(
+                map.iter()
+                    .map(|(key, item)| (key.clone(), self.value(item)))
+                    .collect(),
+            ),
+            other => other.clone(),
+        }
+    }
+}
+
+fn quoted(text: &str) -> String {
+    serde_json::to_string(text).expect("a text is JSON")
+}
+
+/// The comment lines above `key` in `[feedback]` of a template, and the line of the key.
+fn key_lines(template: &str, key: &str) -> (String, String) {
+    let lines: Vec<&str> = template.split_inclusive('\n').collect();
+    let header = lines
+        .iter()
+        .position(|line| line.trim_end() == "[feedback]")
+        .expect("the template has [feedback]");
+    let prefix = format!("{key} = ");
+    let at = header
+        + lines[header..]
+            .iter()
+            .position(|line| line.starts_with(&prefix))
+            .unwrap_or_else(|| panic!("the template has {key}"));
+    let mut start = at;
+    while start > 0 && lines[start - 1].starts_with('#') {
+        start -= 1;
+    }
+    (lines[start..at].concat(), lines[at].to_owned())
+}
+
+fn feedback_text(template: &str, key: &str) -> String {
+    let parsed = parse_toml(template).expect("the template is TOML");
+    parsed["feedback"][key]
+        .as_str()
+        .unwrap_or_else(|| panic!("{key} is a text"))
+        .to_owned()
 }
 
 fn digest(data: &[u8]) -> String {
@@ -93,7 +211,8 @@ fn meaning(path: &Path) -> Value {
         serde_json::from_str::<Value>(&text).ok()
     };
     parsed.map_or(Value::Null, |value| {
-        Value::String(digest(dumps_indent2(&sorted(&value)).as_bytes()))
+        let dump = dumps_indent2(&sorted(&value));
+        Value::String(digest(view().text(&dump).as_bytes()))
     })
 }
 
@@ -336,16 +455,16 @@ impl<'a> Driver<'a> {
                 let mode = fs::metadata(&config_file)
                     .map(|info| format!("{:o}", info.permissions().mode() & 0o7777))
                     .ok();
-                (Some(digest(&bytes)), mode)
+                (Some(digest(&view().bytes(&bytes))), mode)
             }
             Err(_) => (None, None),
         };
         let everything = Value::Object(self.manager.get_all());
-        let all = dumps_indent2(&everything);
-        let all_sorted = dumps_indent2(&sorted(&everything));
+        let all = view().text(&dumps_indent2(&everything));
+        let all_sorted = view().text(&dumps_indent2(&sorted(&everything)));
         let calls = std::mem::take(&mut *self.calls.lock().unwrap());
         json!({
-            "ret": ret,
+            "ret": view().value(&ret),
             "cfg": self.relative(&config_file),
             "file": file,
             "data": meaning(&config_file),
@@ -590,6 +709,12 @@ fn replay_scenario(
 fn manager_matches_python() {
     let data = vectors::load("config_manager").expect("load vectors");
     let corpus = data["corpus"].as_object().expect("corpus");
+    VIEW.get_or_init(|| {
+        OracleView::new(
+            corpus["template"]["text"].as_str().expect("the template"),
+            DEFAULT_CONFIG_TEMPLATE,
+        )
+    });
     // The watcher needs a runtime to start on. Nothing runs on it.
     let runtime = tokio::runtime::Builder::new_current_thread()
         .build()

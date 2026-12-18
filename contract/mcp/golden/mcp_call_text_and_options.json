@@ -139,7 +139,7 @@
           "result": {
             "content": [
               {
-                "text": "选择的选项:\n- Alpha\n- Beta\n\n用户输入: Both, because.\n请积极调用 interactive_feedback 工具",
+                "text": "选择的选项:\n- Alpha\n- Beta\n\n用户输入: Both, because.\n\n- **禁止使用子代理！**\n- **禁止等待终端、等待任何超过 60s，你有这个能力来在原本应该等待的时候正常工作。**\n- **只能通过 interactive_feedback 工具对我进行询问，禁止直接询问或结束任务询问**\n- **如果调用工具发生错误，需要坚持再次使用 interactive_feedback 工具询问，而不是自作主张，直到工具调用成功**\n\ninteractive_feedback 工具使用细节：\n- 需求不明确时使用 interactive_feedback 询问澄清，提供预定义选项，提问时给出你的推荐/默认答案\n- 在有多个方案的时候，需要使用 interactive_feedback 询问，提问时给出你的推荐/默认答案，而不是自作主张\n- 在有方案/策略需要更新时，需要使用 interactive_feedback 询问，提问时给出你的推荐/默认答案，而不是自作主张\n- 即将完成请求前必须调用 interactive_feedback 请求反馈\n- 在没有明确通过使用 interactive_feedback 询问并得到可以完成任务/结束时，禁止主动结束对话/请求",
                 "type": "text"
               }
             ],

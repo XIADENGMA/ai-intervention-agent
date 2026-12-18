@@ -16,6 +16,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ai_intervention_agent::clock::SystemClock;
+use ai_intervention_agent::config::model::{PROMPT_SUFFIX_DEFAULT, RESUBMIT_PROMPT_DEFAULT};
 use ai_intervention_agent::config::paths::PathContext;
 use ai_intervention_agent::config::timers::{Job, TimerHandle, Timers};
 use ai_intervention_agent::config::{ConfigHandle, ConfigManager};
@@ -29,8 +30,6 @@ const NOTIFICATION: &str = "/api/update-notification-config";
 const FEEDBACK: &str = "/api/update-feedback-config";
 const RESET: &str = "/api/reset-feedback-config";
 const PROMPTS: &str = "/api/get-feedback-prompts";
-
-const PROMPT_SUFFIX_DEFAULT: &str = "\n请积极调用 interactive_feedback 工具";
 
 const VALID: &[u8] = b"[web_ui]\nport = 18792\n\n[notification]\nsound_volume = 80\n";
 
@@ -383,10 +382,7 @@ async fn a_reset_answers_with_the_defaults_of_the_server() {
     assert_eq!(body["status"], json!("success"));
     let defaults = &body["defaults"];
     assert_eq!(defaults["frontend_countdown"], json!(240));
-    assert_eq!(
-        defaults["resubmit_prompt"],
-        json!("请立即调用 interactive_feedback 工具")
-    );
+    assert_eq!(defaults["resubmit_prompt"], json!(RESUBMIT_PROMPT_DEFAULT));
     assert_eq!(defaults["prompt_suffix"], json!(PROMPT_SUFFIX_DEFAULT));
     let names: Vec<&str> = defaults
         .as_object()
@@ -410,10 +406,7 @@ async fn a_reset_keeps_the_keys_it_does_not_reset() {
     assert_eq!(section["custom_user_knob"], json!("preserve-me"));
     assert_eq!(section["timeout"], json!(600));
     assert_eq!(section["frontend_countdown"], json!(240));
-    assert_eq!(
-        section["resubmit_prompt"],
-        json!("请立即调用 interactive_feedback 工具")
-    );
+    assert_eq!(section["resubmit_prompt"], json!(RESUBMIT_PROMPT_DEFAULT));
     assert_eq!(section["prompt_suffix"], json!(PROMPT_SUFFIX_DEFAULT));
 
     rig.manager().force_save().expect("the save");
@@ -558,7 +551,7 @@ async fn blank_prompts_read_as_the_defaults() {
     assert_eq!(body["status"], json!("success"));
     assert_eq!(
         body["config"]["resubmit_prompt"],
-        json!("请立即调用 interactive_feedback 工具")
+        json!(RESUBMIT_PROMPT_DEFAULT)
     );
     assert_eq!(
         body["config"]["prompt_suffix"],

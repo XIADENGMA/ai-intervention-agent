@@ -135,9 +135,11 @@ impl Replay {
     }
 }
 
+/// A text for the report of a case. `AIIA_FULL_DIFF=1` keeps all of it, for a difference that
+/// sits behind the first characters.
 fn clip(text: &str) -> String {
     const MAX: usize = 240;
-    if text.chars().count() <= MAX {
+    if std::env::var_os("AIIA_FULL_DIFF").is_some() || text.chars().count() <= MAX {
         return text.to_owned();
     }
     let head: String = text.chars().take(MAX).collect();

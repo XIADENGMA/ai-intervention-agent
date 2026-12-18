@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use ai_intervention_agent::clock::ManualClock;
 use ai_intervention_agent::config::env::MapEnv;
+use ai_intervention_agent::config::model::PROMPT_SUFFIX_DEFAULT;
 use ai_intervention_agent::config::paths::{PathContext, Platform};
 use ai_intervention_agent::config::timers::ManualTimers;
 use ai_intervention_agent::config::watcher::{DEFAULT_INTERVAL, Pace};
@@ -640,7 +641,7 @@ async fn a_call_returns_the_answer_as_text_content_and_reports_its_progress() {
         answer["result"],
         json!({
             "content": [{
-                "text": "选择的选项:\n- A\n\n用户输入: hello\n请积极调用 interactive_feedback 工具",
+                "text": format!("选择的选项:\n- A\n\n用户输入: hello{PROMPT_SUFFIX_DEFAULT}"),
                 "type": "text",
             }],
             "isError": false,

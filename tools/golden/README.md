@@ -30,6 +30,14 @@ A golden holds no version number. Where Python said `1.9.2` and where the Rust s
 
 A vector holds what the oracle made, so it keeps `1.9.2`. A replay whose answer names the version of the program reads the recorded number as the number of this build: `Replay::of_this_version()` for a table of answers and `aiia_contract::as_this_version` for a text. A vector whose recorder passes the version in as an input is not touched, because the Rust test passes the same input.
 
+## The default texts of `[feedback]`
+
+Since 2.0.1 the server has other defaults for `resubmit_prompt` and `prompt_suffix` than the oracle (`config.toml.default` and `FeedbackConfig::default()`). The oracle's were `请立即调用 interactive_feedback 工具` and `\n请积极调用 interactive_feedback 工具`. The goldens and vectors that carry a default were adapted in three ways, and each one keeps the check that the rest still equals the oracle:
+
+- A text is edited. `uv run python tools/golden/retext_defaults.py --old-rev HEAD` (Python 3.11 or later, for `tomllib`) rewrites the two texts, the changed comment lines of the template and the digest of a verbatim copy of the template in the goldens of `contract/` and in the vectors that read the defaults of the server. It writes each text at the depth where it sits (a plain answer, a TOML line, a printed JSON object, the body of a route), and it stops when it finds a text in a form that it does not know. A second run does nothing. Run it with `--old-rev` set to the revision that holds the old template whenever a default changes again. One digest it cannot compute: `mcp_cli_print_config_legacy_jsonc` lists a copy that the migration edited after the copy. Take its numbers from `cargo xtask contract mcp-verify` after you check that the file grew by as much as the plain copy did.
+- A hash is read through a view. `config_manager` records hashes of files and of configurations, and a hash cannot follow an edit of the text. Its vector is not edited. `OracleView` in `vectors_config_manager.rs` maps the default texts of this program, and the comments above their keys, back to the oracle's before it hashes, so the 476 scenarios still prove that the manager behaves as the oracle did. The oracle's template is the one in the corpus of the vector.
+- A summary is computed. The limits of `mcp_settings` keep the length and the first and last two characters of a default. The tool computes them from the text.
+
 ## Vectors
 
 `tools/golden/vectors/*.py` write `contract/vectors/<name>.json.gz`. Run one from the worktree of the tag:

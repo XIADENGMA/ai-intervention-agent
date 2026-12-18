@@ -193,6 +193,12 @@ async function watchRequests(page) {
 // The body of an answer that the page sent, as the parts of a form.
 const formOf = (list, entry) => formParts(list.bodies.find((item) => item.path === entry.path) || {});
 
+// A browser writes every line break of a form field as CRLF (the rule of the HTML standard for a
+// multipart body), and the server stores the text with LF. A reply of more than one line, like the
+// default of `resubmit_prompt`, is in the first form in the request and in the second form on the
+// server.
+const lf = (text) => (typeof text === "string" ? text.replace(/\r\n?/g, "\n") : text);
+
 // The parts of a `multipart/form-data` body: the text parts by name, and for a file the name,
 // the type and the size. The first line of the body is the boundary. The header of the request is
 // no source for it, because the browser adds it after the request event.
@@ -511,7 +517,7 @@ async function story(engine, browser) {
       check(engine, row, "the page answered the countdown task by itself", Boolean(sent), requests.slice(countFrom).map(label).join(", "));
       if (sent) {
         const form = formOf(requests, sent);
-        same(engine, row, "the request holds the configured reply and says it is automatic", form && [form.feedback_text, form.auto_resubmit], [reply, "1"]);
+        same(engine, row, "the request holds the configured reply and says it is automatic", form && [lf(form.feedback_text), form.auto_resubmit], [reply, "1"]);
         const done = await untilRequest(requests, (entry) => isSubmit(entry, "story-count") && entry.status !== null);
         same(engine, row, "the server accepted the answer", done && done.status, 200);
       }

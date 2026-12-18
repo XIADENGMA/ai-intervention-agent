@@ -33,7 +33,7 @@ use tokio::process::Command;
 
 mod web_peer;
 
-use web_peer::{Fixture, TOOL_TEXT, answer_task, http_client, runtime};
+use web_peer::{Fixture, answer_task, http_client, runtime, tool_text};
 
 /// The version that a session opened with `initialize` ends on.
 const HANDSHAKE_VERSION: &str = "2025-11-25";
@@ -150,7 +150,7 @@ fn check_rmcp_report(report: &Value, version: &str) {
         .expect("content blocks");
     assert_eq!(blocks.len(), 1, "one block: {blocks:?}");
     assert_eq!(blocks[0]["type"], "text");
-    assert_eq!(blocks[0]["text"], TOOL_TEXT);
+    assert_eq!(blocks[0]["text"], tool_text());
 }
 
 /// The client opens with `initialize`: the handshake era.

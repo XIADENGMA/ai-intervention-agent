@@ -324,10 +324,12 @@ backend_max_wait = 600
 # 自动回复倒计时(秒) / Auto-reply countdown (seconds) - range [10, 3600] (a positive value below 10 becomes 10), 0=off
 # 参考 Cursor 5分钟超时 / Based on Cursor 5-min session timeout, recommend 4 min (240s)
 frontend_countdown = 240
-# 错误/超时时的提示语 / Prompt on error/timeout (guides AI to re-invoke the tool)
+# 无人回答（倒计时结束、等待超时）或出错时 AI 读到的话 / What the AI reads when nobody answered (the countdown ran out or the wait timed out) or on an error
+# 默认值告诉 AI：用户不在，请继续干活；需要决定或做完时，再调用 interactive_feedback 工具
+# The default says: the user is away, keep working, and call interactive_feedback again for a decision or when done
 # 空字符串使用默认值；超过 100000 字符会被截断
 # Empty string uses default; truncated beyond 100000 chars
-resubmit_prompt = "请立即调用 interactive_feedback 工具"
+resubmit_prompt = "**现在我有事出远门，请你自动的继续任务，等我回来时我要看到你还在工作，我如果回来了我会和你说，不要结束任务，不要长时间等待！！！**\n\n这是你的项目，从积极进取的角度出发，按你推荐来继续任务。\n\n- 如果出现问题，仔细分析和深度思考以及网络搜索，并且考虑边界情况，不希望出现类似的说是解决了、可以了，然后去实际测试，结果还是不行的情况，特别是非但没有解决老问题，还出现了新问题。\n- 代码和测试结果不要有 warning、error 这些信息，如果有，请修复\n- 需要我做决定，或者任务全部完成时，请调用 interactive_feedback 工具向我反馈，不要自己结束"
 # 从第 2 次自动回复起的句子 / Wording from the 2nd auto-reply
 # 第 1 轮没人回答时说 resubmit_prompt；从第 2 轮起依次说这里的句子，于是越催越直白，或者轮流换着说
 # The first unanswered round says resubmit_prompt; from the second round on, these texts follow in order
@@ -341,10 +343,12 @@ resubmit_followups = []
 # - "escalate": 依次用完，最后一句一直说下去 / in order; the last one is repeated
 # - "rotate": 和 resubmit_prompt 轮流，用完最后一句回到第一句 / together with resubmit_prompt in turn; after the last one, start over
 resubmit_mode = "escalate"
-# 回复附加语，加在每条回复末尾 / Text added to the end of every reply (asks the AI to keep calling this tool)
-# 可为空字符串；超过 100000 字符会被截断
-# Can be empty; truncated beyond 100000 chars
-prompt_suffix = "\n请积极调用 interactive_feedback 工具"
+# 回复附加语，加在每条回复末尾 / Text added to the end of every reply (states how the AI must use this tool)
+# 默认值要求 AI：只通过 interactive_feedback 提问、不确定时给出推荐答案、做完前先请求反馈、不擅自结束
+# The default asks the AI to ask only through interactive_feedback, to give a recommended answer, to ask for feedback before it finishes, and never to end by itself
+# 可为空字符串（= 不加附加语）；超过 100000 字符会被截断
+# Can be empty (= nothing is added); truncated beyond 100000 chars
+prompt_suffix = "\n\n- **禁止使用子代理！**\n- **禁止等待终端、等待任何超过 60s，你有这个能力来在原本应该等待的时候正常工作。**\n- **只能通过 interactive_feedback 工具对我进行询问，禁止直接询问或结束任务询问**\n- **如果调用工具发生错误，需要坚持再次使用 interactive_feedback 工具询问，而不是自作主张，直到工具调用成功**\n\ninteractive_feedback 工具使用细节：\n- 需求不明确时使用 interactive_feedback 询问澄清，提供预定义选项，提问时给出你的推荐/默认答案\n- 在有多个方案的时候，需要使用 interactive_feedback 询问，提问时给出你的推荐/默认答案，而不是自作主张\n- 在有方案/策略需要更新时，需要使用 interactive_feedback 询问，提问时给出你的推荐/默认答案，而不是自作主张\n- 即将完成请求前必须调用 interactive_feedback 请求反馈\n- 在没有明确通过使用 interactive_feedback 询问并得到可以完成任务/结束时，禁止主动结束对话/请求"
 # 特定提问换一种附加语 / Different text for some questions
 # 任务的 loop_phase（条目里写作 phase）和 header_label（写作 label）符合某一项的条件时，追加那一项的 suffix 而不是 prompt_suffix；
 # 从上到下，第一项符合的算数

@@ -12,7 +12,9 @@
 
 mod gap_notify_support;
 
-use ai_intervention_agent::config::model::FeedbackConfig;
+use ai_intervention_agent::config::model::{
+    FeedbackConfig, PROMPT_SUFFIX_DEFAULT, RESUBMIT_PROMPT_DEFAULT,
+};
 use ai_intervention_agent::mcp::settings::FeedbackSettings;
 use gap_notify_support::{Answer, Rig};
 use serde_json::{Value, json};
@@ -20,9 +22,6 @@ use serde_json::{Value, json};
 const NOTIFICATION: &str = "/api/update-notification-config";
 const FEEDBACK: &str = "/api/update-feedback-config";
 const CHINESE: [(&str, &str); 1] = [("accept-language", "zh-CN")];
-
-const RESUBMIT_PROMPT_DEFAULT: &str = "请立即调用 interactive_feedback 工具";
-const PROMPT_SUFFIX_DEFAULT: &str = "\n请积极调用 interactive_feedback 工具";
 
 /// `BOOLEAN_FIELDS` of r790 with the key of the request that sets each field. The answer names
 /// the field by the name that the manager has for it.

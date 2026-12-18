@@ -5,6 +5,7 @@ mod fake_web_ui;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
+use ai_intervention_agent::config::model::PROMPT_SUFFIX_DEFAULT;
 use ai_intervention_agent::config::{Config, ConfigHandle};
 use ai_intervention_agent::mcp::feedback::{
     CallContext, CallPeer, Cancel, FeedbackParts, FeedbackService, Timings, ToolFailure,
@@ -245,7 +246,7 @@ async fn an_answer_on_the_event_stream_ends_the_wait() {
     let content = call.await.expect("join").expect("content");
     assert_eq!(
         text(&content),
-        "选择的选项:\n- A\n\n用户输入: hello\n请积极调用 interactive_feedback 工具"
+        format!("选择的选项:\n- A\n\n用户输入: hello{PROMPT_SUFFIX_DEFAULT}")
     );
 
     let posted = rig.web.posted();
@@ -348,7 +349,7 @@ async fn polling_finds_the_answer_without_events() {
     let content = call.await.expect("join").expect("content");
     assert_eq!(
         text(&content),
-        "用户输入: polled\n请积极调用 interactive_feedback 工具"
+        format!("用户输入: polled{PROMPT_SUFFIX_DEFAULT}")
     );
 }
 
@@ -408,7 +409,7 @@ async fn with_the_event_stream_down_the_poll_is_quick() {
         .expect("content");
     assert_eq!(
         text(&content),
-        "用户输入: quick\n请积极调用 interactive_feedback 工具"
+        format!("用户输入: quick{PROMPT_SUFFIX_DEFAULT}")
     );
 }
 
@@ -466,9 +467,9 @@ async fn the_countdown_answer_takes_the_next_resubmit_sentence_each_round() {
     assert_eq!(
         texts,
         [
-            "用户输入: typed\n请积极调用 interactive_feedback 工具",
-            "用户输入: second\n请积极调用 interactive_feedback 工具",
-            "用户输入: third\n请积极调用 interactive_feedback 工具",
+            format!("用户输入: typed{PROMPT_SUFFIX_DEFAULT}"),
+            format!("用户输入: second{PROMPT_SUFFIX_DEFAULT}"),
+            format!("用户输入: third{PROMPT_SUFFIX_DEFAULT}"),
         ]
     );
     assert_eq!(rig.service.unanswered_streak().count(), 3);
@@ -687,7 +688,7 @@ async fn aliases_stand_in_for_a_missing_message_and_options() {
     rig.web
         .complete(&task_id, &json!({"text": "bye", "x": 1}), false);
     let content = call.await.expect("join").expect("content");
-    assert_eq!(text(&content), "bye\n请积极调用 interactive_feedback 工具");
+    assert_eq!(text(&content), format!("bye{PROMPT_SUFFIX_DEFAULT}"));
 }
 
 #[tokio::test]
@@ -900,7 +901,9 @@ async fn an_image_the_parser_cannot_read_is_reported_inside_the_answer() {
     let content = call.await.expect("join").expect("content");
     assert_eq!(
         text(&content),
-        "用户输入: x\n\n=== 图片 1 ===\n处理失败: '<' not supported between instances of 'str' and 'int'\n请积极调用 interactive_feedback 工具"
+        format!(
+            "用户输入: x\n\n=== 图片 1 ===\n处理失败: '<' not supported between instances of 'str' and 'int'{PROMPT_SUFFIX_DEFAULT}"
+        )
     );
     assert_eq!(rig.counters()[1], ("completed_total", 1));
 }
