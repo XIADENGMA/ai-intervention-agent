@@ -20,7 +20,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   The hook knows the address that Copilot writes in VS Code (`copilot@github.com`) and the address of the Antigravity
   CLI (`antigravity@google.com`). Users of the Antigravity CLI report (google-antigravity/antigravity-cli#230) that
   GitHub links the second one to a private account that has nothing to do with Google, so such a trailer would list a
-  stranger under Contributors.
+  stranger under Contributors. A search in the public commits of GitHub (December 2026) found trailers of agents that
+  the first list missed, and the hook knows them now: Perplexity, Manus, Hermes Agent, Continue, Qoder, CodeBuddy,
+  Lingma, Zed, Bolt, Replit, Tabnine, Amazon Q, Doubao, MiniMax, GLM, Meta AI, Codebuff, the GitHub account of the
+  Gemini CLI and a few more. Each one was seen in real commits, from a few dozen to tens of thousands. The Antigravity
+  CLI signs as `agy` (`Agy CLI <noreply@google.com>`), and the hook knows that name now. A GitHub account whose name
+  ends in `-agent` counts as an agent as well. A person with the same first name, or an employee of one of these
+  companies, keeps the line: the hook looks at the address, not at the name alone. A Dependabot or Renovate bot keeps
+  its line too, also when its name looks like a model (`llama-renovate[bot]`).
 
 ### Changed
 

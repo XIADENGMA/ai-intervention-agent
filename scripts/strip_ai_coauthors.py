@@ -36,8 +36,11 @@ Contributors。本仓库不要 AI 代理出现在 Contributors 里，所以在�
    GitHub 机器人的 ``<id>+<login>[bot]@users.noreply.github.com``；
 2. 名字以某个代理的名字开头，并且邮箱缺失、属于该厂商的域名，或本地部分是 ``noreply`` 一类。
    工具换了邮箱也能认出来；同名的真人用自己的邮箱，不会被误伤。
+3. 名字本身是以 ``-agent`` 结尾的账号名（``multica-agent``、``docs-agent[bot]``），或带 aider 的
+   ``(aider)`` 后缀：不看邮箱。
 
-依据（2026-12）：仓库历史里的 ``Cursor``，GitHub 提交搜索里的 Claude / Cursor 样本，
+依据（2026-12）：仓库历史里的 ``Cursor``，GitHub 提交搜索里各家代理的真实署名（Claude、Cursor、
+Perplexity、Manus、Hermes Agent、Continue、Qoder、CodeBuddy、Zed、Amazon Q 等），
 Copilot CLI 与 VS Code Copilot（vscode#314311）、aider、Warp Oz、Qwen Code、Codex 的 git-attribution
 扩展、Antigravity CLI（antigravity-cli#230）的公开 issue / PR / 文档。GitHub 按邮箱认人：
 trailer 里的邮箱是某个账号的已验证邮箱，这个账号就进 Contributors（本仓库的实例：
@@ -106,7 +109,13 @@ AGENTS: tuple[Agent, ...] = (
             _BOT.format("copilot(?:-swe-agent|-pull-request-reviewer)?"),
         ),
     ),
-    Agent("Gemini", r"gemini", ("google.com",), (_BOT.format("gemini-code-assist"),)),
+    # Gemini CLI 有自己的 GitHub 账号：``gemini-cli <218195315+gemini-cli@users.noreply.github.com>``。
+    Agent(
+        "Gemini",
+        r"gemini",
+        ("google.com",),
+        (_BOT.format("gemini-code-assist"), _BOT.format("gemini-cli")),
+    ),
     Agent("Jules", r"jules", ("google.com",), (_BOT.format("google-labs-jules"),)),
     # aider：``aider (<模型>) <noreply@aider.chat>``，文档与 issue 里还出现过 aider@ 与 aider.dev。
     Agent(
@@ -154,7 +163,13 @@ AGENTS: tuple[Agent, ...] = (
     ),
     # Trae：``TRAE CLI <traecli@bytedance.com>``、``TRAE CLI <noreply@bytedance.com>``。
     Agent("Trae", r"trae", ("trae.ai",), (r"(?:traecli|noreply)@bytedance\.com",)),
-    Agent("Cline", r"cline|roo|kilo", ("cline.bot", "kilocode.ai")),
+    # Roo Code：``Roo Code <noreply@roocode.com>``；Kilo Code：``Kilo <noreply@kilocode.ai>``。
+    Agent(
+        "Cline",
+        r"cline|roo|kilo",
+        ("cline.bot", "roocode.com", "kilocode.ai"),
+        (r"noreply@(?:roocode\.com|kilocode\.ai)",),
+    ),
     Agent("Augment", r"augment", ("augmentcode.com",)),
     Agent(
         "Factory Droid",
@@ -172,11 +187,110 @@ AGENTS: tuple[Agent, ...] = (
     Agent("DeepSeek", r"deepseek", ("deepseek.com",)),
     Agent("Kimi", r"kimi", ("moonshot.cn", "moonshot.ai")),
     Agent("Mistral Vibe", r"mistral|vibe", ("mistral.ai",)),
+    # 下面是 2026-12 在 GitHub 提交搜索里看到的真实写法，每家少则几十条，多则几万条提交。
+    # Perplexity：``Perplexity <noreply@perplexity.ai>``。
+    Agent(
+        "Perplexity", r"perplexity", ("perplexity.ai",), (r"noreply@perplexity\.ai",)
+    ),
+    # Manus：``Manus <dev-agent@manus.ai>``。
+    Agent(
+        "Manus", r"manus", ("manus.ai", "manus.im"), (r"[\w-]*agent@manus\.(?:ai|im)",)
+    ),
+    # Hermes Agent：多数连邮箱都没有，也有 ``Hermes Agent <hermes@<主机>.local>``。
+    Agent("Hermes Agent", r"hermes agent", ("nousresearch.com",)),
+    # Continue：``Co-Authored-By: Continue <noreply@continue.dev>``。
+    Agent("Continue", r"continue", ("continue.dev",), (r"noreply@continue\.dev",)),
+    # Zed：``Zed <noreply@zed.dev>``、``Zed AI Agent <noreply@zed.dev>``，名字也可以是它跑的模型。
+    Agent("Zed", r"zed", ("zed.dev",), (r"noreply@zed\.dev",)),
+    # Bolt：``Bolt <agent+8447686@bolt.new>``；Replit：``Replit Agent <agent@replit.com>``。
+    Agent("Bolt", r"bolt", ("bolt.new",), (r"agent\+\d+@bolt\.new",)),
+    Agent("Replit", r"replit", ("replit.com",), (r"agent@replit\.com",)),
+    # Tabnine：``TabNine <ai@tabnine.com>``、``Tabnine <agent@tabnine.com>``。
+    Agent("Tabnine", r"tabnine", ("tabnine.com",), (r"(?:ai|agent)@tabnine\.com",)),
+    # Amazon Q Developer 的 GitHub 机器人。
+    Agent(
+        "Amazon Q",
+        r"amazon[ -]q",
+        ("amazon.com",),
+        (_BOT.format("amazon-q-developer"),),
+    ),
+    # Sourcegraph Cody：``Cody <cody@sourcegraph.com>``。只认这个邮箱，不认名字 Cody，免得误伤同名的真人。
+    Agent("Cody", r"sourcegraph|cody ai", (), (r"cody@sourcegraph\.com",)),
+    Agent("Meta AI", r"meta ai", ("meta.com",), (r"noreply@meta\.com",)),
+    Agent("SWE-agent", r"swe-agent", ("swe-agent.ai",), (r"noreply@swe-agent\.ai",)),
+    # Zencoder：``Zencoder <noreply@zencoder.ai>``，也有人见过 ``<zencoder@anthropic.com>``。
+    Agent(
+        "Zencoder",
+        r"zencoder",
+        ("zencoder.ai", "anthropic.com"),
+        (r"noreply@zencoder\.ai",),
+    ),
+    # Blackbox AI：``BlackBox.ai <AI@users.noreply.github.com>``、``Blackbox AI <blackbox@ai>``。
+    Agent(
+        "Blackbox", r"blackbox", ("blackbox.ai",), (r"ai@users\.noreply\.github\.com",)
+    ),
+    Agent("Codebuff", r"codebuff", ("codebuff.com",), (r"noreply@codebuff\.com",)),
+    Agent(
+        "Command Code",
+        r"command ?code",
+        ("commandcode.ai",),
+        (r"noreply@commandcode\.ai",),
+    ),
+    # Microsoft Amplifier：``Amplifier <…+microsoft-amplifier@users.noreply.github.com>``。
+    Agent("Amplifier", r"amplifier", (), (_BOT.format("microsoft-amplifier"),)),
+    # 阿里、腾讯、字节、智谱、MiniMax、iFlow 的编码代理。
+    Agent("Qoder", r"qoder", ("qoder.com",), (r"noreply@qoder\.com",)),
+    Agent("Lingma", r"lingma", ("alibaba-inc.com",), (r"lingma@alibaba-inc\.com",)),
+    # CodeBuddy：``CodeBuddy Code <noreply@codebuddy.ai>``、``CodeBuddy <codebuddy@tencent.com>``；
+    # 同一家的 WorkBuddy：``WorkBuddy <noreply@workbuddy.ai>``。
+    Agent(
+        "CodeBuddy",
+        r"codebuddy|workbuddy",
+        ("codebuddy.ai", "workbuddy.ai", "tencent.com"),
+        (
+            r"(?:noreply@(?:codebuddy|workbuddy)\.ai|codebuddy@tencent\.com)",
+            _BOT.format("codebuddy"),
+        ),
+    ),
+    Agent(
+        "Doubao",
+        r"doubao",
+        ("doubao.com", "bytedance.com"),
+        (r"(?:noreply|doubao)@(?:doubao|bytedance)\.com",),
+    ),
+    # GLM：``GLM 5.3 <noreply@z.ai>``；MiniMax：``MiniMax Code <noreply@minimax.io>``。
+    Agent("GLM", r"glm|zhipu", ("z.ai", "zhipuai.cn"), (r"noreply@z\.ai",)),
+    Agent(
+        "MiniMax",
+        r"minimax",
+        ("minimax.io", "minimax.com"),
+        (r"noreply@minimax\.(?:io|com)",),
+    ),
+    # iFlow：``iFlow CLI <iflow@automation.com>``、``iflow-bot <iflow-bot@users.noreply.github.com>``。
+    Agent(
+        "iFlow",
+        r"iflow",
+        ("iflow.cn",),
+        (r"iflow(?:-ai|-bot)?@(?:automation\.com|(?:users\.noreply\.)?github\.com)",),
+    ),
+    # 名字就叫「AI 助手」的署名：``AI Assistant <assistant@local>``、``AI Assistant <assistant@augment.com>``。
+    Agent(
+        "generic AI names",
+        r"ai assistant|ai agent|ai bot",
+        (),
+        (r"assistant@(?:local|augment\.com)",),
+    ),
+    # 以 ``-agent`` 结尾的 GitHub 账号（``arena-agent``、``docs-agent[bot]``、``aflow-pr-agent[bot]``）。
+    Agent("agent accounts", r"[\w.]+-agent", (), (_BOT.format(r"[\w.-]*-agent"),)),
     # Antigravity CLI 的署名邮箱是 ``antigravity@google.com``，GitHub 把它认成一个与 Google 无关的
     # 个人账号（google-antigravity/antigravity-cli#230）：这条署名会把陌生人列进 Contributors，
-    # 所以认邮箱，不管名字写什么。
+    # 所以认邮箱，不管名字写什么。命令叫 ``agy``，署名里也常是 ``Agy CLI <noreply@google.com>``、
+    # ``agy (Gemini) <agy@users.noreply.local>``。
     Agent(
-        "Antigravity", r"antigravity", ("google.com",), (r"antigravity@google\.com",)
+        "Antigravity",
+        r"antigravity|agy",
+        ("google.com",),
+        (r"antigravity@google\.com",),
     ),
     # 包装脚本用的占位邮箱，如 ``opencode (glm-5.3) <ai@local>``、``codex (gpt-6-astra) <ai@local>``；
     # 名字是模型名（``GPT-6.1 Sol``、``GLM``）时，只在邮箱也是占位邮箱时才算（见 ``_synthetic``）。
@@ -206,6 +320,12 @@ _GENERIC_LOCALS = frozenset({"noreply", "no-reply", "donotreply", "do-not-reply"
 _SYNTHETIC_SUFFIXES = (".invalid", ".local", ".localhost", ".noreply", ".test")
 #: aider 默认给作者 / 提交者名字加 ``(aider)`` 后缀。
 _AIDER_SUFFIX = re.compile(r"\(aider\)\s*$", re.IGNORECASE)
+#: 名字本身就是以 ``-agent`` 结尾的账号名（``multica-agent``、``docs-agent[bot]``）：不看邮箱。
+_AGENT_ACCOUNT = re.compile(r"[\w.]+-agent(?:\[bot\])?", re.IGNORECASE)
+#: Dependabot / Renovate 的机器人账号，包括各家自建的实例（``llama-renovate[bot]``）：不是 AI。
+_DEPENDENCY_BOT = re.compile(
+    r"(?:\d+\+)?[\w.-]*(?:dependabot|renovate)[\w.-]*\[bot\]@users\.noreply\.github\.com"
+)
 
 #: 顶格的 ``Co-authored-by:`` 行，不分大小写；缩进的行是引用或示例，不算 trailer。
 _TRAILER = re.compile(
@@ -248,8 +368,12 @@ def is_ai_agent(name: str, email: str | None) -> bool:
     address = (email or "").strip().lower()
     if address and _MAILBOX.fullmatch(address):
         return True
-    if _AIDER_SUFFIX.search(name):
+    if _AIDER_SUFFIX.search(name) or _AGENT_ACCOUNT.fullmatch(name):
         return True
+    if _DEPENDENCY_BOT.fullmatch(address):
+        return (
+            False  # 名字像某个模型（``llama-renovate``）也一样：依赖更新机器人不是 AI
+        )
     return any(
         pattern.match(name) and _synthetic(address, domains)
         for pattern, domains in _NAME_TO_DOMAINS

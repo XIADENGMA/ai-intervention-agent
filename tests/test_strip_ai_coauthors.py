@@ -100,6 +100,76 @@ AI_TRAILERS = [
     # Codex 的新 git-attribution 扩展，名字里带模型（openai/codex 的 git-attribution 说明）。
     "Co-authored-by: Codex <noreply@openai.com>",
     "Co-authored-by: Codex o4-mini <noreply@openai.com>",
+    # 下面是 2026-12 在 GitHub 提交搜索里看到的真实写法（每家少则几十条、多则几万条提交）。
+    # Perplexity、Manus、Hermes Agent、Continue：用量最大的几个。
+    "Co-authored-by: Perplexity <noreply@perplexity.ai>",
+    "Co-authored-by: Manus <dev-agent@manus.ai>",
+    "Co-Authored-By: Hermes Agent",
+    "Co-authored-by: Hermes Agent <hermes@nikoraes.local>",
+    "Co-Authored-By: Continue <noreply@continue.dev>",
+    # 阿里、腾讯、字节、智谱、MiniMax、iFlow。
+    "Co-authored-by: Qoder <noreply@qoder.com>",
+    "Co-Authored-By: Lingma <lingma@alibaba-inc.com>",
+    "Co-Authored-By: CodeBuddy Code <noreply@codebuddy.ai>",
+    "Co-authored-by: CodeBuddy <codebuddy@tencent.com>",
+    "Co-authored-by: codebuddy <codebuddy@users.noreply.github.com>",
+    "Co-authored-by: WorkBuddy <noreply@workbuddy.ai>",
+    "Co-authored-by: Doubao <noreply@doubao.com>",
+    "Co-authored-by: Doubao <doubao@bytedance.com>",
+    "Co-Authored-By: GLM 5.3 <noreply@z.ai>",
+    "Co-Authored-By: MiniMax Code <noreply@minimax.io>",
+    "Co-Authored-By: MiniMax-M4 <noreply@minimax.com>",
+    "Co-authored-by: iFlow CLI <iflow@automation.com>",
+    "Co-authored-by: iflow-bot <iflow-bot@users.noreply.github.com>",
+    # 编辑器、云端 IDE 与别的代理：名字可以是它跑的模型，邮箱不变。
+    "Co-Authored-By: Zed <noreply@zed.dev>",
+    "Co-authored-by: Zed AI Agent <noreply@zed.dev>",
+    "Co-Authored-By: Gemini 4 Hydrogen <noreply@zed.dev>",
+    "Co-authored-by: Bolt <agent+8447686@bolt.new>",
+    "Co-authored-by: Replit Agent <agent@replit.com>",
+    "Co-authored-by: TabNine <ai@tabnine.com>",
+    "Co-authored-by: Tabnine <agent@tabnine.com>",
+    "Co-authored-by: amazon-q-developer[bot] <208079219+amazon-q-developer[bot]@users.noreply.github.com>",
+    "Co-authored-by: Cody <cody@sourcegraph.com>",
+    "Co-Authored-By: Meta AI Muse Spark <noreply@meta.com>",
+    "Co-Authored-By: SWE-Agent.ai <noreply@swe-agent.ai>",
+    "Co-Authored-By: Zencoder <noreply@zencoder.ai>",
+    "Co-Authored-By: Zencoder <zencoder@anthropic.com>",
+    "Co-authored-by: BlackBox.ai <AI@users.noreply.github.com>",
+    "Co-authored-by: Blackbox AI <blackbox@ai>",
+    "Co-authored-by: Codebuff <noreply@codebuff.com>",
+    "Co-authored-by: CommandCodeBot <noreply@commandcode.ai>",
+    "Co-authored-by: Amplifier <1+microsoft-amplifier@users.noreply.github.com>",
+    "Co-authored-by: AI Assistant <assistant@local>",
+    "Co-authored-by: AI Assistant <assistant@augment.com>",
+    # Gemini CLI 的 GitHub 账号与厂商邮箱；Roo Code 与 Kilo Code 的专用邮箱。
+    "Co-authored-by: gemini-cli <218195315+gemini-cli@users.noreply.github.com>",
+    "Co-authored-by: gemini-cli <gemini-cli@users.noreply.github.com>",
+    "Co-authored-by: Gemini CLI <gemini-cli@google.com>",
+    "Co-authored-by: Roo Code <noreply@roocode.com>",
+    "Co-Authored-By: Kilo <noreply@kilocode.ai>",
+    # 名字是表里没有的模型名：只有厂商的专用邮箱认得出来。
+    "Co-authored-by: Nova 7 <noreply@z.ai>",
+    "Co-authored-by: Orion <noreply@minimax.io>",
+    "Co-authored-by: Helios <noreply@swe-agent.ai>",
+    "Co-authored-by: Atlas 2 <noreply@perplexity.ai>",
+    "Co-authored-by: Sol <noreply@continue.dev>",
+    # Antigravity CLI 的命令叫 agy：名字写 agy，邮箱各种各样。
+    "Co-authored-by: Agy CLI <noreply@google.com>",
+    "Co-authored-by: agy (Gemini) <noreply@google.com>",
+    "Co-authored-by: agy (Gemini) <agy@users.noreply.local>",
+    "Co-authored-by: agy (Gemini) <noreply@example.com>",
+    # 以 -agent 结尾的账号名：邮箱可以是任何域名。
+    "Co-authored-by: multica-agent <github@multica.ai>",
+    "Co-authored-by: arena-agent <180000001+arena-agent@users.noreply.github.com>",
+    "Co-authored-by: docs-agent[bot] <docs-agent[bot]@users.noreply.github.com>",
+    "Co-authored-by: aflow-pr-agent[bot] <180000002+aflow-pr-agent[bot]@users.noreply.github.com>",
+    # 老厂商的新写法：邮箱域名换成了 claude.ai、chatgpt.com。
+    "Co-authored-by: Claude <noreply@claude.ai>",
+    "Co-authored-by: ChatGPT <noreply@chatgpt.com>",
+    "Co-authored-by: ChatGPT (Codex) <codex@openai.com>",
+    "Co-authored-by: Junie <junie@jetbrains.com>",
+    "Co-Authored-By: Mistral Vibe <vibe@mistral.ai>",
 ]
 
 #: 不能删的行：真人、自动化机器人、别的 trailer、缩进或夹在句子里的示例。
@@ -112,6 +182,8 @@ KEPT_LINES = [
     "Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
     "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",
     "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+    # 名字像模型的自建 Renovate 实例（名字以 llama 开头），照样是依赖更新机器人。
+    "Co-authored-by: llama-renovate[bot] <180000005+llama-renovate[bot]@users.noreply.github.com>",
     "Co-authored-by: switchboard-automation <switchboard-automation@users.noreply.github.com>",
     # 同一家公司的真人：邮箱不是代理专用的。
     "Co-authored-by: Hong Yi Chen <hongyi@warp.dev>",
@@ -119,6 +191,23 @@ KEPT_LINES = [
     "Co-authored-by: Shawn M. Jones <jones.shawn.m@gmail.com>",
     "Co-authored-by: Trae Young <trae@example.com>",
     "Co-authored-by: Opus Jones <opus@example.com>",
+    # 名字像某个代理的真人（邮箱是自己的），以及这些厂商里的真人（名字不是代理名）。
+    "Co-authored-by: Zed Shaw <zed@zedshaw.com>",
+    "Co-authored-by: Manus Kuijper <manus@gmail.com>",
+    "Co-authored-by: Bolt Hansen <bolt@example.org>",
+    "Co-authored-by: Hermes Conrad <hermes@example.org>",
+    "Co-authored-by: Cody Smith <cody.smith@sourcegraph.com>",
+    "Co-authored-by: Meta Aileen <aileen@meta.com>",
+    "Co-authored-by: Perplexity Fan <fan@example.org>",
+    "Co-authored-by: Jane Roe <jane@perplexity.ai>",
+    "Co-authored-by: Max Mustermann <max@zed.dev>",
+    "Co-authored-by: Wei Zhang <wei.zhang@tencent.com>",
+    "Co-authored-by: Dev Person <dev@continue.dev>",
+    "Co-authored-by: agent-smith <180000003+agent-smith@users.noreply.github.com>",
+    "Co-authored-by: Secret Agent <bond@example.org>",
+    "Co-authored-by: Agyemang Boateng <agyemang@example.org>",
+    "Co-authored-by: Pamela Ansell <180000004+pansell@users.noreply.github.com>",
+    "Co-authored-by: Atomist Bot <bot@atomist.com>",
     "Signed-off-by: Claude <noreply@anthropic.com>",
     "Made-with: Cursor",
     "Assisted-by: Claude:claude-opus-5",
@@ -153,6 +242,18 @@ def test_a_person_a_bot_or_another_trailer_stays(line: str) -> None:
         ("Claude", "claude@gmail.com", False),
         ("Claude", "noreply@anthropic.com", True),
         ("Copilot", "223556219+Copilot@users.noreply.github.com", True),
+        ("multica-agent", "github@multica.ai", True),  # 账号名以 -agent 结尾：不看邮箱
+        ("Docs-Agent[bot]", "bot@example.org", True),
+        (
+            "llama-renovate[bot]",
+            "123+llama-renovate[bot]@users.noreply.github.com",
+            False,
+        ),
+        ("Renovate", "123+gpt-renovate[bot]@users.noreply.github.com", False),
+        ("agent-smith", "smith@example.org", False),
+        ("Secret Agent", "bond@example.org", False),
+        ("Agy CLI", "noreply@google.com", True),
+        ("Agyemang", "agyemang@google.com", False),  # 名字里的 agy 只是前缀，不是整个词
     ],
 )
 def test_the_identity_rule(name: str, email: str, expected: bool) -> None:
