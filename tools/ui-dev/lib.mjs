@@ -32,6 +32,7 @@ import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
+import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -657,20 +658,40 @@ function installFile(pathname) {
   return null;
 }
 
+// A scratch folder for one short Rust server. It is made in the temp folder of the machine
+// (`os.tmpdir()`): `/private/tmp` exists on macOS only, and the tests of the proxy run on Linux in CI.
+function scratchDir() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), "aiia-shell-"));
+}
+
+// Remove the folder when the server has stopped. A server that is still stopping can write a last
+// file; then the folder stays, and the system cleans the temp folder later.
+function dropScratch(work) {
+  try {
+    fs.rmSync(work, { recursive: true, force: true, maxRetries: 3 });
+  } catch {
+    // see above
+  }
+}
+
 // The shell of the page this checkout serves. The oracle HTML is the old page: it has none of
 // the markup the current page draws, and its static files stop at the frozen tag.
 export async function renderCurrentPage(lang = "auto") {
-  const work = fs.mkdtempSync(path.join("/private/tmp", "aiia-shell-"));
-  const rust = await startRust({ work, language: lang });
+  const work = scratchDir();
   try {
-    const response = await fetch(`${rust.base}/`);
-    const html = await response.text();
-    const csp = response.headers.get("content-security-policy") || "";
-    if (response.status !== 200) throw new Error(`the Rust page answered ${response.status}`);
-    if (!/nonce-[A-Za-z0-9_-]+/.test(csp)) throw new Error("the Rust page has no CSP nonce");
-    return { html, csp };
+    const rust = await startRust({ work, language: lang });
+    try {
+      const response = await fetch(`${rust.base}/`);
+      const html = await response.text();
+      const csp = response.headers.get("content-security-policy") || "";
+      if (response.status !== 200) throw new Error(`the Rust page answered ${response.status}`);
+      if (!/nonce-[A-Za-z0-9_-]+/.test(csp)) throw new Error("the Rust page has no CSP nonce");
+      return { html, csp };
+    } finally {
+      rust.stop();
+    }
   } finally {
-    rust.stop();
+    dropScratch(work);
   }
 }
 
@@ -685,18 +706,22 @@ let CURRENT_OFFLINE = null;
 export function currentOfflinePage() {
   if (!CURRENT_OFFLINE) {
     CURRENT_OFFLINE = (async () => {
-      const work = fs.mkdtempSync(path.join("/private/tmp", "aiia-shell-"));
-      const rust = await startRust({ work });
+      const work = scratchDir();
       try {
-        const response = await fetch(`${rust.base}/offline.html`);
-        if (response.status !== 200) throw new Error(`the Rust offline page answered ${response.status}`);
-        const body = Buffer.from(await response.arrayBuffer());
-        const headers = {};
-        for (const [name, value] of response.headers) if (!NOT_REPLAYED.has(name)) headers[name] = value;
-        if (!/nonce-[A-Za-z0-9_-]+/.test(headers["content-security-policy"] || "")) throw new Error("the Rust offline page has no CSP nonce");
-        return { body, headers };
+        const rust = await startRust({ work });
+        try {
+          const response = await fetch(`${rust.base}/offline.html`);
+          if (response.status !== 200) throw new Error(`the Rust offline page answered ${response.status}`);
+          const body = Buffer.from(await response.arrayBuffer());
+          const headers = {};
+          for (const [name, value] of response.headers) if (!NOT_REPLAYED.has(name)) headers[name] = value;
+          if (!/nonce-[A-Za-z0-9_-]+/.test(headers["content-security-policy"] || "")) throw new Error("the Rust offline page has no CSP nonce");
+          return { body, headers };
+        } finally {
+          rust.stop();
+        }
       } finally {
-        rust.stop();
+        dropScratch(work);
       }
     })();
     CURRENT_OFFLINE.catch(() => {

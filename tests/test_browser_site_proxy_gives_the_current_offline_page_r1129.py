@@ -52,6 +52,7 @@ const path = require("node:path");
 const here = path.dirname(__filename);
 const port = Number(process.argv[process.argv.indexOf("--port") + 1]);
 fs.appendFileSync(path.join(here, "launches"), "start\n");
+fs.writeFileSync(path.join(here, "home"), process.env.HOME || "");
 const mode = fs.readFileSync(path.join(here, "mode"), "utf8").trim();
 const csp = mode === "nonce" ? __CSP_NONCE__ : __CSP_PLAIN__;
 http
@@ -106,14 +107,26 @@ for (const [name, route, method] of [
   };
 }
 console.log(JSON.stringify(out));
+// The scratch folder of the Rust server is removed in the background when the server has stopped.
+await new Promise((resolve) => setTimeout(resolve, 500));
 proxy.close();
 backend.close();
 process.exit(0);
 """
 
 
-def run_probe(tmp_path: Path, *, mode: str, product: bool, binary: Path | None):
-    """Run the probe. Returns (answers, number of starts of the fake Rust server)."""
+def run_probe(
+    tmp_path: Path,
+    *,
+    mode: str,
+    product: bool,
+    binary: Path | None,
+    temp_dir: Path | None = None,
+):
+    """Run the probe. Returns (answers, number of starts of the fake Rust server).
+
+    `temp_dir` becomes the temp folder of the Node process (`TMPDIR`), the folder that `os.tmpdir()` names.
+    """
     assert NODE is not None
     fake_dir = tmp_path / "fake"
     fake_dir.mkdir(exist_ok=True)
@@ -142,6 +155,7 @@ def run_probe(tmp_path: Path, *, mode: str, product: bool, binary: Path | None):
         env={
             **os.environ,
             "AIIA_RUST_BINARY": str(binary if binary is not None else fake),
+            **({"TMPDIR": str(temp_dir)} if temp_dir is not None else {}),
         },
     )
     assert result.returncode == 0, result.stderr
@@ -201,6 +215,29 @@ def test_a_page_without_a_csp_nonce_is_not_taken(tmp_path: Path) -> None:
     answers, launches = run_probe(tmp_path, mode="plain", product=True, binary=None)
     assert answers["first"]["text"] == "oracle:GET:/offline.html"
     assert launches >= 1
+
+
+def test_the_rust_server_works_in_the_temp_folder_of_the_machine(
+    tmp_path: Path,
+) -> None:
+    """`/private/tmp` exists on macOS only.
+
+    The first version of `currentOfflinePage` made its scratch folder there. On Linux the folder could not be
+    made, the proxy fell back to the oracle, and two tests of this file failed in CI while they passed on the
+    Mac of the author. The folder is in `os.tmpdir()` now, and it is removed when the server has stopped.
+    """
+    machine_temp = tmp_path / "machine-temp"
+    machine_temp.mkdir()
+    answers, launches = run_probe(
+        tmp_path, mode="nonce", product=True, binary=None, temp_dir=machine_temp
+    )
+    assert answers["first"]["fake"] == "yes", "the page came from the Rust server"
+    assert launches == 1
+    home = Path((tmp_path / "fake" / "home").read_text(encoding="utf-8"))
+    assert machine_temp.resolve() in home.resolve().parents, (
+        f"the scratch folder of the Rust server is not in the temp folder: {home}"
+    )
+    assert list(machine_temp.iterdir()) == [], "the scratch folder is removed after use"
 
 
 def test_the_readme_says_where_the_offline_page_comes_from() -> None:
