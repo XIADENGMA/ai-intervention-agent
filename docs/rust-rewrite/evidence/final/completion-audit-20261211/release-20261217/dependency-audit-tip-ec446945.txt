@@ -1,0 +1,40 @@
+make dependency-audit at the tip of main (ec446945), run once more, as one background call, with dep-audit-tip.sh.txt
+------------------------------------------------------------------------------------------------------------------
+Why: the run on the candidate of #157 failed twice in the yanked-crates step (dependency-audit-tracing-157.txt, section 2) and passed only with
+patient numbers. This is a third run of the same command, unchanged, on the pushed tip, to see what the command does when nobody changes it.
+
+Result: exit 0. The last step (scripts/yanked_crates.py) read 459 crates.io packages and found 0 yanked. The whole command took 2 min 53 s
+(03:15:29Z to 03:18:22Z, the start and end lines of the log). The yanked step was still running when I looked at about 03:17:50Z (its process
+was 2 min 9 s old), so that step alone took about 2 min 40 s, which is slow for 459 small reads. The script prints nothing about its retries
+when it passes, so I cannot say what it retried. On this Mac the command has now failed twice and passed once, with no change to it between
+the runs: the flake is real, it is not fixed, and one pass is not a claim that it is gone.
+
+The log below is the whole output of the run; nothing is cut.
+
+start 2026-12-18T03:15:29Z HEAD ec446945
+uv run --frozen python scripts/dependency_audit.py --gate local
+[dependency-audit] gate=local
+[dependency-audit] PASS: npm audit has no unaccepted findings
+[dependency-audit] NOTE: Rust crates (Cargo.lock) are not audited by this script. `make dependency-audit` runs `cargo audit --no-yanked` and `scripts/yanked_crates.py`. The release workflow runs `cargo-audit audit`. A pass here says nothing about them.
+cargo audit --no-yanked
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1659 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Scanning Cargo.lock for vulnerabilities (469 crate dependencies)
+uv run --frozen python scripts/yanked_crates.py
+yanked-crates: PASS: 459 crates.io packages, 0 yanked
+EXIT:0
+end 2026-12-18T03:18:22Z
+
+A probe of the mirror, made right after (about 2026-12-18T03:20Z) with mirror-probe.py.txt
+-------------------------------------------------------------------------------------------
+39 reads of crate index files from https://mirrors.ustc.edu.cn/crates.io-index/ with urllib (the library that scripts/yanked_crates.py uses),
+10 s timeout and no retry, at 1, 2, 4 and 8 workers (156 requests in all). The output of the one run, unchanged:
+
+workers 1:   9.1 s {'ok': 39}
+workers 2:   4.6 s {'ok': 39}
+workers 4:   2.7 s {'ok': 39}
+workers 8:   1.5 s {'ok': 39}
+
+What it shows: at that minute the mirror answered every read, at every number of workers, with no TLS error. So 8 workers alone do not cause
+the TLS errors of the two failed runs; the errors fit a fault that comes and goes (the same fault is in STATUS.md, F2, since 2026-12-14).
+It is one probe and says nothing about the next hour.

@@ -114,11 +114,15 @@ it is named in section 6.
   - The commit is 0828fb50 ("build(deps): update tracing and tracing-subscriber (Dependabot #157)"), parent aaba6698, two files: Cargo.lock
     (+13 -13) and CHANGELOG.md (+2: one bullet under [Unreleased], Changed, that names #157). `cmp` says that the committed Cargo.lock is byte
     for byte the file of section 3 (/tmp/aiia-f3/Cargo.lock.tracing-p). The pre-commit hooks that had a file to read passed (the two checks of
-    CHANGELOG.md); the others had nothing to check. It was pushed to main as a fast-forward (aaba6698..0828fb50) at about 2026-12-18T02:27:20Z.
+    CHANGELOG.md); the others had nothing to check. It was pushed to main as a fast-forward (aaba6698..0828fb50) at 2026-12-18T02:27:20Z (the
+    time of the "referenced" event that GitHub put on #157 for the commit).
   - Pull request #157: Dependabot's job `Dependabot Updates` (run 50209684348, "cargo in / for tracing, tracing-subscriber") was queued at
-    02:28:40Z and ended with success at 02:29:41Z. Dependabot commented at 02:29:34Z ("Looks like these dependencies are no longer updatable, so
-    this is no longer needed."), closed #157 at 02:29:36Z (2 min 16 s after the push) and deleted its branch
-    dependabot/cargo/rust-minor-and-patch-ae04b53eac. Nobody merged or closed it by hand.
+    02:28:40Z and ended with success at 02:29:41Z. The events of #157, read again at 03:10Z with `gh api repos/.../issues/157/events` and
+    `.../comments`: labeled and review requested by dependabot[bot] at 00:27:44Z; the push at 02:27:20Z; the comment of dependabot[bot] at
+    02:29:34Z ("Looks like these dependencies are no longer updatable, so this is no longer needed."); closed by dependabot[bot] at 02:29:36Z
+    (2 min 16 s after the push); head_ref_deleted by dependabot[bot] at 02:29:38Z (the branch was
+    dependabot/cargo/rust-minor-and-patch-ae04b53eac); one more "referenced" event at 03:09:21Z, for the push of ec446945 (the notes commit, whose
+    title names #157). No event of a person merges or closes #157: nobody did it by hand.
   - The runs on 0828fb50, all success: Tests 50209510973 (14 min 49 s), CodeQL 50209510878 (9 min 29 s; the Rust and the JavaScript analysis),
     RustSec Audit 50209510946 (21 s: `cargo-audit audit` of GitHub's runner on the new lock file, so the audit of section 4 is also done where
     the network is not this Mac's), OSSF Scorecard 50209510891. VSCode Extension and Workflow Lint did not start: their path filters
@@ -133,6 +137,9 @@ it is named in section 6.
     alert, 138 open code-scanning alerts (132 CodeQL, 6 Scorecard; none dismissed; the alert numbers are the same 138 as in
     code-scanning-open-after-push.tsv, so these runs opened none and closed none), three branches on the remote (main, ci/pins-followup,
     deps/integration-dryrun; the two merged helper branches of the day were deleted).
-  - Not claimed: that `make dependency-audit` passes on this Mac (section 4), and that the harden-runner lines are explained (they are named
-    and put aside). Not done: a patch release (nothing here fixes a defect of 2.0.0), the repair of the rustup links of the home folder, and any
-    change to the script scripts/yanked_crates.py; the last two are in the final question to the owner.
+  - `make dependency-audit` on this Mac, three runs of the same command: failed twice on the candidate (section 4) and passed once on the
+    pushed tip at 03:15Z (dependency-audit-tip-ec446945.txt: exit 0, 459 packages, 0 yanked, 2 min 53 s, with dep-audit-tip.sh.txt). Nothing
+    was changed between the runs. The flake is real and is not claimed to be gone.
+  - Not claimed: that the harden-runner lines are explained (they are named and put aside). Not done: a patch release (nothing here fixes a
+    defect of 2.0.0), the repair of the rustup links of the home folder, and any change to the script scripts/yanked_crates.py; the last two are
+    in the final question to the owner.

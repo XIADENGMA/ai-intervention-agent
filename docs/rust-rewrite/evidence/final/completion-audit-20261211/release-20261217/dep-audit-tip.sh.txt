@@ -1,0 +1,12 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# make dependency-audit at the tip of main, once, as a data point on the mirror flake. Changes nothing.
+export PATH="$HOME/.cargo/bin:/opt/homebrew/opt/rustup/libexec/bin:$PATH"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent || exit 2
+OUT=/tmp/aiia-f3/dep-audit-tip.log
+{
+  echo "start $(date -u +%Y-%m-%dT%H:%M:%SZ) HEAD $(git rev-parse --short HEAD)"
+  timeout 280 make dependency-audit
+  echo "EXIT:$?"
+  echo "end $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+} > "$OUT" 2>&1

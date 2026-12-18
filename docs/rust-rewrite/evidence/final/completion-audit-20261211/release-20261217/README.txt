@@ -122,6 +122,15 @@ Files
                       the published 2.0.0 read again with the script of release.txt), and the logs of the runs on that commit (the four
                       push runs and the dry run 50211205895 of the release workflow) read for lines that look like a warning or an error.
                       dependabot.txt, part 4 reads them.
+  dependency-audit-tip-ec446945.txt, dep-audit-tip.sh.txt, mirror-probe.py.txt
+                      A third run of `make dependency-audit`, unchanged, on the pushed tip ec446945 at 2026-12-18T03:15Z: exit 0, 459
+                      packages, 0 yanked, 2 min 53 s (the two runs on the candidate of #157 failed in the yanked step; see
+                      dependency-audit-tracing-157.txt). The script is the one background call that ran it. At the end of the file, a
+                      probe of the mirror made right after (39 reads at 1, 2, 4 and 8 workers, no error) and the script of the probe.
+  uvx-smoke-final.txt The MCP handshake with the published package, made again at 2026-12-18T03:11Z with uvx-mcp-smoke.py.txt
+                      (`uvx ai-intervention-agent@2.0.0` from PyPI, in an empty home folder): initialize, tools/list, exit 0 after stdin
+                      closes. Its one stderr line is the intentional `WARNING` banner event=server.boot (docs/troubleshooting.md, 18).
+                      As in uvx-mcp-smoke.txt, the base64 text of the four icons is replaced by `...` (the only change to the output).
   filter-log.py.txt   The filter that made make-ci*.txt and gates*.txt (see "How the logs were filtered").
 
 Where the runs were made

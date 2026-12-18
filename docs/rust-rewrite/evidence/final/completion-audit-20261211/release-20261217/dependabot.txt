@@ -271,6 +271,11 @@ What it shows
   - Code scanning (not Dependabot): 138 alerts are open on main (132 CodeQL, 6 Scorecard), the number of Part 3. The CodeQL, Scorecard and
     release runs on 0828fb50 opened none and closed none: the sorted alert numbers of this reading and of code-scanning-open-after-push.tsv
     (02:00Z) are the same 138, `diff` of the two lists prints nothing. Nothing was dismissed.
+  - The alerts of GitHub's security tab by state, read at about 03:14Z with `gh api --paginate .../dependabot/alerts?state=S` (S = open, fixed,
+    dismissed, auto_dismissed) and `.../secret-scanning/alerts?state=open`: Dependabot alerts open 0, fixed 108 (all that the repository ever
+    had, the 36 of Part 2 among them), dismissed 0, auto-dismissed 0; secret-scanning alerts open 0. The settings of the repository:
+    dependabot_security_updates, secret_scanning and secret_scanning_push_protection are enabled; secret_scanning_non_provider_patterns and
+    secret_scanning_validity_checks are disabled (they were not changed).
   - The remote has three branches: main, ci/pins-followup (fb9e715f) and deps/integration-dryrun (d6cb9b03). The other two branches of the
     work, deps/post-2.0.0 (e350cc0d) and release/2.0.0-rc1 (b79c7537), are ancestors of main (`git merge-base --is-ancestor`), so they held no
     commit that main lacks, and I deleted them at about 02:43Z, after the pushes of Part 3 and of this part. The two that remain each have one

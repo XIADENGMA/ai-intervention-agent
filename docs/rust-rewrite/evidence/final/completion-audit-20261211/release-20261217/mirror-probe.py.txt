@@ -1,0 +1,61 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/usr/bin/env python3
+"""A small, polite probe of the registry mirror that cargo uses: 39 reads of crate index files, with urllib, at 1, 2, 4 and 8 workers.
+
+It only counts errors by type and prints the timing. 4 x 39 = 156 requests in all, each with a 10 s timeout and no retry.
+It changes nothing.
+"""
+
+from __future__ import annotations
+
+import collections
+import sys
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+BASE = "https://mirrors.ustc.edu.cn/crates.io-index/"
+NAMES = (
+    "serde tokio axum hyper tower tracing clap anyhow thiserror regex rand bytes futures http mime once_cell "
+    "libc cfg-if log memchr itoa ryu smallvec parking_lot lazy_static base64 bitflags byteorder chrono "
+    "crossbeam either fnv hashbrown indexmap num-traits pin-project socket2 syn quote"
+).split()
+
+
+def path(name: str) -> str:
+    n = name.lower()
+    if len(n) <= 2:
+        return f"{len(n)}/{n}"
+    if len(n) == 3:
+        return f"3/{n[0]}/{n}"
+    return f"{n[:2]}/{n[2:4]}/{n}"
+
+
+def read(name: str) -> str:
+    request = urllib.request.Request(BASE + path(name), headers={"User-Agent": "aiia-mirror-probe"})
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            response.read()
+        return "ok"
+    except urllib.error.HTTPError as error:
+        return f"http {error.code}"
+    except Exception as error:  # noqa: BLE001 - the probe names every kind of failure
+        text = str(error)
+        return f"{type(error).__name__}: {text[:60]}"
+
+
+def main() -> int:
+    for workers in (1, 2, 4, 8):
+        started = time.monotonic()
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(read, NAMES))
+        elapsed = time.monotonic() - started
+        counts = collections.Counter(results)
+        print(f"workers {workers}: {elapsed:5.1f} s", dict(counts))
+        time.sleep(2)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

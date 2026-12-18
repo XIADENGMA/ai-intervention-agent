@@ -1,0 +1,9 @@
+read at 2026-12-18T03:11:33Z
+command: uvx --default-index https://pypi.org/simple ai-intervention-agent@2.0.0
+initialize: protocolVersion 2025-06-18 | serverInfo {'name': 'AI Intervention Agent MCP', 'version': '2.0.0', 'websiteUrl': 'https://github.com/xiadengma/ai-intervention-agent', 'icons': [{'src': 'data:image/png;base64,...', 'mimeType': 'image/png', 'sizes': ['32x32']}, {'src': 'data:image/png;base64,...', 'mimeType': 'image/png', 'sizes': ['192x192']}, {'src': 'data:image/png;base64,...', 'mimeType': 'image/png', 'sizes': ['512x512']}, {'src': 'data:image/svg+xml;base64,...', 'mimeType': 'image/svg+xml', 'sizes': ['any']}]} | capabilities ['logging', 'prompts', 'resources', 'tools']
+tool: interactive_feedback | arguments: ['feedback_placeholder', 'feedback_type', 'header_label', 'iteration_label', 'language', 'loop_id', 'loop_objective', 'loop_phase', 'message', 'options', 'predefined_options', 'priority', 'project_directory', 'prompt', 'submit_button_text', 'success_criteria', 'summary', 'tags', 'task_id', 'timeout', 'timeout_seconds', 'user_id']
+exit after stdin closed: 0
+stderr lines: 1
+  stderr: 2026-12-18T03:11:34.163873Z  WARN ai_intervention_agent.server: event=server.boot version=2.0.0 transport=stdio mcp_name='AI Intervention Agent MCP' middleware=
+RESULT: ok
+EXIT:0
