@@ -42,6 +42,6 @@ One case is on the list in `page.mjs` (`ORDER_DEPENDENT_LOGS`). P16 compares the
 ## Prerequisites
 
 - node 20 or newer.
-- The Rust binary: `cargo build -p ai-intervention-agent`. The harness finds it through `CARGO_TARGET_DIR` or `AIIA_RUST_BINARY` and starts it with its own state directory and port.
+- The Rust binary: `cargo build -p ai-intervention-agent`. The harness finds it through `CARGO_TARGET_DIR` or `AIIA_RUST_BINARY` and starts it with its own state directory and port. When the binary is the file that cargo writes (`debug/ai-intervention-agent` or `release/ai-intervention-agent` of a target folder), the harness warns if a source file is newer than it. Any other binary (the file inside a wheel, for example) is used as it is and is not compared with the sources.
 - Playwright with Chromium and WebKit for the `page` step, in `PLAYWRIGHT_DIR` (default `/private/tmp/aiia-pw`). Without it the page checks are skipped.
 - `tsc` from `npm ci` in `packages/vscode`, if no `node_modules` holds one yet.

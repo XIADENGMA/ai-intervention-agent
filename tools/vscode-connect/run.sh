@@ -80,17 +80,27 @@ if [ "$runs" -gt 1 ]; then
   exit "$status"
 fi
 
-# The Rust binary must exist. A binary older than the source is a trap, so say so.
+# The Rust binary must exist. A cargo build that is older than the source is a trap, so say so. A binary that cargo did not
+# write here (the file inside a wheel, for example) has the file time of whoever built it, which says nothing about this
+# checkout, so it is not compared with the sources. Cargo writes `<target dir>/debug/ai-intervention-agent` or
+# `<target dir>/release/ai-intervention-agent`, and the target dir is `target` or `CARGO_TARGET_DIR`, wherever that is.
 binary="$(node --input-type=module -e 'import { rustBinary } from "./tools/ui-dev/lib.mjs"; console.log(rustBinary());')"
 if [ ! -x "$binary" ]; then
   echo "no Rust binary at $binary" >&2
   echo "build it first: cargo build -p ai-intervention-agent (set AIIA_RUST_BINARY to use another)" >&2
   exit 2
 fi
-newer="$(find crates -name '*.rs' -newer "$binary" -print 2>/dev/null | head -n 1 || true)"
-if [ -n "$newer" ]; then
-  echo "warning: $newer is newer than the binary $binary; rebuild before you trust the result" >&2
-fi
+case "$binary" in
+  */debug/ai-intervention-agent | */release/ai-intervention-agent)
+    newer="$(find crates -name '*.rs' -newer "$binary" -print 2>/dev/null | head -n 1 || true)"
+    if [ -n "$newer" ]; then
+      echo "warning: $newer is newer than the binary $binary; rebuild before you trust the result" >&2
+    fi
+    ;;
+  *)
+    echo "note: $binary is not a build that cargo wrote (debug/ or release/ of a target dir); it is not compared with the sources" >&2
+    ;;
+esac
 
 # The extension is compiled once with its own tool, `tsc -p .`, into a folder outside the repository.
 AIIA_VSC_BUILD="$(node --input-type=module -e 'import { compileExtension } from "./tools/vscode-connect/ext.mjs"; console.log(compileExtension(process.argv[1]));' "$out/ext-build")"
