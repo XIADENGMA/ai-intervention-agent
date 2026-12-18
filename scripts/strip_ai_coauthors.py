@@ -37,8 +37,13 @@ Contributors。本仓库不要 AI 代理出现在 Contributors 里，所以在�
 2. 名字以某个代理的名字开头，并且邮箱缺失、属于该厂商的域名，或本地部分是 ``noreply`` 一类。
    工具换了邮箱也能认出来；同名的真人用自己的邮箱，不会被误伤。
 
-依据（2026-12）：仓库历史里的 ``Cursor``，GitHub 提交搜索里的 Claude / Codex 样本，
-Copilot CLI、aider、Warp Oz、Qwen Code 的公开 issue / PR / 文档。
+依据（2026-12）：仓库历史里的 ``Cursor``，GitHub 提交搜索里的 Claude / Cursor 样本，
+Copilot CLI 与 VS Code Copilot（vscode#314311）、aider、Warp Oz、Qwen Code、Codex 的 git-attribution
+扩展、Antigravity CLI（antigravity-cli#230）的公开 issue / PR / 文档。GitHub 按邮箱认人：
+trailer 里的邮箱是某个账号的已验证邮箱，这个账号就进 Contributors（本仓库的实例：
+``cursoragent@cursor.com`` 让 ``github.com/cursoragent`` 进了 Contributors；``github.com/claude``、
+``github.com/codex`` 同样是 AI 厂商自己的账号）。邮箱绑着别人账号的（``antigravity@google.com``）更糟：
+它把一个无关的个人账号列成共同作者。
 """
 
 from __future__ import annotations
@@ -90,12 +95,16 @@ AGENTS: tuple[Agent, ...] = (
     ),
     # Copilot CLI：``Copilot <223556219+Copilot@users.noreply.github.com>``，也有 ``Copilot App``、
     # ``Copilot Autofix powered by AI``、``GitHub Copilot <noreply@github.com>``；
+    # VS Code 的 ``git.addAICoAuthor`` 写 ``Copilot <copilot@github.com>``（microsoft/vscode#314311）；
     # coding agent 的作者是 ``copilot-swe-agent[bot]``。
     Agent(
         "GitHub Copilot",
         r"github copilot|copilot",
         ("github.com",),
-        (_BOT.format("copilot(?:-swe-agent|-pull-request-reviewer)?"),),
+        (
+            r"copilot@github\.com",
+            _BOT.format("copilot(?:-swe-agent|-pull-request-reviewer)?"),
+        ),
     ),
     Agent("Gemini", r"gemini", ("google.com",), (_BOT.format("gemini-code-assist"),)),
     Agent("Jules", r"jules", ("google.com",), (_BOT.format("google-labs-jules"),)),
@@ -163,7 +172,12 @@ AGENTS: tuple[Agent, ...] = (
     Agent("DeepSeek", r"deepseek", ("deepseek.com",)),
     Agent("Kimi", r"kimi", ("moonshot.cn", "moonshot.ai")),
     Agent("Mistral Vibe", r"mistral|vibe", ("mistral.ai",)),
-    Agent("Antigravity", r"antigravity", ("google.com",)),
+    # Antigravity CLI 的署名邮箱是 ``antigravity@google.com``，GitHub 把它认成一个与 Google 无关的
+    # 个人账号（google-antigravity/antigravity-cli#230）：这条署名会把陌生人列进 Contributors，
+    # 所以认邮箱，不管名字写什么。
+    Agent(
+        "Antigravity", r"antigravity", ("google.com",), (r"antigravity@google\.com",)
+    ),
     # 包装脚本用的占位邮箱，如 ``opencode (glm-5.3) <ai@local>``、``codex (gpt-6-astra) <ai@local>``；
     # 名字是模型名（``GPT-6.1 Sol``、``GLM``）时，只在邮箱也是占位邮箱时才算（见 ``_synthetic``）。
     Agent(

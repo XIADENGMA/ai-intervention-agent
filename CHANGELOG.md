@@ -17,6 +17,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   installs the hook. The `pre-push` stage runs the same check on the commits that no remote has yet, so a commit that skipped
   `commit-msg` still stops there. `--scan --all` checks a whole history, and `--amend-head` cleans `HEAD` for
   `git rebase --exec`. Other trailers (`Made-with:`, `Assisted-by:`), automation bots such as Dependabot, and people stay.
+  The hook knows the address that Copilot writes in VS Code (`copilot@github.com`) and the address of the Antigravity
+  CLI (`antigravity@google.com`). Users of the Antigravity CLI report (google-antigravity/antigravity-cli#230) that
+  GitHub links the second one to a private account that has nothing to do with Google, so such a trailer would list a
+  stranger under Contributors.
 
 ### Changed
 

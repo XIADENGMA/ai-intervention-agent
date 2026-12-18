@@ -89,6 +89,17 @@ AI_TRAILERS = [
     "Co-authored-by: Kiro <noreply@kiro.dev>",
     "Co-authored-by: TRAE CLI <traecli@bytedance.com>",
     "Co-authored-by: TRAE CLI <noreply@bytedance.com>",
+    # VS Code 的 git.addAICoAuthor 写 Copilot <copilot@github.com>（microsoft/vscode#314311）；
+    # 名字换了，专用邮箱仍然认得。
+    "Co-authored-by: Copilot <copilot@github.com>",
+    "Co-authored-by: Pair Helper <copilot@github.com>",
+    # Antigravity CLI 的邮箱在 GitHub 上绑着一个无关的个人账号（antigravity-cli#230），
+    # 所以不管名字写什么，这个邮箱都算 AI 署名。
+    "Co-authored-by: Antigravity <antigravity@google.com>",
+    "Co-authored-by: agy <antigravity@google.com>",
+    # Codex 的新 git-attribution 扩展，名字里带模型（openai/codex 的 git-attribution 说明）。
+    "Co-authored-by: Codex <noreply@openai.com>",
+    "Co-authored-by: Codex o4-mini <noreply@openai.com>",
 ]
 
 #: 不能删的行：真人、自动化机器人、别的 trailer、缩进或夹在句子里的示例。
