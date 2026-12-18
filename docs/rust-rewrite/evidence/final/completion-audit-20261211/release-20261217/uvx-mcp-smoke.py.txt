@@ -1,0 +1,104 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable
+#!/usr/bin/env python3
+"""MCP handshake with the published package, the way an MCP client starts it: `uvx ai-intervention-agent@VERSION` on stdio.
+
+Sends initialize, notifications/initialized and tools/list, prints what came back, then closes stdin and waits for the exit.
+Usage: uvx-mcp-smoke.py 2.0.0
+Every wait has a timeout; the script ends in under 40 seconds. It starts no AI process (the MCP server is the program under test).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+version = sys.argv[1] if len(sys.argv) > 1 else "2.0.0"
+work = tempfile.mkdtemp(prefix="aiia-uvx-mcp.", dir="/private/tmp")
+env = dict(os.environ, HOME=work, AI_INTERVENTION_AGENT_CONFIG_FILE=os.path.join(work, "config.toml"))
+env["PATH"] = "/Users/xiadengma/.cargo/bin:" + env.get("PATH", "")
+cmd = ["uvx", "--default-index", "https://pypi.org/simple", f"ai-intervention-agent@{version}"]
+print("command:", " ".join(cmd))
+proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=work, env=env)
+
+lines: list[str] = []
+stderr_lines: list[str] = []
+
+
+def reader(stream, sink):
+    for line in stream:
+        sink.append(line.rstrip("\n"))
+
+
+threading.Thread(target=reader, args=(proc.stdout, lines), daemon=True).start()
+threading.Thread(target=reader, args=(proc.stderr, stderr_lines), daemon=True).start()
+
+
+def send(message: dict) -> None:
+    proc.stdin.write(json.dumps(message) + "\n")
+    proc.stdin.flush()
+
+
+def wait_for(request_id: int, timeout: float = 20.0):
+    end = time.time() + timeout
+    seen = 0
+    while time.time() < end:
+        while seen < len(lines):
+            raw = lines[seen]
+            seen += 1
+            try:
+                message = json.loads(raw)
+            except ValueError:
+                continue
+            if message.get("id") == request_id:
+                return message
+        time.sleep(0.05)
+    return None
+
+
+ok = True
+send(
+    {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "uvx-mcp-smoke", "version": "0"}},
+    }
+)
+init = wait_for(1)
+if init is None:
+    print("initialize: NO ANSWER within 20 s")
+    ok = False
+else:
+    result = init.get("result", {})
+    print("initialize: protocolVersion", result.get("protocolVersion"), "| serverInfo", result.get("serverInfo"), "| capabilities", sorted(result.get("capabilities", {})))
+    send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+    send({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    listed = wait_for(2)
+    if listed is None:
+        print("tools/list: NO ANSWER within 20 s")
+        ok = False
+    else:
+        tools = listed.get("result", {}).get("tools", [])
+        for tool in tools:
+            properties = sorted((tool.get("inputSchema") or {}).get("properties", {}))
+            print("tool:", tool.get("name"), "| arguments:", properties)
+        ok = ok and any(t.get("name") == "interactive_feedback" for t in tools)
+
+proc.stdin.close()
+try:
+    code = proc.wait(timeout=10)
+    print("exit after stdin closed:", code)
+except subprocess.TimeoutExpired:
+    proc.kill()
+    print("did not exit within 10 s after stdin closed; killed")
+    ok = False
+print("stderr lines:", len(stderr_lines))
+for line in stderr_lines[:6]:
+    print("  stderr:", line[:160])
+print("RESULT:", "ok" if ok else "FAILED")
+sys.exit(0 if ok else 1)

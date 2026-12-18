@@ -1,0 +1,99 @@
+START 2026-12-17T17:27:08Z
+HEAD 6272db1ee7cea6ba49ce436183ff7c20dbf93a4b
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.45s
+BUILD_EXIT:0
+BINARY 4e0b70516d84a5163b33afe22ae50f05e531793d4eef518038258286dde368d0
+WASM 5c44beb5483ce2973c2ebe3dccb44b40e7a6905ff2bcf176e75dcf56ad794677  crates/ai-intervention-agent/assets/wasm/app_bg.wasm
+s1_foundation chromium 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 16 Rust pages
+s1b_server chromium 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live chromium 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 91 lines allowed; 18 Rust pages
+s3_tabs chromium 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit chromium 168/168
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 45 lines allowed; 21 Rust pages
+s5_composer chromium 385/385
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 33 Rust pages
+s6_images chromium 183/183
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 4 Rust pages
+s7_render chromium 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+s9_settings chromium 346/346
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 41 lines allowed; 28 Rust pages
+s10_theme chromium 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 31 lines allowed; 26 Rust pages
+s11_story chromium 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 4 Rust pages
+s12_pages chromium 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y chromium 27/27
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a chromium 237/237
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 12 Rust pages
+g_page_b chromium 104/104
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 8 Rust pages
+g_page_c chromium 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+s1_foundation webkit 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages
+s1b_server webkit 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live webkit 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 74 lines allowed; 18 Rust pages
+s3_tabs webkit 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit webkit 164/164
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 20 Rust pages
+s5_composer webkit 380/380
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 33 Rust pages
+s6_images webkit 184/184
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 4 Rust pages
+s7_render webkit 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify webkit 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+s9_settings webkit 345/345
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 39 lines allowed; 28 Rust pages
+s10_theme webkit 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 10 lines allowed; 26 Rust pages
+s11_story webkit 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 10 lines allowed; 4 Rust pages
+s12_pages webkit 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y webkit 27/27
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a webkit 237/237
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 46 lines allowed; 12 Rust pages
+g_page_b webkit 104/104
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 11 lines allowed; 8 Rust pages
+g_page_c webkit 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+BROWSER_EXIT:0
+END 2026-12-17T19:16:31Z
+
+Notes (written after the run, rewritten when the tag commit was chosen)
+  The run used the worktree /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a at 6272db1e. The tag v2.0.0 is on 8fbf5c8b, 11
+  commits later (`git rev-list --count 6272db1e..8fbf5c8b`). `git diff --stat 6272db1e 8fbf5c8b` for crates, src, contract,
+  Cargo.toml, Cargo.lock, pyproject.toml, rust-toolchain.toml, .github, tools/browser and tools/ui-dev prints nothing. What changed
+  outside docs/: packages/vscode/strip-markdown.js (2 lines, the wrapper of the VSIX), scripts/sync_vscode_strip_markdown.py, five
+  tests, tools/vscode-connect, CHANGELOG.md, uv.lock and package-lock.json (the list is in tag-commit.txt).
+  The page. The files of the page that the suite served (git-ignored build outputs; app_bg.wasm sha256 5c44beb5..., page version
+  405af9d7c842) were rebuilt by `make ci` on later commits and have the same hashes every time. They are the files of the local
+  build.
+  The binary. The binary of the suite has the sha256 above (4e0b7051...). A debug binary on this Mac changes with every rebuild (a
+  random token in the object-file names of its debug map), so a rebuild of the same sources gives another hash (the hashes of six
+  builds are in tag-commit.txt, and binary-compare.txt shows what differs).
+  What the suite did not test: the page that ships. The wheels carry the page that the CI builds with the pinned wasm-opt
+  (version_133; the local build used 134), and that page is another module (app_bg.wasm b5badf7569d4..., version c1eb62fbe41b). It is
+  tested in wheel-tests.txt, on the binary of a wheel, with the same browser sections.
+  Compared with the accepted run of 2026-12-15 (../port-20261215/run-all.txt, commit 97fd4bb0): 34 rows in each, every row at
+  full score and every score the same. All 34 K-02 lines say "0 errors, 0 warnings and 0 page errors that no check allowed" or
+  "no Rust page was opened through openPage". Two lines differ in the count of lines that a check allowed: s10_theme chromium
+  31 (was 15) and s10_theme webkit 10 (was 31). The allowed lines are the 429 answers of the old page for
+  /api/get-feedback-prompts, which the oracle limits, and the animation files that the section breaks on purpose. The count moves from
+  run to run: s10_theme chromium had 18, 33, 15 and 31 lines in the four accepted runs, webkit had 13, 13, 31 and 10.
+  s2_live webkit had 79, 75 and 74 lines in the three earlier runs. None of them is a line that no check allowed.

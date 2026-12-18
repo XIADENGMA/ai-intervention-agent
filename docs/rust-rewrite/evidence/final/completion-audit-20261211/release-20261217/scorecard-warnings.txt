@@ -1,0 +1,16 @@
+The warning lines of the Scorecard workflow on main (run 50151992315, push of 8fbf5c8b, 2026-12-17T20:36:58Z, conclusion success)
+===========================================================================================================================
+
+Source: gh run view 50151992315 --repo XIADENGMA/ai-intervention-agent --log, searched for the words deprecat, warning and error (case-insensitive) and for ##[warning] and ##[error].
+The log has 1407 lines. The lines below are all that matched (job name and step column cut to the text):
+
+2026-12-17T20:37:40.7339532Z Warning: 'no file associated with this alert' is not a valid URI in 'instance.runs[0].results[0].locations[0].physicalLocation.artifactLocation.uri'.
+2026-12-17T20:37:40.7358227Z Warning: 'no file associated with this alert' is not a valid URI in 'instance.runs[1].results[2].locations[0].physicalLocation.artifactLocation.uri'.
+2026-12-17T20:37:40.7360345Z Warning: 'no file associated with this alert' is not a valid URI in 'instance.runs[1].results[3].locations[0].physicalLocation.artifactLocation.uri'.
+2026-12-17T20:37:40.7362085Z Warning: 'no file associated with this alert' is not a valid URI in 'instance.runs[2].results[0].locations[0].physicalLocation.artifactLocation.uri'.
+2026-12-17T20:37:40.7363522Z Warning: 'no file associated with this alert' is not a valid URI in 'instance.runs[2].results[1].locations[0].physicalLocation.artifactLocation.uri'.
+
+Reading. The five lines come from the step that uploads the SARIF file (github/codeql-action/upload-sarif): it reads results.sarif, which ossf/scorecard-action
+wrote, and warns for each result that has no file ('no file associated with this alert' is the text that Scorecard puts where a location is expected, for findings
+about the repository as a whole). They come from two third-party programs and not from a file of this repository; the step succeeds. There is no line about the
+deprecation of an action, and no line that starts with 'error'.

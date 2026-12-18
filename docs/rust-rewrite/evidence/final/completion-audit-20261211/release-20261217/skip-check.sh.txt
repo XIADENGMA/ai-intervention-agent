@@ -1,0 +1,24 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# The skipped tests of `make ci` on a worktree that has no node_modules yet.
+# `make ci` ran on e350cc0d in a new worktree before `npm ci`: 18 skipped. The same suite after `npm ci`: 2 skipped.
+# This script makes the first state again on the same worktree and prints the reason of every skipped test (pytest -rs), so that the
+# 16 that differ are named and not only counted.
+# node_modules is parked outside the worktree (not renamed inside it: a folder with another name would be read by the tests that scan the
+# worktree for Markdown files, and one of them would fail on the README files in it) and is put back at the end, also when the run fails.
+# (The first version of this script renamed it inside the worktree and ended on a zsh error, because `status` is read only in zsh; the
+# folder had to be put back by hand. Its output is not kept.)
+export HOME=/Users/xiadengma
+cd /private/tmp/aiia-deps-final || exit 2
+park=/tmp/aiia-f3/node_modules.parked
+echo "$(date -u +%FT%TZ) HEAD $(git rev-parse --short HEAD); node_modules: $(ls -d node_modules 2>/dev/null || echo none)"
+rm -rf "$park"
+mv node_modules "$park" || exit 2
+trap 'if [ -d "$park" ] && [ ! -e node_modules ]; then mv "$park" node_modules; fi' EXIT
+echo "$(date -u +%FT%TZ) node_modules parked outside the worktree; node_modules in the worktree: $(ls -d node_modules 2>/dev/null || echo none)"
+/tmp/aiia-f3/skip-reasons-full.sh
+rc=$?
+mv "$park" node_modules
+trap - EXIT
+echo "$(date -u +%FT%TZ) node_modules put back; git status lines: $(git status --short | wc -l | tr -d ' ')"
+echo "$(date -u +%FT%TZ) SKIP_CHECK_DONE exit $rc"

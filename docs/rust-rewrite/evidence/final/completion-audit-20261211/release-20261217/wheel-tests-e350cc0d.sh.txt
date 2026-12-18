@@ -1,0 +1,88 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# Tests of the binary that is inside a built wheel (the file that users would run), not the debug build.
+# usage: wheel-tests.sh WHEEL PAGE_DIR OUT [quick]
+#   WHEEL     a macOS arm64 wheel built by release.yml (a dry run or the release)
+#   PAGE_DIR  the `release-page` artifact of the same run: the page (wasm, glue, boot) that CI built
+#   OUT       a folder for the logs
+# The wheel holds a page that CI built (binaryen 133 on Ubuntu); the local builds use binaryen 134, so the browser
+# suite of the day tested a different wasm file. This script runs the checks again on the file that ships:
+#   1. the contract replay and the MCP replay (with the slow scenarios) against the wheel binary,
+#   2. the connection checks of the VS Code extension (page step) with the wheel binary,
+#   3. the browser sections with the page files of CI in the scratch worktree and the wheel binary,
+#      chromium, then webkit.
+# It starts no AI process. Every step logs "=== name" and "EXIT:n".
+export HOME=/Users/xiadengma
+export PATH="$HOME/.cargo/bin:$(print -r -- "$PATH" | tr ':' '\n' | rg -v '^/tmp/' | paste -sd: -)"
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR
+export UV_FROZEN=1
+
+WHEEL="${1:?wheel}"
+PAGE_DIR="${2:?page dir}"
+OUT="${3:?out dir}"
+MODE="${4:-full}"
+ACCEPT=/Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a
+SCRATCH=/private/tmp/aiia-wheel-test
+LOG="$OUT/wheel-tests.log"
+
+mkdir -p "$OUT"
+say() { print -r -- "$(date -u +%FT%TZ) $*" >> "$LOG"; }
+: > "$LOG"
+
+rm -rf "$OUT/wheel"
+mkdir -p "$OUT/wheel"
+unzip -q -o "$WHEEL" -d "$OUT/wheel" || { say "STOP: cannot unzip $WHEEL"; exit 2; }
+BIN="$(print -r -- "$OUT"/wheel/*.data/scripts/ai-intervention-agent)"
+[[ -x "$BIN" ]] || { say "STOP: no executable at $BIN"; exit 2; }
+say "WHEEL $WHEEL sha256 $(shasum -a 256 "$WHEEL" | cut -d' ' -f1)"
+say "BINARY $BIN sha256 $(shasum -a 256 "$BIN" | cut -d' ' -f1) size $(stat -f %z "$BIN")"
+say "VERSION $("$BIN" --version 2>&1)"
+say "PAGE_DIR manifest version $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$PAGE_DIR/manifest.json")"
+
+# The page that the wheel binary serves must be the page of PAGE_DIR (same version in the HTML).
+port=18941
+work="$(mktemp -d /private/tmp/aiia-wheel-serve.XXXXXX)"
+( cd "$work" && HOME="$work" AI_INTERVENTION_AGENT_CONFIG_FILE="$work/config.toml" "$BIN" web --host 127.0.0.1 --port "$port" --prompt probe > "$work/web.log" 2>&1 & echo $! > "$work/pid" )
+for i in 1 2 3 4 5 6 7 8 9 10; do curl -fsS --max-time 2 "http://127.0.0.1:$port/api/health" -o "$work/health.json" 2>/dev/null && break; sleep 1; done
+served="$(curl -sS --max-time 5 "http://127.0.0.1:$port/" | rg -o 'wasm/boot.js\?v=[0-9a-f]+' | head -n 1)"
+kill "$(cat "$work/pid")" 2>/dev/null
+say "SERVED $served"
+want="wasm/boot.js?v=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$PAGE_DIR/manifest.json")"
+if [[ "$served" != "$want" ]]; then
+  say "STOP: the wheel binary serves '$served' and PAGE_DIR holds '$want'"
+  exit 3
+fi
+say "OK the wheel binary serves the page of PAGE_DIR ($want)"
+[[ "$MODE" == "probe" ]] && { say "CHAIN_DONE (probe)"; exit 0; }
+
+# The scratch worktree holds the page files of CI.
+cp "$PAGE_DIR"/* "$SCRATCH/crates/ai-intervention-agent/assets/wasm/" || { say "STOP: cannot copy the page"; exit 4; }
+say "SCRATCH page wasm sha256 $(shasum -a 256 "$SCRATCH/crates/ai-intervention-agent/assets/wasm/app_bg.wasm" | cut -d' ' -f1)"
+
+step() {
+  local name="$1"
+  shift
+  say "=== $name"
+  "$@" > "$OUT/$(print -r -- "$name" | tr ' /:' '___').log" 2>&1
+  local code=$?
+  say "EXIT:$code ($name)"
+  return $code
+}
+
+cd "$ACCEPT" || exit 2
+step "contract verify" cargo xtask contract verify --binary "$BIN"
+step "contract mcp-verify slow" cargo xtask contract mcp-verify --slow --binary "$BIN"
+
+export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle-final
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent/.venv/bin/python
+export AIIA_RUST_BINARY="$BIN"
+
+step "vscode-connect page" tools/vscode-connect/run.sh --only page --runs 1 --out "/private/tmp/aiia-vscode-connect-int"
+
+[[ "$MODE" == "quick" ]] && { say "CHAIN_DONE (quick)"; exit 0; }
+
+cd "$SCRATCH" || exit 2
+step "browser chromium" tools/browser/run-all.sh --engines chromium --only s1_foundation,s1b_server,s2_live,s3_tabs,s4_submit,s5_composer,s6_images,s7_render,s10_theme,s11_story,s12_pages,s13_a11y,g_page_a,g_page_b --work /private/tmp/aiia-browser-runs-int
+step "browser webkit" tools/browser/run-all.sh --engines webkit --only s1_foundation,s7_render,s11_story,s12_pages --work /private/tmp/aiia-browser-runs-int
+say "CHAIN_DONE"

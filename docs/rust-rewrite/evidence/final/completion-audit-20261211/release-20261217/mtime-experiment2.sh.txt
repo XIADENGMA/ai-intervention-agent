@@ -1,0 +1,63 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+# Note added after the runs: what the two experiments were meant to show (an effect of the file times on the debug binary) is withdrawn; see binary-compare.txt.
+#!/bin/bash
+# Second part of the binary experiment. The first script (mtime-experiment.sh) showed that a new mtime of one embedded file
+# changes the debug binary (S0 != S1). Its next step did not rebuild: touching embedded.rs after restoring the icon mtime
+# left cargo with "Finished" and no "Compiling" line, so S2 is only S1 again. This script forces the rebuild with
+# `cargo clean -p` (the whole crate is compiled again, no incremental state) and asks the question that was open:
+# does the original icon mtime bring back the original bytes (S0)?
+#
+#   S0  hash of the binary as the first script saw it (the state after `make ci` on 8fbf5c8b)
+#   S4  icon mtime is the original one, crate cleaned, rebuilt                 -> expected to equal S0
+#   S5  icon touched (new mtime), crate cleaned, rebuilt                       -> expected to differ from S0 and S4
+#   S6  icon mtime restored again, crate cleaned, rebuilt                      -> expected to equal S0 and S4
+#
+# Usage: mtime-experiment2.sh <full-hash-of-HEAD> <S0>
+set -u
+export HOME=/Users/xiadengma
+export PATH="$HOME/.cargo/bin:$PATH"
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR
+WT=/Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a
+LOG=/tmp/aiia-f3/mtime-experiment2.log
+say() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" | tee -a "$LOG"; }
+: > "$LOG"
+cd "$WT" || exit 9
+want="${1:?need the full hash}"
+S0="${2:?need S0}"
+have=$(git rev-parse HEAD)
+[ "$have" = "$want" ] || { say "HEAD is $have, wanted $want"; exit 7; }
+say "HEAD $have"
+say "git status (must be empty): $(git status --porcelain | wc -l | tr -d ' ') lines"
+
+BIN=target/debug/ai-intervention-agent
+FILE=src/ai_intervention_agent/icons/apple-touch-icon.png
+ORIG=$(stat -f '%Sm' -t '%Y%m%d%H%M.%S' "$FILE")
+say "icon: $FILE original mtime $(stat -f '%Sm' -t '%Y-%m-%dT%H:%M:%S' "$FILE")"
+say "S0 (given) $S0"
+
+sha() { shasum -a 256 "$BIN" | cut -d' ' -f1; }
+rebuild() {
+  say "cargo clean -p ai-intervention-agent; cargo build -p ai-intervention-agent ($1)"
+  cargo clean -p ai-intervention-agent 2>&1 | tail -n 1 | tee -a "$LOG"
+  cargo build -p ai-intervention-agent 2>&1 | tee -a "$LOG" | tail -n 3
+  say "BUILD_EXIT:${PIPESTATUS[0]}"
+}
+
+rebuild "icon mtime is the original one"
+S4=$(sha); say "S4 $S4"
+
+sleep 2
+touch "$FILE"; say "icon touched: mtime $(stat -f '%Sm' -t '%Y-%m-%dT%H:%M:%S' "$FILE")"
+rebuild "icon has a new mtime"
+S5=$(sha); say "S5 $S5"
+
+touch -t "$ORIG" "$FILE"; say "icon mtime restored: $(stat -f '%Sm' -t '%Y-%m-%dT%H:%M:%S' "$FILE")"
+rebuild "icon mtime restored"
+S6=$(sha); say "S6 $S6"
+
+say "S4 == S0 ? $([ "$S4" = "$S0" ] && echo yes || echo no)   (expected yes)"
+say "S5 == S4 ? $([ "$S5" = "$S4" ] && echo yes || echo no)   (expected no)"
+say "S6 == S4 ? $([ "$S6" = "$S4" ] && echo yes || echo no)   (expected yes)"
+say "git status after (must be empty): $(git status --porcelain | wc -l | tr -d ' ') lines"
+say "EXPERIMENT2_DONE"

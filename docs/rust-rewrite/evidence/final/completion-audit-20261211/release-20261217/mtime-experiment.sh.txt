@@ -1,0 +1,67 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+# Note added after the runs: what the two experiments were meant to show (an effect of the file times on the debug binary) is withdrawn; see binary-compare.txt.
+#!/bin/bash
+# Proof that the bytes of the debug binary depend on the metadata of the embedded asset files
+# (rust-embed with debug-embed keeps the modification time of every file), and on nothing else here.
+#
+#   S0  binary as it stands
+#   S1  after `touch` of one embedded icon (new mtime), rebuild            -> expected to differ from S0
+#   S2  after restoring the old mtime of that icon and touching embedded.rs
+#       (cargo only rebuilds when an input is NEWER than its stamp)        -> expected to equal S0
+#   S3  after touching embedded.rs once more, rebuild                      -> expected to equal S2 (a rebuild alone changes nothing)
+#
+# Usage: mtime-experiment.sh <full-hash-of-HEAD>
+set -u
+export HOME=/Users/xiadengma
+export PATH="$HOME/.cargo/bin:$PATH"
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR
+WT=/Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a
+LOG=/tmp/aiia-f3/mtime-experiment.log
+say() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" | tee -a "$LOG"; }
+: > "$LOG"
+cd "$WT" || exit 9
+want="${1:?need the full hash}"
+have=$(git rev-parse HEAD)
+[ "$have" = "$want" ] || { say "HEAD is $have, wanted $want"; exit 7; }
+say "HEAD $have"
+say "git status (must be empty): $(git status --porcelain | wc -l | tr -d ' ') lines"
+
+BIN=target/debug/ai-intervention-agent
+FILE=src/ai_intervention_agent/icons/$(ls src/ai_intervention_agent/icons | head -n 1)
+EMB=crates/ai-intervention-agent/src/assets/embedded.rs
+REF=/tmp/aiia-f3/mtime-ref-file
+say "icon used: $FILE"
+
+build() {
+  say "cargo build -p ai-intervention-agent ($1)"
+  cargo build -p ai-intervention-agent 2>&1 | tee -a "$LOG" | tail -n 4
+  say "BUILD_EXIT:${PIPESTATUS[0]}"
+}
+sha() { shasum -a 256 "$BIN" | cut -d' ' -f1; }
+meta() { stat -f 'mtime=%Sm birth=%SB' -t '%Y-%m-%dT%H:%M:%S' "$FILE"; }
+
+build "no change: expect Finished without Compiling"
+S0=$(sha); say "S0 $S0"; say "icon metadata $(meta)"
+rm -f "$REF"; cp -p "$FILE" "$REF"
+
+sleep 2
+touch "$FILE"; say "icon touched: $(meta)"
+build "icon has a new mtime"
+S1=$(sha); say "S1 $S1"
+
+touch -r "$REF" "$FILE"; say "icon mtime restored: $(meta)"
+touch "$EMB"
+build "icon mtime restored, embedded.rs touched to force the rebuild"
+S2=$(sha); say "S2 $S2"
+
+touch "$EMB"
+build "embedded.rs touched again, nothing else"
+S3=$(sha); say "S3 $S3"
+
+say "S0 == S1 ? $([ "$S0" = "$S1" ] && echo yes || echo no)   (expected no)"
+say "S0 == S2 ? $([ "$S0" = "$S2" ] && echo yes || echo no)   (expected yes)"
+say "S2 == S3 ? $([ "$S2" = "$S3" ] && echo yes || echo no)   (expected yes)"
+say "git status after (must be empty): $(git status --porcelain | wc -l | tr -d ' ') lines"
+rm -f "$REF"
+say "EXPERIMENT_DONE"

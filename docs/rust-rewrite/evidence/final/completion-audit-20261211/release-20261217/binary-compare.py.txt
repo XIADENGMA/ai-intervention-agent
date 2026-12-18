@@ -1,0 +1,150 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable
+#!/usr/bin/env python3
+"""Say where the bytes of two builds of the same sources differ. Reads two Mach-O (macOS arm64) executables.
+
+usage: binary-compare.py release A B    two release binaries (the files inside two wheels)
+       binary-compare.py debug A B      two debug binaries of one tree
+
+It prints counts only: how many bytes differ, in how many clusters (runs of differing bytes with a gap of at
+most six), and what each cluster is:
+  - the build identifier: the 16 bytes of the load command LC_UUID;
+  - the code signature: bytes inside the data of LC_CODE_SIGNATURE (hashes of the pages that changed);
+  - an epoch time: the cluster sits in a 64-bit value that reads as seconds since 1970 in both files (the
+    `last_modified` and `created` of a file that rust-embed embedded), or in the 16-bit immediate of an arm64
+    `movz`/`movk` that loads the low half of such a value;
+  - for a debug binary: a token in the name of an object file of the debug map (`...<id>.rcgu.o`);
+  - anything else, listed with its offset and length.
+It prints no byte of the program.
+"""
+import datetime
+import struct
+import sys
+
+LC_UUID = 0x1B
+LC_CODE_SIGNATURE = 0x1D
+LC_SEGMENT_64 = 0x19
+
+
+def load_commands(data):
+    magic, cputype, subtype, filetype, ncmds, sizeofcmds, flags, _ = struct.unpack_from("<IiiIIIII", data, 0)
+    assert magic == 0xFEEDFACF, "not a 64-bit little-endian Mach-O file"
+    off = 32
+    found = {"uuid": None, "sig": None, "sections": []}
+    for _ in range(ncmds):
+        cmd, size = struct.unpack_from("<II", data, off)
+        if cmd == LC_UUID:
+            found["uuid"] = (off + 8, 16)
+        elif cmd == LC_CODE_SIGNATURE:
+            dataoff, datasize = struct.unpack_from("<II", data, off + 8)
+            found["sig"] = (dataoff, datasize)
+        elif cmd == LC_SEGMENT_64:
+            segname = data[off + 8 : off + 24].split(b"\0")[0].decode()
+            nsects = struct.unpack_from("<I", data, off + 64)[0]
+            sec = off + 72
+            for _ in range(nsects):
+                sectname = data[sec : sec + 16].split(b"\0")[0].decode()
+                addr, size_, offset = struct.unpack_from("<QQI", data, sec + 32)
+                found["sections"].append((segname, sectname, offset, size_))
+                sec += 80
+        off += size
+    return found
+
+
+def section_of(found, offset):
+    for segname, sectname, start, size in found["sections"]:
+        if start <= offset < start + size:
+            return f"{segname},{sectname}"
+    return "outside the sections"
+
+
+def clusters(a, b):
+    diff = [i for i in range(min(len(a), len(b))) if a[i] != b[i]]
+    runs = []
+    start = prev = None
+    for i in diff:
+        if start is None:
+            start = prev = i
+        elif i - prev <= 6:
+            prev = i
+        else:
+            runs.append((start, prev))
+            start = prev = i
+    if start is not None:
+        runs.append((start, prev))
+    return diff, runs
+
+
+def epoch_text(value):
+    return datetime.datetime.fromtimestamp(value, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def is_epoch(value):
+    return 1_700_000_000 < value < 1_900_000_000
+
+
+def main():
+    mode, path_a, path_b = sys.argv[1:4]
+    a = open(path_a, "rb").read()
+    b = open(path_b, "rb").read()
+    print(f"A {path_a.split('/')[-1]}: {len(a)} bytes")
+    print(f"B {path_b.split('/')[-1]}: {len(b)} bytes")
+    if len(a) != len(b):
+        print("the files differ in size; only the common part is compared")
+    found = load_commands(a)
+    diff, runs = clusters(a, b)
+    print(f"differing bytes: {len(diff)} in {len(runs)} clusters")
+    kinds = {}
+    times_a, times_b = [], []
+    other = []
+    for s, e in runs:
+        length = e - s + 1
+        if found["uuid"] and found["uuid"][0] <= s and e < found["uuid"][0] + found["uuid"][1]:
+            kinds["build identifier (LC_UUID)"] = kinds.get("build identifier (LC_UUID)", 0) + 1
+            continue
+        if found["sig"] and found["sig"][0] <= s < found["sig"][0] + found["sig"][1]:
+            kinds["code signature"] = kinds.get("code signature", 0) + 1
+            kinds["code signature, bytes"] = kinds.get("code signature, bytes", 0) + length
+            continue
+        base = s - (s % 8)
+        va = struct.unpack_from("<Q", a, base)[0]
+        vb = struct.unpack_from("<Q", b, base)[0]
+        if is_epoch(va) and is_epoch(vb):
+            where = section_of(found, s)
+            key = f"epoch time as a 64-bit value in {where}"
+            kinds[key] = kinds.get(key, 0) + 1
+            times_a.append(va)
+            times_b.append(vb)
+            continue
+        # arm64 movz/movk: the immediate is bits 5..20 of a 32-bit instruction; the cluster lies in one instruction
+        word_base = s - (s % 4)
+        if mode == "release" and word_base + 4 > e:
+            wa = struct.unpack_from("<I", a, word_base)[0]
+            wb = struct.unpack_from("<I", b, word_base)[0]
+            is_mov = lambda w: (w & 0x7F800000) in (0x52800000, 0x72800000)  # movz / movk, 32-bit register
+            if is_mov(wa) and is_mov(wb) and (wa & ~0x1FFFE0) == (wb & ~0x1FFFE0):
+                where = section_of(found, s)
+                key = f"16-bit immediate of a movz/movk in {where}"
+                kinds[key] = kinds.get(key, 0) + 1
+                continue
+        if mode == "debug":
+            window = a[max(0, s - 60) : e + 20]
+            if b".rcgu.o" in window:
+                kinds["token in the name of an object file (.rcgu.o) of the debug map"] = (
+                    kinds.get("token in the name of an object file (.rcgu.o) of the debug map", 0) + 1
+                )
+                continue
+        other.append((s, length, section_of(found, s)))
+    for key in sorted(kinds):
+        print(f"  {kinds[key]:5d}  {key}")
+    if other:
+        print(f"  not classified: {len(other)}")
+        for s, length, where in other[:10]:
+            print(f"    offset {s} length {length} in {where}")
+    if times_a:
+        print(f"epoch values in A: {epoch_text(min(times_a))} to {epoch_text(max(times_a))}")
+        print(f"epoch values in B: {epoch_text(min(times_b))} to {epoch_text(max(times_b))}")
+    explained = sum(kinds.values()) - kinds.get("code signature, bytes", 0)
+    print(f"clusters explained: {explained} of {len(runs)}")
+
+
+main()

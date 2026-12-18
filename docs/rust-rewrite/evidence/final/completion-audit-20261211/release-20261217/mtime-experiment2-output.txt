@@ -1,0 +1,30 @@
+2026-12-17T22:11:24Z HEAD 8fbf5c8ba68822295f004245459eb09755be0fb3
+2026-12-17T22:11:24Z git status (must be empty): 0 lines
+2026-12-17T22:11:24Z icon: src/ai_intervention_agent/icons/apple-touch-icon.png original mtime 2026-12-17T23:45:53
+2026-12-17T22:11:24Z S0 (given) 318c3a067bcae5baa5215fafe84896549407ca5ba03afc74dc59985034199931
+2026-12-17T22:11:24Z cargo clean -p ai-intervention-agent; cargo build -p ai-intervention-agent (icon mtime is the original one)
+     Removed 72317 files, 11.5GiB total
+   Compiling ai-intervention-agent v2.0.0 (/Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 10.86s
+     Cleaned 1 stale build unit, 174.3KiB freed (build.gc)
+2026-12-17T22:11:42Z BUILD_EXIT:0
+2026-12-17T22:11:42Z S4 3c65bef255e9cf6655f0f058d2de5d43c423bba62c1ebbf49ea685fe39a38a43
+2026-12-17T22:11:44Z icon touched: mtime 2026-12-18T06:11:44
+2026-12-17T22:11:44Z cargo clean -p ai-intervention-agent; cargo build -p ai-intervention-agent (icon has a new mtime)
+     Removed 371 files, 544.6MiB total
+   Compiling ai-intervention-agent v2.0.0 (/Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 10.00s
+2026-12-17T22:11:54Z BUILD_EXIT:0
+2026-12-17T22:11:54Z S5 c929d6ec335bb8f4246c73bc4523319723199cc307485de7ed0be804866be814
+2026-12-17T22:11:54Z icon mtime restored: 2026-12-17T23:45:53
+2026-12-17T22:11:54Z cargo clean -p ai-intervention-agent; cargo build -p ai-intervention-agent (icon mtime restored)
+     Removed 371 files, 544.6MiB total
+   Compiling ai-intervention-agent v2.0.0 (/Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 9.86s
+2026-12-17T22:12:04Z BUILD_EXIT:0
+2026-12-17T22:12:05Z S6 aab97119040366c5ef52eb7a53fa583b7c8a231fb02e1e7c4411ebea235e5f56
+2026-12-17T22:12:05Z S4 == S0 ? no   (expected yes)
+2026-12-17T22:12:05Z S5 == S4 ? no   (expected no)
+2026-12-17T22:12:05Z S6 == S4 ? no   (expected yes)
+2026-12-17T22:12:05Z git status after (must be empty): 0 lines
+2026-12-17T22:12:05Z EXPERIMENT2_DONE

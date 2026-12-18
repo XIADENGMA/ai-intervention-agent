@@ -1,0 +1,14 @@
+// A copy for the record: crates/aiia-ui-core/examples/strip_diff.rs, a throwaway example that existed only in a scratch worktree (it is not in the repository).
+// Throwaway example: reads NUL-separated inputs on stdin, prints one escaped line per input.
+use std::io::{Read, Write};
+
+fn main() {
+    let mut data = Vec::new();
+    std::io::stdin().read_to_end(&mut data).expect("stdin");
+    let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+    for part in data.split(|byte| *byte == 0) {
+        let text = String::from_utf8_lossy(part);
+        let stripped = aiia_ui_core::notify::strip_markdown(&text);
+        writeln!(out, "{}", stripped.escape_debug()).expect("stdout");
+    }
+}

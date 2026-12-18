@@ -1,0 +1,32 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# Runs after wheel-tests.sh has ended (marker CHAIN_DONE in its log): the three browser sections that start the binary of the wheel
+# themselves (s8_notify, s9_settings, g_page_c) on Chromium. No AI process is started.
+# usage: wheel-tests-more.sh WHEEL_RUN_DIR
+export HOME=/Users/xiadengma
+export PATH="$HOME/.cargo/bin:$(print -r -- "$PATH" | tr ':' '\n' | rg -v '^/tmp/' | paste -sd: -)"
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR
+export UV_FROZEN=1
+
+OUT="${1:?run dir}"
+LOG="$OUT/wheel-tests.log"
+SCRATCH=/private/tmp/aiia-wheel-test
+say() { print -r -- "$(date -u +%FT%TZ) $*" >> "$LOG"; }
+
+n=0
+while ! rg -q '^.* CHAIN_DONE' "$LOG" 2>/dev/null; do
+  sleep 20
+  n=$((n + 1))
+  (( n > 270 )) && { print -r -- "$(date -u +%FT%TZ) gave up waiting for CHAIN_DONE" >> "$OUT/more.log"; exit 5; }
+done
+
+BIN="$(print -r -- "$OUT"/wheel/*.data/scripts/ai-intervention-agent)"
+export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle-final
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent/.venv/bin/python
+export AIIA_RUST_BINARY="$BIN"
+cd "$SCRATCH" || exit 2
+say "=== browser chromium (the sections that start the binary: s8_notify, s9_settings, g_page_c)"
+tools/browser/run-all.sh --engines chromium --only s8_notify,s9_settings,g_page_c --work /private/tmp/aiia-browser-runs-wheel-more > "$OUT/browser_chromium_more.log" 2>&1
+say "EXIT:$? (browser chromium more)"
+say "MORE_DONE"

@@ -1,0 +1,13 @@
+Scan of the logs of the dry run 50173120254 (deps/post-2.0.0, e350cc0d), 2026-12-17T22:51:51Z. Script: scan-run-logs.py.txt.
+The logs are the zip that GitHub gives for the run (13 jobs). 'strict' lines are the ones that the tools mark themselves.
+
+strict reading (lines that the tools mark as warning or error): 3
+  strict: WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a    [Wheel (linux-aarchN)]
+  strict: WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a    [Wheel (linux-xN_N)]
+  strict: npm warn deprecated @secretlint/secretlint-rule-preset-recommend@N.N.N: Built into secretlint vN and later. Remove this package; the rule id still works. https://github.com/secretlint/secretlint/blo   [Build (wheels + VSIX)]
+jobs read: 13 | lines that look like a warning or an error: 1620 | in no known class: 0
+known class: text of the workflow itself: the commands that a step prints, a flag, an option: 71 line(s), 28 distinct
+known class: the name of a test or of a group of tests: 14 line(s), 14 distinct
+known class: the log of the runner's agent, of sudo and of the egress monitor (harden-runner): 1100 line(s), 262 distinct
+known class: a notice of code of a third party: 18 line(s), 3 distinct
+known class: a summary line of a test run or of a check: 417 line(s), 3 distinct

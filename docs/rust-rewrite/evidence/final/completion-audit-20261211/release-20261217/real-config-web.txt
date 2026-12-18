@@ -1,0 +1,92 @@
+The Web UI on the author's real config.toml: the Rust program and the Python program 1.9.2
+=============================================================================================
+
+Why. real-config-smoke.txt shows that the published binary and the binary of the Dependabot candidate read the real config.toml of the author
+and print the same `--print-config` as the Python program 1.9.2. That reads the file. This record asks the next question: what do the two
+servers answer when they run on that file. The routes below are the GET routes of the Web UI whose answers depend on the config (the prompt,
+the notification settings, the token record, the base URL, the log level) and the routes of the task list.
+How. Script: real-config-web.py.txt (loopback only, about one second per run, no AI process: both servers are the programs under test).
+  1. It copies ~/Library/Application Support/ai-intervention-agent/config.toml, which it only reads, into two state folders under
+     /private/tmp/aiia-real-config-web (one for each server) and sets three values in the copies, so that nothing listens on the network and
+     nothing is announced: web_ui.host and network_security.bind_interface become 127.0.0.1, mdns.enabled becomes "false". Every other value
+     is the value of the author's file.
+  2. It starts the Rust binary (`web --host 127.0.0.1 --port N --prompt ...`) and the Python program 1.9.2 (the tag python-oracle-final,
+     through tools/golden/serve.py) on two loopback ports with the same `--prompt`, and checks with lsof that both listen on 127.0.0.1 only.
+  3. It asks both for the same twelve GET routes and compares the status codes and the JSON bodies. Keys that hold a time, an id, a version
+     or a port are left out (the list is VOLATILE in the script). In the values, the port, the state folder and any address that is not
+     127.0.0.1 are replaced by a placeholder, because the two servers have two ports and two folders by construction.
+  4. It prints status codes, key paths and sizes. It never prints a value of a route that can carry a secret. The values are printed only for
+     the routes of which the differing values are paths, URLs and version numbers (SHOW_VALUES in the script).
+Two differences are expected and named in the script (EXPECTED), and any other difference makes the run fail:
+  - /api/capabilities, server_version: 2.0.0 for the Rust program and 1.9.2 for the Python program.
+  - /api/system/open-config-file/info, allowed_paths: one path for the Rust program (the config file) and two for the Python program (the config
+    file and the template config.toml.default in its source tree). It is on record: audit.md (the row about the config in the list of
+    differences) and decisions.tsv (2026-12-03T22:31:29Z) say that a wheel has no template file on the disk, so the route lists one path.
+Two runs: the macOS arm64 binary of the wheel that PyPI serves for 2.0.0 (the published one) and the binary of the wheel that the dry run of
+the candidate built.
+
+A first version of the script printed four routes as DIFFERENT. All four were artefacts of the test and one was the known difference: the path
+of the config file (two copies in two folders), the port inside two URLs (two servers), the program version, and the list of allowed paths. The
+script was changed to normalise the first two and to name the last two; the lines below are from the changed script. The output of the first
+version is not kept here; the four causes above were read from it.
+
+=== run 1: the published binary (PyPI, macOS arm64)
+2026-12-17T23:53:31Z binary: pub (63f0d7944a47e3ce..., 22063376 bytes, ai-intervention-agent 2.0.0)
+ready: {'rust': True, 'oracle': True}
+listening sockets of the two servers: ['127.0.0.1:60057', '127.0.0.1:60058']
+/api/health                            status rust 200 oracle 200 | SAME | keys at top level: ['status']; differing paths: []
+/api/config                            status rust 200 oracle 200 | SAME | keys at top level: ['auto_resubmit_timeout', 'has_content', 'initial_empty', 'language', 'persistent', 'predefined_options', 'predefined_options_defaults', 'prompt', 'prompt_html']; differing paths: []
+/api/get-feedback-prompts              status rust 200 oracle 200 | SAME | keys at top level: ['config', 'meta', 'status']; differing paths: []
+/api/get-notification-config           status rust 200 oracle 200 | SAME | keys at top level: ['config', 'status']; differing paths: []
+/api/skills                            status rust 200 oracle 200 | SAME | keys at top level: ['skills', 'status', 'truncated']; differing paths: []
+/api/capabilities                      status rust 200 oracle 200 | SAME but for the expected difference | keys at top level: ['build_id', 'features', 'protocol_version', 'server_version']; differing paths: ['/server_version']
+    /server_version: rust "2.0.0" | oracle "1.9.2"
+      the two programs have two versions (2.0.0 and 1.9.2)
+/api/system/api-token-info             status rust 200 oracle 200 | SAME | keys at top level: ['age_seconds', 'has_token', 'rotated_at', 'success', 'token_length']; differing paths: []
+/api/system/network-base-url-status    status rust 200 oracle 200 | SAME | keys at top level: ['effective_base_url', 'external_safe_base_url', 'is_loopback', 'recommendation', 'success', 'suggested_lan_base_url']; differing paths: []
+/api/system/open-config-file/info      status rust 200 oracle 200 | SAME but for the expected difference | keys at top level: ['allowed_paths', 'editor', 'editor_available', 'primary_path', 'success', 'system_fallback_available']; differing paths: ['/allowed_paths (list of 1 in rust, 2 in oracle)']
+    /allowed_paths: rust ["STATE/config.toml"] | oracle ["STATE/config.toml", "/private/tmp/aiia-oracle-final/config.toml.default"]
+      known and on record: the template config.toml.default is a file only in the Python tree; the wheel of the Rust program has no such file (audit.md, the row about the config in the list of differences; decisions.tsv, 2026-12-03T22:31:29Z)
+/api/system/log-level                  status rust 200 oracle 200 | SAME | keys at top level: ['aiia_level', 'root_level', 'success', 'valid_levels']; differing paths: []
+/api/tasks                             status rust 200 oracle 200 | SAME | keys at top level: ['stats', 'success', 'tasks']; differing paths: []
+/api/loops                             status rust 200 oracle 200 | SAME | keys at top level: ['loops', 'success']; differing paths: []
+rust stderr: 0 line(s)
+oracle stderr: 0 line(s)
+RESULT: same answers
+exit 0
+
+=== run 2: the binary of the wheel of the dry run of the candidate
+2026-12-17T23:53:32Z binary: cand (e62f3c065e779ae1..., 22079888 bytes, ai-intervention-agent 2.0.0)
+ready: {'rust': True, 'oracle': True}
+listening sockets of the two servers: ['127.0.0.1:60092', '127.0.0.1:60093']
+/api/health                            status rust 200 oracle 200 | SAME | keys at top level: ['status']; differing paths: []
+/api/config                            status rust 200 oracle 200 | SAME | keys at top level: ['auto_resubmit_timeout', 'has_content', 'initial_empty', 'language', 'persistent', 'predefined_options', 'predefined_options_defaults', 'prompt', 'prompt_html']; differing paths: []
+/api/get-feedback-prompts              status rust 200 oracle 200 | SAME | keys at top level: ['config', 'meta', 'status']; differing paths: []
+/api/get-notification-config           status rust 200 oracle 200 | SAME | keys at top level: ['config', 'status']; differing paths: []
+/api/skills                            status rust 200 oracle 200 | SAME | keys at top level: ['skills', 'status', 'truncated']; differing paths: []
+/api/capabilities                      status rust 200 oracle 200 | SAME but for the expected difference | keys at top level: ['build_id', 'features', 'protocol_version', 'server_version']; differing paths: ['/server_version']
+    /server_version: rust "2.0.0" | oracle "1.9.2"
+      the two programs have two versions (2.0.0 and 1.9.2)
+/api/system/api-token-info             status rust 200 oracle 200 | SAME | keys at top level: ['age_seconds', 'has_token', 'rotated_at', 'success', 'token_length']; differing paths: []
+/api/system/network-base-url-status    status rust 200 oracle 200 | SAME | keys at top level: ['effective_base_url', 'external_safe_base_url', 'is_loopback', 'recommendation', 'success', 'suggested_lan_base_url']; differing paths: []
+/api/system/open-config-file/info      status rust 200 oracle 200 | SAME but for the expected difference | keys at top level: ['allowed_paths', 'editor', 'editor_available', 'primary_path', 'success', 'system_fallback_available']; differing paths: ['/allowed_paths (list of 1 in rust, 2 in oracle)']
+    /allowed_paths: rust ["STATE/config.toml"] | oracle ["STATE/config.toml", "/private/tmp/aiia-oracle-final/config.toml.default"]
+      known and on record: the template config.toml.default is a file only in the Python tree; the wheel of the Rust program has no such file (audit.md, the row about the config in the list of differences; decisions.tsv, 2026-12-03T22:31:29Z)
+/api/system/log-level                  status rust 200 oracle 200 | SAME | keys at top level: ['aiia_level', 'root_level', 'success', 'valid_levels']; differing paths: []
+/api/tasks                             status rust 200 oracle 200 | SAME | keys at top level: ['stats', 'success', 'tasks']; differing paths: []
+/api/loops                             status rust 200 oracle 200 | SAME | keys at top level: ['loops', 'success']; differing paths: []
+rust stderr: 0 line(s)
+oracle stderr: 0 line(s)
+RESULT: same answers
+exit 0
+
+Reading
+-------
+- On the real config of the author, 10 of the 12 routes give the same status and the same JSON body from the Rust program and from the Python
+  program 1.9.2, and 2 give the same body but for the named difference (the version of the program and the list of allowed paths). The
+  published binary and the binary of the candidate give the same result.
+- The notification config, the API token record (has_token, token_length, rotated_at, age_seconds), the prompts, the skills, the log level and
+  the capabilities (but for the version) are the same, so on these routes a user who upgrades from 1.9.x gets the same answers on the same file.
+- Not shown: any value of the config. The run prints key paths, the two paths and the version that are named above, and counts.
+- Limit: GET routes only, and the config of the copy has the three values above changed. The writes (POST /api/update-feedback-config and the
+  like) are covered by the contract replay, not by this record.

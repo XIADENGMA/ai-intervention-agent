@@ -1,0 +1,37 @@
+number	severity	ecosystem	package	manifest	vulnerable_range	patched_in	advisory	created_at	state	fixed_at
+77	medium	npm	glob	package-lock.json	>= 13.0.5, <= 14.0.5	14.0.6	GHSA-qxr8-q827-836c	2026-12-01T19:27:24Z	fixed	2026-12-17T20:10:58Z
+78	medium	npm	minimatch	package-lock.json	>= 11.0.3, <= 11.0.7	11.0.8	GHSA-hqmv-qgp3-jx75	2026-12-01T20:49:51Z	fixed	2026-12-17T20:10:58Z
+79	high	npm	minimatch	package-lock.json	>= 11.0.0, <= 11.0.6	11.0.7	GHSA-cf2h-pxjq-68xw	2026-12-01T21:59:59Z	fixed	2026-12-17T20:10:58Z
+80	medium	pip	filelock	uv.lock	>= 4.2.1, <= 4.2.12	4.3.0	GHSA-jcf5-mpj4-xfg8	2026-12-06T21:04:19Z	fixed	2026-12-17T20:10:59Z
+81	low	pip	filelock	uv.lock	>= 4.2.1, <= 4.2.12	4.3.0	GHSA-gvhc-qmqx-22pq	2026-12-07T00:05:32Z	fixed	2026-12-17T20:10:59Z
+82	low	pip	filelock	uv.lock	>= 4.2.1, <= 4.2.12	4.3.0	GHSA-69rv-9gxw-r2jh	2026-12-07T00:11:00Z	fixed	2026-12-17T20:10:59Z
+83	low	pip	filelock	uv.lock	>= 3.13.2, <= 4.2.11	4.2.12	GHSA-386w-3w6q-9c53	2026-12-08T01:40:38Z	fixed	2026-12-17T20:10:59Z
+84	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-f65c-c2qh-wf3m	2026-12-08T08:29:28Z	fixed	2026-12-17T20:10:59Z
+85	medium	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-cx2x-xp53-fq3w	2026-12-08T08:53:11Z	fixed	2026-12-17T20:10:59Z
+86	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-qg3h-xpfc-449f	2026-12-08T09:19:26Z	fixed	2026-12-17T20:11:00Z
+87	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-57mc-wxv7-332q	2026-12-08T09:21:45Z	fixed	2026-12-17T20:11:00Z
+88	medium	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-c7vg-7rqj-fjhq	2026-12-08T09:26:03Z	fixed	2026-12-17T20:11:00Z
+89	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-qhq2-c99f-cqjv	2026-12-08T09:56:41Z	fixed	2026-12-17T20:11:00Z
+90	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-6w8w-m5rc-xhvp	2026-12-08T10:05:35Z	fixed	2026-12-17T20:11:00Z
+91	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-f37p-fqrx-f498	2026-12-08T10:09:08Z	fixed	2026-12-17T20:11:00Z
+92	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-q5j8-xrw5-8mhf	2026-12-08T10:10:57Z	fixed	2026-12-17T20:11:00Z
+93	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-8f2v-28m2-26xx	2026-12-08T10:14:26Z	fixed	2026-12-17T20:11:00Z
+94	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-fff3-xpx8-wvvv	2026-12-08T10:18:17Z	fixed	2026-12-17T20:11:00Z
+95	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-jw9g-h6rh-jp8v	2026-12-08T10:22:59Z	fixed	2026-12-17T20:11:01Z
+96	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-h4mc-mqxc-5vrm	2026-12-08T11:11:37Z	fixed	2026-12-17T20:11:01Z
+97	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-8gxc-gmm5-cjc4	2026-12-08T11:14:34Z	fixed	2026-12-17T20:11:01Z
+98	medium	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-22wc-j8c9-7gxg	2026-12-08T11:14:56Z	fixed	2026-12-17T20:11:01Z
+99	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-hjx8-83j4-9x3q	2026-12-08T11:19:09Z	fixed	2026-12-17T20:11:01Z
+100	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-x3f4-g3q6-f985	2026-12-08T11:24:42Z	fixed	2026-12-17T20:11:01Z
+101	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-v72p-9mx4-gh3c	2026-12-08T11:24:55Z	fixed	2026-12-17T20:11:01Z
+102	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-vggp-mrgc-7g8j	2026-12-08T11:30:01Z	fixed	2026-12-17T20:11:01Z
+103	medium	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-fmp2-7mgr-gp5h	2026-12-08T11:51:59Z	fixed	2026-12-17T20:11:01Z
+104	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-gqj6-5294-r46r	2026-12-08T11:54:37Z	fixed	2026-12-17T20:11:02Z
+105	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-7mx6-8qvh-pvc4	2026-12-08T11:58:29Z	fixed	2026-12-17T20:11:02Z
+106	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-jcqr-c9r9-vgjh	2026-12-08T12:00:01Z	fixed	2026-12-17T20:11:02Z
+107	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-6hxh-7x44-pwfg	2026-12-08T12:13:31Z	fixed	2026-12-17T20:11:02Z
+108	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-j77v-qg7h-37qr	2026-12-08T12:24:19Z	fixed	2026-12-17T20:11:02Z
+109	low	pip	filelock	uv.lock	< 4.3.0	4.3.0	GHSA-5qxg-3g64-7g62	2026-12-08T12:43:36Z	fixed	2026-12-17T20:11:02Z
+110	high	npm	cross-spawn	package-lock.json	>= 7.0.4, < 7.1.0	7.1.0	GHSA-m6qr-m48x-3xhh	2026-12-08T18:38:29Z	fixed	2026-12-17T20:10:59Z
+111	medium	npm	minimatch	package-lock.json	>= 7.4.0, <= 11.0.7	11.0.8	GHSA-c859-jr93-m5j4	2026-12-11T20:16:16Z	fixed	2026-12-17T20:10:59Z
+112	high	npm	cross-spawn	package-lock.json	>= 7.0.0, < 7.1.1	7.1.1	GHSA-w3gc-668g-rf8f	2026-12-13T00:31:21Z	fixed	2026-12-17T20:10:59Z

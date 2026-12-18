@@ -1,0 +1,14 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# The whole pytest suite as `make ci` runs it, with -rs so that the reasons of the skipped tests are printed.
+export HOME=/Users/xiadengma
+export PATH="$HOME/.cargo/bin:$(print -r -- "$PATH" | tr ':' '\n' | rg -v '^/tmp/' | paste -sd: -)"
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+export UV_FROZEN=1
+# The oracle variables are unset too: the shell that this runs from has them set for the browser runs, and a test that wants the
+# oracle skips without them (`make ci` of the candidate ran without them, and one of its 18 skips is that test).
+unset CARGO_TARGET_DIR AIIA_RUST_BINARY AIIA_ORACLE_ROOT AIIA_ORACLE_PYTHON
+cd /private/tmp/aiia-deps-final || exit 2
+echo "$(date -u +%FT%TZ) HEAD $(git rev-parse --short HEAD)"
+nice -n 15 uv run --frozen pytest -q -o log_cli=false -rs -n 3 --dist=loadfile 2>&1 | rg -v '^[.sxXEFu]+\s*(\[\s*[0-9]+%\])?$' | tail -n 40
+echo "$(date -u +%FT%TZ) SKIP_REASONS_FULL_DONE"

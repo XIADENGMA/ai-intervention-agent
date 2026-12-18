@@ -1,0 +1,72 @@
+Forced order of the two answers: the line "form left untouched" on both servers
+==============================================================================
+
+Question. Run 2 of the three runs on e1d74d3f had the page line
+"Submitted ans-image but vsc-2 is on screen; form left untouched" on the Rust side and not on the oracle side (P16, Chromium).
+Is that a difference between the servers, or only the order in which two answers reach the page?
+
+Experiment (run at 2026-12-17T20:42Z; nothing of it is committed). The patch below holds back the answer to every
+POST /api/tasks/<id>/submit for 600 ms inside the proxy between the page and the server, so that the task_changed event of the
+event stream always comes first. It also empties the list that leaves the line out of the P16 summary (8fbf5c8b), so the
+summary counts the line. Then the page step ran once with both engines against both servers:
+
+  AIIA_DELAY_SUBMIT_MS=600 tools/vscode-connect/run.sh --only page --out /private/tmp/aiia-vscode-connect-20261217i
+
+Result of that run (last lines of its output):
+
+  P16  webkit   rust=pass oracle=pass same  the messages that the page posted to the host (summary)
+  checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  exit 0
+
+Lines "form left untouched" in the P16 summary of each story. Each story has 68 lines; the Rust story and the oracle story of
+an engine have the same 68 (P16 says "same"):
+
+  chromium oracle 68 lines, 3 of them: Submitted ans-image but ans-option is on screen; form left untouched; Submitted ans-option but vsc-2 is on screen; form left untouched; Submitted ans-text but ans-image is on screen; form left untouched
+  chromium rust   68 lines, 3 of them: Submitted ans-image but ans-option is on screen; form left untouched; Submitted ans-option but vsc-2 is on screen; form left untouched; Submitted ans-text but ans-image is on screen; form left untouched
+  webkit   oracle 68 lines, 3 of them: Submitted ans-image but ans-option is on screen; form left untouched; Submitted ans-option but vsc-2 is on screen; form left untouched; Submitted ans-text but ans-image is on screen; form left untouched
+  webkit   rust   68 lines, 3 of them: Submitted ans-image but ans-option is on screen; form left untouched; Submitted ans-option but vsc-2 is on screen; form left untouched; Submitted ans-text but ans-image is on screen; form left untouched
+
+Reading. With the order forced, both servers and both engines write the same three lines, every check passes (32 of 32 on
+each server) and P16 is the same on both sides. So the line depends on the order and on nothing else, and the page handles
+the order in which the event comes first (the checks that submit an answer, P06 to P08, pass in it). Without the forced order the
+event comes after the answer almost always: the line showed up in 2 of 54 Chromium runs on the Rust side and in none on the
+oracle side (see vscode-connect.txt). 8fbf5c8b leaves the line out of the summary.
+
+The patch (tools/vscode-connect/proxy.mjs and page.mjs of 8fbf5c8b, applied by hand, reverted after the run):
+
+    diff --git a/tools/vscode-connect/page.mjs b/tools/vscode-connect/page.mjs
+    index fc8a02ed..a0f853ee 100644
+    --- a/tools/vscode-connect/page.mjs
+    +++ b/tools/vscode-connect/page.mjs
+    @@ -444,7 +444,7 @@ export async function summarizeExchanges(ctx, { ms = 20000 } = {}) {
+     // has the line on one side only has found no difference between the servers; it made P16 flip
+     // between runs (run 2 of 3 on e1d74d3f, Rust server, Chromium). The lines are left out of the
+     // summary. A line that is not on this list still counts.
+    -const ORDER_DEPENDENT_LOGS = [/^Submitted .* but .* is on screen; form left untouched$/];
+    +const ORDER_DEPENDENT_LOGS = [];
+
+     export function isOrderDependentLog(message) {
+       return Boolean(message) && message.type === "log" && ORDER_DEPENDENT_LOGS.some((pattern) => pattern.test(String(message.message)));
+    diff --git a/tools/vscode-connect/proxy.mjs b/tools/vscode-connect/proxy.mjs
+    index 08675f17..69347f24 100644
+    --- a/tools/vscode-connect/proxy.mjs
+    +++ b/tools/vscode-connect/proxy.mjs
+    @@ -211,10 +211,15 @@ export async function startWebviewProxy({ story, upstream, pageOrigin, webviewOr
+               if (swapped && back["access-control-allow-origin"] === webviewOrigin) {
+                 back["access-control-allow-origin"] = pageOrigin;
+               }
+    -          res.writeHead(incoming.statusCode, back);
+    -          res.flushHeaders();
+    -          incoming.pipe(res);
+    +          const delayMs = req.method === "POST" && /^\/api\/tasks\/[^/]+\/submit/.test(req.url) ? Number(process.env.AIIA_DELAY_SUBMIT_MS || 0) : 0;
+    +          const forward = () => {
+    +            res.writeHead(incoming.statusCode, back);
+    +            res.flushHeaders();
+    +            incoming.pipe(res);
+    +          };
+               incoming.on("error", () => res.destroy());
+    +          if (delayMs > 0) setTimeout(forward, delayMs);
+    +          else forward();
+             },
+           );
+           outgoing.on("error", (error) => {

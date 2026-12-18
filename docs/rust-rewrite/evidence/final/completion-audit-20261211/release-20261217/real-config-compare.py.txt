@@ -1,0 +1,58 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/usr/bin/env python3
+"""Compares `--print-config` of the Rust program with `--print-config` of the Python program (1.9.2, the oracle) on one config.toml.
+
+usage: real-config-compare.py RUST_BINARY ORACLE_ROOT ORACLE_PYTHON HOME
+HOME holds the config file (HOME/Library/Application Support/ai-intervention-agent/config.toml). Both programs run with that HOME.
+The script prints names and counts only: key names, the number of keys, and the names of keys whose values differ. It never prints a
+value, because the file of the author holds a token and a Bark device key.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+
+binary, oracle_root, oracle_python, home = sys.argv[1:5]
+env = {"HOME": home, "PATH": os.environ.get("PATH", "")}
+
+rust = subprocess.run([binary, "--print-config"], capture_output=True, text=True, timeout=30, env=env, cwd=home, check=False)
+oracle = subprocess.run(
+    [oracle_python, "-m", "ai_intervention_agent.server", "--print-config"],
+    capture_output=True,
+    text=True,
+    timeout=40,
+    env=dict(env, PYTHONPATH=os.path.join(oracle_root, "src")),
+    cwd=oracle_root,
+    check=False,
+)
+print(f"rust   : exit {rust.returncode}, stdout {len(rust.stdout)} bytes, stderr {len(rust.stderr)} bytes")
+print(f"oracle : exit {oracle.returncode}, stdout {len(oracle.stdout)} bytes, stderr {len(oracle.stderr)} bytes")
+a = json.loads(rust.stdout)
+b = json.loads(oracle.stdout)
+
+
+def flat(node, prefix=""):
+    out = {}
+    if isinstance(node, dict):
+        for key, value in node.items():
+            out.update(flat(value, f"{prefix}.{key}" if prefix else key))
+    else:
+        out[prefix] = node
+    return out
+
+
+fa, fb = flat(a), flat(b)
+only_a = sorted(set(fa) - set(fb))
+only_b = sorted(set(fb) - set(fa))
+diff = sorted(k for k in set(fa) & set(fb) if fa[k] != fb[k])
+print("top-level keys, rust  :", sorted(a))
+print("top-level keys, oracle:", sorted(b))
+print("sections, rust  :", sorted(a.get("sections", {})))
+print("sections, oracle:", sorted(b.get("sections", {})))
+print(f"leaf keys: rust {len(fa)}, oracle {len(fb)}; only in rust: {only_a}; only in oracle: {only_b}")
+print(f"leaf keys whose value differs (names only): {diff}")
+print("RESULT:", "same output" if (rust.returncode == 0 and oracle.returncode == 0 and a == b) else "DIFFERENT")
+sys.exit(0 if a == b else 1)

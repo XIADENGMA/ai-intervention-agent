@@ -1,0 +1,42 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/bash
+# The three cases of the check for a stale cargo build in tools/vscode-connect/run.sh (page step only, about 5 s each):
+#   A  a binary that cargo did not write (the file inside a wheel)        -> a note, no warning
+#   B  a cargo-style binary (<target dir>/debug/ai-intervention-agent) whose file time is older than the sources -> the warning
+#   C  the same file with the file time of now                            -> no line at all
+# The target dir in B and C is named "targets", like the shared folder of this machine (~/.cargo/targets/...), because
+# the first version of the check looked for "/target/" and would have switched itself off there.
+export HOME=/Users/xiadengma
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent || exit 2
+wheel_binary="${1:?path of the binary inside a wheel}"
+work=/tmp/aiia-f3/harness-freshness
+rm -rf "$work"
+mkdir -p "$work/targets/x/debug"
+export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle-final
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent/.venv/bin/python
+unset CARGO_TARGET_DIR
+
+say() { echo "$(date -u +%FT%TZ) $*"; }
+
+one() {
+  local name="$1" binary="$2"
+  say "=== case $name: AIIA_RUST_BINARY=$binary"
+  ls -l "$binary" | awk '{print "file: " $5 " bytes, " $6 " " $7 " " $8}'
+  AIIA_RUST_BINARY="$binary" tools/vscode-connect/run.sh --only page --runs 1 --out "$work/out-$name" > "$work/stdout-$name.txt" 2> "$work/stderr-$name.txt"
+  say "EXIT:$? (case $name)"
+  echo "stderr, first line:"
+  head -n 1 "$work/stderr-$name.txt" | cut -c1-250
+  echo "stderr, lines that start with warning or error: $(grep -c -E '^(warning|error)' "$work/stderr-$name.txt")"
+  echo "stdout, last line:"
+  tail -n 1 "$work/stdout-$name.txt" | cut -c1-200
+}
+
+one A "$wheel_binary"
+
+cp "$wheel_binary" "$work/targets/x/debug/ai-intervention-agent"
+touch -t 202001010000 "$work/targets/x/debug/ai-intervention-agent"
+one B "$work/targets/x/debug/ai-intervention-agent"
+
+touch "$work/targets/x/debug/ai-intervention-agent"
+one C "$work/targets/x/debug/ai-intervention-agent"
+say HARNESS_FRESHNESS_DONE

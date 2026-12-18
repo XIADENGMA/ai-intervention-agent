@@ -1,0 +1,77 @@
+The program as a person who upgrades from 1.9.x meets it: the real config.toml of the author
+=============================================================================================
+
+Why. Every replay and browser run uses an isolated home with the default config. A person who upgrades from the Python program (1.9.x) has a
+config.toml that the Python program wrote and the Rust program must read. The author's own file is the best sample there is: 66 keys in 5 sections,
+written by the 1.9.x program and by later versions. It holds secrets (an API token, a Bark device key and URL), so the script never prints a value:
+key names, counts, exit codes and the lines of stderr only. The original file is only read (copied to a new home folder); the programs ran there.
+Script: real-config-smoke.py.txt. What it does: --version, --print-config and an MCP handshake on stdio (initialize, tools/list, stdin closed ->
+exit 0), and a comparison of the file before and after (bytes, key names, mode).
+
+A. The binary inside the wheel that PyPI serves for macOS arm64 (2.0.0, sha256 63f0d794...), 2026-12-17T23:17Z
+---------------------------------------------------------------------------------------------------------------
+$ real-config-smoke.py <wheel>/ai_intervention_agent-2.0.0.data/scripts/ai-intervention-agent
+config copy: 22382 bytes, 66 keys in 5 sections, mode 0o600
+--version: exit 0 | ai-intervention-agent 2.0.0 | stderr bytes 0
+--print-config: exit 0 | stdout bytes 6885 | stderr bytes 0 | top-level keys ['config_file_path', 'env_overrides', 'sections', 'using_defaults', 'web_ui']
+  using_defaults: False | sections shown: ['feedback', 'mdns', 'notification', 'web_ui']
+MCP initialize: protocolVersion 2025-06-18 | server AI Intervention Agent MCP 2.0.0
+MCP tools/list: ['interactive_feedback']
+MCP server exit after stdin closed: 0
+MCP stderr lines: 1
+  stderr: 2026-12-17T23:17:38.490378Z  WARN ai_intervention_agent.server: event=server.boot version=2.0.0 transport=stdio mcp_name='AI Intervention Agent MCP' middleware=ErrorHandl
+config file after the three runs: identical bytes
+  keys only before: [] | keys only after: [] | mode 0o600
+RESULT: ok
+
+B. The binary inside the wheel of the Dependabot candidate e350cc0d (dry run 50173120254), same minute
+-------------------------------------------------------------------------------------------------------
+$ real-config-smoke.py <wheel>/ai_intervention_agent-2.0.0.data/scripts/ai-intervention-agent
+config copy: 22382 bytes, 66 keys in 5 sections, mode 0o600
+--version: exit 0 | ai-intervention-agent 2.0.0 | stderr bytes 0
+--print-config: exit 0 | stdout bytes 6885 | stderr bytes 0 | top-level keys ['config_file_path', 'env_overrides', 'sections', 'using_defaults', 'web_ui']
+  using_defaults: False | sections shown: ['feedback', 'mdns', 'notification', 'web_ui']
+MCP initialize: protocolVersion 2025-06-18 | server AI Intervention Agent MCP 2.0.0
+MCP tools/list: ['interactive_feedback']
+MCP server exit after stdin closed: 0
+MCP stderr lines: 1
+  stderr: 2026-12-17T23:17:38.656805Z  WARN ai_intervention_agent.server: event=server.boot version=2.0.0 transport=stdio mcp_name='AI Intervention Agent MCP' middleware=ErrorHandl
+config file after the three runs: identical bytes
+  keys only before: [] | keys only after: [] | mode 0o600
+RESULT: ok
+
+C. The same --print-config, Rust program against the Python program 1.9.2 (the oracle, tag python-oracle-final), on the same copy of the file
+---------------------------------------------------------------------------------------------------------------------------------------------
+Why. A person who upgrades should see the same effective config in both programs. The comparison prints no value.
+Script: real-config-compare.py.txt. Rust program = the published wheel binary (C1), then the binary of the candidate (C2).
+
+C1. published 2.0.0
+rust   : exit 0, stdout 6885 bytes, stderr 0 bytes
+oracle : exit 0, stdout 6885 bytes, stderr 0 bytes
+top-level keys, rust  : ['config_file_path', 'env_overrides', 'sections', 'using_defaults', 'web_ui']
+top-level keys, oracle: ['config_file_path', 'env_overrides', 'sections', 'using_defaults', 'web_ui']
+sections, rust  : ['feedback', 'mdns', 'notification', 'web_ui']
+sections, oracle: ['feedback', 'mdns', 'notification', 'web_ui']
+leaf keys: rust 71, oracle 71; only in rust: []; only in oracle: []
+leaf keys whose value differs (names only): []
+RESULT: same output
+
+C2. candidate e350cc0d
+rust   : exit 0, stdout 6885 bytes, stderr 0 bytes
+oracle : exit 0, stdout 6885 bytes, stderr 0 bytes
+top-level keys, rust  : ['config_file_path', 'env_overrides', 'sections', 'using_defaults', 'web_ui']
+top-level keys, oracle: ['config_file_path', 'env_overrides', 'sections', 'using_defaults', 'web_ui']
+sections, rust  : ['feedback', 'mdns', 'notification', 'web_ui']
+sections, oracle: ['feedback', 'mdns', 'notification', 'web_ui']
+leaf keys: rust 71, oracle 71; only in rust: []; only in oracle: []
+leaf keys whose value differs (names only): []
+RESULT: same output
+
+Reading. Both binaries read the real file, show it as the effective config (using_defaults False), answer the MCP handshake and exit 0 when
+stdin closes. What `--print-config` shows is what the Python program showed: the same sections (the section network_security, which holds the
+token, is left out by both), the same 71 keys and the same values (C1, C2: the two outputs are equal as JSON and have the same size, 6,885 bytes).
+The Bark device key is shown in masked form by both: 14 characters, three stars, eight characters of the key and three stars (a 22-character key
+in the file); no character of it is written here.
+The one line on stderr of the MCP server is the line event=server.boot at level WARN that the program writes on purpose (docs/troubleshooting.md,
+item 18; the Python program did the same, and the MCP goldens of the contract replay hold it). The program changed nothing in the file: same
+bytes, same keys, same mode 0600. The file of the author was not touched at all: the programs ran on a copy.

@@ -1,0 +1,274 @@
+Dependabot after the release: the seven pull requests #150 to #156
+==================================================================
+
+Where they come from. Dependabot opened them between 19:19:24Z and 19:21:04Z on 2026-12-17, one to three minutes after the first push of
+main (62e6361a), because main then held the Rust workspace for the first time. dependabot.txt, Part 2, lists them. They were not part
+of the tree that was tested and tagged. A version change of a Rust dependency, of an action or of release.yml needs the checks of its
+own, so they were handled after the release (v2.0.0 is at 8fbf5c8b; nothing below changes that tag).
+
+The red check that every one of them shows. The branches were cut from main at 62e6361a. At that commit the job `tools` of Tests failed
+(pytest: 2 failed, 6711 passed): the two tests of test_markdown_renders_as_written_r908.py that read a page which c023cdb2 had removed.
+The fix is 0b85f7eb. Read from the log of the job `tools` of PR #154 (run 50136860299, job 154598618345): "2 failed, 6711 passed, 20 skipped",
+FileNotFoundError for docs/api.zh-CN/text_safety.md. The seven branches have that one red check from their base, not from their change.
+PR #155 has two more red checks, `cargo clippy` and `cargo test`: error[E0107] "missing generics for struct `fancy_regex::Captures`", a
+compile error (below).
+
+Why one commit and not seven. What users get is one binary, and the binary embeds one page (a wasm module and two scripts). The
+changes of #151 to #155 reach the binary together, and some of them reach the page too (the crates of the page's graph that changed are
+named under "The candidate"); #156 builds and publishes them; #150 is the test runner of the extension. A check of one change on its
+own says little about the sum that users would get. So each pull request was read (its diff, where this tree uses the crate or the
+action, what it can change), the one that does not compile (#155) was migrated first, and the seven were then tested as one candidate:
+commit e350cc0d on the branch deps/post-2.0.0, base 8fbf5c8b (the tag commit). What a pull request touches decides which checks it needs:
+  dependency of the page (wasm)          size gate (brotli <= 430000), `cargo xtask build-ui`, the browser sections on the page
+  dependency of the server               cargo test, the contract replay (285), the MCP replay with the slow scenarios (122), e2e
+  workflow files                         actionlint, a release dry run on a branch (publishes nothing)
+  npm development dependency             npm ci, make vscode-check
+
+The seven, one by one
+---------------------
+
+#150  @vscode/test-cli 0.0.15 -> 0.0.16        npm, group npm-dev-minor-and-patch. PR: 2 files, +68 -294.
+  What it touches. packages/vscode/package.json (one line) and package-lock.json. A development dependency: it starts the tests of the
+  extension and is in neither the VSIX nor a wheel (the lock marks it "dev").
+  What it brings with it. test-cli 0.0.16 asks for mocha ^12.0.0 (0.0.15 asked ^11.7.6), so the lock moves mocha 11.7.6 -> 12.0.3, and
+  with it js-yaml 4.3.2 -> 5.6.0, argparse 2.0.1 -> 3.0.4, workerpool 9.3.4 -> 10.0.3, strip-json-comments 3.1.1 -> 5.1.0,
+  is-path-inside 3.0.3 -> 4.0.0, serialize-javascript 7.1.4 -> 7.1.5. 18 entries leave the lock (what mocha 11 needed: chalk, yargs,
+  cliui, chokidar, flat, he, ...) and one enters (find-up-simple 1.0.1): 223 -> 206 entries, 27 of them differ. The engines field of
+  test-cli goes from node ">=22" to "^20.19.0 || >=22.12.0"; the workflows use node 24. So the title of the pull request understates
+  it: the extension tests run on a new major version of mocha.
+  Checks. npm ci; make vscode-check (the mocha tests of the extension: 202 passing, 2 pending, extension host exit 0); npm run
+  vscode:lint; the run of vscode:test with the real notifier; make dependency-audit (npm audit).
+  Result. `npm ci` exit 0 and `make vscode-check` 202 passing, 2 pending on mocha 12.0.3: the same counts as on
+  mocha 11.7.6 at 8fbf5c8b. `npm run vscode:lint` exit 0; the run of vscode:test with the real notifier, 204 passing (the same as at
+  8fbf5c8b); `make dependency-audit` finds nothing (npm audit: no unaccepted finding). The connection checks start the extension host
+  through test-cli too: 116 checks, DIFF 0, known 4. The candidate holds the change (gates-e350cc0d.txt).
+
+#151  rust-minor-and-patch, 8 updates          cargo, one group. PR: 1 file (Cargo.lock), +201 -60.
+  brotli 9.1.3 -> 9.1.6, chrono 0.4.45 -> 0.4.46, comrak 1.2.0 -> 1.4.0, getrandom 0.4.3 -> 0.4.4, indexmap 2.14.2 -> 2.15.0,
+  rmcp 3.12.0 -> 3.15.0, similar 3.2.1 -> 3.3.0, tokio 1.54.1 -> 1.54.2.
+  Where this tree uses them.
+    comrak: crates/aiia-ui-render only, the parser of the host build and of its tests. The page does not run it: it brings `marked`, as
+    the old page did (crates/aiia-ui-render/src/lib.rs, docs/rust-rewrite/briefs/ui-size.md), and the shipped wasm module holds none of
+    the strings that a comrak parser carries (entity table, extension names: 0 of 8 searched, page-graph.txt), although the crate sits
+    in the build graph of the page (aiia-ui -> aiia-ui-render -> comrak) and the linker drops it. `cargo tree -i comrak` over the whole
+    workspace shows no other user, so no program that users run contains comrak. Version 1.3.0 of comrak fixed two advisories that its
+    repository published on 2026-12-03 for versions up to 1.2.0: GHSA-4ph3-gfgp-5p93 (`format_commonmark` writes CommonMark that reads
+    back as another document) and GHSA-3cq8-vvcj-gq29 (quadratic scans on unmatched HEEx braces; HEEx is the cargo feature
+    `phoenix_heex`, off here with default-features = false). This tree calls neither, and the program that users run has no comrak, so
+    they were not reachable in 2.0.0. GitHub's advisory database has no entry for them, which is why the alert list never showed them.
+    brotli: crates/ai-intervention-agent/src/assets/compress.rs (the compression of answers, as flask-compress did), the size gate of
+    xtask and the contract tool. chrono (6 files), getrandom (4 files: task ids, tokens, headers), indexmap (12 files) and tokio (the
+    runtime): the server. rmcp: a development dependency of the program only (the client of the tests e2e_session and mcp_real_client).
+    similar: aiia-contract, the comparison reports of the contract tool, a development dependency of the program.
+  The lock also moves what these bring along: rmcp-macros 3.12.1 -> 3.15.0, process-wrap 10.0.2 -> 11.1.0 (from rmcp), the family
+  `windows` 0.62 -> 0.101 next to the old one (from process-wrap; Windows only, and only for the test client), two new crates of that
+  family (windows-reference, windows-time), and r-efi 6.0.0 -> 7.2.0 (from getrandom; UEFI targets only).
+  What changes at run time. Read from the changelog parts in the description of the pull request. The description lists brotli 9.1.5
+  and rmcp 3.14.0, the state when the pull request was opened; the lock file of the pull request, which the candidate holds, has 9.1.6
+  and 3.15.0 (checked against `gh pr diff 151`: all eight versions equal those of the candidate).
+    tokio 1.54.2 fixes cases in which a waker panics; this tree has no such waker.
+    getrandom 0.4.4 reads the entropy of macOS with CCRandomGenerateBytes instead of getentropy: the source of the task ids and the API
+    token on macOS. Both are system sources. The contract replay, e2e and the wheel chain below ran with it on this Mac.
+    indexmap 2.15.0 and similar 3.3.0 add API and better code generation (similar is used by the comparison reports of the contract
+    tool only). The brotli commits are about its C interface and its worker threads; this tree uses neither (compress.rs calls the
+    plain function `BrotliCompress` on the thread that answers the request). chrono 0.4.46: commits and no notes in the description.
+    No fix that this tree needs, and no advisory.
+  Checks. cargo test (all targets; comrak runs in the tests of aiia-ui-render: the vectors and the 115-case corpus), clippy, the size
+  gate, the contract replay, e2e, and the browser sections on the page that CI builds with these versions.
+  Result. cargo test passes inside `make ci` (413 test binaries, 4,492 tests, 0 failed; the tests of aiia-ui-render run comrak 1.4.0 on the vectors and
+  the 115-case corpus), clippy and rustdoc with -D warnings exit 0, and the size gate holds on both pages: the page that CI builds with these
+  versions is 423,738 bytes of brotli in total (budget 430,000; 423,798 at 2.0.0) and the page that this Mac builds is 423,449. The contract
+  replay passes 285/285, the MCP replay 118/118 (122/122 with the slow scenarios) and e2e 13/13. The wheel that the dry run built, with the page
+  of CI, passed the whole chain (wheel-tests-e350cc0d.txt; the summary is below, after the dry run).
+
+#152  nix 0.31.4 -> 0.32.0                     cargo. PR: 2 files, +15 -3. Features "resource" and "time" only.
+  Used in one function, `usage()` of crates/ai-intervention-agent/src/mcp/server_info.rs: getrusage(RUSAGE_SELF) gives the peak
+  memory and the CPU times that the server reports (peak_rss_bytes, user_cpu_seconds, sys_cpu_seconds). Compiles without a source
+  change. Checks: cargo test (a unit test of `usage()` that wants more than a megabyte of peak memory, and diagnostics_docs_parity,
+  which holds the three keys), clippy.
+  Result. cargo test passes (413 test binaries, 4,492 tests, 0 failed; the unit test of `usage()` and diagnostics_docs_parity are
+  among them); clippy with -D warnings exits 0 (both inside `make ci`, make-ci-e350cc0d.txt).
+
+#153  if-addrs 0.15.0 -> 0.16.0                cargo. PR: 2 files, +13 -3.
+  Used in crates/ai-intervention-agent/src/web/hosts.rs (the addresses of the network cards, for the hosts that the Web UI accepts) and
+  service/mdns/network.rs (the cards and their addresses for the mDNS announcement); both call get_if_addrs(). Compiles without a
+  source change. mdns-sd 0.23 still uses if-addrs 0.15.0 inside, so the lock holds both versions; that is the choice of the upstream
+  crate, not of this tree. Checks: cargo test, the contract replay.
+  Result. cargo test and the contract replay pass (285 of 285, inside `make ci`); the five wheel legs of the dry run start
+  the program they built (smoke_wheel.py: `--version`, `--print-config`, `web` serves the page), the Windows leg and the macOS legs included.
+
+#154  mdns-sd 0.22.0 -> 0.23.0                 cargo. PR: 2 files, +3 -3. Feature "logging" only.
+  Used in crates/ai-intervention-agent/src/service/mdns/ (publisher: register and unregister) and tests/mdns_real.rs (the one test
+  that browses). Compiles without a source change. Checks: cargo test (with the real-socket test), the contract replay, e2e.
+  Result. cargo test passes inside `make ci`, and so do the contract replay and e2e. The four tests of tests/mdns_real.rs use the real sockets of the
+  computer and are written to pass without multicast (they print `skipped: <reason>` and return), so a pass alone proves little. They were run again
+  with --nocapture on the clean worktree of the candidate: 4 passed in 2.91 s and not one `skipped:` line, so the publish, the browse, the
+  withdrawal and the lifecycle ran for real with mdns-sd 0.23 and if-addrs 0.16 (mdns-real-e350cc0d.txt). That is one Mac on one network;
+  the five wheel legs of the dry run start the program they built, but nothing in CI announces on a network.
+
+#155  fancy-regex 0.14.0 -> 0.21.0             cargo. PR: 2 files, +3 -3. Does not compile (3 failed checks).
+  Used in one place: crates/aiia-ui-core/src/strip_markdown_host.rs, the host-side copy of the page's strip-markdown function
+  (aiia_ui_core::notify::strip_markdown, pinned by tests/r1127_strip_markdown.rs, 154 goldens of the page oracle, and by the contract).
+  Since 0.19, `Captures` has a type parameter for the kind of text (`Captures<'t, S: Input + ?Sized>`), so every place that names the
+  type fails with E0107. The migration names the parameter, `Captures<'_, str>`, in the seven places that name the type: `group`,
+  `apply_rule` and five closures (one `replace_all` call was re-wrapped by rustfmt). The diff of the file is 26 lines, all of them
+  those seven signatures and that re-wrap. No rule, no pattern and no flag changed.
+  A change of a regex engine can change what a pattern matches, so "it compiles" is not the check. The check is the output:
+    - the 154 goldens of r1127_strip_markdown pass with 0.21 (part of cargo test);
+    - a differential run. strip_diff.rs.txt prints strip_markdown for every input of a corpus, built once with 0.14 (a worktree of
+      8fbf5c8b) and once with 0.21 (the same plus the migration); compare.py compares the two outputs line by line.
+      Run 1: 343,084 inputs, different=0 (strip-diff-run1.txt). Its corpus came from the Markdown files of the working tree at that
+      time, which held uncommitted edits of the ledger and the status page, so it cannot be rebuilt from a commit.
+      Run 2: the corpus rebuilt from a clean checkout of 8fbf5c8b (strip-diff-make_corpus.py.txt; the seed is fixed): 343,076 inputs
+      = 154 goldens + 419 Markdown files + 10,197 paragraphs + 32,306 lines + 300,000 random sequences of 1 to 60 tokens from a
+      list of 81 tokens that the rules look at (emphasis marks, fences, tables, links, escapes, entities, private-use characters,
+      CRLF, ...). different=0 (strip-diff-run2.txt). The two corpora differ in 20 inputs (14 texts of edited files in run 1, 6 texts
+      of the committed versions in run 2); the goldens and the random sequences are the same.
+    - clippy with -D warnings on aiia-ui-core, and cargo fmt --check. The first run of cargo fmt --check failed (FMT_EXIT:1 in
+      dep155-tests.txt) because the line of the one `replace_all` call whose closure names the type had grown with the type
+      parameter, and rustfmt wraps it in another way; `cargo fmt --all` re-wrapped that call and changed nothing else. Then the whole
+      of `make ci` ran on the candidate (cargo fmt --check inside it: exit 0).
+  Result. The migration compiles (clippy -D warnings and `cargo fmt --check` exit 0 inside `make ci`), the 154 goldens of
+  r1127_strip_markdown pass, the differential run found different=0 on 343,084 and on 343,076 inputs, and the contract replay passes
+  285 of 285. The five wheel legs of the dry run started the built program.
+
+#156  github-actions group, 7 updates         PR: 9 files, +34 -34 (all workflows).
+  Seven updates are six actions, because github/codeql-action/init and /analyze count as two: harden-runner 2.23.0 -> 2.24.0 (19 uses),
+  setup-node 7.1.0 -> 7.2.0 (4), setup-uv 10.4.0 -> 10.4.2 (4), install-action 2.90.12 -> 2.91.1 (4), codeql-action 4.39.5 -> 4.39.7
+  (init, analyze), action-actionlint 1.84.1 -> 1.85.1. Every action is pinned by SHA with the tag in a comment. For each of the six,
+  the pinned SHA was compared with the commit of its tag in the upstream repository: 6 of 6 equal. The 68 changed lines of the nine
+  workflows in the commit (34 added, 34 removed) are the same 68 lines as in the diff of the pull request (compared as sorted sets).
+  What it reaches. Every job of Tests, CodeQL, Scorecard, dependency review, the VS Code workflow, actionlint, bump_version and
+  release.yml, that is, also the jobs that build and publish a release.
+  Checks. actionlint on all workflows; the dry runs below (every job of release.yml runs, only the three publishing jobs are skipped).
+  Result. `actionlint` exits 0 on all workflows; the dry run ran every job of release.yml on the candidate, 13 jobs, all success (table
+  below), and its three publishing jobs were skipped by design. The pinned SHAs: 6 of 6 equal to the commit of their tag; with the other
+  pins 16 of 17, and 16 of 16 after the pin of `upload-sarif` was corrected (actions-pins-e350cc0d.txt).
+
+The candidate
+-------------
+
+Commit e350cc0d "build(deps): update Rust crates, the VS Code test runner and GitHub Actions (Dependabot #150 to #156)", branch
+deps/post-2.0.0, parent 8fbf5c8b. 15 files, +332 -410: nine workflows, CHANGELOG.md ([Unreleased], Changed), Cargo.toml (four lines:
+fancy-regex, if-addrs, nix, mdns-sd), Cargo.lock, crates/aiia-ui-core/src/strip_markdown_host.rs, package-lock.json,
+packages/vscode/package.json.
+  Cargo.lock: 455 -> 469 packages. 26 names change version, 2 are new (windows-reference, windows-time), none leaves.
+  package-lock.json: 223 -> 206 entries; 27 differ (listed under #150).
+Compared with the shipped page (v2.0.0, release-page of run 50169855853):
+                            shipped            candidate (dry run 50173120254)
+  version (manifest)        c1eb62fbe41b       9e6547356b4c
+  app_bg.wasm               1,299,251 B        1,300,276 B   (brotli 405,331 -> 405,282)
+  app.js                    138,259 B          137,641 B     (brotli 16,652 -> 16,641)
+  boot.js                   4,966 B            4,966 B       (unchanged, 1,815 brotli)
+  brotli total              423,798            423,738       (budget 430,000)
+  The glue script differs in the numbers of the closure shims and in one closure type that is no longer a separate function
+  (`__wbindgen_generic_...11`): the same code with another layout. The toolchain is the same (wasm-bindgen 0.2.130, binaryen 133).
+  What changed in the graph of the page: `cargo tree -p aiia-ui --target wasm32-unknown-unknown -e normal` lists 188 crates at 8fbf5c8b
+  and at e350cc0d; three differ, comrak 1.2.0 -> 1.4.0 (not in the module, see #151), getrandom 0.4.3 -> 0.4.4 and indexmap
+  2.14.2 -> 2.15.0 (indexmap comes in through reactive_graph, leptos_dom and leptos_server of Leptos, the UI framework that the page runs).
+  Which of these two changes the module, or whether it is the code of comrak that the linker keeps in some small part, was not isolated by a
+  build with one crate put back; the page that CI builds with all of them was tested as a whole instead (the wheel chain below).
+The first integration dry run (50166148222, branch deps/integration-dryrun, d6cb9b03) held #150 to #154 and #156 and left #155 out. All of
+its jobs succeeded (Tests: fmt, clippy, tools, ui, contract, cargo test; five wheel legs; Build with the VSIX; the three publishing
+jobs skipped; the macOS x86_64 leg ran 16 min 23 s, from 21:53:27Z to 22:09:50Z). Its page has the same version, 9e6547356b4c, as the page of the
+candidate: #155 touches the host side only. That run settles that the other six compile, pass and build with the toolchain of CI, and it
+isolates #155 as the one change that needed code.
+
+Checks of the candidate
+-----------------------
+
+  Local gates (final-chain.sh.txt, log final-chain.txt) on a clean worktree of e350cc0d:
+    Gate                              Exit  What it shows (final-chain.txt has the times; make-ci-e350cc0d.txt and gates-e350cc0d.txt the logs)
+    make ci                           0     22:28:19Z to 22:40:12Z. cargo fmt --check; clippy (workspace, and the wasm crates for wasm32) and
+                                            rustdoc with -D warnings; cargo test: 413 test binaries, 4,492 tests, 0 failed, the same counts as
+                                            at 8fbf5c8b; the size gate (budget 430 KB brotli: ok); ruff, ty, locale parity; pytest 6,719
+                                            passed, 18 skipped, 1,346 subtests passed (the skips are explained under the table).
+    make pre-commit                   0
+    cargo xtask e2e                   0     total 13: 13 pass, 0 fail, 0 skip
+    cargo xtask contract mcp-verify --slow
+                                      0     122 scenarios: 122 pass, 0 pending, 0 fail
+    npm ci                            0
+    make vscode-check                 0     202 passing, 2 pending (the same as at 8fbf5c8b), on mocha 12.0.3
+    npm run vscode:lint               0
+    vscode:test with the real notifier
+                                      0     204 passing (the same as at 8fbf5c8b)
+    actionlint                        0     all workflows
+    make dependency-audit             0     npm audit: no unaccepted finding; cargo audit --no-yanked: 1,659 advisories loaded, 469 crate
+                                            dependencies scanned (455 at 8fbf5c8b), no finding; yanked-crates: 459 crates.io packages, 0 yanked
+    connection checks (vscode-connect)
+                                      0     116 checks: rust pass 116, oracle pass 116, same 112, DIFF 0, known 4 (the same as the three
+                                            runs at 8fbf5c8b)
+    git status of the worktree afterwards: 0 lines (the tests left nothing behind).
+  No line that starts with `warning` or `error` in any of the ten logs, no `npm warn`, no `npm error`. The words in the other lines are
+  names of tests ("a failed syncServerLanguage keeps ...") and result lines ("0 failed").
+  The 18 skipped tests of the pytest run in `make ci`: the chain starts in a new worktree and runs `npm ci` after `make ci`, so
+  node_modules did not exist yet, and the tests that need the TypeScript compiler, ESLint or acorn from node_modules skip (the
+  `skipUnless` of tests/test_vscode_host_hardening_r718.py, tests/test_i18n_eslint_rule.py and the acorn check in
+  tests/test_browser_scripts_firefox.py say so). The same suite run again after `npm ci` (pytest-skips-e350cc0d.txt, with -rs):
+  6,735 passed, 2 skipped, 1,346 subtests passed. 6,719 + 18 = 6,735 + 2 = 6,737 tests, the same number as at 8fbf5c8b
+  (6,734 passed, 3 skipped, in a worktree that had node_modules). The two skips that remain say why: "its messages talk about double
+  backticks" (tests/test_script_output_has_no_dash_or_rst_backticks.py) and "TODO.md does not exist" (tests/test_feat_audit_todo_status_r286.py).
+  The 18 one by one (skip-check-e350cc0d.txt, made with skip-check.sh.txt). The reading above is true for 15 of them and leaves one out:
+  the same suite on the same worktree, with node_modules moved out of it and `-rs`, prints "6,719 passed, 18 skipped, 1,346 subtests passed"
+  again and the reason of each skip. 15 need node_modules (3 acorn in test_browser_scripts_firefox.py, 3 ESLint or acorn in
+  test_js_source_scan_r753.py, 4 TypeScript compiler in test_vscode_host_hardening_r718.py, 5 ESLint in test_i18n_eslint_rule.py); 1 needs
+  the oracle (tests/test_browser_oracle_says_the_version_of_the_program_under_test.py: it skips without AIIA_ORACLE_ROOT and
+  AIIA_ORACLE_PYTHON and passes with them, which is why the run after `npm ci` shows 6,735 passed); 2 never run here (the two named above).
+  15 + 1 + 2 = 18. Two earlier tries of that check gave other numbers (1 failed 17 skipped; 6,720 passed 17 skipped) for reasons that were
+  mistakes of the check itself, not of the product; skip-check-e350cc0d.txt names both.
+
+  Dry run 50173120254 of release.yml on deps/post-2.0.0 (workflow_dispatch; the three publishing jobs are skipped):
+    Run 50173120254, branch deps/post-2.0.0, commit e350cc0d, started 22:28:34Z, ended 22:47:51Z, attempt 1, conclusion success.
+    Every job except the three publishing jobs ran and succeeded (job, result, run time):
+      Tests (test.yml) / cargo fmt        success   0 min 24 s     Tests (test.yml) / contract         success   3 min 27 s
+      Tests (test.yml) / cargo clippy     success   2 min 55 s     Tests (test.yml) / cargo test       success  12 min 16 s
+      Tests (test.yml) / tools            success   2 min 43 s     ui                                  success   2 min 32 s
+      Tests (test.yml) / ui               success   2 min 05 s     Build (wheels + VSIX)               success   2 min 22 s
+      Wheel (linux-x86_64)                success   4 min 32 s     Wheel (linux-aarch64)               success   4 min 46 s
+      Wheel (macos-arm64)                 success   6 min 00 s     Wheel (macos-x86_64)                success  13 min 54 s
+      Wheel (windows-x86_64)              success   6 min 20 s
+      Publish to PyPI, Create GitHub Release, Publish to Open VSX: skipped by design.
+    The job `tools` is green here: the base of this branch is 8fbf5c8b, which holds 0b85f7eb. In each of the five wheel legs the step
+    smoke_wheel.py installed the new wheel in a clean virtual environment and ran it; the log of the Windows leg reads: `ok install ... win_amd64.whl`,
+    `ok --version: 2.0.0`, `ok --print-config: a JSON object with web_ui`, `ok web: page 200, loader 200, app_bg.wasm 1300276 bytes` (the wasm
+    of the candidate page), `every check holds`. So the Windows build with if-addrs 0.16, mdns-sd 0.23 and the rest starts and serves the page.
+    The other four legs print `ok --version: 2.0.0` and passed the same step.
+    The logs of the 13 jobs were read with scan-run-logs.py.txt (dry-run-4-logs-scan.txt): 1,620 lines that look like a warning or an
+    error, 0 in no known class (text of the workflow itself, names of tests, summary lines, the agent of the runner and harden-runner,
+    third-party notices). The strict reading, which lines the tools mark as warning or error, finds 3: `WARNING: Running pip as the
+    'root' user` in the two manylinux legs and `npm warn deprecated @secretlint/secretlint-rule-preset-recommend` in the VSIX step. They are
+    the third-party notices that README.txt lists, in the same steps as in the three earlier runs; none comes from a file of this repository.
+    Artifacts used below: `release-page` (page version 9e6547356b4c, listed above) and `wheel-macos-arm64`
+    (ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl, 11,558,927 B, sha256
+    f0b9e5f695ecd04b43c10f621828474e0fd8d88318dcaa6ddaefabed620561f1; its binary 22,079,888 B, sha256
+    e62f3c065e779ae16d86b6adbd41da6cee582d589d5e4af1930ac9564f330b1a; the shipped one is 22,063,376 B).
+
+  The wheel that the dry run built for macOS arm64, with the page that CI built (the files that users would run), the same chain as
+  in wheel-tests.txt:
+    contract replay             285 scenarios: 285 pass, 0 pending, 0 fail          (1 min 36 s)
+    MCP replay, slow            122 scenarios: 122 pass, 0 pending, 0 fail          (1 min 3 s)
+    connection checks, page     checks 32: rust pass 32, oracle pass 32, same 32, DIFF 0, known 0   (5 s)
+    Chromium, 17 sections       2,623/2,623   (14 sections 34 min 38 s, then s8_notify, s9_settings and g_page_c, which start the binary, 19 min 16 s)
+    WebKit, 4 sections          395/395       (5 min 3 s)
+  Every one of the 21 rows is at full score and has the score of the run of the 2.0.0 wheel (rows to look at: 0), and the console check of
+  the Rust page (K-02) is clean in every row ("0 errors, 0 warnings and 0 page errors that no check allowed"). The binary is the one of the
+  wheel above (sha256 e62f3c06...), the page is `9e6547356b4c` (wasm sha256 633c88aa...). The last section of wheel-tests-e350cc0d.txt
+  holds the three cases of the changed check for a stale cargo build of the connection harness.
+
+What happens to the seven pull requests
+---------------------------------------
+
+Decision. The seven are not merged from GitHub, one by one. The change of each of them is in the commit e350cc0d (the table of the seven
+above says where and what was checked), and that commit is on the local main by a fast-forward: its parent is the tag commit 8fbf5c8b, so
+there is no merge commit and the tag stays on the history of main. The commits that hold this record come after it. All of it is pushed in
+one step, after the checks above; the pull requests were not touched before.
+  - Dependabot closes a pull request by itself when the base branch already holds the version that it proposes. If one of the seven is
+    still open after the push, it is closed by hand with a comment that names the commit. A pull request closed by hand makes Dependabot
+    skip that version, which is right here: main holds it.
+  - What GitHub did after the push (the state of #150 to #156, the open alerts, the runs on the pushed commit) is in dependabot.txt, part 3,
+    written after the push with gh-after-push.sh.txt.
+No 2.0.1 for these changes. A patch release is for a problem that users have, and none of the seven fixes one that 2.0.0 has: #150 and #156
+touch the tests and the build, #152 to #154 compile without a change of source and bring nothing that this tree needs, #155 is a migration that
+gives the same output on 343,076 inputs, and the one advisory behind #151 (comrak) is in a crate that no program of users contains. They are listed under
+[Unreleased] in CHANGELOG.md and will be in the next release. If the owner wants the updated dependencies out sooner, 2.0.1 can be cut from
+this tree: the gates, the dry run and the wheel chain above are the evidence for it.

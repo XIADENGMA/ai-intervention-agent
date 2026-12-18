@@ -4,20 +4,30 @@ Dependabot, 2026-12-17
 Part 1. State before main is pushed (read from GitHub at 2026-12-17T17:00Z, compared with the local tree at 6272db1e)
 -------------------------------------------------------------------------------------------------------------------
 
-Alerts are evaluated on the default branch. origin/main still holds the old lock files, so all 35 alerts are open
-until main is pushed. The local lock files already hold a version above the patched one of every alert:
+Alerts are evaluated on the default branch. origin/main still holds the old lock files, so all 36 alerts (numbers 77
+to 112) are open until main is pushed. The local lock files already hold a version above the patched one of every alert:
 
   alert  severity  ecosystem  package       manifest           patched in   local lock
   110    high      npm        cross-spawn   package-lock.json  7.1.0        7.1.2
   112    high      npm        cross-spawn   package-lock.json  7.1.1        7.1.2
   79     high      npm        minimatch     package-lock.json  11.0.7       11.0.10
+  78     medium    npm        minimatch     package-lock.json  11.0.8       11.0.10
   111    medium    npm        minimatch     package-lock.json  11.0.8       11.0.10
   77     medium    npm        glob          package-lock.json  14.0.6       14.0.7
   80 85 88 98 103   medium    pip filelock  uv.lock            4.3.0        4.3.2
   81 82 84 86 87 89 90 91 92 93 94 95 96 97 99 100 101 102 104 105 106 107 108 109
                     low       pip filelock  uv.lock            4.3.0        4.3.2
   83                low       pip filelock  uv.lock            4.2.12       4.3.2
-  (3 high, 5 medium, 27 low: 35 alerts. 30 of them are filelock advisories: 29 fixed in 4.3.0, one in 4.2.12.)
+  (3 high, 8 medium, 25 low: 36 alerts. 30 of them are filelock advisories: 29 fixed in 4.3.0, one in 4.2.12.)
+
+The full table of the 36 alerts (advisory, vulnerable range, patched version, creation and fix time) is alerts-77-112.tsv
+in this folder; it was read from the API on 2026-12-17 after the alerts were fixed.
+
+How many: 36 and not 35. The message of GitHub on the push of 19:18Z said "35 vulnerabilities (3 high, 7 moderate, 25 low)",
+and the first version of this part listed 35 alerts, because it left out #78 (minimatch, GHSA-hqmv-qgp3-jx75, medium, patched
+in 11.0.8) and added the severities wrongly. The API lists 36 alerts, 3 high, 8 medium, 25 low. #78 and #111 are two minimatch
+advisories with the same manifest and the same patched version 11.0.8; the push message most likely counts them once. That
+last point is a guess; the number of the API is what counts here. All 36 closed (Part 2).
 
 Read with: gh api "repos/XIADENGMA/ai-intervention-agent/dependabot/alerts?state=open&per_page=100" --paginate
 The local versions come from package-lock.json and uv.lock of the tree (a script read the "packages" table of the
@@ -50,3 +60,81 @@ Configuration
   validates against the JSON schema of Dependabot (schemastore, version 2) with no error. The npm `ignore` entries are
   `@types/vscode` (it must not go above `engines.vscode`) and `marked` (see #141). Security updates do not follow the
   schedule: Dependabot opens them at once.
+
+Dependabot Updates runs that failed before this work (read from GitHub at 2026-12-17T18:32Z)
+---------------------------------------------------------------------------------------------
+
+  `gh run list --workflow "Dependabot Updates"` lists five failed runs of the last three weeks. The latest run of all,
+  48867029771 (2026-12-11T20:16Z), is one of them. None is a fault of this repository; the three that matter are closed
+  by this tree:
+
+    46153327530, 46153655066  2026-11-28  uv, mistune      "no security update needed as mistune is no longer vulnerable".
+                                                              Dependabot reports that as an error. The 1.9.2 lock had fixed it,
+                                                              and `mistune` is not in uv.lock any more.
+    46726523327               2026-12-01  npm, glob         `security_update_not_possible`: "The latest possible version that
+                                                              can be installed is 14.0.4 because of the following conflicting
+                                                              dependencies".
+    46755018923, 48867029771  2026-12-01, 2026-12-11  npm, minimatch
+                                                              `security_update_not_possible`: "The latest possible version that
+                                                              can be installed is 11.0.5 because of the following conflicting
+                                                              dependency".
+
+  Dependabot could not raise `glob` and `minimatch` on its own, because another package in the tree held them back. The fix
+  is in the local tree and is not on GitHub yet: the `overrides` of package.json (`glob` ^14.0.6, `minimatch` ^11.0.8, `semver`
+  ^7.8.6, and three older entries) force the patched versions, and package-lock.json holds glob 14.0.7, minimatch 11.0.10,
+  cross-spawn 7.1.2 and semver 7.8.6 (commits d770e4b4, 0e2ab23e, 97441dbb; npm audit has no unaccepted finding in
+  gates.txt). The successful runs of the same weeks (cross-spawn 2026-12-08, filelock 2026-12-06, the groups of 2026-12-01)
+  are the updates that became the pull requests above. The failures are history; the ones for glob and minimatch stop
+  mattering when alerts 77, 78, 79 and 111 close.
+
+Part 2. State after main was pushed (read from GitHub at 2026-12-17T21:12Z; the script is dependabot-part2.sh.txt)
+--------------------------------------------------------------------------------------------------------------
+
+The alerts. main was pushed at 19:18:14Z (481e8d07..62e6361a). Its locks already held the patched versions, but the alerts stayed
+open: GitHub re-reads the dependency graph when a push changes a lock file, and the push of 1,499 commits did not start the
+workflow "Graph Update: uv in /." (the last run before was on 11-28). The push of e1d74d3f at 20:09:20Z changed uv.lock and
+package-lock.json, and the run 50146576460 (Dependency Graph, 20:09:22Z - 20:10:06Z) followed. All 36 alerts turned to `fixed`
+between 20:10:58Z and 20:11:02Z. Now: 108 alerts in all, 108 fixed, 0 open (alerts-77-112.tsv has the 36 of the baseline).
+Why the lock bump of e1d74d3f is in the history at all: it was the trigger; the two packages that it moves (distlib 0.4.5,
+@jridgewell/resolve-uri 3.1.3) are development tools and are not in a wheel.
+
+The 14 pull requests of the baseline: all closed, none merged, every branch deleted.
+  closed by Dependabot itself, because the tree already holds the update (no comment of ours):
+    #141 19:18:36Z   #142 19:20:36Z   #143 19:20:41Z   #144 19:20:45Z   #147 19:20:53Z   #145 19:25:34Z   #146 19:26:52Z
+  closed by us with a comment that gives the reason (the table above), branch deleted with --delete-branch:
+    #136 20:22:54Z   #94 20:23:02Z   #148 20:23:06Z   #149 20:23:11Z   #138 20:23:15Z   #139 20:23:25Z   #140 20:23:30Z
+  A closed pull request makes Dependabot ignore that version ("OK, I won't notify you again about this release"), which is the
+  wanted result for the six Python packages that 2.0.0 does not use and for the versions that the lock files already pass.
+
+Pull requests that are open now: seven, #150 to #156. They did not exist in the baseline. Dependabot opened them between 19:19:24Z
+and 19:21:04Z, one to three minutes after the first push, because main then held the Rust workspace (Cargo.toml, Cargo.lock) for
+the first time and the cargo ecosystem of dependabot.yml found something to update:
+    #150  npm   @vscode/test-cli 0.0.15 -> 0.0.16 (dev group)          2 files  +68 -294
+    #151  cargo group rust-minor-and-patch, 8 updates                   1 file   +201 -60
+    #152  cargo nix 0.31.4 -> 0.32.0                                    2 files  +15 -3
+    #153  cargo if-addrs 0.15.0 -> 0.16.0                               2 files  +13 -3
+    #154  cargo mdns-sd 0.22.0 -> 0.23.0                                2 files  +3 -3
+    #155  cargo fancy-regex 0.14.0 -> 0.21.0                            2 files  +3 -3  (3 failed checks; the others have 1)
+    #156  github-actions group, 7 updates (all workflows)              9 files  +34 -34
+  Their base is 62e6361a, whose `tools` job failed (the two tests of 0b85f7eb); that is the one failed check of each. They are
+  not part of 2.0.0: the tree that was tested and tagged does not contain them, and a version change of a Rust dependency, of an
+  action or of release.yml needs the checks of its own (contract, browser suite, size gate, a release dry run). They are handled
+  after the release, one by one: release-after.txt.
+
+Dependabot configuration: .github/dependabot.yml (Part 1) is unchanged since d81cd654.
+
+Code scanning is another feature and is not Dependabot. For the record: 139 code scanning alerts are open on main (read at
+21:13Z; code-scanning-open.tsv): 40 for Rust, 50 for JavaScript, 42 for Python (CodeQL) and 7 from Scorecard.
+  - The 40 Rust alerts are the first CodeQL results for the Rust code (created 19:37:39Z by the analysis of 0b85f7eb; the most
+    recent instance of each is on 8fbf5c8b): 26 `rust/hard-coded-cryptographic-value`, 8 `rust/log-injection`, 5
+    `rust/cleartext-logging`, 1 `rust/unsafe-deserialization`. Every location is test code. The 24 in
+    crates/ai-intervention-agent/src lie below the `#[cfg(test)]` line of their file (test constants that CodeQL reads as a nonce
+    or a key, for example the "NONCE" of a template test); 8 are in crates/aiia-contract/src/fake_bark.rs (the fake Bark server of
+    the contract); 8 are in crates/ai-intervention-agent/tests.
+  - 36 of the 42 Python alerts name files that the tree of 8fbf5c8b no longer has (src/ai_intervention_agent/task_queue.py,
+    enhanced_logging.py, web_ui_routes/...): the Rust rewrite removed them, and no analysis of Python runs on main that would close
+    the alerts.
+  - The 50 JavaScript alerts are in files that exist (36 in packages/vscode/webview-ui.js); 42 were created between 2026-05-08 and
+    2026-11-28 and 8 on 2026-12-17. code-scanning.txt sorts all 139 by file, by creation day and by whether the line is test code.
+Nothing was dismissed, because that changes the record of the owner and the user did not ask for it. It is in the questions of
+the final acceptance.

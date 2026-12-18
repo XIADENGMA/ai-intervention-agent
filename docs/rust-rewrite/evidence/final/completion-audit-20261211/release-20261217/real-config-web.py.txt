@@ -1,0 +1,248 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/usr/bin/env python3
+"""The Web UI of the Rust program and of the Python program (1.9.2, the oracle) on the same real config.toml of the author.
+
+usage: real-config-web.py RUST_BINARY ORACLE_ROOT ORACLE_PYTHON
+It copies ~/Library/Application Support/ai-intervention-agent/config.toml (read only) twice, into the state folders of the two servers,
+changes three values in the copies so that nothing listens on the network and nothing is announced (web_ui.host and
+network_security.bind_interface become 127.0.0.1, mdns.enabled becomes "false"), starts both servers on loopback ports with the same
+`--prompt`, asks both for the same GET routes that depend on the config, and compares the JSON answers. Volatile keys (times, ids,
+versions, ports) are left out of the comparison. It prints status codes, key paths and sizes; it never prints a value.
+Every wait has a timeout; the script ends in under 50 seconds. It starts no AI process (both servers are the programs under test).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import re
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+binary, oracle_root, oracle_python = sys.argv[1:4]
+real = pathlib.Path.home() / "Library/Application Support/ai-intervention-agent/config.toml"
+work = pathlib.Path("/private/tmp/aiia-real-config-web")
+shutil.rmtree(work, ignore_errors=True)
+(work / "rust").mkdir(parents=True)
+(work / "oracle").mkdir(parents=True)
+
+text = real.read_text(encoding="utf-8")
+
+
+def set_value(source: str, section: str, key: str, value: str) -> str:
+    """Replaces `key = ...` inside [section] with a string value; fails when the key is not there."""
+    head = re.search(rf"^\[{re.escape(section)}\]\s*$", source, re.M)
+    assert head, section
+    start = head.end()
+    nxt = re.search(r"^\[", source[start:], re.M)
+    end = start + nxt.start() if nxt else len(source)
+    body = source[start:end]
+    body2, n = re.subn(rf"^{re.escape(key)}\s*=.*$", f'{key} = "{value}"', body, count=1, flags=re.M)
+    assert n == 1, (section, key)
+    return source[:start] + body2 + source[end:]
+
+
+text = set_value(text, "web_ui", "host", "127.0.0.1")
+text = set_value(text, "network_security", "bind_interface", "127.0.0.1")
+text = set_value(text, "mdns", "enabled", "false")
+for name in ("rust", "oracle"):
+    target = work / name / "config.toml"
+    target.write_text(text, encoding="utf-8")
+    target.chmod(0o600)
+(work / "oracle" / "data").mkdir()
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+ports = {"rust": free_port(), "oracle": free_port()}
+home = work / "home"
+home.mkdir()
+base_env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home)}
+procs: dict[str, subprocess.Popen] = {}
+errs: dict[str, pathlib.Path] = {}
+
+
+def start(name: str, cmd: list[str], env: dict[str, str], cwd: str) -> None:
+    err = work / f"{name}.stderr"
+    errs[name] = err
+    procs[name] = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=err.open("w"), env=env, cwd=cwd)
+
+
+start(
+    "rust",
+    [binary, "web", "--host", "127.0.0.1", "--port", str(ports["rust"]), "--prompt", "real config parity"],
+    dict(base_env, AI_INTERVENTION_AGENT_CONFIG_FILE=str(work / "rust" / "config.toml")),
+    str(work),
+)
+start(
+    "oracle",
+    [oracle_python, os.path.join(oracle_root, "tools/golden/serve.py"), str(work / "oracle"), "--host", "127.0.0.1", "--port", str(ports["oracle"]), "--prompt", "real config parity"],
+    dict(base_env, AIIA_ORACLE_SRC=os.path.join(oracle_root, "src")),
+    oracle_root,
+)
+
+ROUTES = [
+    "/api/health",
+    "/api/config",
+    "/api/get-feedback-prompts",
+    "/api/get-notification-config",
+    "/api/skills",
+    "/api/capabilities",
+    "/api/system/api-token-info",
+    "/api/system/network-base-url-status",
+    "/api/system/open-config-file/info",
+    "/api/system/log-level",
+    "/api/tasks",
+    "/api/loops",
+]
+VOLATILE = {"task_id", "id", "created_at", "server_time", "remaining_time", "deadline", "started_at", "updated_at", "timestamp", "version", "pid", "uptime_seconds", "port", "time", "now", "elapsed"}
+
+
+OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # no proxy: the servers are on loopback
+
+
+def get(name: str, path: str):
+    url = f"http://127.0.0.1:{ports[name]}{path}"
+    try:
+        with OPENER.open(url, timeout=8) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+    except Exception as e:  # noqa: BLE001
+        return -1, repr(e).encode()
+
+
+# Routes whose differing values are file paths, URLs and version numbers, which the run may print. The other routes carry the
+# token, the Bark key and the like: for them only key paths are printed.
+SHOW_VALUES = {"/api/get-feedback-prompts", "/api/capabilities", "/api/system/network-base-url-status", "/api/system/open-config-file/info"}
+
+
+def show(node, key: str) -> str:
+    for part in [p for p in key.split("/") if p]:
+        if isinstance(node, dict) and part in node:
+            node = node[part]
+        else:
+            return "(absent)"
+    return json.dumps(node)[:160]
+
+
+# Differences that are expected, with the reason. Everything else that differs is a difference.
+EXPECTED = {
+    ("/api/capabilities", "/server_version"): "the two programs have two versions (2.0.0 and 1.9.2)",
+    ("/api/system/open-config-file/info", "/allowed_paths"): (
+        "known and on record: the template config.toml.default is a file only in the Python tree; the wheel of the Rust program "
+        "has no such file (audit.md, the row about the config in the list of differences; decisions.tsv, 2026-12-03T22:31:29Z)"
+    ),
+}
+
+
+def normal(text: str, name: str) -> str:
+    """Makes the two servers comparable: the port, the folder of the state, and any address that is not loopback."""
+    text = text.replace(str(ports[name]), "PORT").replace(str(work / name), "STATE")
+    return re.sub(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", lambda m: m.group(0) if m.group(0) == "127.0.0.1" else "<ip>", text)
+
+
+def strip(node, name: str):
+    if isinstance(node, dict):
+        return {k: strip(v, name) for k, v in node.items() if k not in VOLATILE}
+    if isinstance(node, list):
+        return [strip(v, name) for v in node]
+    if isinstance(node, str):
+        return normal(node, name)
+    return node
+
+
+def paths(a, b, prefix=""):
+    """Key paths where a and b differ. A path is a key path; no value is read out."""
+    out = []
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in sorted(set(a) | set(b)):
+            if k not in a or k not in b:
+                out.append(f"{prefix}/{k} (only in {'oracle' if k in b else 'rust'})")
+            else:
+                out += paths(a[k], b[k], f"{prefix}/{k}")
+    elif isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            out.append(f"{prefix} (list of {len(a)} in rust, {len(b)} in oracle)")
+        else:
+            for i, (x, y) in enumerate(zip(a, b)):
+                out += paths(x, y, f"{prefix}[{i}]")
+    elif a != b:
+        out.append(prefix or "/")
+    return out
+
+
+ok = True
+try:
+    deadline = time.time() + 25
+    ready = {"rust": False, "oracle": False}
+    while time.time() < deadline and not all(ready.values()):
+        for name in ready:
+            if not ready[name] and get(name, "/api/health")[0] == 200:
+                ready[name] = True
+        if procs["rust"].poll() is not None or procs["oracle"].poll() is not None:
+            break
+        time.sleep(0.3)
+    print("ready:", ready)
+    if not all(ready.values()):
+        for name, err in errs.items():
+            lines = err.read_text(errors="replace").splitlines()
+            print(f"{name} stderr lines: {len(lines)}; last: {[ln[:140] for ln in lines[-3:]]}")
+        sys.exit(1)
+    listening = subprocess.run(["lsof", "-nP", "-iTCP", "-sTCP:LISTEN", "-a", "-p", f"{procs['rust'].pid},{procs['oracle'].pid}"], capture_output=True, text=True, check=False).stdout
+    addrs = sorted({ln.split()[8] for ln in listening.splitlines()[1:] if len(ln.split()) > 8})
+    print("listening sockets of the two servers:", addrs)
+    ok = ok and all(a.startswith("127.0.0.1:") for a in addrs)
+    for path in ROUTES:
+        rs, rb = get("rust", path)
+        os_, ob = get("oracle", path)
+        same_status = rs == os_
+        detail = ""
+        same_body = False
+        try:
+            rj, oj = strip(json.loads(rb), "rust"), strip(json.loads(ob), "oracle")
+            diff = paths(rj, oj)
+            unexpected = [d for d in diff if (path, d.split(" (")[0]) not in EXPECTED]
+            same_body = not unexpected
+            detail = f"keys at top level: {sorted(rj) if isinstance(rj, dict) else type(rj).__name__}; differing paths: {diff}"
+        except ValueError:
+            same_body = rb == ob
+            detail = f"not JSON (rust {len(rb)} bytes, oracle {len(ob)} bytes)"
+        verdict = "SAME" if same_status and same_body else "DIFFERENT"
+        if verdict == "SAME" and diff:
+            verdict = "SAME but for the expected difference"
+        print(f"{path:38} status rust {rs} oracle {os_} | {verdict} | {detail[:300]}")
+        if diff and path in SHOW_VALUES and not detail.startswith("not JSON"):
+            for d in diff:
+                key = d.split(" (")[0]
+                why = EXPECTED.get((path, key), "NOT EXPECTED")
+                print(f"    {key}: rust {show(rj, key)} | oracle {show(oj, key)}")
+                print(f"      {why}")
+        ok = ok and same_status and same_body
+finally:
+    for proc in procs.values():
+        if proc.poll() is None:
+            proc.send_signal(signal.SIGTERM)
+    for proc in procs.values():
+        try:
+            proc.wait(timeout=6)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+    for name, err in errs.items():
+        lines = err.read_text(errors="replace").splitlines()
+        print(f"{name} stderr: {len(lines)} line(s)")
+        for ln in lines[:4]:
+            print("   ", ln[:150])
+print("RESULT:", "same answers" if ok else "DIFFERENT")
+sys.exit(0 if ok else 1)

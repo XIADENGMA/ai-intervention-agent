@@ -1,0 +1,43 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/usr/bin/env python3
+"""Compares every pinned action in .github/workflows with the commit of the tag that its comment names.
+
+usage: actions-pins.py WORKTREE
+It reads the `uses: owner/repo[/path]@<40 hex> # <tag>` lines of WORKTREE/.github/workflows/*.yml, asks GitHub for the commit of
+that tag in owner/repo (`gh api repos/owner/repo/commits/<tag>`), and prints one line per distinct (repository, sha, tag).
+Exit code 1 when a line does not match.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+import subprocess
+import sys
+
+root = pathlib.Path(sys.argv[1]) / ".github/workflows"
+USES = re.compile(r"^\s*(?:-\s*)?uses:\s*([\w.-]+/[\w.-]+)(/[\w./-]+)?@([0-9a-f]{40})\s*#\s*(\S+)")
+seen: dict[tuple[str, str, str], list[str]] = {}
+for path in sorted(root.glob("*.yml")):
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        m = USES.match(line)
+        if m:
+            seen.setdefault((m.group(1), m.group(3), m.group(4)), []).append(f"{path.name}:{number}")
+
+bad = 0
+print(f"{len(seen)} distinct pinned actions (repository, sha, tag) in {sum(len(v) for v in seen.values())} uses")
+for (repo, sha, tag), where in sorted(seen.items()):
+    out = subprocess.run(
+        ["timeout", "30", "gh", "api", f"repos/{repo}/commits/{tag}", "--jq", ".sha"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    upstream = out.stdout.strip()
+    ok = upstream == sha
+    if not ok:
+        bad += 1
+    status = "equal" if ok else f"DIFFERENT (upstream {upstream or out.stderr.strip()[:80]})"
+    print(f"{repo:42} {tag:10} {sha[:12]}  {len(where):2} use(s)  {status}")
+print(f"not equal: {bad}")
+sys.exit(1 if bad else 0)

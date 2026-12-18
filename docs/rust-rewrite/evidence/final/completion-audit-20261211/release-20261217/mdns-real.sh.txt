@@ -1,0 +1,15 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# The real-socket tests of the mDNS publisher (crates/ai-intervention-agent/tests/mdns_real.rs) on the Dependabot candidate e350cc0d.
+# The tests print `skipped: <reason>` and pass when this computer cannot do multicast, so a pass alone proves nothing: the output is kept
+# to show that no test skipped.
+export HOME=/Users/xiadengma
+export PATH="$HOME/.cargo/bin:$PATH"
+# No CARGO_TARGET_DIR: the cargo of this Mac (huacnlee/cargo) always uses ./target and prints a warning when the variable is set (the first run of this
+# script set it; its output is not kept). ./target of the worktree is where this cargo keeps its build.
+unset CARGO_TARGET_DIR
+cd /private/tmp/aiia-deps-final || exit 2
+echo "$(date -u +%FT%TZ) HEAD $(git rev-parse --short HEAD); mdns-sd $(rg -A1 '^name = "mdns-sd"' Cargo.lock | tail -n 1); if-addrs $(rg -A1 '^name = "if-addrs"' Cargo.lock | tr '\n' ' ')"
+echo "$(date -u +%FT%TZ) cargo test -p ai-intervention-agent --test mdns_real -- --nocapture"
+nice -n 10 cargo test -p ai-intervention-agent --test mdns_real -- --nocapture 2>&1 | rg -v '^\s+(Compiling|Downloaded|Downloading) '
+echo "$(date -u +%FT%TZ) MDNS_DONE exit ${pipestatus[1]}"

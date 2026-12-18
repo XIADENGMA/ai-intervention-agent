@@ -1,0 +1,120 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/usr/bin/env python3
+"""Builds wheel-tests-e350cc0d.txt from the logs of /tmp/aiia-f3/wheel-tests-int.sh and wheel-tests-more-int.sh.
+
+usage: wheel-evidence-int.py RUN_DIR SHIPPED_WHEEL_TESTS_TXT OUT.txt
+
+It reads RUN_DIR/wheel-tests.log and the step logs, and the table of the earlier wheel run of the 2.0.0 candidate (wheel-tests.txt), and
+prints the browser rows of the two side by side. Nothing is judged here: a row that differs is printed with both scores.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+import sys
+
+run = pathlib.Path(sys.argv[1])
+shipped_txt = pathlib.Path(sys.argv[2])
+out = pathlib.Path(sys.argv[3])
+
+ROW = re.compile(r"^(\S+) (chromium|webkit) (\d+)/(\d+)\s*$")
+K02 = re.compile(r"^\s+K-02 (.*)$")
+TABLE_ROW = re.compile(r"^(\S+)\s+(chromium|webkit)\s+(\d+/\d+)\s+(\d+/\d+)\s+(.*)$")
+CLEAN = "0 errors, 0 warnings and 0 page errors that no check allowed"
+
+
+def rows(path: pathlib.Path) -> dict[tuple[str, str], tuple[str, str]]:
+    result: dict[tuple[str, str], tuple[str, str]] = {}
+    if not path.exists():
+        return result
+    lines = path.read_text(errors="replace").splitlines()
+    for i, line in enumerate(lines):
+        m = ROW.match(line)
+        if not m:
+            continue
+        k02 = ""
+        if i + 1 < len(lines):
+            k = K02.match(lines[i + 1])
+            if k:
+                k02 = k.group(1)
+        result[(m.group(1), m.group(2))] = (f"{m.group(3)}/{m.group(4)}", k02)
+    return result
+
+
+# the 2.0.0 wheel run: the column "CI page" of the table in wheel-tests.txt
+shipped: dict[tuple[str, str], str] = {}
+in_table = False
+for line in shipped_txt.read_text(errors="replace").splitlines():
+    if line.startswith("Browser rows:"):
+        in_table = True
+        continue
+    if in_table:
+        m = TABLE_ROW.match(line)
+        if m:
+            shipped[(m.group(1), m.group(2))] = m.group(4)
+        elif line.startswith("rows run on the wheel"):
+            break
+
+candidate: dict[tuple[str, str], tuple[str, str]] = {}
+for name in ("browser_chromium.log", "browser_webkit.log", "browser_chromium_more.log"):
+    candidate.update(rows(run / name))
+
+lines: list[str] = []
+add = lines.append
+log = (run / "wheel-tests.log").read_text(errors="replace").splitlines()
+add("The Dependabot candidate e350cc0d, tested the way the 2.0.0 wheel was: its own binary, the page that CI builds")
+add("=" * 100)
+add("")
+add("Why. The seven Dependabot pull requests change the binary, and the page too: the wasm module of the candidate is another file than the one")
+add("of 2.0.0 (release-after.txt, \"The candidate\"). What users would get from a release that holds them is the wheel and the page of CI, not")
+add("the build of this Mac. So the chain of wheel-tests.txt was")
+add("run again, with the same scripts (wheel-tests.sh.txt, wheel-tests-more.sh.txt; the copies for this run differ only in the work folders and the")
+add("port, so that nothing of the first run is reused) and the same subset: the contract replay, the MCP replay with the slow scenarios, the page")
+add("step of the connection checks, Chromium on 17 sections and WebKit on 4 sections, and the three sections that start the binary themselves.")
+add("What. The binary inside the macOS arm64 wheel of dry run 50173120254 (branch deps/post-2.0.0, commit e350cc0d) and the page files of the")
+add("artifact `release-page` of the same run (version 9e6547356b4c), in the scratch checkout /private/tmp/aiia-wheel-test (a detached worktree")
+add("at 8fbf5c8b; the harness and the oracle are the ones of the 2.0.0 evidence). The oracle is the Python 1.9.2 program, as before.")
+add("")
+for l in log:
+    add(l)
+add("")
+add("Browser rows: the wheel of the candidate (CI page 9e654735...) against the wheel of 2.0.0 (CI page c1eb62fb..., from wheel-tests.txt)")
+add("-" * 100)
+add(f"{'section':16} {'engine':9} {'2.0.0':>9} {'candidate':>10}  K-02 of the candidate run")
+bad = 0
+missing: list[str] = []
+for key in sorted(candidate, key=lambda k: (k[1], k[0])):
+    c = candidate[key]
+    s = shipped.get(key, "-")
+    mark = ""
+    num, den = (int(x) for x in c[0].split("/"))
+    if num != den:
+        mark = "  <-- not full"
+        bad += 1
+    elif s != "-" and s != c[0]:
+        mark = "  <-- other total than the 2.0.0 run"
+        bad += 1
+    k02 = c[1]
+    if CLEAN not in k02 and "no Rust page was opened" not in k02:
+        mark += "  <-- K-02"
+        bad += 1
+    add(f"{key[0]:16} {key[1]:9} {s:>9} {c[0]:>10}  {k02}{mark}")
+for key in sorted(shipped):
+    if key not in candidate:
+        missing.append(f"{key[0]} {key[1]}")
+add("")
+totals = {}
+for engine in ("chromium", "webkit"):
+    sel = [v for k, v in candidate.items() if k[1] == engine]
+    num = sum(int(v[0].split("/")[0]) for v in sel)
+    den = sum(int(v[0].split("/")[1]) for v in sel)
+    old = [shipped[k] for k in shipped if k[1] == engine]
+    onum = sum(int(x.split("/")[0]) for x in old)
+    oden = sum(int(x.split("/")[1]) for x in old)
+    totals[engine] = (len(sel), num, den, len(old), onum, oden)
+    add(f"{engine}: candidate {len(sel)} sections {num}/{den}; 2.0.0 wheel run {len(old)} sections {onum}/{oden}")
+add(f"rows run on the candidate: {len(candidate)}; rows that are not at full score, differ from the 2.0.0 run or have a K-02 line that is not clean: {bad}")
+add(f"rows of the 2.0.0 wheel run that were not repeated: {len(missing)} {missing if missing else ''}")
+out.write_text("\n".join(lines) + "\n")
+print(f"wrote {out}: {len(candidate)} rows, {bad} to look at; totals {totals}")

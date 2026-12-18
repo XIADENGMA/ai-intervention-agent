@@ -52,6 +52,42 @@ Run 2   https://github.com/XIADENGMA/ai-intervention-agent/actions/runs/50098749
           Publish to PyPI, Publish to Open VSX, Create GitHub Release: skipped (as designed)
         Annotations of all 16 jobs of the run: one notice (the macOS capacity notice above). No warning, no error.
 
+Run 3   https://github.com/XIADENGMA/ai-intervention-agent/actions/runs/50155680495
+        head 8fbf5c8b, the commit that is tagged (started on `main`, not on the branch), one attempt, 20:56:13Z - 21:17:14Z, conclusion success
+        Why a third run: the workflow and the Rust sources had not changed since run 2, but the tag commit had not been built by the
+        workflow itself, and the page that the wheels carry (below) had not been tested.
+        Tests (6 jobs) success; ui success; Wheel legs linux-x86_64, linux-aarch64, windows-x86_64, macos-arm64, macos-x86_64 success
+          (macos-arm64 20:59:18Z - 21:05:34Z, macos-x86_64 20:59:19Z - 21:14:52Z); no runner shortage this time
+        Each wheel leg installs its wheel into a new virtual environment and runs packaging/pypi/smoke_wheel.py. Read in the logs of the
+          macos-arm64 leg (job 154666835694) and the linux-x86_64 leg (154666835867): "ok --version: 2.0.0", "ok --print-config", "ok web: page 200,
+          loader 200, app_bg.wasm 1299251 bytes" (the size of the CI page; the macOS leg), then an MCP session over stdio: initialize (protocol
+          2025-11-25, server "AI Intervention Agent MCP 2.0.0"), tools/list (interactive_feedback, 22 parameters), resources/read
+          (aiia://server/info), an empty message (code -32602) and tools/call answered through the page; "every check holds". The three other legs ended
+          success, and that step is part of each.
+        Build (wheels + VSIX), job 154677574084, 21:14:54Z - 21:17:14Z, success. Its steps:
+            bump_version.py --check .......... "OK：所有目标文件版本号一致。"
+            wheel set and version ............ the five pinned names, dist holds exactly five wheels:
+                ai_intervention_agent-2.0.0-py3-none-macosx_10_12_x86_64.whl   11865944 bytes
+                ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl     11542807 bytes
+                ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_aarch64.whl 11956396 bytes
+                ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_x86_64.whl 12388129 bytes
+                ai_intervention_agent-2.0.0-py3-none-win_amd64.whl             12192675 bytes
+              The sizes differ from run 2 by 2 to 42 bytes. The binary embeds the modification time of every file that it embeds (see
+              tag-commit.txt), and each run has its own checkout. binary-compare.txt compares the two macOS arm64 binaries (same size,
+              22,063,376 bytes) byte by byte: all 601 clusters of difference are checkout times, the build identifier and the code signature.
+            twine check dist/* ............... PASSED for all five wheels
+            cargo audit ...................... "Loaded 1659 security advisories", 455 crate dependencies, no finding
+            dependency_audit.py --gate release "PASS: npm audit has no unaccepted findings"
+            VS Code extension Check .......... 198 passing, 6 pending, exit code 0
+            VSIX ............................. ai-intervention-agent-2.0.0.vsix, 110 files, 2.94 MB
+        Publish to PyPI, Publish to Open VSX, Create GitHub Release: skipped (as designed)
+        The page that the `ui` job built (artifact `release-page`, binaryen version_133): app_bg.wasm b5badf7569d46a59b044d44943b4cd74ca3c6f287fbf9e306f9f1ba936d2e0f7
+          (1299251 bytes), app.js 0ddd0305567bec1ac3f76ae1754bdf0b68c9156bd137615a015043f239331b5c, page version c1eb62fbe41b. The files of run 2 are
+          the same, byte for byte. The local build (wasm-opt 134) gives app_bg.wasm 5c44beb5483ce297... and version 405af9d7c842: another
+          wasm module for the same sources, and the one that the browser suite of 6272db1e had used. Why the glue differs as well (names that
+          carry a hash, the numbers of some closures) is not proven; the wasm-opt version alone would not change the glue. wheel-tests.txt
+          tests the binary of a wheel with the page of CI.
+
 Log lines that look like a warning in the logs of the Build job of run 2:
         "npm warn deprecated @secretlint/secretlint-rule-preset-recommend@10.2.2: Built into secretlint v14 and
         later. Remove this package; the rule id still works."
@@ -61,17 +97,12 @@ Log lines that look like a warning in the logs of the Build job of run 2:
         cache (the local runs of `make vscode-check` print none), and no file of this repository can remove it.
         The step passes.
 
-Difference between the commit that was gated and the commit that is tagged
-        e3b4888b  gated by: make ci (clean worktree), gates.txt, dry run 1
-        b79c7537  workflow `expected` names, test, docs        (dry run 2 head)
-        32863b70  docs only (recovery notes)
-        26b47dce  CHANGELOG only
-        2b6fc5ad  tools/ui-dev/lib.mjs (browser harness: the oracle says the version of the program under test),
-                  its README and one test. No product code, no workflow.
-        and the commits of the evidence and the ledger that follow (files under docs/ only).
-        `git diff --stat e3b4888b..2b6fc5ad` lists 11 files: .github/workflows/release.yml (the two `expected` names),
-        CHANGELOG.md, docs/release-checklist.md, docs/release-recovery.md, docs/release-recovery.zh-CN.md,
-        docs/workflow.md, docs/workflow.zh-CN.md, tests/test_wheel_recipe_and_matrix_agree.py,
-        tests/test_browser_oracle_says_the_version_of_the_program_under_test.py (new), tools/ui-dev/README.md,
-        tools/ui-dev/lib.mjs. The same command restricted to crates, packages, pyproject.toml, Cargo.toml, Cargo.lock,
-        uv.lock, package.json and package-lock.json prints nothing. release.txt repeats the check at the tag commit.
+Difference between the commits that were gated and the commit that is tagged (8fbf5c8b)
+        e3b4888b  run 1; make ci and gates.txt (the first gates)
+        b79c7537  run 2 (the two macOS wheel names pinned)
+        8fbf5c8b  run 3; make-ci-8fbf5c8b.txt, gates-8fbf5c8b.txt (the gates of the tag commit)
+        `git diff --stat e3b4888b 8fbf5c8b` for crates, src, contract, Cargo.toml, Cargo.lock, pyproject.toml and rust-toolchain.toml prints
+        nothing; for .github it lists release.yml, 4 lines (the two `expected` names of b79c7537). tag-commit.txt lists the 16 commits. Outside docs/
+        19 files differ between e3b4888b and the tag commit: release.yml (the two names), CHANGELOG.md, the browser harness
+        (tools/ui-dev: 2 files), the connection harness of the VS Code extension (tools/vscode-connect: 6 files), six tests, the
+        wrapper strip-markdown.js and its generator, and one dev tool in each lock file.

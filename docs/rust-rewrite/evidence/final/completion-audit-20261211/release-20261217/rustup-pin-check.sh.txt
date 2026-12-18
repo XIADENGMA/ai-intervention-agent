@@ -1,0 +1,34 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/bash
+# The rustup block of packaging/pypi/build_manylinux.sh (commit fb9e715f) tried on this Mac, with the real download from static.rust-lang.org.
+# The block is the part of the script from `rustup_version=` to `rm -rf "$rustup_dir"`. Four things differ from a run in the container, and only
+# these: `uname -m` is a function that answers what the case asks for, `sha256sum` is `shasum -a 256` (macOS has no sha256sum), the line that
+# starts the installer is replaced by a line that names the file (a Linux binary does not run here), and the pinned hash of the third case has
+# its first eight digits changed. Nothing else is touched. The last part runs rustup-init of macOS under two names (it is a different
+# build of the same program: rustup-init reads the name it was started with).
+set -uo pipefail
+script="${1:?path of build_manylinux.sh}"
+work="$(mktemp -d)"
+sed -n '/^rustup_version=/,/^rm -rf "\$rustup_dir"/p' "$script" > "$work/block.sh"
+echo "$(date -u +%FT%TZ) block: $(wc -l < "$work/block.sh" | tr -d ' ') lines of $(basename "$script") ($(git -C "$(dirname "$script")" rev-parse --short HEAD 2>/dev/null))"
+try() {
+  local label="$1" arch="$2" mangle="${3:-}"
+  echo "--- $label"
+  out="$(bash /tmp/aiia-f3/followup/test-rustup-block.sh "$work/block.sh" "$arch" $mangle 2>&1)"
+  code=$?
+  printf '%s\n' "$out" | cut -c1-160
+  echo "exit $code"
+}
+try "uname -m is x86_64: download, hash check, and the line that would start the installer" x86_64
+try "uname -m is aarch64: the same" aarch64
+try "uname -m is riscv64: no pinned installer" riscv64
+try "uname -m is x86_64, the first eight digits of the pinned hash changed: the check must stop the script" x86_64 mangle
+echo "--- rustup-init of macOS (aarch64-apple-darwin), the same file under two names"
+cp /tmp/aiia-f3/rustup/rustup-init-darwin "$work/tmp.abc123"
+cp /tmp/aiia-f3/rustup/rustup-init-darwin "$work/rustup-init"
+o1="$("$work/tmp.abc123" --version 2>&1)"; c1=$?
+o2="$("$work/rustup-init" --version 2>&1)"; c2=$?
+echo "started as tmp.abc123:  exit $c1: $(printf '%s' "$o1" | cut -c1-150)"
+echo "started as rustup-init: exit $c2: $(printf '%s' "$o2" | cut -c1-150)"
+rm -rf "$work"
+echo "$(date -u +%FT%TZ) RUSTUP_PIN_CHECK_DONE"

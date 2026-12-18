@@ -1,0 +1,14 @@
+2026-12-17T22:37:57Z WHEEL /tmp/aiia-f3/pypi-2.0.0/ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl sha256 fc8010c14f2f55a71e044c52eee2a17a153b5d967dddeba3b2238ce353b61a90
+2026-12-17T22:37:57Z BINARY /tmp/aiia-f3/wheel-run-pub/wheel/ai_intervention_agent-2.0.0.data/scripts/ai-intervention-agent sha256 63f0d7944a47e3ce5fb6d541f9ed06f5444629fec954bcf04b11c954a9f09a48 size 22063376
+2026-12-17T22:37:57Z VERSION ai-intervention-agent 2.0.0
+2026-12-17T22:37:57Z PAGE_DIR manifest version c1eb62fbe41b
+2026-12-17T22:37:57Z SERVED wasm/boot.js?v=c1eb62fbe41b
+2026-12-17T22:37:57Z OK the wheel binary serves the page of PAGE_DIR (wasm/boot.js?v=c1eb62fbe41b)
+2026-12-17T22:37:57Z SCRATCH page wasm sha256 b5badf7569d46a59b044d44943b4cd74ca3c6f287fbf9e306f9f1ba936d2e0f7
+2026-12-17T22:37:57Z === contract verify
+2026-12-17T22:39:00Z EXIT:0 (contract verify)
+2026-12-17T22:39:00Z === contract mcp-verify slow
+2026-12-17T22:40:03Z EXIT:0 (contract mcp-verify slow)
+2026-12-17T22:40:03Z === vscode-connect page
+2026-12-17T22:40:08Z EXIT:0 (vscode-connect page)
+2026-12-17T22:40:08Z CHAIN_DONE (quick)

@@ -1,0 +1,70 @@
+What is in the page, and what changed in it: the graph of the wasm crate, and the strings of the shipped module
+================================================================================================================
+
+Why. Pull request #151 moves comrak, getrandom and indexmap, three crates in the graph of the page. This file records which of them reach the
+shipped module (comrak does not: the page brings marked and carries no parser) and how the graph differs between the tag commit and the candidate.
+A first note of mine had assumed that comrak is compiled into the wasm module; part 3 shows that it is not.
+Run on 2026-12-17 at 23:1xZ, offline (the lock files and the shipped file only; nothing was built).
+
+1. The crates in the graph of the page, at the tag commit and at the candidate
+-------------------------------------------------------------------------------
+$ cargo tree --offline -p aiia-ui --target wasm32-unknown-unknown -e normal --prefix none | sed "s/ (\*)$//; s/ (\/...)$//" | sort -u
+  at 8fbf5c8b (worktree /private/tmp/aiia-wheel-test): 188 lines
+  at e350cc0d (worktree /private/tmp/aiia-deps-final): 188 lines
+$ diff wasm-graph-8fbf5c8b.txt wasm-graph-e350cc0d.txt
+25c25
+< comrak v1.2.0
+---
+> comrak v1.4.0
+61c61
+< getrandom v0.4.3
+---
+> getrandom v0.4.4
+78c78
+< indexmap v2.14.2
+---
+> indexmap v2.15.0
+
+2. Who needs these crates (e350cc0d)
+-------------------------------------
+$ cargo tree --offline -p aiia-ui --target wasm32-unknown-unknown -e normal -i indexmap | head -n 12
+indexmap v2.15.0
+└── leptos_hot_reload v0.8.7
+    └── leptos_macro v0.8.20 (proc-macro)
+        └── leptos v0.8.23
+            └── aiia-ui v2.0.0 (<repo>/crates/aiia-ui)
+
+indexmap v2.15.0
+├── leptos_hot_reload v0.8.7
+│   └── leptos v0.8.23 (*)
+├── reactive_graph v0.2.16
+│   ├── leptos v0.8.23 (*)
+│   ├── leptos_dom v0.8.8
+
+$ cargo tree --offline -p aiia-ui --target wasm32-unknown-unknown -e normal -i comrak
+comrak v1.4.0
+└── aiia-ui-render v2.0.0 (<repo>/crates/aiia-ui-render)
+    └── aiia-ui v2.0.0 (<repo>/crates/aiia-ui)
+
+$ cargo tree --offline --workspace -e normal,dev -i comrak     (every target of the workspace, with the development dependencies)
+comrak v1.4.0
+└── aiia-ui-render v2.0.0 (<repo>/crates/aiia-ui-render)
+    └── aiia-ui v2.0.0 (<repo>/crates/aiia-ui)
+  So the only crate of the workspace that depends on comrak is aiia-ui-render, and the only crate that depends on that one is aiia-ui, the page.
+  No crate of the server binary (ai-intervention-agent) depends on it.
+
+3. What the shipped module holds (the file of the artifact release-page of the Release run 50169855853, version c1eb62fbe41b)
+-------------------------------------------------------------------------------------------------------------------------------
+sha256 b5badf7569d46a59b044d44943b4cd74ca3c6f287fbf9e306f9f1ba936d2e0f7  1299251 bytes
+Strings that a comrak parser carries and that the page's own code does not: the table of HTML entity names and the names of its extensions.
+  CounterClockwiseContourIntegral    0
+  AElig                              0
+  tasklist                           0
+  footnote                           0
+  wikilink                           0
+  spoiler                            0
+  heex                               0
+  comrak                             0
+  Eight strings searched with strings(1) and grep -c; 0 matches each. The module holds no comrak parser. The crate is in the build graph of
+  the page (aiia-ui -> aiia-ui-render -> comrak, for the function `render` of the host build) and the linker drops it. The sources say the same:
+  crates/aiia-ui-render/src/lib.rs ("The page brings marked ... and so carries no parser") and docs/rust-rewrite/briefs/ui-size.md (marked.js instead of comrak).

@@ -1,0 +1,45 @@
+The rustup block of packaging/pypi/build_manylinux.sh tried on this Mac
+=====================================================================
+
+What. The block that installs rustup (from `rustup_version=` to `rm -rf "$rustup_dir"`, 26 lines) of the script at commit fb9e715f (the commit on
+the branch ci/pins-followup; on main it is the commit with the same title, and the script is the same file), run with the real download from
+static.rust-lang.org, as in the container, except for four things: `uname -m` answers what the case asks for, `sha256sum` is `shasum -a 256` (macOS
+has no sha256sum), the line that would start the installer prints the name of the file instead (a Linux binary does not run here), and in the fourth case
+the first eight digits of the pinned hash are changed. The scripts are rustup-pin-check.sh.txt and rustup-pin-block.sh.txt. Why: ci-pins-followup.txt.
+The last part starts rustup-init of macOS (the aarch64-apple-darwin build of the same program, 1.29.4) under two names, to show the failure that the first dry run had.
+The CI runs of the same block, in both Linux legs, are in ci-pins-followup.txt.
+
+Output
+------
+
+2026-12-18T00:13:52Z block: 26 lines of build_manylinux.sh (fb9e715f)
+--- uname -m is x86_64: download, hash check, and the line that would start the installer
+would run: rustup-init (not executed: it is a Linux binary)
+/var/folders/j_/858rbb_50zqf8mnr_kv02vvw0000gn/T/tmp.U0b2dq5aPl/rustup-init: ELF 64-bit LS
+block finished
+exit 0
+--- uname -m is aarch64: the same
+would run: rustup-init (not executed: it is a Linux binary)
+/var/folders/j_/858rbb_50zqf8mnr_kv02vvw0000gn/T/tmp.z7FgrsaYbo/rustup-init: ELF 64-bit LS
+block finished
+exit 0
+--- uname -m is riscv64: no pinned installer
+build_manylinux.sh: there is no pinned rustup-init for riscv64
+exit 1
+--- uname -m is x86_64, the first eight digits of the pinned hash changed: the check must stop the script
+/var/folders/j_/858rbb_50zqf8mnr_kv02vvw0000gn/T/tmp.erGILYsilO/rustup-init: FAILED
+shasum: WARNING: 1 computed checksum did NOT match
+exit 1
+--- rustup-init of macOS (aarch64-apple-darwin), the same file under two names
+started as tmp.abc123:  exit 1: error: unknown proxy name: 'tmp'; valid proxy names are 'rustc', 'rustdoc', 'cargo', 'rust-lldb', 'rust-gdb', 'rust-gdbgui', 'rls', 'cargo-clippy', 'c
+started as rustup-init: exit 0: rustup-init 1.29.4 (373310ae7 2026-12-15)
+2026-12-18T00:14:13Z RUSTUP_PIN_CHECK_DONE
+
+Reading
+-------
+- The two pinned hashes match the downloaded files (the block finishes with exit 0 for x86_64 and for aarch64), and the downloaded file is an ELF binary.
+- Another CPU stops the script before it downloads anything, and a wrong hash stops it before the installer would run (`set -e` in the script,
+  exit 1 here).
+- The name of the file matters: the same rustup-init stops with "unknown proxy name: 'tmp'" under the name `tmp.abc123` and prints its version
+  under the name `rustup-init`. That is the failure of dry run 50186385762, reproduced without CI.
+- Limit: this Mac cannot run the Linux installer; that part is shown by the two Linux legs of dry run 50188364662.

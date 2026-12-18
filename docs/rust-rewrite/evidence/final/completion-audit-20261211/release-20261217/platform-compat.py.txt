@@ -1,0 +1,63 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/usr/bin/env python3
+"""What the binary inside each published wheel asks of the computer that runs it.
+
+usage: platform-compat.py DIR   (DIR holds the five wheels of one release, as they were downloaded from PyPI)
+For each wheel it reads the platform tag from the file name and the binary from `<name>.data/scripts/ai-intervention-agent[.exe]`, and prints:
+  macOS   the minimum macOS version in the Mach-O load command (LC_BUILD_VERSION `minos` or LC_VERSION_MIN_MACOSX), through `vtool -show-build`;
+  Linux   the highest `GLIBC_x.y` symbol version that the ELF file names (the wheel tag says manylinux_2_28, so it must not be above 2.28);
+  Windows the OS and subsystem version in the PE optional header.
+It reads the wheels; it runs nothing from them.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+root = pathlib.Path(sys.argv[1])
+bad = 0
+for wheel in sorted(root.glob("*.whl")):
+    tag = wheel.name.split("-py3-none-")[-1].removesuffix(".whl")
+    with zipfile.ZipFile(wheel) as z:
+        member = next(n for n in z.namelist() if "/scripts/ai-intervention-agent" in n)
+        data = z.read(member)
+        tmp = pathlib.Path(tempfile.mkdtemp(prefix="aiia-compat.")) / "bin"
+        tmp.write_bytes(data)
+    head = data[:4]
+    line = f"{tag:26} {len(data):>10,} bytes  "
+    if head in (b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe"):
+        out = subprocess.run(["vtool", "-show-build", str(tmp)], capture_output=True, text=True, check=False).stdout
+        minos = re.search(r"minos (\S+)", out) or re.search(r"version (\S+)", out)
+        arch = "arm64" if "arm64" in tag else "x86_64"
+        line += f"Mach-O {arch}, minimum macOS {minos.group(1) if minos else '?'}"
+        wanted = re.search(r"macosx_(\d+)_(\d+)", tag)
+        tag_ver = f"{wanted.group(1)}.{wanted.group(2)}" if wanted else "?"
+        ok = bool(minos) and tuple(map(int, minos.group(1).split("."))) <= tuple(map(int, tag_ver.split(".")))
+        line += f" (tag says {tag_ver}) -> {'ok' if ok else 'TOO NEW FOR THE TAG'}"
+    elif head == b"\x7fELF":
+        versions = sorted({m.decode() for m in re.findall(rb"GLIBC_\d+\.\d+(?:\.\d+)?", data)}, key=lambda v: tuple(map(int, v[6:].split("."))))
+        top = versions[-1] if versions else "none"
+        line += f"ELF, highest versioned glibc symbol {top} (of {len(versions)} versions named; tag says 2.28)"
+        ok = not versions or tuple(map(int, top[6:].split("."))) <= (2, 28)
+        line += f" -> {'ok' if ok else 'TOO NEW FOR THE TAG'}"
+    elif head[:2] == b"MZ":
+        pe = struct.unpack_from("<I", data, 0x3C)[0]
+        opt = pe + 24
+        magic = struct.unpack_from("<H", data, opt)[0]
+        os_major, os_minor = struct.unpack_from("<HH", data, opt + 40)
+        sub_major, sub_minor = struct.unpack_from("<HH", data, opt + 48)
+        line += f"PE (magic {magic:#x}), OS version {os_major}.{os_minor}, subsystem version {sub_major}.{sub_minor}"
+        ok = True
+    else:
+        line += f"unknown format {head!r}"
+        ok = False
+    bad += 0 if ok else 1
+    print(line)
+print("RESULT:", "every binary asks no more than its wheel tag says" if bad == 0 else f"{bad} binaries ask for more than their tag")
+sys.exit(1 if bad else 0)
