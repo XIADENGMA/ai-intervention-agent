@@ -24,8 +24,11 @@ SECTION_HEADING_RE = re.compile(
     r"^###\s+`([a-z_]+)`(?:\s*[（(].*?[）)])?\s*$", re.MULTILINE
 )
 # 表格行：``| `key` | type | default | notes |``，要求 default 列是带反引号的字符串字面。
+# 字面里没有反引号时用一对单反引号包；字面里有反引号（``prompt_suffix`` 写了 MCP 服务器名
+# ``ai-intervention-agent``）时按 Markdown 的规则用两个反引号包，否则代码段会在第一个反引号处结束。
 ROW_WITH_STRING_DEFAULT_RE = re.compile(
-    r"^\|\s*`([a-z_][a-z0-9_]*)`\s*\|\s*string[^|]*\|\s*`(\"[^`]*\")`",
+    r"^\|\s*`([a-z_][a-z0-9_]*)`\s*\|\s*string[^|]*\|\s*"
+    r"(?:`(\"[^`]*\")`|``(\"(?:(?!``).)*\")``)",
     re.MULTILINE,
 )
 
@@ -59,7 +62,7 @@ def _parse_doc_string_defaults(doc_path: Path) -> dict[tuple[str, str], str]:
             continue
         rm = ROW_WITH_STRING_DEFAULT_RE.match(line)
         if rm:
-            out[(cur_sec, rm.group(1))] = rm.group(2)
+            out[(cur_sec, rm.group(1))] = rm.group(2) or rm.group(3)
     return out
 
 

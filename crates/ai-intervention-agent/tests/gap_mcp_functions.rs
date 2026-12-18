@@ -323,10 +323,16 @@ fn an_ordinary_address_stays() {
 }
 
 #[test]
-fn the_resubmit_prompt_names_the_tool() {
-    // TestServerAsyncFunctions::test_get_feedback_prompts
+fn the_default_prompts_tell_the_ai_what_to_do() {
+    // TestServerAsyncFunctions::test_get_feedback_prompts. The oracle's default resubmit_prompt
+    // named the tool. The default of this server is the text of the owner's own configuration:
+    // the resubmit_prompt says that the user is away and the work goes on, and the prompt_suffix
+    // that goes after every answer names the MCP server through which the AI asks.
+    // `config_template_defaults.rs` checks that the template says the same.
     let settings = FeedbackSettings::from_config(&Config::default().feedback);
-    assert!(settings.resubmit_prompt.contains("interactive_feedback"));
+    assert!(settings.resubmit_prompt.contains("不要结束任务"));
+    assert!(settings.prompt_suffix.contains("ai-intervention-agent"));
+    assert!(settings.prompt_suffix.contains("禁止使用子代理"));
 }
 
 #[test]

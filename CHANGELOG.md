@@ -20,11 +20,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
-- The default `resubmit_prompt` and `prompt_suffix` are longer texts now. `resubmit_prompt` (what the AI reads when nobody
-  answered, or on an error) says that the user is away, that the AI keeps working on its own recommendation, and that it
-  calls `interactive_feedback` again for a decision or when the task is done. `prompt_suffix` (added to every answer) asks
-  the AI to ask only through `interactive_feedback`, to give a recommended answer with each question, to ask for
-  feedback before it finishes, and to keep trying when the tool fails. A `config.toml` that already holds the two keys
+- The default `resubmit_prompt` and `prompt_suffix` are longer texts now, and they are the texts of the owner's own
+  configuration. `resubmit_prompt` (what the AI reads when nobody answered, or on an error) says that the user is away,
+  that the AI keeps working on its own recommendation, that it does not end the task and does not wait for long, that it
+  tests for real before it says that a problem is solved, and that code and test output show no warning or error.
+  `prompt_suffix` (added to every answer) forbids subagents and asks the AI to ask only through the MCP server
+  `ai-intervention-agent`, to give a recommended answer with each question, to ask for feedback before it finishes,
+  and to keep trying when a call fails. A `config.toml` that already holds the two keys
   keeps its values, and the first start writes the new template only where no file exists. To get the new texts, delete the
   two lines or copy them from `config.toml.default`. The recorded answers of the Python oracle were rewritten for the new
   texts with `tools/golden/retext_defaults.py` (see `tools/golden/README.md`). The replay of the configuration manager

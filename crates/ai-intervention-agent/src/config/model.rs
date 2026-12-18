@@ -228,36 +228,35 @@ impl Default for NetworkSecurityConfig {
 }
 
 /// What the AI reads when nobody answered (the countdown ran out or the wait timed out), unless
-/// the configuration sets another text. It tells the AI that the user is away and that it must
-/// keep working, and to call `interactive_feedback` again for a decision or when it is done.
-/// `config.toml.default` and `docs/configuration.md` carry the same text.
+/// the configuration sets another text. It tells the AI that the user is away, that it keeps
+/// working on its own recommendation, that it does not end the task and does not wait for long,
+/// and that it tests for real and leaves no warning or error. `config.toml.default` and
+/// `docs/configuration.md` carry the same text.
 pub const RESUBMIT_PROMPT_DEFAULT: &str = concat!(
     "**现在我有事出远门，请你自动的继续任务，等我回来时我要看到你还在工作，我如果回来了我会和你说，不要结束任务，不要长时间等待！！！**\n",
     "\n",
     "这是你的项目，从积极进取的角度出发，按你推荐来继续任务。\n",
     "\n",
     "- 如果出现问题，仔细分析和深度思考以及网络搜索，并且考虑边界情况，不希望出现类似的说是解决了、可以了，然后去实际测试，结果还是不行的情况，特别是非但没有解决老问题，还出现了新问题。\n",
-    "- 代码和测试结果不要有 warning、error 这些信息，如果有，请修复\n",
-    "- 需要我做决定，或者任务全部完成时，请调用 interactive_feedback 工具向我反馈，不要自己结束",
+    "- 代码和测试结果不要有 warning、error 这些信息，如果有，请修复",
 );
 
 /// The text added to the end of every reply, unless the configuration sets another. It starts
-/// with a blank line, so it stands apart from the answer. It states how the AI must use the
-/// `interactive_feedback` tool. `config.toml.default` and `docs/configuration.md` carry the
-/// same text.
+/// with a blank line, so it stands apart from the answer. It forbids subagents, and it says that
+/// the AI asks only through the MCP server `ai-intervention-agent`, with a recommended answer,
+/// asks for feedback before it finishes, and keeps trying when a call fails.
+/// `config.toml.default` and `docs/configuration.md` carry the same text.
 pub const PROMPT_SUFFIX_DEFAULT: &str = concat!(
     "\n\n",
     "- **禁止使用子代理！**\n",
-    "- **禁止等待终端、等待任何超过 60s，你有这个能力来在原本应该等待的时候正常工作。**\n",
-    "- **只能通过 interactive_feedback 工具对我进行询问，禁止直接询问或结束任务询问**\n",
-    "- **如果调用工具发生错误，需要坚持再次使用 interactive_feedback 工具询问，而不是自作主张，直到工具调用成功**\n",
-    "\n",
-    "interactive_feedback 工具使用细节：\n",
-    "- 需求不明确时使用 interactive_feedback 询问澄清，提供预定义选项，提问时给出你的推荐/默认答案\n",
-    "- 在有多个方案的时候，需要使用 interactive_feedback 询问，提问时给出你的推荐/默认答案，而不是自作主张\n",
-    "- 在有方案/策略需要更新时，需要使用 interactive_feedback 询问，提问时给出你的推荐/默认答案，而不是自作主张\n",
-    "- 即将完成请求前必须调用 interactive_feedback 请求反馈\n",
-    "- 在没有明确通过使用 interactive_feedback 询问并得到可以完成任务/结束时，禁止主动结束对话/请求",
+    "- **只能通过MCP`ai-intervention-agent`对我进行询问，禁止直接询问或结束任务询问**\n",
+    "- **如果调用工具发生错误，需要坚持再次使用`ai-intervention-agent`询问，而不是自作主张，直到工具调用成功**\n",
+    "ai-intervention-agent工具使用细节：\n",
+    "- 需求不明确时使用 `ai-intervention-agent`询问澄清，提供预定义选项，提问时给出你的推荐/默认答案\n",
+    "- 在有多个方案的时候，需要使用`ai-intervention-agent`询问，提问时给出你的推荐/默认答案，而不是自作主张\n",
+    "- 在有方案/策略需要更新时，需要使用`ai-intervention-agent`询问，提问时给出你的推荐/默认答案，而不是自作主张\n",
+    "- 即将完成请求前必须调用`ai-intervention-agent`请求反馈\n",
+    "- 在没有明确通过使用`ai-intervention-agent`询问并得到可以完成任务/结束时，禁止主动结束对话/请求",
 );
 
 /// `[feedback]`: waiting, countdown and the prompts the agent receives.
