@@ -1,0 +1,22 @@
+# A copy for the record. The shebang below is the first line of the original; it is not first here so that this file is not taken for an executable.
+#!/bin/bash
+# Tests of the fancy-regex 0.21 migration in the worktree of PR #155 (the crate that uses fancy-regex only).
+export HOME=/Users/xiadengma
+export PATH="$HOME/.cargo/bin:$PATH"
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR
+cd /private/tmp/aiia-dep155 || exit 1
+log() { echo "$(date -u +%FT%TZ) $*"; }
+log "head: $(git rev-parse --short HEAD)"
+git status --short | head -n 10
+log "fancy-regex in Cargo.lock: $(grep -A1 'name = "fancy-regex"' Cargo.lock | tr '\n' ' ')"
+log "cargo test -p aiia-ui-core --release"
+cargo test -p aiia-ui-core --release 2>&1 | tail -n 60
+log "TEST_EXIT:${PIPESTATUS[0]}"
+log "cargo clippy -p aiia-ui-core --all-targets -- -D warnings"
+cargo clippy -p aiia-ui-core --all-targets -- -D warnings 2>&1 | tail -n 30
+log "CLIPPY_EXIT:${PIPESTATUS[0]}"
+log "cargo fmt --all -- --check"
+cargo fmt --all -- --check 2>&1 | tail -n 20
+log "FMT_EXIT:${PIPESTATUS[0]}"
+log DEP155_DONE

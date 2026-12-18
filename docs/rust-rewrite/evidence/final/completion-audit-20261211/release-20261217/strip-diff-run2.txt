@@ -1,0 +1,16 @@
+corpus (strip-diff-make_corpus.py.txt on a clean checkout of 8fbf5c8b): {"total": 343076, "parts": {"goldens": 154, "markdown files": 419, "paragraphs": 10197, "lines": 32306, "random token sequences": 300000}}
+2026-12-17T22:42:54Z build base in /private/tmp/aiia-dep155-base: 8fbf5c8b fancy-regex version = "0.14.0"
+    Finished `release` profile [optimized] target(s) in 0.22s
+2026-12-17T22:42:54Z BUILD_EXIT:0
+2026-12-17T22:42:54Z run base
+2026-12-17T22:43:13Z RUN_EXIT:0 lines=343076
+2026-12-17T22:43:13Z build new in /private/tmp/aiia-dep155: 8fbf5c8b fancy-regex version = "0.21.0"
+    Finished `release` profile [optimized] target(s) in 0.13s
+2026-12-17T22:43:13Z BUILD_EXIT:0
+2026-12-17T22:43:13Z run new
+2026-12-17T22:43:28Z RUN_EXIT:0 lines=343076
+2026-12-17T22:43:28Z compare
+inputs=343076 outputs_a=343076 outputs_b=343076
+different=0
+2026-12-17T22:43:29Z COMPARE_EXIT:0
+2026-12-17T22:43:29Z STRIP_DIFF_DONE

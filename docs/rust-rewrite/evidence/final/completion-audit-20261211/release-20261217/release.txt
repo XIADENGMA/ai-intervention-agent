@@ -1,0 +1,207 @@
+Release 2.0.0: the tag, the workflow run, and what the world holds afterwards
+==============================================================================
+
+All times are UTC. Every number below was read from the command named next to it. The scripts are in the folder as *.sh.txt where
+they are part of the evidence; the commands of one line are written out.
+
+1. Before the tag
+-----------------
+The commit: 8fbf5c8ba68822295f004245459eb09755be0fb3, "test(vscode-connect): the summary of the posted messages leaves out the line that
+depends on the order of two answers". main and origin/main were on it; `git rev-list --count v1.9.2..8fbf5c8b` prints 1506.
+What had been shown on it, and where:
+  make ci and the remaining gates, clean worktree, exit 0 for every step   make-ci-8fbf5c8b.txt, gates-8fbf5c8b.txt
+  the connection checks of the VS Code extension, three runs of 116, no flake   vscode-connect-3runs-8fbf5c8b.txt
+  GitHub's own runs on the commit (push to main): Tests, CodeQL (javascript-typescript, rust) and Scorecard, all success; the check
+    runs of the commit are listed in section 3
+  the release workflow by hand on the commit, publish jobs skipped   dry-run.txt (run 3, 50155680495)
+  the binary of a wheel with the page that CI builds   wheel-tests.txt (contract 285/285, MCP slow 122/122, page step 32/32, Chromium
+    17 sections, WebKit 4 sections, full score)
+  secret scan of the tracked tree and of the published files   secret-scan.txt
+  Dependabot: 36 of 36 alerts fixed, the 14 pull requests of the start closed   dependabot.txt
+The seven pull requests that Dependabot opened after the first push (#150 to #156) were not part of the tested tree. They are handled
+after the release (release-after.txt).
+
+2. The tag
+----------
+Annotated, not signed (`git tag -v v2.0.0` says "no signature found"). Created at 2026-12-17T22:10:08Z.
+  tag object   906f10ccda7535dce28b6137eb48cbe3139be00c
+  points at    8fbf5c8ba68822295f004245459eb09755be0fb3 (commit)
+  tagger       xiadengma <52972447+XIADENGMA@users.noreply.github.com>
+  `git ls-remote --tags origin 'v2.0.0*'`: 906f10cc... refs/tags/v2.0.0 and 8fbf5c8b... refs/tags/v2.0.0^{}
+The message of the tag (`git for-each-ref --format='%(contents)' refs/tags/v2.0.0`):
+    Release v2.0.0 (the program is written in Rust: one native program replaces the Python package; wheels for five platforms)
+
+    SemVer rationale: MAJOR. The PyPI package now holds the native program and no Python code:
+    `import ai_intervention_agent` and `python -m ai_intervention_agent.server` fail, there is no source
+    distribution, and a wheel exists for five platforms only (Linux x86_64 and aarch64 with glibc 2.28 or
+    newer, macOS arm64 and x86_64, Windows x86_64). The page is a WebAssembly module, so a browser that
+    cannot run WebAssembly cannot show it ('wasm-unsafe-eval' in the CSP of GET /). A few answers changed on
+    purpose (CHANGELOG.md, Changed). What did not change: the tool interactive_feedback, the keys of
+    config.toml, the HTTP routes, the event stream and the pages. They are held to 1.9.2 by 285 recorded HTTP
+    scenarios (266 recorded from the Python program, 19 from the Rust program for the answers that 2.0.0
+    changes on purpose), 118 MCP scenarios (122 with the slow ones), and a browser suite of 34 script-engine
+    rows on Chromium and WebKit that runs the old page and the new page side by side.
+
+    Range: v1.9.2..v2.0.0, 1,506 commits. CHANGELOG: 1 Added, 9 Changed, 2 Removed, 5 Fixed, 5 Security.
+    Verified on the tagged tree (8fbf5c8b, clean detached worktree): make ci exit 0 (413 `test result: ok`,
+    contract 285/285, MCP 118/118, pytest 6734 passed and 3 skipped, page 423794 bytes brotli of 430000);
+    pre-commit; cargo xtask e2e 13/13; MCP slow 122/122; npm ci with 0 vulnerabilities; vscode-check 202
+    passing; the real-notifier run 204 passing; vscode:lint; actionlint; make dependency-audit; the connection
+    checks of the VS Code extension, three runs of 116 checks with 0 differences beyond the 4 on purpose and
+    0 flakes; the GitHub runs of Tests, CodeQL and Scorecard on the commit finished green; the release
+    workflow by hand on that commit (publish jobs skipped) green.
+    The file that users run: the binary of the macOS arm64 wheel that the release workflow built in its second dry run
+    (commit b79c7537; its Rust sources, Cargo.toml, Cargo.lock and packaging are the same as in this commit), with the
+    page that CI builds (the wheels carry another page than a local build makes), went through the contract replay
+    285/285, the MCP replay with the slow scenarios 122/122, the page step of the connection checks 32/32, and the browser
+    suite: 17 sections on Chromium and 4 on WebKit, every row at full score with the same totals as the local run and no
+    console warning or error that a check did not allow.
+    Dependabot: 36 of 36 alerts fixed, 0 open; the 14 pull requests of the start are closed. Seven pull requests that
+    Dependabot opened after the first push (#150 to #156) are open and are handled after this release. Code scanning, a
+    separate list, shows 139 open alerts that nobody has dismissed (CodeQL 132: 40 Rust, 50 JavaScript, 42
+    Python, 36 of them in files that this tree no longer has; Scorecard 7); they are listed in
+    code-scanning-open.tsv.
+    Evidence: docs/rust-rewrite/evidence/final/completion-audit-20261211/release-20261217/.
+    Pushing this tag starts the release workflow, which publishes to PyPI, Open VSX and GitHub Releases.
+
+3. Checks with HEAD at the tag
+------------------------------
+Before the push, each with exit 0: `scripts/check_changelog_freshness.py --strict`, `make release-check` (scripts/check_tag_push_safety.py:
+one new tag, nothing else unpushed) and `make release-check-cve` (the same, and no open critical or high Dependabot alert). Their
+outputs were read in the session and were not saved. After the push they were run again at the same commit:
+  $ .venv/bin/python scripts/check_changelog_freshness.py --strict
+  [changelog-freshness] OK：最新 tag v2.0.0 在 CHANGELOG 里，v2.0.0 之后没有新提交
+  $ make release-check
+  OK：本地没有未推送的 v*.*.* tag。
+The check runs that GitHub holds for 8fbf5c8b (`gh api repos/XIADENGMA/ai-intervention-agent/commits/8fbf5c8b/check-runs`): every one
+is completed with success, except the three publish jobs of the third dry run, which are `skipped` by design. They are in three groups:
+  the push to main, 20:37Z to 20:51Z   cargo fmt, cargo clippy, cargo test, contract, tools, ui, CodeQL / javascript-typescript, CodeQL / rust,
+                                        Scorecard analysis
+  dry run 3 (run 50155680495), 20:56Z to 21:17Z   Tests (test.yml) x6, 5 wheel legs, Build (wheels + VSIX); the jobs Publish to PyPI,
+                                        Publish to Open VSX and Create GitHub Release: skipped
+  the Release run (run 50169855853), 22:10Z to 22:30Z   section 4
+
+4. The push and the Release run
+-------------------------------
+`git push origin v2.0.0` at 2026-12-17T22:10:28Z: only the tag, no branch. The workflow Release started on it at 22:10:31Z.
+  run 50169855853, https://github.com/XIADENGMA/ai-intervention-agent/actions/runs/50169855853, attempt 1, 19 min 48 s, conclusion success
+  (/tmp/aiia-f3/release-status.sh 50169855853, read after the run; times are start and end of each job)
+  run 50169855853 push v2.0.0 8fbf5c8b status=completed conclusion=success attempt=1 created=2026-12-17T22:10:31Z updated=2026-12-17T22:30:19Z
+    ui | completed | success | 2026-12-17T22:10:33Z | 2026-12-17T22:12:30Z
+    Tests (test.yml) / ui | completed | success | 2026-12-17T22:10:38Z | 2026-12-17T22:12:01Z
+    Tests (test.yml) / tools | completed | success | 2026-12-17T22:10:39Z | 2026-12-17T22:13:39Z
+    Tests (test.yml) / cargo fmt | completed | success | 2026-12-17T22:10:49Z | 2026-12-17T22:11:13Z
+    Tests (test.yml) / cargo clippy | completed | success | 2026-12-17T22:10:34Z | 2026-12-17T22:13:02Z
+    Tests (test.yml) / contract | completed | success | 2026-12-17T22:12:03Z | 2026-12-17T22:15:29Z
+    Tests (test.yml) / cargo test | completed | success | 2026-12-17T22:12:03Z | 2026-12-17T22:26:28Z
+    Wheel (linux-x86_64) | completed | success | 2026-12-17T22:12:32Z | 2026-12-17T22:16:36Z
+    Wheel (macos-arm64) | completed | success | 2026-12-17T22:12:34Z | 2026-12-17T22:19:07Z
+    Wheel (macos-x86_64) | completed | success | 2026-12-17T22:12:34Z | 2026-12-17T22:25:02Z
+    Wheel (linux-aarch64) | completed | success | 2026-12-17T22:12:35Z | 2026-12-17T22:17:10Z
+    Wheel (windows-x86_64) | completed | success | 2026-12-17T22:12:32Z | 2026-12-17T22:18:26Z
+    Build (wheels + VSIX) | completed | success | 2026-12-17T22:26:34Z | 2026-12-17T22:28:44Z
+    Publish VSCode Extension to Open VSX | completed | success | 2026-12-17T22:29:02Z | 2026-12-17T22:29:30Z
+    Publish to PyPI (Trusted Publisher) | completed | success | 2026-12-17T22:28:47Z | 2026-12-17T22:29:26Z
+    Create GitHub Release | completed | success | 2026-12-17T22:29:28Z | 2026-12-17T22:30:18Z
+No runner shortage and no rerun this time (the second dry run needed one: dry-run.txt). The jobs `ui` and `Tests (test.yml) / ui` built
+the page: manifest version c1eb62fbe41b, app_bg.wasm b5badf7569d46a59b044d44943b4cd74ca3c6f287fbf9e306f9f1ba936d2e0f7 (1,299,251 B),
+app.js 0ddd0305567bec1ac3f76ae1754bdf0b68c9156bd137615a015043f239331b5c, boot.js 5e0049f9... The artifact `release-page` of this run,
+downloaded and hashed: byte for byte the page of dry runs 2 and 3. The CI page is the same file in three separate runs.
+Lines of the logs that look like a warning or an error (the log archive of the run, 268 files, was read with a script; 1,583 lines matched
+the words warn, error, deprecated, fatal or fail; all but 10 distinct lines are explained by the classes below; the 10 are listed after them):
+  third-party and runner output: harden-runner's agent (`[procmon] audit record fields not parsed`, and on Windows `level=WARN msg="pid
+  reused"`), `npm warn deprecated ...` (prebuild-install, whatwg-encoding, @secretlint/secretlint-rule-preset-recommend, glob) in the
+  steps that install ovsx and package the VSIX, `DeprecationWarning: Buffer() is deprecated` (the code that actions/download-artifact
+  bundles), `WARNING: Running pip as the 'root' user` (the two Linux build containers), git's `hint:` about the name of the first branch
+  (from the checkout action); none comes from a file of this repository
+  text of our own steps that the runner prints before it runs them (`echo "::error::..."` inside `if` branches that were not taken),
+  names of tests (`✔ a failed syncServerLanguage keeps ...`) and result lines (`test result: ok. N passed; 0 failed`)
+  the ten others: `Process event is older than N seconds` (Windows agent); `sudo: unable to resolve host ...` (the runner VM); the
+  command lines `cargo test --workspace --no-fail-fast` and `curl --fail ...`; `7 file(s) scanned, 0 failed` (the lottie scan, in two
+  jobs); `285 scenarios: 285 pass, 0 pending, 0 fail` and `118 scenarios: 118 pass, 0 pending, 0 fail` (contract); a `test result: ok.`
+  line; `sudo process started ... --warning=no-timestamp` (harden-runner); a test header `=== EN non-string resolve warn-once ===`
+
+5. What is published
+--------------------
+PyPI, https://pypi.org/project/ai-intervention-agent/2.0.0/ (`/tmp/aiia-f3/verify-release.sh 2.0.0`, which reads
+https://pypi.org/pypi/ai-intervention-agent/json): latest is 2.0.0, not yanked, requires_python >=3.8, exactly these five files and no
+source distribution:
+  ai_intervention_agent-2.0.0-py3-none-macosx_10_12_x86_64.whl    11,865,941 B  8eac5bfd610d480c413eba2db7c2f54535be024a03c0bfa98af1604a84b1e91b  2026-12-17T22:29:11Z
+  ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl      11,542,808 B  fc8010c14f2f55a71e044c52eee2a17a153b5d967dddeba3b2238ce353b61a90  2026-12-17T22:29:13Z
+  ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_aarch64.whl 11,956,398 B  23158ecfecf16b8982fbbe4f72eed70e8c8611db85a908ce85b593819ec60ac7  2026-12-17T22:29:16Z
+  ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_x86_64.whl  12,388,081 B  c3aee776c1465412bba146c888d54641f9c1458ec93fc33d9829a3894612228c  2026-12-17T22:29:18Z
+  ai_intervention_agent-2.0.0-py3-none-win_amd64.whl              12,192,678 B  4f00c808db819c23c657f25fd9ce545b4b67a77414c4d26fc436ea1eb4ec670a  2026-12-17T22:29:21Z
+The wheel names are the ones that release.yml checks for (`macosx_10_12_x86_64`, `macosx_11_0_arm64`, `manylinux_2_28_aarch64`,
+`manylinux_2_28_x86_64`, `win_amd64`).
+PyPI attestation (PEP 740), https://pypi.org/integrity/ai-intervention-agent/2.0.0/ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl/provenance:
+HTTP 200, one bundle, predicate https://docs.pypi.org/attestations/publish/v1, publisher GitHub, repository XIADENGMA/ai-intervention-agent,
+workflow release.yml, environment pypi, subject = that wheel (sha256 fc8010c1...).
+GitHub Release, https://github.com/XIADENGMA/ai-intervention-agent/releases/tag/v2.0.0: published 2026-12-17T22:30:14Z, not a draft, not a
+prerelease, marked Latest, target main, the body is the section `## [2.0.0]` of CHANGELOG.md (43 lines). Seven files; the digests that
+GitHub recorded for the five wheels are the sha256 of the PyPI files (the table above), checked file by file by verify-release.sh:
+  ai-intervention-agent-2.0.0.sigstore.json  11,994 B
+  ai-intervention-agent-2.0.0.vsix        3,087,838 B  sha256 8f82a1ea8babf7e3...
+  the five wheels                         same names, sizes and sha256 as on PyPI
+The workflow keeps the last three Releases and deletes the older ones (the tags stay): `gh release list` now shows v2.0.0, v1.9.2 and
+v1.9.1; the Release of v1.9.0 is gone, the tag v1.9.0 is still there.
+Build provenance, `gh attestation verify ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl --repo XIADENGMA/ai-intervention-agent`
+(the wheel downloaded from PyPI): exit 0, one attestation, predicate https://slsa.dev/provenance/v1, issuer
+https://token.actions.githubusercontent.com, repository https://github.com/XIADENGMA/ai-intervention-agent, ref refs/tags/v2.0.0, workflow
+.github/workflows/release.yml@refs/tags/v2.0.0; the subjects are the five wheels and the VSIX (sha256 8eac5bfd..., fc8010c1..., 23158ecf...,
+c3aee776..., 4f00c808..., 8f82a1ea...). `gh release verify v2.0.0` says "no attestations for tag v2.0.0": there is no release attestation
+(GitHub makes one for immutable releases); the provenance of the files is the one above.
+Open VSX, https://open-vsx.org/api/xiadengma/ai-intervention-agent/2.0.0: namespace xiadengma, name ai-intervention-agent, version 2.0.0,
+target platform universal, timestamp 2026-12-17T22:29:26Z; `ovsx publish` printed "Published xiadengma.ai-intervention-agent v2.0.0" in
+the log of the job. `.../latest` and the search (`/api/-/search?query=ai-intervention-agent`) show 2.0.0 as the newest version.
+
+6. The package as a user runs it
+--------------------------------
+/tmp/aiia-f3/uvx-smoke.sh 2.0.0 (uvx with `--default-index https://pypi.org/simple`, so the mirror of the author's uv does not answer; a
+fresh home and a fresh config in a temporary folder; the first call downloaded the package). Output, 22:31Z:
+  uvx ai-intervention-agent@2.0.0 --version   "ai-intervention-agent 2.0.0"
+  uvx ... web --host 127.0.0.1 --port 18787 --prompt smoke
+    GET /api/health   {"status":"ok","version":"2.0.0"}
+    GET /             200 text/html; charset=utf-8
+    GET /api/tasks    {"stats":{"active":0,"completed":0,"max":10,"pending":0,"total":0},"success":true,"tasks":[]} (server_time left out)
+    served page       wasm/boot.js?v=c1eb62fbe41b
+    GET /static/js/wasm/app_bg.wasm   sha256 b5badf7569d46a59b044d44943b4cd74ca3c6f287fbf9e306f9f1ba936d2e0f7
+So the program that a user gets from PyPI serves the page that was tested (the CI page).
+
+7. The published wheel, tested again
+------------------------------------
+Why. The file that users run is the one inside the wheel that PyPI serves, and the Release run built it again (wheel-tests.txt ran the
+wheel of dry run 2). This is the quick mode of wheel-tests.sh.txt on the PyPI wheel: the probe, the contract replay, the MCP replay with
+the slow scenarios and the page step of the connection checks, with the page files of the artifact `release-page` of the Release run.
+What. ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl from PyPI (sha256 fc8010c14f2f55a71e044c52eee2a17a153b5d967dddeba3b2238ce353b61a90,
+checked against the PyPI record), its binary sha256 63f0d7944a47e3ce5fb6d541f9ed06f5444629fec954bcf04b11c954a9f09a48, 22,063,376 bytes,
+`--version` "ai-intervention-agent 2.0.0". The log is published-wheel-tests.txt.
+Result (22:37:57Z to 22:40:08Z):
+  probe                     the binary serves wasm/boot.js?v=c1eb62fbe41b, the page of the artifact (app_bg.wasm b5badf75...)
+  contract verify           285 scenarios: 285 pass, 0 pending, 0 fail   (63 s)
+  contract mcp-verify slow  122 scenarios: 122 pass, 0 pending, 0 fail   (63 s)
+  connection checks, page   checks 32: rust pass 32, oracle pass 32, same 32, DIFF 0, known 0   (5 s)
+The log of the page step starts with the false-positive line that wheel-tests.txt explains (a source file is newer than the binary that
+came out of a wheel). The step was run once more with the changed harness (tools/vscode-connect/run.sh, after the release): its first line
+is a note (in the first version of the change: `note: <binary> is not a build in a target/ folder; it is not compared with the sources`; the final text
+is `note: <binary> is not a build that cargo wrote (debug/ or release/ of a target dir); it is not compared with the sources`), there is no line that starts
+with "warning" or "error", and the result is the same, checks 32 with DIFF 0.
+The browser sections were not run on the published wheel. binary-compare.txt, part 4, shows why that would add nothing: the published
+binary has the same machine code and data as the binary of dry run 2 that went through the browser sections (601 clusters of difference, all
+of them times of embedded files, the build identifier or the code signature), and the page that it serves is byte for byte the tested page.
+The program as an MCP client starts it (`uvx ai-intervention-agent@2.0.0` on stdio; uvx-mcp-smoke.py.txt, output in uvx-mcp-smoke.txt):
+  initialize   protocolVersion 2025-06-18, serverInfo name "AI Intervention Agent MCP", version 2.0.0; capabilities logging, prompts, resources, tools
+  tools/list   one tool, interactive_feedback, with its arguments (message, predefined_options, ...)
+  stdin closed the program exits with code 0
+  stderr       one line, at level WARN: `event=server.boot version=2.0.0 transport=stdio ...`. That is the documented line
+               (docs/troubleshooting.md, item 18: every start of the MCP server logs a WARNING line, event=server.boot), the same as in
+               1.9.2, and the contract replay holds it.
+
+8. Problems on the way and what was done
+----------------------------------------
+- Open VSX answered "Extension not found: xiadengma.ai-intervention-agent 2.0.0" to the first query, which was made about one second after the
+  job had finished. Two minutes later the same URL gave the version; with a cache-busting parameter it gave the version at once, and the
+  `latest` URL and the search had shown it all the time. It was a cached negative answer, not a missing version. verify-release.sh now adds
+  `?cb=<time>` to that URL.
+- Nothing else went wrong in the run: no failed job, no rerun, no runner shortage, no warning from a file of this repository.
+- What the release does not cover (decided and written down before the tag): no source distribution (the Python modules are gone), no wheel
+  for Linux with musl or for Windows on Arm, and the builds are not reproducible bit for bit (binary-compare.txt).

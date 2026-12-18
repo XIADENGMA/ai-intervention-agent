@@ -1,0 +1,19 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# What GitHub shows after the push of main: the seven Dependabot pull requests, the open alerts, and the workflow runs on the pushed commit.
+# usage: gh-after-push.sh SHA
+# Every call has a timeout; the script ends in well under a minute. It changes nothing.
+export HOME=/Users/xiadengma
+SHA="${1:?sha}"
+REPO=XIADENGMA/ai-intervention-agent
+echo "read at $(date -u +%FT%TZ)"
+echo "--- pull requests #150 to #156"
+for n in 150 151 152 153 154 155 156; do
+  timeout 20 gh pr view "$n" --repo "$REPO" --json number,state,mergedAt,closedAt,updatedAt,comments --jq '[("#" + (.number|tostring)), .state, ("merged:" + (.mergedAt // "no")), ("closed:" + (.closedAt // "no")), ("comments:" + (.comments|length|tostring)), ("last:" + ((.comments|last|.body // "")|gsub("\n";" ")|.[0:120]))] | join(" | ")' 2>/dev/null | cut -c1-260
+done
+echo "--- open pull requests"
+timeout 20 gh pr list --repo "$REPO" --state open --json number,title --jq 'length' 2>&1
+echo "--- open Dependabot alerts"
+timeout 20 gh api "repos/$REPO/dependabot/alerts?state=open&per_page=100" --jq 'length' 2>&1
+echo "--- workflow runs on $SHA"
+timeout 30 gh run list --repo "$REPO" --commit "$SHA" --limit 20 --json databaseId,workflowName,status,conclusion,createdAt --jq '.[] | [.databaseId, .workflowName, .status, (.conclusion // "-"), .createdAt] | @tsv' 2>&1 | cut -c1-200

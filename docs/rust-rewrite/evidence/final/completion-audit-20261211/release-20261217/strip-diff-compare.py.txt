@@ -1,0 +1,28 @@
+# A copy for the record. The shebang below is the first line of the original; it is not first here so that this file is not taken for an executable.
+#!/usr/bin/env python3
+"""Compare the outputs of two builds of strip_diff over the same corpus.
+
+Usage: compare.py CORPUS.bin OUT_A.txt OUT_B.txt
+Prints the number of inputs, the number of differing outputs, and the first few differences.
+"""
+import sys
+from pathlib import Path
+
+corpus = Path(sys.argv[1]).read_bytes().split(b"\0")
+a = Path(sys.argv[2]).read_text(encoding="utf-8").split("\n")
+b = Path(sys.argv[3]).read_text(encoding="utf-8").split("\n")
+# every output line ends with "\n", so the split leaves one empty tail
+a = a[:-1] if a and a[-1] == "" else a
+b = b[:-1] if b and b[-1] == "" else b
+print(f"inputs={len(corpus)} outputs_a={len(a)} outputs_b={len(b)}")
+if not (len(corpus) == len(a) == len(b)):
+    print("COUNT MISMATCH")
+    sys.exit(2)
+different = [i for i in range(len(corpus)) if a[i] != b[i]]
+print(f"different={len(different)}")
+for i in different[:12]:
+    text = corpus[i].decode("utf-8", errors="replace")
+    print(f"--- input #{i}: {text[:300]!r}")
+    print(f"    a: {a[i][:300]}")
+    print(f"    b: {b[i][:300]}")
+sys.exit(1 if different else 0)

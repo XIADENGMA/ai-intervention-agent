@@ -1,0 +1,69 @@
+The 18 skipped tests of `make ci` on the candidate e350cc0d, named one by one
+==============================================================================
+
+What this is. `make ci` ran on e350cc0d in a new worktree (/private/tmp/aiia-deps-final) before `npm ci`, so node_modules did not exist:
+pytest 6,719 passed, 18 skipped, 1,346 subtests passed (make-ci-e350cc0d.txt). `make ci` does not print why a test skipped. After `npm ci`
+the same suite gives 6,735 passed, 2 skipped (pytest-skips-e350cc0d.txt). This file makes the first state again, on the same commit and in
+the same worktree, with `-rs`, so that every one of the 18 has its reason and the difference of 16 is not only counted.
+
+How. skip-check.sh.txt moves node_modules out of the worktree (to /tmp/aiia-f3/node_modules.parked), calls skip-reasons-full.sh.txt and
+moves node_modules back, also if the run fails (a trap). skip-reasons-full.sh.txt is the pytest command of `make ci`
+(`uv run --frozen pytest -q -o log_cli=false -n 3 --dist=loadfile`) plus `-rs`, with the variables AIIA_ORACLE_ROOT and
+AIIA_ORACLE_PYTHON unset: the count of 18 of `make ci` is the count without them (see the second try below).
+`git status` of the worktree afterwards: 0 lines. The run below started at 2026-12-18T00:05:25Z and ended at 00:06:15Z.
+
+Two earlier tries of this check are not the record. They are named so that nobody has to wonder about the numbers they printed:
+  1. node_modules was renamed to node_modules.off inside the worktree. The suite then ran with "1 failed, 6,719 passed, 17 skipped":
+     tests/test_markdown_anchor_links_resolve_r910.py reads the Markdown files of the whole worktree and leaves out only a folder that is
+     named node_modules, so it read the README files of the renamed folder and found anchors that do not exist there. That is a mistake
+     of the check, not a finding about the product. The script also stopped on a zsh error (`status` is a read-only variable in zsh)
+     before it put the folder back; I put it back by hand. The script now parks the folder outside the worktree and has a trap.
+  2. node_modules parked outside the worktree, but my shell had AIIA_ORACLE_ROOT and AIIA_ORACLE_PYTHON set (I use them for the browser
+     runs): "6,720 passed, 17 skipped". One test more passed. It is the test at line 78 of
+     tests/test_browser_oracle_says_the_version_of_the_program_under_test.py, which skips without an oracle and runs with one (it passed
+     against the oracle, Python 1.9.2). The script now unsets both variables; with them unset the count is the 18 of `make ci`, so that run had no oracle.
+
+The run
+-------
+
+2026-12-18T00:05:25Z HEAD e350cc0d; node_modules: node_modules
+2026-12-18T00:05:25Z node_modules parked outside the worktree; node_modules in the worktree: none
+2026-12-18T00:05:25Z HEAD e350cc0d
+bringing up nodes...
+bringing up nodes...
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_script_output_has_no_dash_or_rst_backticks.py:57: its messages talk about double backticks
+SKIPPED [3] tests/test_browser_scripts_firefox.py:2249: node or node_modules/acorn is not there
+SKIPPED [1] tests/test_js_source_scan_r753.py:370: no node, or no installed ESLint
+SKIPPED [1] tests/test_js_source_scan_r753.py:418: needs node and acorn (comes with ESLint: run npm ci)
+SKIPPED [1] tests/test_js_source_scan_r753.py:412: needs node and acorn (comes with ESLint: run npm ci)
+SKIPPED [1] tests/test_vscode_host_hardening_r718.py:352: repo-root TypeScript compiler not installed
+SKIPPED [1] tests/test_vscode_host_hardening_r718.py:342: repo-root TypeScript compiler not installed
+SKIPPED [1] tests/test_vscode_host_hardening_r718.py:339: repo-root TypeScript compiler not installed
+SKIPPED [1] tests/test_vscode_host_hardening_r718.py:349: repo-root TypeScript compiler not installed
+SKIPPED [1] tests/test_feat_audit_todo_status_r286.py:126: TODO.md 不存在，跳过 summary 断言
+SKIPPED [1] tests/test_browser_oracle_says_the_version_of_the_program_under_test.py:78: no oracle: set AIIA_ORACLE_ROOT and AIIA_ORACLE_PYTHON
+SKIPPED [1] tests/test_i18n_eslint_rule.py:107: npx / eslint not available (run `npm ci` in packages/vscode first)
+SKIPPED [1] tests/test_i18n_eslint_rule.py:124: npx / eslint not available (run `npm ci` in packages/vscode first)
+SKIPPED [1] tests/test_i18n_eslint_rule.py:142: npx / eslint not available (run `npm ci` in packages/vscode first)
+SKIPPED [1] tests/test_i18n_eslint_rule.py:136: npx / eslint not available (run `npm ci` in packages/vscode first)
+SKIPPED [1] tests/test_i18n_eslint_rule.py:91: npx / eslint not available (run `npm ci` in packages/vscode first)
+6719 passed, 18 skipped, 1346 subtests passed in 49.22s
+2026-12-18T00:06:15Z SKIP_REASONS_FULL_DONE
+2026-12-18T00:06:15Z node_modules put back; git status lines: 0
+2026-12-18T00:06:15Z SKIP_CHECK_DONE exit 0
+
+Accounting. 18 = 15 + 1 + 2.
+  15  need node_modules (what `npm ci` installs), and run after it
+        tests/test_browser_scripts_firefox.py:2249                    3   "node or node_modules/acorn is not there"
+        tests/test_js_source_scan_r753.py:370, 412, 418               3   no installed ESLint; "needs node and acorn (comes with ESLint)"
+        tests/test_vscode_host_hardening_r718.py:339, 342, 349, 352   4   "repo-root TypeScript compiler not installed"
+        tests/test_i18n_eslint_rule.py:91, 107, 124, 136, 142         5   "npx / eslint not available"
+   1  needs the oracle (AIIA_ORACLE_ROOT, AIIA_ORACLE_PYTHON), and runs with it
+        tests/test_browser_oracle_says_the_version_of_the_program_under_test.py:78
+   2  never run in this tree
+        tests/test_script_output_has_no_dash_or_rst_backticks.py:57   "its messages talk about double backticks"
+        tests/test_feat_audit_todo_status_r286.py:126                 "TODO.md does not exist"
+  After `npm ci` and with the oracle variables set (pytest-skips-e350cc0d.txt): 6,719 + 15 + 1 = 6,735 passed and the 2 that never run =
+  2 skipped. The total is 6,737 in every run (6,719 + 18, 6,720 + 17 and 6,735 + 2), the same as at 8fbf5c8b.

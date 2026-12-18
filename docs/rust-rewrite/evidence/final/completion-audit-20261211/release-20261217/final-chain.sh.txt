@@ -1,0 +1,54 @@
+# A copy for the record. The shebang below is the first line of the original; it is not first here so that this file is not taken for an executable.
+#!/bin/zsh
+# The local gates for the combined Dependabot commit (branch deps/post-2.0.0) in its own worktree.
+# Same steps as the gates of the 2.0.0 candidate: make ci, then the remaining gates, then the connection checks of the
+# VS Code extension. Every step logs "=== name", "EXIT:n" and the times. It starts no AI process.
+export HOME=/Users/xiadengma
+export PATH="$HOME/.cargo/bin:$(print -r -- "$PATH" | tr ':' '\n' | rg -v '^/tmp/' | paste -sd: -)"
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR AIIA_RUST_BINARY
+export UV_FROZEN=1
+
+WT=/private/tmp/aiia-deps-final
+LOG=/tmp/aiia-f3/final-chain.log
+OUT=/tmp/aiia-f3/final-chain
+mkdir -p "$OUT"
+say() { print -r -- "$(date -u +%FT%TZ) $*" >> "$LOG"; }
+: > "$LOG"
+
+cd "$WT" || exit 2
+say "HEAD $(git rev-parse HEAD) ($(git log -1 --format=%s | cut -c1-80))"
+if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+  say "STOP: tracked changes in the worktree"
+  git status --short >> "$LOG"
+  exit 5
+fi
+
+step() {
+  local name="$1"
+  shift
+  say "=== $name"
+  "$@" > "$OUT/$(print -r -- "$name" | tr ' /:' '___').log" 2>&1
+  local code=$?
+  say "EXIT:$code ($name)"
+  return $code
+}
+
+step "make ci" make ci
+step "make pre-commit" make pre-commit
+step "cargo xtask e2e" cargo xtask e2e
+step "cargo xtask contract mcp-verify slow" cargo xtask contract mcp-verify --slow
+step "npm ci" npm ci
+step "make vscode-check" make vscode-check
+step "npm run vscode:lint" npm run vscode:lint
+step "real-notifier vscode:test" env AIIA_REAL_TERMINAL_NOTIFIER=1 npm run vscode:test
+step "actionlint" actionlint
+step "make dependency-audit" make dependency-audit
+
+export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle-final
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent/.venv/bin/python
+step "vscode-connect" tools/vscode-connect/run.sh --runs 1 --out "/private/tmp/aiia-vscode-connect-final"
+
+say "BINARY $(shasum -a 256 target/debug/ai-intervention-agent | cut -d' ' -f1)"
+say "git status after: $(git status --porcelain | wc -l | tr -d ' ') lines"
+say "FINAL_CHAIN_DONE"

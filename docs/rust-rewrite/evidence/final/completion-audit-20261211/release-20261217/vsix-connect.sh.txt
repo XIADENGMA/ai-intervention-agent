@@ -1,0 +1,35 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# The connection checks of the VS Code extension, run against the files that users install: the published VSIX (2.0.0, the file of the
+# GitHub Release) and the published macOS arm64 binary of 2.0.0 (the wheel from PyPI).
+#
+# tools/vscode-connect normally tests packages/vscode of the checkout, with a build of the host code that it makes with tsc. This run gives it
+# the shipped files instead, in a scratch tree, /private/tmp/aiia-vsix-repo, that was made with
+#     cp -R <checkout>/tools tools                         the harness, the same files as in the checkout
+#     cp -R <unpacked VSIX>/extension packages/vscode      the extension as it is installed (files outside dist/ are, byte for byte,
+#                                                          the files of packages/vscode at v2.0.0; dist/ is what the release build made)
+#     cp <checkout>/contract/routes.json contract/         the two files of the repository that the harness reads
+#     cp <checkout>/config.toml.default .
+#     ln -s <checkout>/src/ai_intervention_agent src/ai_intervention_agent       the asset folder that the oracle side reads
+# AIIA_VSC_BUILD points at the dist/ folder of the VSIX, so the host step runs the shipped extension.js and webview.js, and the page step
+# loads the shipped webview-ui.js, markdown and highlight scripts. (A first try without the last three lines stopped at once with ENOENT
+# for contract/routes.json and config.toml.default: no check ran; the tree was completed and the run repeated.)
+# usage: vsix-connect.sh OUT_DIR
+export HOME=/Users/xiadengma
+export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle-final
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent/.venv/bin/python
+export AIIA_RUST_BINARY=/tmp/aiia-f3/wheel-run-pub/wheel/ai_intervention_agent-2.0.0.data/scripts/ai-intervention-agent
+export AIIA_VSC_BUILD=/private/tmp/aiia-vsix-repo/packages/vscode/dist
+unset CARGO_TARGET_DIR
+OUT="${1:?out dir}"
+mkdir -p "$OUT"
+LOG="$OUT/vsix-connect.log"
+say() { print -r -- "$(date -u +%FT%TZ) $*" >> "$LOG"; }
+: > "$LOG"
+cd /private/tmp/aiia-vsix-repo || exit 2
+say "VSIX tree: $(ls -d packages/vscode/dist/extension.js 2>&1); package.json version $(python3 -c 'import json; print(json.load(open("packages/vscode/package.json"))["version"])')"
+say "binary: $AIIA_RUST_BINARY ($("$AIIA_RUST_BINARY" --version 2>&1))"
+say "=== tools/vscode-connect/run.sh (host, page, cors; one run)"
+tools/vscode-connect/run.sh --out "$OUT/run" --runs 1 > "$OUT/vsix-connect.stdout" 2> "$OUT/vsix-connect.stderr"
+say "EXIT:$?"
+say "VSIX_CONNECT_DONE"

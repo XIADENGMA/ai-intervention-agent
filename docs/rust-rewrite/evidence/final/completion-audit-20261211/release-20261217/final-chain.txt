@@ -1,0 +1,26 @@
+2026-12-17T22:28:19Z HEAD e350cc0d1b7a4a35dcbbe60a5085e5ca3c462f6a (build(deps): update Rust crates, the VS Code test runner and GitHub Actions (Dep)
+2026-12-17T22:28:19Z === make ci
+2026-12-17T22:40:12Z EXIT:0 (make ci)
+2026-12-17T22:40:12Z === make pre-commit
+2026-12-17T22:40:17Z EXIT:0 (make pre-commit)
+2026-12-17T22:40:17Z === cargo xtask e2e
+2026-12-17T22:41:23Z EXIT:0 (cargo xtask e2e)
+2026-12-17T22:41:23Z === cargo xtask contract mcp-verify slow
+2026-12-17T22:42:26Z EXIT:0 (cargo xtask contract mcp-verify slow)
+2026-12-17T22:42:26Z === npm ci
+2026-12-17T22:42:28Z EXIT:0 (npm ci)
+2026-12-17T22:42:28Z === make vscode-check
+2026-12-17T22:44:21Z EXIT:0 (make vscode-check)
+2026-12-17T22:44:21Z === npm run vscode:lint
+2026-12-17T22:44:21Z EXIT:0 (npm run vscode:lint)
+2026-12-17T22:44:21Z === real-notifier vscode:test
+2026-12-17T22:46:39Z EXIT:0 (real-notifier vscode:test)
+2026-12-17T22:46:39Z === actionlint
+2026-12-17T22:46:39Z EXIT:0 (actionlint)
+2026-12-17T22:46:39Z === make dependency-audit
+2026-12-17T22:47:01Z EXIT:0 (make dependency-audit)
+2026-12-17T22:47:01Z === vscode-connect
+2026-12-17T22:48:42Z EXIT:0 (vscode-connect)
+2026-12-17T22:48:42Z BINARY da14abbdd3d81af6d47d88158f389df9fc763386f8ed1784ea8cca972f80f78e
+2026-12-17T22:48:43Z git status after: 0 lines
+2026-12-17T22:48:43Z FINAL_CHAIN_DONE

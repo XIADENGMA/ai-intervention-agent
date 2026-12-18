@@ -1,0 +1,73 @@
+Every pinned action against the tag that its comment names
+===========================================================
+
+What. Each `uses: owner/repo@<40 hex> # <tag>` line of .github/workflows/*.yml is read, GitHub is asked for the commit of <tag> in owner/repo
+(`gh api repos/owner/repo/commits/<tag> --jq .sha`), and the two are compared. The script is actions-pins.py.txt. Dependabot pull request #156
+changes six of these actions; the check covers all of them, so that an older pin cannot hide behind the new ones.
+
+Run 1: the workflows of the Dependabot candidate e350cc0d (worktree /private/tmp/aiia-deps-final), 2026-12-17 23:0xZ
+-----------------------------------------------------------------------------------------------------------------
+17 distinct pinned actions (repository, sha, tag) in 80 uses
+Swatinem/rust-cache                        v2.9.3     d1527c8f67ef   4 use(s)  equal
+actions/attest                             v4.2.2     1e69f48acb82   1 use(s)  equal
+actions/cache                              v6.1.0     55cc8345863c   1 use(s)  equal
+actions/checkout                           v7.0.1     3d3c42e5aac5  17 use(s)  equal
+actions/dependency-review-action           v5.0.1     bbc44d14a204   1 use(s)  equal
+actions/download-artifact                  v8.0.2     9000827ccba6   8 use(s)  equal
+actions/setup-node                         v7.2.0     8fccf151e3ba   4 use(s)  equal
+actions/setup-python                       v7.1.0     6d4fd22b2046   4 use(s)  equal
+actions/upload-artifact                    v7.0.2     cf430e030ddb   7 use(s)  equal
+astral-sh/setup-uv                         v10.4.2    36300bab3f61   4 use(s)  equal
+github/codeql-action                       v4.39.7    536ab0cf61cd   2 use(s)  equal
+github/codeql-action                       v3.30.11   65216971a11d   1 use(s)  DIFFERENT (upstream {"message":"No commit found for SHA: v3.30.11","documentation_url":"https://docs.github.com/rest/commits/commits#get-a-commit","status":"422"})
+ossf/scorecard-action                      v2.6.0     23f22cd43608   1 use(s)  equal
+pypa/gh-action-pypi-publish                v1.14.3    7245906fb61f   1 use(s)  equal
+reviewdog/action-actionlint                v1.85.1    63472f129a96   1 use(s)  equal
+step-security/harden-runner                v2.24.0    a0aec960f8e7  19 use(s)  equal
+taiki-e/install-action                     v2.91.1    062d82859d20   4 use(s)  equal
+not equal: 1
+
+Reading. The six actions that #156 moves (harden-runner v2.24.0, setup-node v7.2.0, setup-uv v10.4.2, install-action v2.91.1, codeql-action
+v4.39.7 for `init` and `analyze`, action-actionlint v1.85.1) are equal to the commit of their tag: 6 of 6. So are 10 of the 11 others.
+The one that is not equal is a pin that was already there: .github/workflows/scorecard.yml, line 70, `github/codeql-action/upload-sarif@65216971... # v3.30.11`
+(introduced by 3232912f on 2026-04-19, not touched by #156). Upstream has no tag v3.30.11 (its v3.30 tags end at v3.30.9). The commit 65216971a11d
+exists in github/codeql-action: it is a merge commit of the main branch from 2026-04-13 ("Merge pull request #3820"), and the package.json of that
+commit says version 4.35.2, so it is the v4 line, not v3. The pin is a real upstream commit and the step has worked (the Scorecard runs of the day
+are green), but the comment is wrong and the commit is not a release. The pin is set to the release that codeql.yml uses, v4.39.7
+(536ab0cf61cdc964bbc218ac93b5274e7c297b2c), in the commit after the merge of e350cc0d; the second run below is on that tree.
+
+Run 2: the workflows of main after the pin fix (the main worktree, the merge of e350cc0d plus the change of scorecard.yml line 70), 2026-12-17T23:23:04Z
+-----------------------------------------------------------------------------------------------------------------------------------------
+$ git diff HEAD -- .github/workflows/scorecard.yml (the whole change)
+@@ -67,6 +67,6 @@ jobs:
+           retention-days: 5
+
+       - name: 上传 SARIF 到 Security tab
+-        uses: github/codeql-action/upload-sarif@65216971a11ded447a6b76263d5a144519e5eee1 # v3.30.11
++        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+         with:
+           sarif_file: results.sarif
+$ actionlint .github/workflows/scorecard.yml   -> exit 0, no output
+$ actions-pins.py <main worktree>
+16 distinct pinned actions (repository, sha, tag) in 80 uses
+Swatinem/rust-cache                        v2.9.3     d1527c8f67ef   4 use(s)  equal
+actions/attest                             v4.2.2     1e69f48acb82   1 use(s)  equal
+actions/cache                              v6.1.0     55cc8345863c   1 use(s)  equal
+actions/checkout                           v7.0.1     3d3c42e5aac5  17 use(s)  equal
+actions/dependency-review-action           v5.0.1     bbc44d14a204   1 use(s)  equal
+actions/download-artifact                  v8.0.2     9000827ccba6   8 use(s)  equal
+actions/setup-node                         v7.2.0     8fccf151e3ba   4 use(s)  equal
+actions/setup-python                       v7.1.0     6d4fd22b2046   4 use(s)  equal
+actions/upload-artifact                    v7.0.2     cf430e030ddb   7 use(s)  equal
+astral-sh/setup-uv                         v10.4.2    36300bab3f61   4 use(s)  equal
+github/codeql-action                       v4.39.7    536ab0cf61cd   3 use(s)  equal
+ossf/scorecard-action                      v2.6.0     23f22cd43608   1 use(s)  equal
+pypa/gh-action-pypi-publish                v1.14.3    7245906fb61f   1 use(s)  equal
+reviewdog/action-actionlint                v1.85.1    63472f129a96   1 use(s)  equal
+step-security/harden-runner                v2.24.0    a0aec960f8e7  19 use(s)  equal
+taiki-e/install-action                     v2.91.1    062d82859d20   4 use(s)  equal
+not equal: 0
+
+Reading. 16 distinct pins in 80 uses, all equal to the commit of the tag that their comment names. The three uses of github/codeql-action (init and analyze in
+codeql.yml, upload-sarif in scorecard.yml) are now one release, v4.39.7. The Scorecard run on the push of this commit is the first one that uses the new pin; its result
+is in dependabot.txt (part 3).

@@ -1,0 +1,76 @@
+The release profile, tested at 62e6361a, 2026-12-17
+=====================================================
+
+Why this run exists. The gates of the repository (`make ci`, `cargo xtask e2e`, the contract and MCP replays, the browser
+suite) build the debug profile. The wheels carry a release build, and the wheel smoke test in CI starts that binary only
+briefly. This run asks the real binary again, built with the release profile, the 285 scenarios of the contract, the 118
+scenarios of the MCP contract, the 13 stories of `cargo xtask e2e` and the real MCP client. The profile is the release
+profile of Cargo.toml with two overrides, so that the build is short: LTO off (`CARGO_PROFILE_RELEASE_LTO=off`) and 16 code
+units. opt-level 3 stays, and overflow checks and debug assertions are off, as in the shipped build. The code has no `unsafe` block (`unsafe_code`
+is denied for the workspace) and no `cfg(debug_assertions)` branch, so the two profiles differ in optimisation only.
+The run was niced (19) with 3 jobs while the browser suite ran, to leave the suite alone.
+
+Where. A second detached worktree, /Users/xiadengma/Downloads/arch/aiia-release-profile, at 62e6361a, the head of main at
+that time. The tag is on 8fbf5c8b; `git diff --stat 62e6361a 8fbf5c8b` for crates, src, contract, Cargo.toml, Cargo.lock,
+pyproject.toml, rust-toolchain.toml, .github, tools/browser and tools/ui-dev prints nothing, so the Rust sources, the contract
+and the workflows of this run are the ones of the tag. Command: `cargo test --release --locked --offline --no-fail-fast -p ai-intervention-agent --test contract --test
+mcp_contract --test e2e_session --test e2e_state --test e2e_stories --test mcp_real_client --test s1b_wasm_start --test
+service_real --test web_process` (the 9 targets are the ones that start the real binary).
+
+First attempt (not a finding about the product). The worktree was new, and the files of the page under
+crates/ai-intervention-agent/assets/wasm are git-ignored build outputs (`.gitignore:249`; only `.gitkeep` is tracked), so the
+binary had no page to serve. `GET /` answered 503 and the CSP of that answer had no 'wasm-unsafe-eval'. The contract test
+printed "285 scenarios: 271 pass, 0 pending, 14 fail".
+The failing scenarios (14): config_web_ui_static, pages_index_default, pages_index_ios_dismissed, pages_index_language_en,
+  pages_index_language_unlisted, pages_index_language_zh_cn, pages_index_language_zh_tw, pages_index_options,
+  pages_index_rate_limit, pages_index_request_headers, pages_index_wrong_method, pages_index_zh_cn_ios_dismissed,
+  system_host_ios_dismiss_page, webcore_method_not_allowed_page.
+Every one of them reads `GET /` or a page that is the same document. cargo stopped after that target, because the run had
+no `--no-fail-fast`. The files of the page were then copied from the acceptance worktree (git-ignored files, so `git
+status` is empty; app_bg.wasm has the same sha256 on both sides, 5c44beb5483ce297...), `--no-fail-fast` was added, and the
+run below was made.
+
+Second run (the log of cargo, without the 'Compiling' lines and the blank lines; 66 of 99 lines dropped)
+----------------------------------------------------------------------------------------------------
+START 2026-12-17T18:43:27Z
+HEAD 62e6361a3e268527e5a519cb7d90da84b83895eb
+PROFILE release, lto=off, codegen-units=16, jobs=3, nice 19, --no-fail-fast
+WASM 5c44beb5483ce2973c2ebe3dccb44b40e7a6905ff2bcf176e75dcf56ad794677
+     Running tests/contract.rs
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 110.17s
+     Running tests/e2e_session.rs
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+     Running tests/e2e_state.rs
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.09s
+     Running tests/e2e_stories.rs
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.15s
+     Running tests/mcp_contract.rs
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.49s
+     Running tests/mcp_real_client.rs
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/s1b_wasm_start.rs
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/service_real.rs
+running 6 tests
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.11s
+     Running tests/web_process.rs
+running 9 tests
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.06s
+CARGO_TEST_EXIT:0
+END 2026-12-17T18:47:17Z
+----------------------------------------------------------------------------------------------------
+Result: every target passed, exit 0. The contract test replays the 285 scenarios in one test and fails when one differs
+(the first attempt shows its summary line); mcp_contract does the same for the 118 scenarios of the MCP contract; the e2e
+targets hold 3 + 3 + 7 = 13 stories, the 13 of `cargo xtask e2e`.
+The log has no `warning` line and no `error` line. `git status --short` of the worktree is empty after the run.
+
+What this run did not use: the page. Its files are the ones of the local build (app_bg.wasm 5c44beb5483ce297..., wasm-opt 134,
+page version 405af9d7c842), not the page that the CI builds for the wheels (b5badf7569d46a59..., wasm-opt 133, version
+c1eb62fbe41b). The run of the wheel binary against the CI page is in wheel-tests.txt.

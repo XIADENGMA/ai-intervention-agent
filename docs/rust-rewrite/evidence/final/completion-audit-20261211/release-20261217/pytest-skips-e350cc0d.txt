@@ -1,0 +1,12 @@
+The whole pytest suite on e350cc0d, run with -rs after the chain had run npm ci (skip-reasons-full.sh.txt is the script; the progress lines are cut).
+make ci in the chain ran before npm ci in a new worktree: 6719 passed, 18 skipped. Here, after npm ci: see the last lines.
+
+2026-12-17T22:52:17Z HEAD e350cc0d
+bringing up nodes...
+bringing up nodes...
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_script_output_has_no_dash_or_rst_backticks.py:57: its messages talk about double backticks
+SKIPPED [1] tests/test_feat_audit_todo_status_r286.py:126: TODO.md 不存在，跳过 summary 断言
+6735 passed, 2 skipped, 1346 subtests passed in 50.72s
+2026-12-17T22:53:08Z SKIP_REASONS_FULL_DONE

@@ -1,0 +1,13 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/usr/bin/env bash
+# Tries the rustup block of the new build_manylinux.sh on this Mac: the real download, the real hash check, a shim for sha256sum
+# (macOS has shasum), a fake `uname -m`, and no execution of the Linux binary.
+set -euo pipefail
+block="$1"; arch="$2"; mangle="${3:-}"
+body="$(sed -e 's|^"\$rustup_init" -y .*|echo "would run: rustup-init (not executed: it is a Linux binary)"; file "$rustup_init" \| cut -c1-90|' "$block")"
+if [ -n "$mangle" ]; then body="$(printf '%s\n' "$body" | sed -e "s|rustup_sha256=dd881cd2|rustup_sha256=00000000|")"; fi
+uname() { echo "$arch"; }
+sha256sum() { shasum -a 256 "$@"; }
+export -f uname sha256sum 2>/dev/null || true
+eval "$body"
+echo "block finished"

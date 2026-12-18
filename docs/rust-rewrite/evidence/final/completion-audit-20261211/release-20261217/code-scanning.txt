@@ -1,0 +1,137 @@
+Code scanning: the 139 open alerts, sorted by where they are
+=============================================================
+
+Read on 2026-12-17T21:36:04Z with `gh api repos/XIADENGMA/ai-intervention-agent/code-scanning/alerts?state=open --paginate`; the files were read
+with `git show 8fbf5c8b:<path>`. The script is code-scanning-analysis.py.txt. It changes nothing. No alert was dismissed, because
+that is the owner's decision (it ends an alert for good, and a wrong "false positive" hides a real one). code-scanning-open.tsv
+lists every alert: number, severity, rule, tool, ref, file, creation time.
+
+These alerts are not Dependabot alerts. Dependabot has 0 open alerts (dependabot.txt).
+
+What the sorting shows
+  Rust, 40 alerts, all created 2026-12-17T19:37:39Z when CodeQL first read the Rust code. Not one is in a file that a wheel runs.
+    24 rust/hard-coded-cryptographic-value sit inside #[cfg(test)] modules of the crate ai-intervention-agent (for example the unit test
+       that gives the CSP builder the nonce "abc", and the constant TOKEN of the tests of auth.rs and guard.rs). 2 more are in files
+       of crates/*/tests/. A nonce or a token that is written in a test is not a key.
+    8 rust/log-injection are in crates/aiia-contract/src/fake_bark.rs, the fake Bark server of the contract tests. The crate is
+       not in any wheel (a wheel holds one binary: ai-intervention-agent).
+    5 rust/cleartext-logging and 1 rust/unsafe-deserialization are in files of crates/ai-intervention-agent/tests/.
+  Python, 42 alerts, created between 2026-05-08 and 2026-11-28. 36 name a file that the 2.0.0 tree no longer has (the Python
+    package was removed). CodeQL does not read Python any more, so these alerts get no new run that could close them. 6 name a
+    file that is in the tree (they were not read one by one in this audit).
+  JavaScript, 50 alerts: 36 in packages/vscode/webview-ui.js (in the VSIX), 3 in packages/vscode/test/webview-csp.test.js, 9 in
+    development and test tools (tools/browser, tools/vscode-connect, tools/ui-dev, scripts/package_vscode_vsix.mjs,
+    packages/vscode/.vscode-test.mjs) and 2 in the page assets that the binary embeds (src/ai_intervention_agent/static/js/prism.js,
+    a vendored library, and src/ai_intervention_agent/templates/web_ui.html). 42 were created between 2026-05-08 and 2026-11-28 and
+    8 on 2026-12-17. They were not read one by one in this audit.
+  Scorecard, 7 alerts: six since 2026-04-19 (BinaryArtifacts, BranchProtection, CIIBestPractices, CodeReview, Fuzzing,
+    Vulnerabilities: settings of the repository and of the project, not of a file that ships) and one of 2026-12-17T19:20:00Z:
+    PinnedDependencies, "downloadThenRun not pinned by hash", packaging/pypi/build_manylinux.sh line 31 (the script that builds the
+    two Linux wheels runs the installer of rustup that it downloads from https://sh.rustup.rs). Score 9 of 10 for that check. It is
+    the Linux wheel path of the release, so a change needs the release workflow to run by hand again. Not changed for 2.0.0.
+
+What the owner can decide (none of it is done)
+  - Dismiss the 8 + 24 + 2 + 5 + 1 Rust alerts as "used in tests", or tell CodeQL to skip test code (a paths-ignore in a CodeQL config).
+  - Dismiss the 36 Python alerts of files that are gone, or leave them.
+  - Read the JavaScript alerts of webview-ui.js, the code that ships in the VSIX.
+  - Pin the rustup installer of build_manylinux.sh by version and sha256 (a candidate for 2.0.1).
+
+The output of the script
+------------------------
+commit 8fbf5c8b; 139 open alerts (state=open, all tools, all branches)
+
+by tool and language:
+    50  js
+    42  py
+    40  rust
+     7  Scorecard (Scorecard)
+
+by severity (security_severity_level, severity):
+    58  ('high', 'warning')
+    33  ('medium', 'error')
+    26  ('critical', 'warning')
+    14  ('high', 'error')
+     5  ('medium', 'warning')
+     2  ('critical', 'error')
+     1  ('low', 'error')
+
+rules:
+     1  PinnedDependenciesID
+     1  FuzzingID
+     1  VulnerabilitiesID
+     1  CIIBestPracticesID
+     1  CodeReviewID
+     1  BinaryArtifactsID
+     1  BranchProtectionID
+    31  js/remote-property-injection
+     4  js/file-system-race
+     3  js/incomplete-multi-character-sanitization
+     3  js/xss-through-dom
+     2  js/incomplete-sanitization
+     2  js/prototype-polluting-assignment
+     1  js/http-to-file-access
+     1  js/file-access-to-http
+     1  js/insecure-temporary-file
+     1  js/bad-tag-filter
+     1  js/missing-origin-check
+    21  py/log-injection
+     5  py/path-injection
+     3  py/incomplete-url-substring-sanitization
+     3  py/bad-tag-filter
+     2  py/overly-permissive-file
+     2  py/clear-text-logging-sensitive-data
+     2  py/stack-trace-exposure
+     1  py/reflective-xss
+     1  py/redos
+     1  py/clear-text-storage-sensitive-data
+     1  py/command-line-injection
+    26  rust/hard-coded-cryptographic-value
+     8  rust/log-injection
+     5  rust/cleartext-logging
+     1  rust/unsafe-deserialization
+
+the day each alert was created:
+     6  Scorecard (Scorecard)        2026-04-19
+     1  Scorecard (Scorecard)        2026-12-17
+     2  js                           2026-05-08
+     4  js                           2026-07-19
+     6  js                           2026-09-07
+     3  js                           2026-10-23
+    27  js                           2026-11-28
+     8  js                           2026-12-17
+    11  py                           2026-05-08
+     3  py                           2026-05-13
+     3  py                           2026-06-07
+     1  py                           2026-07-10
+     1  py                           2026-07-25
+     8  py                           2026-09-07
+     4  py                           2026-10-23
+     4  py                           2026-10-24
+     7  py                           2026-11-28
+    40  rust                         2026-12-17
+
+Rust alerts, by where the flagged line is:
+     5  rust/cleartext-logging: an integration test file (crates/*/tests/)
+    24  rust/hard-coded-cryptographic-value: a #[cfg(test)] module
+     2  rust/hard-coded-cryptographic-value: an integration test file (crates/*/tests/)
+     8  rust/log-injection: crate aiia-contract (the fake servers of the contract tests; not in a wheel)
+     1  rust/unsafe-deserialization: an integration test file (crates/*/tests/)
+
+Python alerts:
+    36  the file is not in the tree
+     6  the file is in the tree
+
+JavaScript alerts by file:
+    36  packages/vscode/webview-ui.js
+     3  packages/vscode/test/webview-csp.test.js
+     1  tools/browser/s13_a11y.mjs
+     1  tools/browser/s1b_server.mjs
+     1  tools/vscode-connect/proxy.mjs
+     1  tools/browser/s8_notify.mjs
+     1  tools/browser/s6_images.mjs
+     1  scripts/package_vscode_vsix.mjs
+     1  tools/ui-dev/lib.mjs
+     1  tools/vscode-connect/ext.mjs
+     1  packages/vscode/.vscode-test.mjs
+     1  src/ai_intervention_agent/static/js/prism.js
+     1  src/ai_intervention_agent/templates/web_ui.html

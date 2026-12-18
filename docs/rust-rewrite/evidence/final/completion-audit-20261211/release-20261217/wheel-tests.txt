@@ -1,0 +1,79 @@
+The wheel that ships, tested on its own binary and the page that the CI builds
+================================================================================
+
+Why. The wheels carry the page that the `ui` job of release.yml builds with the wasm-opt that the workflow pins (binaryen 133). Every local gate
+and every browser run of the day served the page of this Mac's build (wasm-opt 134): another wasm module and another glue file for the same
+sources (tag-commit.txt, last section). So the file that users run had not been tested yet.
+What. The binary inside the macOS arm64 wheel of dry run 2 (run 50098749807, commit b79c7537; nothing under crates/, in Cargo.toml or in
+Cargo.lock differs between that commit and the tag commit 8fbf5c8b), and the page files of the artifact `release-page` of the same run in the
+scratch checkout /private/tmp/aiia-wheel-test (a detached worktree at 8fbf5c8b). The artifact of run 3 has the same page byte for byte.
+Script: wheel-tests.sh.txt (contract, MCP slow, the page step of the connection checks, the browser sections that serve the page from
+the checkout) and wheel-tests-more.sh.txt (the three browser sections that start the binary themselves and serve its embedded page).
+Subset. Chromium: all 17 sections. WebKit: four sections (s1_foundation, s7_render, s11_story, s12_pages). The other WebKit sections
+were run on the local page only (browser-run-all.txt).
+
+2026-12-17T21:07:56Z WHEEL /tmp/aiia-f3/dry2-macos/ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl sha256 860118d067516ac3212fbea842ac6edb94ceb9bc59f82c68c877dba4f41dfb47
+2026-12-17T21:07:57Z BINARY /tmp/aiia-f3/wheel-run2/wheel/ai_intervention_agent-2.0.0.data/scripts/ai-intervention-agent sha256 f6e98176cfedd99d4b5ff4c2c4853049fb3bd72d28d60fb2a8c0a195ad7e5bc0 size 22063376
+2026-12-17T21:07:57Z VERSION ai-intervention-agent 2.0.0
+2026-12-17T21:07:57Z PAGE_DIR manifest version c1eb62fbe41b
+2026-12-17T21:07:57Z SERVED wasm/boot.js?v=c1eb62fbe41b
+2026-12-17T21:07:57Z OK the wheel binary serves the page of PAGE_DIR (wasm/boot.js?v=c1eb62fbe41b)
+2026-12-17T21:07:57Z SCRATCH page wasm sha256 b5badf7569d46a59b044d44943b4cd74ca3c6f287fbf9e306f9f1ba936d2e0f7
+2026-12-17T21:07:57Z === contract verify
+2026-12-17T21:09:00Z EXIT:0 (contract verify)
+2026-12-17T21:09:00Z === contract mcp-verify slow
+2026-12-17T21:10:03Z EXIT:0 (contract mcp-verify slow)
+2026-12-17T21:10:03Z === vscode-connect page
+2026-12-17T21:10:08Z EXIT:0 (vscode-connect page)
+2026-12-17T21:10:08Z === browser chromium
+2026-12-17T21:44:46Z EXIT:0 (browser chromium)
+2026-12-17T21:44:46Z === browser webkit
+2026-12-17T21:49:48Z EXIT:0 (browser webkit)
+2026-12-17T21:49:48Z CHAIN_DONE
+2026-12-17T21:50:06Z === browser chromium (the sections that start the binary: s8_notify, s9_settings, g_page_c)
+2026-12-17T22:09:22Z EXIT:0 (browser chromium more)
+2026-12-17T22:09:22Z MORE_DONE
+
+Browser rows: the wheel binary with the CI page (b5badf75...) against the earlier run of the local page (5c44beb5...)
+--------------------------------------------------------------------------------
+section          engine     local page   CI page  K-02 of the CI page run
+g_page_a         chromium      237/237   237/237  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 12 Rust pages
+g_page_b         chromium      104/104   104/104  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 8 Rust pages
+g_page_c         chromium        66/66     66/66  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+s10_theme        chromium      178/178   178/178  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 8 lines allowed; 26 Rust pages
+s11_story        chromium        77/77     77/77  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 4 Rust pages
+s12_pages        chromium      153/153   153/153  no Rust page was opened through openPage
+s13_a11y         chromium        27/27     27/27  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+s1_foundation    chromium        67/67     67/67  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 16 Rust pages
+s1b_server       chromium        85/85     85/85  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live          chromium        45/45     45/45  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 90 lines allowed; 18 Rust pages
+s3_tabs          chromium        32/32     32/32  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit        chromium      168/168   168/168  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 45 lines allowed; 21 Rust pages
+s5_composer      chromium      385/385   385/385  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 33 Rust pages
+s6_images        chromium      183/183   183/183  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 4 Rust pages
+s7_render        chromium        98/98     98/98  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify        chromium      372/372   372/372  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+s9_settings      chromium      346/346   346/346  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 41 lines allowed; 28 Rust pages
+s11_story        webkit          77/77     77/77  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 10 lines allowed; 4 Rust pages
+s12_pages        webkit        153/153   153/153  no Rust page was opened through openPage
+s1_foundation    webkit          67/67     67/67  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages
+s7_render        webkit          98/98     98/98  Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+
+rows run on the wheel: 21; rows that are not at full score or differ: 0
+rows of the local run that were not repeated on the wheel (not in the subset): 13
+
+One line that looks like a warning
+----------------------------------
+The first line of the log of the connection step (stderr of tools/vscode-connect/run.sh) was
+  warning: crates/ai-intervention-agent/tests/routes_markdown_text_server.rs is newer than the binary <the file inside the wheel>; rebuild ...
+The harness compares the file times of crates/**/*.rs with the binary, to catch a cargo build that is older than the source. The binary
+here is the file inside the wheel: it has the time of the CI build, and the checkout of the scratch worktree is newer, so the check
+fired. It is a false positive. The sources are the same (the wheel was built at b79c7537, and `git diff b79c7537 8fbf5c8b -- crates`
+prints nothing). It is the only line of the whole run that starts with "warning" or "error" (searched in the logs of all steps; the
+words that remain are in the names of scenarios, such as pages_offline_errors, and in the K-02 lines of the table above).
+After the release the check compares a binary with the sources only when it is the file that cargo writes, `<target folder>/debug/ai-intervention-agent` or
+`<target folder>/release/ai-intervention-agent`. (The first version of the fix looked for `/target/` in the path. It would have switched the check off for the
+shared target folder of this Mac, `~/.cargo/targets/...`, so it was changed before it was committed.) For any other binary the harness prints
+  note: <binary> is not a build that cargo wrote (debug/ or release/ of a target dir); it is not compared with the sources
+The first version was tried on the binary of this wheel (the host step: the note, no warning, all checks ok) and on a stale build in target/ (the warning, as before).
+The final version is tried in three cases on the binary of the wheel of the Dependabot candidate, in the last section of wheel-tests-e350cc0d.txt.

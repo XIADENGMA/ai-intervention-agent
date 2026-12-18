@@ -1,0 +1,124 @@
+VS Code connection checks of the 2.0.0 candidate, 2026-12-17
+============================================================
+
+What they are
+  tools/vscode-connect/run.sh starts the extension of packages/vscode (built with its own tsc, unchanged) against two servers: the
+  Rust binary and the Python oracle (tag python-oracle-final, version 1.9.2). Three steps: `host` (the host code of the
+  extension in Node, with a fake `vscode`), `page` (the panel in Chromium and WebKit, wired as VS Code wires it) and `cors` (every
+  route, with the headers of a panel). 116 checks, each one on both servers, side by side. Four differences are on purpose
+  (tools/vscode-connect/known.json: C01, C50, C61, C64). `--runs N` repeats everything and names every row that changes from one
+  run to the next. That is a flake, and the exit code is 1.
+  The checks had last run on 2026-12-05, before the 2.0.0 work. They ran again on the 2.0.0 candidate, found three things, and
+  one of the three was a defect in a file that ships.
+
+Finding 1. The harness did not put strip-markdown.js beside its build (fixed in 8956c76e)
+  2026-12-17T19:43:57Z, `tools/vscode-connect/run.sh --out /private/tmp/aiia-vscode-connect-20261217`, 81 of 116 checks:
+    H00  node     rust=FAIL oracle=FAIL -     story ext (rust) could not run
+           rust: Error: cannot find /private/tmp/aiia-vscode-connect-20261217/strip-markdown.js
+           oracle: Error: cannot find /private/tmp/aiia-vscode-connect-20261217/strip-markdown.js
+    P00  chromium rust=FAIL oracle=FAIL -     story chromium/rust could not run
+           rust: Error: cannot find /private/tmp/aiia-vscode-connect-20261217/strip-markdown.js
+           oracle: Error: cannot find /private/tmp/aiia-vscode-connect-20261217/strip-markdown.js
+    P00  webkit   rust=FAIL oracle=FAIL -     story webkit/rust could not run
+           rust: Error: cannot find /private/tmp/aiia-vscode-connect-20261217/strip-markdown.js
+           oracle: Error: cannot find /private/tmp/aiia-vscode-connect-20261217/strip-markdown.js
+    checks 81: rust pass 78 fail 3 skip 0; oracle pass 78 fail 3 skip 0; same 74 DIFF 0 known 4
+    CONNECT_EXIT:1
+  The compiled webview.js reads ../strip-markdown.js, the file at the package root of the extension (R1127 added it after the
+  last run). The harness builds into a folder outside the repository, so the file was not there. `compileExtension` now copies it
+  beside the build folder (8956c76e). That is a fault of the harness, not of the extension.
+
+Finding 2. The panel loaded strip-markdown.js twice and the second load threw (fixed in f555ccbf). This one ships.
+  With the harness fixed (uncommitted at that time), 2026-12-17T19:47:08Z, 116 checks:
+    P01  chromium rust=FAIL oracle=FAIL -     the panel loads, says ready and shows the server as connected
+           rust: AssertionError [ERR_ASSERTION]: the page raised errors
+           oracle: AssertionError [ERR_ASSERTION]: the page raised errors
+    P01  webkit   rust=pass oracle=pass same  the panel loads, says ready and shows the server as connected
+    P02  chromium rust=FAIL oracle=pass -     the tasks are shown: tabs, text, options and the image of the prompt
+           rust: Error: timed out after 30000 ms waiting for three tabs
+    P02  webkit   rust=pass oracle=pass same  the tasks are shown: tabs, text, options and the image of the prompt
+    P03  chromium rust=FAIL oracle=pass -     a click on a waiting task tab activates it on the server
+           rust: Error: timed out after 20000 ms waiting for the tab of vsc-2
+    P03  webkit   rust=pass oracle=pass same  a click on a waiting task tab activates it on the server
+    checks 116: rust pass 113 fail 3 skip 0; oracle pass 115 fail 1 skip 0; same 107 DIFF 2 known 4
+    CONNECT_EXIT:1
+  Chromium showed the failure on the oracle as well (P01 failed on both), which says that the fault is in the extension and not
+  in a server. The detail of P02 on the Rust side, from the log of the host that the harness keeps (its times are UTC+8, so
+  03:47 on 12-18 is 19:47Z on 12-17):
+    [2026-12-18 03:47:08.915] [DEBUG] [ext:webview] Webview page created; waiting for its script
+    [2026-12-18 03:47:08.984] [DEBUG] [ext:webview] Rendered 3 task tab(s) (completed tasks filtered)
+    [2026-12-18 03:47:08.985] [ERROR] [ext:webview] Uncaught exception: Identifier 'NOTIFICATION_MARKDOWN_FENCE' has already been declared
+    [2026-12-18 03:47:08.985] [ERROR] [ext:webview] Uncaught exception: Identifier 'NOTIFICATION_MARKDOWN_FENCE' has already been declared
+    [pageerror] Identifier 'NOTIFICATION_MARKDOWN_FENCE' has already been declared
+  Cause. webview.ts puts strip-markdown.js into the page with a <script> tag. When a task arrives before that tag has run,
+  ensureNotifyCoreLoaded in webview-ui.js loads the file a second time by hand: its lazy loader asks only whether
+  AIIA_stripMarkdown is a function. The file declared three top-level `const`s, so the second run stopped with
+  "Identifier 'NOTIFICATION_MARKDOWN_FENCE' has already been declared". The error handler of the page (`window` "error" event)
+  showed that as a fatal error and called hideTabs() and showNoContent(): the task tabs went away. VS Code runs a Chromium webview.
+  Proof in a real browser page, without any server: double-load.cjs loads one classic script twice. The file before the fix is
+  `git show f555ccbf~1:packages/vscode/strip-markdown.js`, the file after is the one at f555ccbf (double-load.out):
+    {"engine":"chromium","file":"before","errors":["Failed to execute 'write' on 'Document': Identifier 'NOTIFICATION_MARKDOWN_FENCE' has already been declared"],"type":"function","plain":"bold and code","leaked":"undefined"}
+    {"engine":"chromium","file":"after","errors":[],"type":"function","plain":"bold and code","leaked":"undefined"}
+    {"engine":"webkit","file":"before","errors":["Can't create duplicate variable: 'NOTIFICATION_MARKDOWN_FENCE'"],"type":"function","plain":"bold and code","leaked":"undefined"}
+    {"engine":"webkit","file":"after","errors":[],"type":"function","plain":"bold and code","leaked":"undefined"}
+  Fix (f555ccbf). scripts/sync_vscode_strip_markdown.py, which writes packages/vscode/strip-markdown.js from the Web UI
+  file crates/aiia-ui/src/notifications/strip_markdown.inc.js, now wraps the whole file in `;(function () { ... })()`. A second
+  run only sets AIIA_stripMarkdown again. The Web UI file and the page oracle are not touched; the sync check strips the wrapper
+  before it compares. tests/test_r1127_vscode_strip_matches_web_oracle.py has two new tests (the file runs twice in one page without
+  an error and leaks no name; a script with a top-level const fails its second run, which is the control of the first test).
+  12 tests pass. `scripts/sync_vscode_strip_markdown.py --check` says OK.
+  After the fix, on 0b85f7eb with the three changed files uncommitted (HEAD line of the log), three runs, 2026-12-17T19:53Z to
+  19:58Z (full log: vscode-connect-3runs-after-fix.txt):
+    run 1 (run-1): checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+    run 2 (run-2): checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+    run 3 (run-3): checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+    runs 3: 232 rows, stable 232, flaky 0
+    CONNECT_EXIT:0
+    END 2026-12-17T19:58:34Z
+
+Finding 3. P16 flipped in one of three runs on the candidate e1d74d3f (fixed in 8fbf5c8b)
+  2026-12-17T20:26:01Z to 20:31:06Z, `tools/vscode-connect/run.sh --runs 3` in the acceptance worktree at e1d74d3f, which holds
+  the fix of finding 2 (full log: vscode-connect-3runs-e1d74d3f.txt):
+    run 1 (run-1): checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+    run 2 (run-2): checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 111 DIFF 1 known 4
+    run 3 (run-3): checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+    FLAKE P16  chromium rust   the messages that the page posted to the host (summary)
+           run 1: pass
+           run 2: pass
+           run 3: pass
+    runs 3: 232 rows, stable 231, flaky 1
+    CONNECT_EXIT:1
+    END 2026-12-17T20:31:06Z
+  The run did what the harness is built to do: it named the flake and exited 1. It was not tagged on that result.
+  What the row is. P16 is the set of messages that the page posted to the host. In run 2 the Rust side had one line more than
+  the oracle side: "Submitted ans-image but vsc-2 is on screen; form left untouched". The page writes it in
+  finishSuccessfulSubmit (webview-ui.js) when the task that it just submitted is no longer the task on screen. That is what
+  happens when the task_changed event that the submit causes reaches the page before the answer to the submit. The two travel on
+  two connections, no server promises which comes first, and the page handles both orders on purpose (isSubmitTargetStillCurrent).
+  How often. The page step alone, Chromium only, on the same Rust binary and the same oracle, in the acceptance worktree:
+    8 runs   (e1d74d3f): runs 8: 32 rows, stable 32, flaky 0
+    40 runs  (e1d74d3f): runs 40: 32 rows, stable 31, flaky 1   (the flake is P16 chromium rust again)
+  The summary lines of both and of the 25 loaded runs below are in vscode-connect-page-repeats.txt.
+  The count of every line of the P16 summary over the 54 Chromium runs of that day (3 + 3 + 8 + 40, script p16-freq.py, output
+  vscode-connect-page-repeats.txt): 65 lines on the oracle side, all in every run; 66 on the Rust side, and the 66th is the line above, in 2 of 54 runs.
+  No other line depends on timing. WebKit had 6 runs on each side and no such line.
+  Proof that it is the order. delay-experiment.txt: with the answer to a submit held back for 600 ms in the proxy, the event
+  always comes first. Then both servers and both engines write the same three lines of that kind, all 32 checks pass on both
+  servers, and P16 is the same on both sides. The line says something about the order and nothing about a difference between
+  the servers.
+  Decision. The summary leaves out that one line (ORDER_DEPENDENT_LOGS in tools/vscode-connect/page.mjs), and every other line
+  still counts. 8fbf5c8b has two tests in selftest.mjs (the line does not change the summary; a line that only starts like it, a line of
+  another type and any other line still do) and a section "Flakes" in the README of the harness. The harness is not part of
+  `make ci`, the workflows or the package; no shipped file changed.
+  After the change, on 8fbf5c8b in the acceptance worktree, the page step 25 times with both engines while every core ran a
+  busy loop (16 `yes` processes on 16 cores; vscode-connect-page-repeats.txt):
+    runs 25: 64 rows, stable 64, flaky 0, exit 0
+
+  On 8fbf5c8b, the commit that is tagged: the acceptance worktree, after `make ci` and the remaining gates (chain3, 2026-12-17T20:57:07Z to
+  21:02:12Z, `tools/vscode-connect/run.sh --runs 3`; the full log is vscode-connect-3runs-8fbf5c8b.txt):
+    run 1: checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+    run 2: checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+    run 3: checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+    runs 3: 232 rows, stable 232, flaky 0
+    CONNECT_EXIT:0
+  The four known differences are C01, C50, C61 and C64 of tools/vscode-connect/known.json, the same in all three runs.

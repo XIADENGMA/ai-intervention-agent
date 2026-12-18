@@ -1,0 +1,32 @@
+# A copy for the record (the second run; the first run had D=/tmp/aiia-f3/strip-diff). The shebang below is the first line of the original.
+#!/bin/bash
+# Differential check of strip_markdown: fancy-regex 0.14 (base) against 0.21 (new), same corpus.
+# Usage: run.sh   (builds both examples with at most 6 jobs, runs the corpus, compares)
+set -u
+export HOME=/Users/xiadengma
+export PATH="$HOME/.cargo/bin:$PATH"
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR
+D=/tmp/aiia-f3/strip-diff-check
+LOG=$D/run.log
+: > "$LOG"
+say() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" | tee -a "$LOG"; }
+
+for v in base new; do
+  case $v in
+    base) WT=/private/tmp/aiia-dep155-base ;;
+    new) WT=/private/tmp/aiia-dep155 ;;
+  esac
+  say "build $v in $WT: $(cd "$WT" && git rev-parse --short HEAD) fancy-regex $(cd "$WT" && grep -A1 '^name = "fancy-regex"' Cargo.lock | tail -n 1)"
+  (cd "$WT" && cargo build --release -p aiia-ui-core --example strip_diff -j 6 2>&1 | tail -n 4 | tee -a "$LOG")
+  say "BUILD_EXIT:${PIPESTATUS[0]}"
+  [ -x "$WT/target/release/examples/strip_diff" ] || { say "no binary for $v"; exit 3; }
+  say "run $v"
+  "$WT/target/release/examples/strip_diff" < "$D/corpus.bin" > "$D/out-$v.txt"
+  say "RUN_EXIT:$? lines=$(wc -l < "$D/out-$v.txt" | tr -d ' ')"
+done
+
+say "compare"
+/Users/xiadengma/Downloads/arch/ai-intervention-agent/.venv/bin/python "$D/compare.py" "$D/corpus.bin" "$D/out-base.txt" "$D/out-new.txt" 2>&1 | tee -a "$LOG" | head -n 60
+say "COMPARE_EXIT:${PIPESTATUS[0]}"
+say "STRIP_DIFF_DONE"

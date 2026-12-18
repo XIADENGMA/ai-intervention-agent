@@ -1,0 +1,123 @@
+Where two builds of the same sources differ
+===========================================
+
+Why. tag-commit.txt says that two builds of one commit are two different files. This file shows with the bytes what differs. The
+script is binary-compare.py.txt. It prints counts, offsets and the kind of each place, and no byte of the program. The classes were
+not chosen in advance: the clusters that the first run left over were looked at (an epoch value read as 64 bits, an arm64 movz/movk
+immediate, the name of an object file) and the script was extended until no cluster was left. The last line of each part says how
+many of the clusters it explains.
+
+1. The file that users run: two release binaries of the same sources
+--------------------------------------------------------------------
+A  the macOS arm64 binary inside the wheel of release workflow run 2 (run 50098749807, attempt 3, commit b79c7537; the Wheel
+   (macos-arm64) leg started at 16:52:18Z)
+B  the macOS arm64 binary inside the wheel of run 3 (run 50155680495, commit 8fbf5c8b; the leg started at 20:59:18Z)
+The Rust sources, Cargo.toml, Cargo.lock, packaging and the embedded files are the same in the two commits (`git diff --stat
+b79c7537 8fbf5c8b -- crates Cargo.toml Cargo.lock packaging src .github/workflows/release.yml` prints nothing). The two builds ran on
+two runners, four hours apart.
+sha256 Q f6e98176cfedd99d4b5ff4c2c4853049fb3bd72d28d60fb2a8c0a195ad7e5bc0
+sha256 R 8b21774d88d11c651cf2bc48680e6b46a1a21b4e6a51187b3a13b61f275168fd
+
+$ binary-compare.py release A B
+A ai-intervention-agent: 22063376 bytes
+B ai-intervention-agent: 22063376 bytes
+differing bytes: 1592 in 601 clusters
+      1  16-bit immediate of a movz/movk in __TEXT,__text
+      1  build identifier (LC_UUID)
+      4  code signature
+    384  code signature, bytes
+    594  epoch time as a 64-bit value in __DATA_CONST,__const
+      1  epoch time as a 64-bit value in __TEXT,__const
+epoch values in A: 2026-12-17T16:52:31Z to 2026-12-17T16:52:34Z
+epoch values in B: 2026-12-17T20:59:29Z to 2026-12-17T20:59:33Z
+clusters explained: 601 of 601
+
+Reading. 595 of the 601 clusters are times: 594 in __DATA_CONST,__const (the table of the embedded files: the fields `last_modified`
+and `created` of each file that rust-embed put into the program) and one in __TEXT,__const. One cluster is the low half of such a
+time, loaded into a register by a movz/movk pair in the code. The times of A lie within four seconds (16:52:31Z to 16:52:34Z), 13
+seconds after the leg started; the times of B lie within four seconds (20:59:29Z to 20:59:33Z), 11 seconds after the leg started.
+That is the moment at which the leg wrote the files of its checkout. The last five clusters are the build identifier (one cluster of
+16 bytes) and the code signature (four clusters, 384 bytes in all, hashes of the pages that changed). Not one other byte of code or
+data differs.
+So a release binary is a function of the sources and of the time at which the checkout was written. The behavior is the same; the
+visible effect is the `Last-Modified` header of the static files (assets/embedded.rs:66, assets/wasm.rs:131). This agrees with the
+finding of 2026-12-07 (decisions.tsv, round 24: two builds in one folder differ in 120 bytes: 16 of the build identifier, the times
+of the embedded files and the hashes of the code signature) and with its decision (b): leave the times as they are and write it down.
+
+2. A debug binary on this Mac: two rebuilds in a row
+----------------------------------------------------
+A  S6, the debug binary after `cargo clean -p ai-intervention-agent && cargo build -p ai-intervention-agent` (mtime-experiment2-output.txt)
+B  S7, the same two commands once more, nothing touched in between (the tree at 8fbf5c8b, `git status` empty before and after)
+sha256 A aab97119040366c5ef52eb7a53fa583b7c8a231fb02e1e7c4411ebea235e5f56
+sha256 B 88f4d545f94d7b62e346afb30dd61c7444e2791969edc228f5b38905269d708c
+
+$ binary-compare.py debug A B
+A S6: 77535880 bytes
+B S7: 77535880 bytes
+differing bytes: 2466 in 285 clusters
+      1  code signature
+    736  code signature, bytes
+    284  token in the name of an object file (.rcgu.o) of the debug map
+clusters explained: 285 of 285
+
+Reading. 284 clusters are one token each in the name of an object file in the debug map of the executable. The name has the form
+`...<crate>.<id>.<token>.rcgu.o`, and `<token>` is another string at every compile (for example `084gx7k` in A and `1k6o4zg` in B,
+in the name of the same object). The 285th cluster is the code signature (736 bytes). No time differs. So the sha256 of a debug binary
+on macOS changes at every rebuild, whatever the times of the embedded files are. That is why S4 is not S0 and S6 is not S4 in
+mtime-experiment2-output.txt although the icon had its original mtime again, and why experiment 1 (mtime-experiment-output.txt) shows nothing about
+file times: S0 != S1 is what any rebuild gives.
+
+3. What this changes in the other files
+---------------------------------------
+- tag-commit.txt: the six hashes of the debug binary of the day are six rebuilds. They do not say anything about the commit. The
+  release binary is the one that matters, and part 1 shows what its differences are.
+- Experiment 1 (mtime-experiment.sh.txt, mtime-experiment-output.txt) is withdrawn as evidence. The header of experiment 2 expected S4 == S0
+  and S6 == S4, and neither holds; the reason is part 2. Both logs stay as they are.
+- Nothing in the product changes. Build reproducibility is not a criterion of the goal; the decision of 2026-12-07 stands.
+
+4. The published binary against the binaries that were tested
+-------------------------------------------------------------
+P  the macOS arm64 binary inside the wheel that PyPI serves for 2.0.0 (built by the Release run 50169855853 on the tag; the Wheel
+   (macos-arm64) leg started at 22:12:34Z; the file is ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl, sha256 fc8010c1...,
+   downloaded from PyPI and checked against the PyPI record)
+Q  the binary of dry run 2 (the one that wheel-tests.txt ran)   R  the binary of dry run 3
+The script calls its first file A and its second file B in its output: below, its A is P, and its B is Q in the first run and R in the second.
+sha256 P 63f0d7944a47e3ce5fb6d541f9ed06f5444629fec954bcf04b11c954a9f09a48
+sha256 Q f6e98176cfedd99d4b5ff4c2c4853049fb3bd72d28d60fb2a8c0a195ad7e5bc0
+sha256 R 8b21774d88d11c651cf2bc48680e6b46a1a21b4e6a51187b3a13b61f275168fd
+
+$ binary-compare.py release P Q
+A ai-intervention-agent: 22063376 bytes
+B ai-intervention-agent: 22063376 bytes
+differing bytes: 1593 in 601 clusters
+      1  16-bit immediate of a movz/movk in __TEXT,__text
+      1  build identifier (LC_UUID)
+      4  code signature
+    384  code signature, bytes
+    594  epoch time as a 64-bit value in __DATA_CONST,__const
+      1  epoch time as a 64-bit value in __TEXT,__const
+epoch values in A: 2026-12-17T22:12:45Z to 2026-12-17T22:12:49Z
+epoch values in B: 2026-12-17T16:52:31Z to 2026-12-17T16:52:34Z
+clusters explained: 601 of 601
+
+$ binary-compare.py release P R
+A ai-intervention-agent: 22063376 bytes
+B ai-intervention-agent: 22063376 bytes
+differing bytes: 1591 in 601 clusters
+      1  16-bit immediate of a movz/movk in __TEXT,__text
+      1  build identifier (LC_UUID)
+      4  code signature
+    384  code signature, bytes
+    594  epoch time as a 64-bit value in __DATA_CONST,__const
+      1  epoch time as a 64-bit value in __TEXT,__const
+epoch values in A: 2026-12-17T22:12:45Z to 2026-12-17T22:12:49Z
+epoch values in B: 2026-12-17T20:59:29Z to 2026-12-17T20:59:33Z
+clusters explained: 601 of 601
+
+Reading. The published binary has the same size as the two that were built before the tag, and it differs from each of them in the
+same classes and in the same number of places: 601 clusters, 595 of them times (all in a window of four seconds, 22:12:45Z to 22:12:49Z
+in P, 11 seconds after its leg started), one the low half of a time, one the build identifier and four the code signature. Not one byte
+of code or data differs otherwise. So the machine code and the data of the published binary are those of the binary that went through the
+contract replay, the MCP replay, the connection checks and the browser sections (wheel-tests.txt); only the times of the embedded files,
+the build identifier and the signature are new. The three diffs are 1,592, 1,593 and 1,591 bytes (the count of bytes inside a cluster
+depends on the values).

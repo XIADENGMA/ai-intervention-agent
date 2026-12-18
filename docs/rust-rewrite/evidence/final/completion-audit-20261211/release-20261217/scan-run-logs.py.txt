@@ -1,0 +1,113 @@
+# A copy for the record. The shebang below is the first line of the original; it is not first here so that this file is not taken for an executable.
+#!/usr/bin/env python3
+"""Scan the logs of a GitHub Actions run for lines that look like a warning or an error, and sort them into classes.
+
+Usage: scan-run-logs.py LOGS.zip
+
+The zip is the answer of `gh api repos/OWNER/REPO/actions/runs/ID/logs`. Every line of every job log is read, with the colour codes cut
+off. A line matches when it has the word warn/warning/error/deprecated/fail/failed or an annotation `##[warning]` or `##[error]`.
+Digits are replaced by N so that the same message with other numbers counts once. The classes below are known and explained:
+text that the workflow prints about itself (the commands of a step and the names of tests), the log of the runner's own agent and of
+the egress monitor, and notices that come from code of third parties. A matching line in no class is printed in full, and the script
+says how many there are. Nothing is changed; the script only reads. It starts no AI process.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+import zipfile
+from collections import defaultdict
+
+LOOKS_LIKE = re.compile(r"##\[(warning|error)\]|\bwarn(ing)?\b|\berror\b|deprecat|\bfail(ed|ure|s)?\b", re.IGNORECASE)
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+TIMESTAMP = re.compile(r"^\ufeff?\d{4}-\d\d-\d\dT[\d:.]+Z ")
+DIGITS = re.compile(r"\d+")
+
+KNOWN = [
+    (
+        "a summary line of a test run or of a check",
+        re.compile(
+            r"test result: ok\. N passed; N failed|N scenarios: N pass, N pending, N fail|N file\(s\) scanned, N failed|"
+            r"total N: N pass, N fail|checks N: rust pass N fail N|N passing|N failing"
+        ),
+    ),
+    ("the name of a test or of a group of tests", re.compile(r"^test \S+ \.\.\. ok$|=== .* warn-once ===|\.\.\. ok$|^✔ |^\s*✔ |^Host notification delivery when the banner fails$")),
+    (
+        "text of the workflow itself: the commands that a step prints, a flag, an option",
+        re.compile(
+            r"##\[group\]Run |::error::|^(echo|printf|if|cargo|curl|npm|uv|make|python3?|bash)\b.*(error|fail|warn)|"
+            r"--warning=|--fail\b|--no-fail-fast|-D warnings|if-no-files-found: error|digest-mismatch: error|"
+            r"hint: to use in all of your new repositories|hint: .*suppress this warning|fail-fast|continue-on-error"
+        ),
+    ),
+    (
+        "the log of the runner's agent, of sudo and of the egress monitor (harden-runner)",
+        re.compile(
+            r"\[procmon\]|level=(WARN|INFO) msg=\"(existing process not stopped|pid reused|Error Sending runner status|Process event is older)|"
+            r"unable to resolve host|sudo process started|failed to resolve|agentservice\[|Runner\.Worker|audit record fields"
+        ),
+    ),
+    (
+        "a notice of code of a third party",
+        re.compile(r"DEP0005|Buffer\(\) is deprecated|npm warn deprecated|Running pip as the 'root' user|--trace-deprecation"),
+    ),
+]
+
+
+def classify(text: str) -> str | None:
+    for name, pattern in KNOWN:
+        if pattern.search(text):
+            return name
+    return None
+
+
+def main() -> int:
+    archive = zipfile.ZipFile(sys.argv[1])
+    total = 0
+    known: dict[str, set[str]] = defaultdict(set)
+    known_count: dict[str, int] = defaultdict(int)
+    unknown: dict[str, set[str]] = defaultdict(set)
+    jobs = set()
+    for name in sorted(archive.namelist()):
+        if not name.endswith(".txt") or "/" not in name:
+            continue
+        job = name.rsplit("/", 1)[0]
+        jobs.add(job)
+        for raw in archive.read(name).decode("utf-8", errors="replace").splitlines():
+            line = TIMESTAMP.sub("", ANSI.sub("", raw)).strip()
+            if not LOOKS_LIKE.search(line):
+                continue
+            total += 1
+            normal = DIGITS.sub("N", line)
+            kind = classify(normal)
+            if kind:
+                known[kind].add(normal)
+                known_count[kind] += 1
+            else:
+                unknown[normal].add(job)
+    # A second, strict reading that does not depend on the classes: the lines that the tools themselves mark as a warning or an
+    # error (rustc and cargo "warning:" / "error:" / "error[E...]", GitHub annotations, npm, pip, uv and pytest summaries).
+    strict = re.compile(r"^(warning|error)(\[|:)|^##\[(warning|error)\]|^npm (warn|error)|^WARNING: |^ERROR: |^Warning: |^Error: |^warn: |\b[1-9]\d* (failed|errors?|warnings?)\b")
+    strict_lines: list[str] = []
+    for name in sorted(archive.namelist()):
+        if not name.endswith(".txt") or "/" not in name:
+            continue
+        job = name.rsplit("/", 1)[0]
+        for raw in archive.read(name).decode("utf-8", errors="replace").splitlines():
+            line = TIMESTAMP.sub("", ANSI.sub("", raw)).strip()
+            if strict.search(line) and "test result: ok" not in line:
+                strict_lines.append(f"{line[:200]}   [{job}]")
+    print(f"strict reading (lines that the tools mark as warning or error): {len(strict_lines)}")
+    for line in sorted(set(strict_lines))[:40]:
+        print(f"  strict: {DIGITS.sub('N', line)}")
+    print(f"jobs read: {len(jobs)} | lines that look like a warning or an error: {total} | in no known class: {len(unknown)}")
+    for kind in known:
+        print(f"known class: {kind}: {known_count[kind]} line(s), {len(known[kind])} distinct")
+    for line, where in sorted(unknown.items()):
+        print(f"- {line[:240]}   [{', '.join(sorted(where))}]")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,15 @@
+2026-12-17T22:11:07Z build base in /private/tmp/aiia-dep155-base: 8fbf5c8b fancy-regex version = "0.14.0"
+    Finished `release` profile [optimized] target(s) in 39.68s
+2026-12-17T22:11:47Z BUILD_EXIT:0
+2026-12-17T22:11:47Z run base
+2026-12-17T22:12:06Z RUN_EXIT:0 lines=343084
+2026-12-17T22:12:06Z build new in /private/tmp/aiia-dep155: 8fbf5c8b fancy-regex version = "0.21.0"
+    Finished `release` profile [optimized] target(s) in 24.17s
+2026-12-17T22:12:30Z BUILD_EXIT:0
+2026-12-17T22:12:30Z run new
+2026-12-17T22:12:45Z RUN_EXIT:0 lines=343084
+2026-12-17T22:12:45Z compare
+inputs=343084 outputs_a=343084 outputs_b=343084
+different=0
+2026-12-17T22:12:45Z COMPARE_EXIT:0
+2026-12-17T22:12:45Z STRIP_DIFF_DONE

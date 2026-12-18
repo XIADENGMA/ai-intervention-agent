@@ -1,0 +1,40 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# Reads the state of Dependabot from GitHub and prints it in the form that Part 2 of dependabot.txt quotes.
+# Every call has a timeout. The output goes to stdout; stderr (gh prints hints there) is dropped.
+export HOME=/Users/xiadengma
+export PATH="$HOME/.cargo/bin:$PATH"
+slug=$(cat /tmp/aiia-f3/slug.txt)
+
+echo "read at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo
+echo "the 14 pull requests of the baseline (number, state, closed at, merged?, branch, branch still there?)"
+for n in 94 136 138 139 140 141 142 143 144 145 146 147 148 149; do
+  row=$(timeout 40 gh pr view "$n" --repo "$slug" --json state,closedAt,mergedAt,headRefName --jq '[.state,(.closedAt // "-"),(if .mergedAt then "merged" else "not merged" end),.headRefName] | @tsv' 2>/dev/null)
+  branch=$(print -r -- "$row" | cut -f4)
+  if [[ -n "$branch" ]]; then
+    enc=${branch//\//%2F}
+    if timeout 40 gh api "repos/$slug/branches/$enc" >/dev/null 2>&1; then there="branch exists"; else there="branch deleted"; fi
+  else
+    there="?"
+  fi
+  print -r -- "  #$n  $row  $there"
+done
+echo
+echo "pull requests that are open now"
+timeout 50 gh pr list --repo "$slug" --state open --limit 50 --json number,author,title --jq '.[] | "  #\(.number) \(.author.login) \(.title)"' 2>/dev/null | sort -t'#' -k2 -n -r
+echo "(end of open pull requests)"
+echo
+echo "alerts by state"
+timeout 50 gh api "repos/$slug/dependabot/alerts?per_page=100" --paginate --jq '.[].state' 2>/dev/null | sort | uniq -c
+echo
+echo "alerts that are open now"
+timeout 50 gh api "repos/$slug/dependabot/alerts?state=open&per_page=100" --paginate --jq '.[] | "  #\(.number) \(.security_advisory.severity) \(.dependency.package.name)"' 2>/dev/null
+echo "(end of open alerts)"
+echo
+echo "alerts 77 to 112 (the 36 of the baseline): number, state, fixed_at, package"
+timeout 50 gh api "repos/$slug/dependabot/alerts?per_page=100" --paginate --jq '.[] | select(.number>=77 and .number<=112) | "  #\(.number) \(.state) \(.fixed_at) \(.dependency.package.name)"' 2>/dev/null | sort -t'#' -k2 -n
+echo
+echo "code scanning alerts that are open (not Dependabot; read for the record)"
+timeout 50 gh api "repos/$slug/code-scanning/alerts?state=open&per_page=100" --paginate --jq '.[] | "  #\(.number) \(.rule.severity) \(.rule.id) \(.most_recent_instance.location.path)"' 2>/dev/null | head -n 40
+echo "(end of code scanning alerts)"

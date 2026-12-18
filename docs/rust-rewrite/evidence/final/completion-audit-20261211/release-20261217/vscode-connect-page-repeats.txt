@@ -1,0 +1,126 @@
+Repeated runs of the page step of the VS Code connection checks, 2026-12-17
+===========================================================================
+
+The three repetitions below came from `tools/vscode-connect/run.sh --only page ... --runs N` in the acceptance worktree
+(/Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a) with the Rust binary of that worktree and the oracle at
+/private/tmp/aiia-oracle-final. Each section keeps the header, the summary line of every run and the lines that name a flake.
+The per-check lines of each run are left out here; the frequency of every line of the P16 summary is at the end.
+
+A. 8 runs, Chromium only, on e1d74d3f (20:32Z)
+  tools/vscode-connect/run.sh --only page --engine chromium --runs 8
+  START 2026-12-17T20:32:15Z HEAD e1d74d3f8c1b78c450024d7b2e9aa96c7ad833c0
+  run 1 (run-1): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 2 (run-2): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 3 (run-3): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 4 (run-4): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 5 (run-5): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 6 (run-6): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 7 (run-7): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 8 (run-8): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  runs 8: 32 rows, stable 32, flaky 0
+  QUANT_EXIT:0 END 2026-12-17T20:32:49Z
+
+B. 40 runs, Chromium only, on e1d74d3f (20:33Z)
+  tools/vscode-connect/run.sh --only page --engine chromium --runs 40
+  START 2026-12-17T20:33:00Z HEAD e1d74d3f8c1b78c450024d7b2e9aa96c7ad833c0
+  run 1 (run-1): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 2 (run-2): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 3 (run-3): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 4 (run-4): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 5 (run-5): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 6 (run-6): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 7 (run-7): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 8 (run-8): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 9 (run-9): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 10 (run-10): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 11 (run-11): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 12 (run-12): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 13 (run-13): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 14 (run-14): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 15 (run-15): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 16 (run-16): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 17 (run-17): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 18 (run-18): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 19 (run-19): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 20 (run-20): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 21 (run-21): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 22 (run-22): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 23 (run-23): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 24 (run-24): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 25 (run-25): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 26 (run-26): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 27 (run-27): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 28 (run-28): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 29 (run-29): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 30 (run-30): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 15 DIFF 1 known 0
+  run 31 (run-31): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 32 (run-32): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 33 (run-33): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 34 (run-34): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 35 (run-35): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 36 (run-36): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 37 (run-37): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 38 (run-38): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 39 (run-39): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  run 40 (run-40): checks 16: rust pass 16 fail 0 skip 0; oracle pass 16 fail 0 skip 0; same 16 DIFF 0 known 0
+  FLAKE P16  chromium rust   the messages that the page posted to the host (summary)
+  runs 40: 32 rows, stable 31, flaky 1
+  QUANT_EXIT:1 END 2026-12-17T20:35:54Z
+  The FLAKE row is P16 of the Rust side. Run 30 is the run with `DIFF 1` above; in the other 39 runs the Rust side has the same 65 lines as
+  the oracle side. The harness lists every run of a flake row as `pass`, because the status is the same and only the facts differ.
+
+C. 25 runs, both engines, on 8fbf5c8b (the fix of the P16 summary), while every core ran a busy loop (20:37Z)
+  16 `yes` processes (one for each of the 16 cores) ran from the start of the first run to the end of the last one.
+  tools/vscode-connect/run.sh --only page --runs 25
+  HEAD is now at 8fbf5c8b test(vscode-connect): the summary of the posted messages leaves out the line that depends on the order of two answers
+  START 2026-12-17T20:37:23Z HEAD 8fbf5c8ba68822295f004245459eb09755be0fb3 cores 16
+  burners: 16
+  run 1 (run-1): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 2 (run-2): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 3 (run-3): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 4 (run-4): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 5 (run-5): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 6 (run-6): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 7 (run-7): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 8 (run-8): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 9 (run-9): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 10 (run-10): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 11 (run-11): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 12 (run-12): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 13 (run-13): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 14 (run-14): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 15 (run-15): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 16 (run-16): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 17 (run-17): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 18 (run-18): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 19 (run-19): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 20 (run-20): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 21 (run-21): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 22 (run-22): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 23 (run-23): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 24 (run-24): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  run 25 (run-25): checks 32: rust pass 32 fail 0 skip 0; oracle pass 32 fail 0 skip 0; same 32 DIFF 0 known 0
+  runs 25: 64 rows, stable 64, flaky 0
+  PAGE_EXIT:0 END 2026-12-17T20:39:38Z
+
+D. How often each line of the P16 summary showed up in the 54 Chromium runs of the day (3 + 3 + 8 + 40; script p16-freq.py)
+  A line that is in every run on a side is stable. The lines below are the ones that are in some runs and not in others.
+
+  runs read: 54
+
+  chromium  oracle  posted    runs=54 distinct lines=65 timing-dependent=0
+
+  chromium  oracle  received  runs=54 distinct lines=3 timing-dependent=0
+
+  chromium  rust    posted    runs=54 distinct lines=66 timing-dependent=1
+        2/54  Submitted ans-image but vsc-2 is on screen; form left untouched
+
+  chromium  rust    received  runs=54 distinct lines=3 timing-dependent=0
+
+  webkit    oracle  posted    runs=6 distinct lines=65 timing-dependent=0
+
+  webkit    oracle  received  runs=6 distinct lines=3 timing-dependent=0
+
+  webkit    rust    posted    runs=6 distinct lines=65 timing-dependent=0
+
+  webkit    rust    received  runs=6 distinct lines=3 timing-dependent=0

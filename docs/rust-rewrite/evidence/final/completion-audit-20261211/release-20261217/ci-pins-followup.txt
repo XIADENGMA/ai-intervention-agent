@@ -1,0 +1,82 @@
+The rustup installer of the Linux wheel build is pinned, and the smoke test makes its virtual environment with symlinks
+=======================================================================================================================
+
+Why. code-scanning.txt sorts the 139 open alerts and leaves all of them to the owner. One of the seven Scorecard alerts is different
+in kind: #222, `PinnedDependenciesID`, on packaging/pypi/build_manylinux.sh. That script runs inside the manylinux container that builds the
+two Linux wheels (the files that Linux users install), and it installed rustup with `curl ... https://sh.rustup.rs | sh`, which runs
+whatever the server serves on the day. Fixing it changes no file of the product (the binary is built by cargo from the same sources), the
+fix can be tested by a dry run of release.yml (the three publishing jobs are skipped), and the same dry run shows the logs of the two legs.
+So it was done after the release, on a branch, and applied to main only after that run.
+
+What changed (commit fb9e715f on the branch ci/pins-followup, parent e350cc0d; on main it is the commit with the same title)
+  packaging/pypi/build_manylinux.sh   rustup-init 1.29.4 is downloaded from static.rust-lang.org/rustup/archive/1.29.4/<target>/rustup-init
+                                      for the CPU of the container (x86_64 or aarch64; any other CPU stops the script), compared with the sha256
+                                      that is pinned in the script, and only then run, with `-y --profile minimal --default-toolchain none
+                                      --no-modify-path` (the toolchain still comes from rust-toolchain.toml in the next step). pip gets
+                                      `--root-user-action=ignore`.
+  packaging/pypi/smoke_wheel.py       The virtual environment is made with symlinks on Linux and macOS, as `python -m venv` does. A copy of a
+                                      Python that does not keep its library next to the program (the builds of uv and pyenv) cannot start; on
+                                      this Mac the script could not run at all, and in CI nothing changes (the runner's Python is a normal
+                                      install). Windows keeps copies.
+  tests/test_wheel_recipe_and_matrix_agree.py
+                                      One new test keeps the pins: no download is piped into a shell, the version has the shape x.y.z, there
+                                      are two different sha256 values of 64 hex digits, the targets are the two Linux ones, the file is called
+                                      rustup-init, and the hash check comes before the line that runs it. Mutation: the old script fails it, and so does
+                                      the new script with the hash line removed. The 24 tests of the file pass.
+
+The pinned values. The two hashes are the content of the files that rust-lang publishes next to the installers
+(https://static.rust-lang.org/rustup/archive/1.29.4/<target>/rustup-init.sha256); they were also computed again from the downloaded files:
+  x86_64-unknown-linux-gnu    dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13   (21,372,136 bytes)
+  aarch64-unknown-linux-gnu   62688ed6e38d7331725d3d7d6029811188350be85d74f07f6edf22929a8a9125   (20,172,352 bytes)
+
+The block on this Mac (rustup-pin-check.sh.txt, output rustup-pin-check.txt). The block is the part of the script from `rustup_version=` to
+`rm -rf "$rustup_dir"`, run with the real download and with a shim for the two things that differ on macOS (`uname -m`, `sha256sum`), and without
+starting the Linux binary:
+  - x86_64 and aarch64: the download passes the hash check, and the line that would start the installer names a file that is an ELF 64-bit binary.
+  - riscv64: "there is no pinned rustup-init for riscv64", exit 1.
+  - x86_64 with the first eight digits of the pinned hash changed: "FAILED", exit 1, so the installer would not run.
+  - rustup-init of macOS (1.29.4) started under two names: as `tmp.abc123` it stops with "error: unknown proxy name: 'tmp'", as `rustup-init` it
+    prints its version. This is the failure of the first dry run, reproduced.
+
+Two dry runs of release.yml on the branch (workflow_dispatch)
+  1. Run 50186385762, commit 0b9cc747 (the first version of the change; the amended commit has the same title and the fix below). Both Linux wheel legs
+     failed in the step that builds the wheel, with `error: unknown proxy name: 'tmp'` (log of the x86_64 leg, 2026-12-17T23:50:30Z). The first
+     version saved the installer under the name that `mktemp` makes (`tmp.XXXXXXXX`). rustup-init is the same program as rustup and reads the
+     name that it was started with (argv[0]): under any name but `rustup-init` it acts as the proxy of a toolchain command (`tmp` is not one).
+     The macOS arm64 and Windows legs of that run had passed the smoke test with the symlink change when the run was cancelled. The fix: the file is called
+     rustup-init, in a folder that `mktemp -d` makes; the test checks that shape. Nothing was published (the three publishing jobs are skipped).
+  2. Run 50188364662, commit fb9e715f, started 2026-12-18T00:01Z: Run 50188364662, commit fb9e715f, branch ci/pins-followup, created 2026-12-18T00:00:47Z, ended 00:19:52Z (19 min 5 s), attempt 1,
+     conclusion success. Every job except the three publishing jobs ran and succeeded (job, result, run time):
+       Tests (test.yml) / cargo fmt        success   0 min 23 s     Tests (test.yml) / contract         success   3 min 56 s
+       Tests (test.yml) / cargo clippy     success   2 min 35 s     Tests (test.yml) / cargo test       success  15 min 22 s
+       Tests (test.yml) / tools            success   1 min 45 s     ui                                  success   2 min 29 s
+       Tests (test.yml) / ui               success   1 min 19 s     Build (wheels + VSIX)               success   2 min 03 s
+       Wheel (linux-x86_64)                success   4 min 15 s     Wheel (linux-aarch64)               success   4 min 44 s
+       Wheel (macos-arm64)                 success   6 min 18 s     Wheel (macos-x86_64)                success  14 min 19 s
+       Wheel (windows-x86_64)              success   8 min 08 s
+       Publish to PyPI, Create GitHub Release, Publish to Open VSX: skipped by design.
+     The two Linux legs ran the new block. The log of the x86_64 leg reads `info: profile set to minimal`, `info: default host tuple is
+     x86_64-unknown-linux-gnu`, `info: skipping toolchain installation`, `Rust is installed now. Great!`; the aarch64 leg the same with
+     `aarch64-unknown-linux-gnu`. The next step then installed the toolchain of rust-toolchain.toml (1.100.1), maturin built
+     `ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_x86_64.whl` (and `..._aarch64.whl`), and smoke_wheel.py, which now makes its
+     virtual environment with symlinks, printed `ok install`, `ok --version: 2.0.0`, `ok --print-config`, `ok web: page 200, loader 200,
+     app_bg.wasm 1300276 bytes`, the MCP checks (initialize, tools/list, resources/read, the empty message, tools/call) and `every check
+     holds`, in both legs. The logs of the other three legs (macOS arm64, macOS x86_64, Windows) have the same `ok --version: 2.0.0`, the same
+     `ok web: ... app_bg.wasm 1300276 bytes` (the wasm of the candidate page) and `every check holds`.
+     The logs of the 13 jobs were read with scan-run-logs.py.txt (run2-logs-scan.txt is its output): 1,653 lines that look like a warning or an
+     error, 0 in no known class. The strict reading, which lines the tools mark as warning or error, finds 1: `npm warn deprecated
+     @secretlint/secretlint-rule-preset-recommend` in the VSIX step (a third-party notice that README.txt lists). The three of dry run
+     50173120254 were two `WARNING: Running pip as the 'root' user` in the Linux legs and that one: the two are gone.
+
+Reading
+  - The new block works in the container on both CPUs: the hash is checked, the installer runs, the toolchain of rust-toolchain.toml comes after it, the
+    wheels are built and pass their smoke test. The first version of the change had failed exactly where the name of the file mattered, and that
+    is now a test (the file is called rustup-init) and a case in rustup-pin-check.txt.
+  - The smoke test with symlinks passes on all five legs; Windows keeps copies.
+  - Nothing of the product changed: the commit changes two files under packaging/pypi and one test, and its parent is e350cc0d, so cargo builds the
+    binary from the same sources as in dry run 50173120254. The wheels of this run are not published (the dry run skips that).
+  - Not shown by this record: whether Scorecard counts alert #222 as closed. That is decided by its next run on main, and the result is in
+    dependabot.txt, part 3.
+  - The change is applied to main as the commit that has the same title as fb9e715f (cherry-picked onto the Scorecard and harness commits; the
+    three files of the code are byte for byte the ones of the branch, checked with `git diff fb9e715f <commit> -- packaging tests/test_wheel_recipe_and_matrix_agree.py`: empty),
+    plus the lines of CHANGELOG.md. The branch ci/pins-followup is deleted after the push.

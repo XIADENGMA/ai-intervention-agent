@@ -1,0 +1,28 @@
+2026-12-17T21:02:12Z HEAD 8fbf5c8ba68822295f004245459eb09755be0fb3
+2026-12-17T21:02:12Z git status (must be empty): 0 lines
+2026-12-17T21:02:12Z icon used: src/ai_intervention_agent/icons/apple-touch-icon.png
+2026-12-17T21:02:12Z cargo build -p ai-intervention-agent (no change: expect Finished without Compiling)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.21s
+2026-12-17T21:02:12Z BUILD_EXIT:0
+2026-12-17T21:02:12Z S0 318c3a067bcae5baa5215fafe84896549407ca5ba03afc74dc59985034199931
+2026-12-17T21:02:12Z icon metadata mtime=2026-12-17T23:45:53 birth=2026-12-17T23:45:53
+2026-12-17T21:02:14Z icon touched: mtime=2026-12-18T05:02:14 birth=2026-12-17T23:45:53
+2026-12-17T21:02:14Z cargo build -p ai-intervention-agent (icon has a new mtime)
+   Compiling ai-intervention-agent v2.0.0 (/Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 2.51s
+2026-12-17T21:02:17Z BUILD_EXIT:0
+2026-12-17T21:02:17Z S1 9b33b3d8dcd714e215ea7cfb60b406b2f30807eaf29780e902c950d5553a62cd
+2026-12-17T21:02:17Z icon mtime restored: mtime=2026-12-17T23:45:53 birth=2026-12-17T23:45:53
+2026-12-17T21:02:17Z cargo build -p ai-intervention-agent (icon mtime restored, embedded.rs touched to force the rebuild)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.21s
+2026-12-17T21:02:18Z BUILD_EXIT:0
+2026-12-17T21:02:18Z S2 9b33b3d8dcd714e215ea7cfb60b406b2f30807eaf29780e902c950d5553a62cd
+2026-12-17T21:02:18Z cargo build -p ai-intervention-agent (embedded.rs touched again, nothing else)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.20s
+2026-12-17T21:02:18Z BUILD_EXIT:0
+2026-12-17T21:02:18Z S3 9b33b3d8dcd714e215ea7cfb60b406b2f30807eaf29780e902c950d5553a62cd
+2026-12-17T21:02:18Z S0 == S1 ? no   (expected no)
+2026-12-17T21:02:18Z S0 == S2 ? no   (expected yes)
+2026-12-17T21:02:18Z S2 == S3 ? yes   (expected yes)
+2026-12-17T21:02:18Z git status after (must be empty): 0 lines
+2026-12-17T21:02:18Z EXPERIMENT_DONE

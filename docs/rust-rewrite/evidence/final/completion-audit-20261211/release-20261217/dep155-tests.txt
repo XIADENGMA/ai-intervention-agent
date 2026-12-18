@@ -1,0 +1,102 @@
+2026-12-17T22:17:16Z head: 8fbf5c8b
+M  Cargo.lock
+M  Cargo.toml
+ M crates/aiia-ui-core/src/strip_markdown_host.rs
+?? crates/aiia-ui-core/examples/
+2026-12-17T22:17:16Z fancy-regex in Cargo.lock: name = "fancy-regex" version = "0.21.0"
+2026-12-17T22:17:16Z cargo test -p aiia-ui-core --release
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_ui_switch_lock.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/release/build/aiia-ui-core/a2f21bd81677e238/out/vectors_ui_switch_lock-bf872dcc8ec9198c)
+
+running 1 test
+test the_lock_opens_and_closes_like_in_the_old_page ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vectors_ui_tab_overflow.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/release/build/aiia-ui-core/e8d58c9baafa0184/out/vectors_ui_tab_overflow-e6295bbd9627a10f)
+
+running 2 tests
+test the_recording_has_bars_with_a_fade_on_each_side_and_on_none ... ok
+test the_flags_match_the_old_page_for_every_recorded_bar ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_ui_task_diff.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/release/build/aiia-ui-core/9a83c4fee49b99e0/out/vectors_ui_task_diff-3050a1adcee02410)
+
+running 3 tests
+test stored_ids_the_offline_mark_and_the_hint_match_the_old_page ... ok
+test lists_diff_and_the_task_to_show_is_chosen_like_the_old_page ... ok
+test a_tab_and_the_bar_are_built_like_the_old_page_builds_them ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/vectors_ui_textarea_height.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/release/build/aiia-ui-core/d098920ee37100c4/out/vectors_ui_textarea_height-ab06aa6dfbdbc295)
+
+running 5 tests
+test the_constants_are_the_ones_of_the_page ... ok
+test stored_heights_are_read_as_the_page_reads_them ... ok
+test heights_are_written_as_the_page_writes_them ... ok
+test the_clamp_is_the_one_of_the_page ... ok
+test the_binding_does_what_the_page_does_on_every_scenario ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vectors_ui_unsent.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/release/build/aiia-ui-core/ee602afc82714177/out/vectors_ui_unsent-bf769bfe60cbdd7a)
+
+running 2 tests
+test restore_merges_like_the_old_page_and_puts_the_caret_at_the_end ... ok
+test the_offered_text_and_its_preview_follow_the_old_page ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wiring.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/release/build/aiia-ui-core/3b27269d2f803713/out/wiring-7088b47b83d304fb)
+
+running 2 tests
+test a_hidden_page_asks_for_no_request_until_the_stream_does ... ok
+test a_poll_goes_round_through_both_machines ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aiia_ui_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+2026-12-17T22:18:03Z TEST_EXIT:0
+2026-12-17T22:18:03Z cargo clippy -p aiia-ui-core --all-targets -- -D warnings
+   Compiling regex-automata v0.4.19
+   Compiling thiserror-impl v2.0.21
+    Checking aiia-types v2.0.0 (/private/tmp/aiia-dep155/crates/aiia-types)
+   Compiling thiserror v2.0.21
+   Compiling regex v1.13.2
+   Compiling fancy-regex v0.21.0
+    Checking aiia-contract v2.0.0 (/private/tmp/aiia-dep155/crates/aiia-contract)
+    Checking aiia-ui-core v2.0.0 (/private/tmp/aiia-dep155/crates/aiia-ui-core)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 3.54s
+2026-12-17T22:18:07Z CLIPPY_EXIT:0
+2026-12-17T22:18:07Z cargo fmt --all -- --check
+         };
+     }
+
+-    let restored = rules.restore.replace_all(&text, |caps: &Captures<'_, str>| {
+-        let index: usize = group(caps, 1).parse().unwrap_or(usize::MAX);
+-        held.get(index)
+-            .cloned()
+-            .unwrap_or_else(|| format!("{HOLD_OPEN}{index}{HOLD_CLOSE}"))
+-    });
++    let restored = rules
++        .restore
++        .replace_all(&text, |caps: &Captures<'_, str>| {
++            let index: usize = group(caps, 1).parse().unwrap_or(usize::MAX);
++            held.get(index)
++                .cloned()
++                .unwrap_or_else(|| format!("{HOLD_OPEN}{index}{HOLD_CLOSE}"))
++        });
+     Ok(restored.into_owned())
+ }
+
+2026-12-17T22:18:08Z FMT_EXIT:1
+2026-12-17T22:18:08Z DEP155_DONE

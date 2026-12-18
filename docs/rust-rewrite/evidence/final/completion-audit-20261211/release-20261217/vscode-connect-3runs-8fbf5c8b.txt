@@ -1,0 +1,432 @@
+START 2026-12-17T20:57:07Z
+HEAD 8fbf5c8ba68822295f004245459eb09755be0fb3
+=== run 1 of 3 ===
+out: /private/tmp/aiia-vscode-connect-20261217h/run-1
+rust binary: /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/target/debug/ai-intervention-agent
+oracle: root /private/tmp/aiia-oracle-final, python /Users/xiadengma/Downloads/arch/ai-intervention-agent/.venv/bin/python
+step host finished (log: /private/tmp/aiia-vscode-connect-20261217h/run-1/host.log)
+step page finished (log: /private/tmp/aiia-vscode-connect-20261217h/run-1/page.log)
+step cors finished (log: /private/tmp/aiia-vscode-connect-20261217h/run-1/cors.log)
+C01  node     rust=pass oracle=pass known GET /: preflight and answer for the origins of a panel, the page itself and strangers
+       known: The 200 answer of GET / carries 'wasm-unsafe-eval' after 'self' in script-src of its Content-Security-Policy, for all five origins of the check (panel, self, localhost, foreign, null). The page is a WebAssembly module now, and a browser refuses to compile one without that token. 'unsafe-eval' stays blocked. The diff lists this header and no other. Every other answer keeps the header of the oracle. Decision rows: cutover-src (the server always serves the WebAssembly page and only GET / and HEAD / carry the token), frontend (the server must add the token).
+       $.panel.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+       $.self.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+       $.localhost.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+       $.foreign.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+       $.null.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+C02  node     rust=pass oracle=pass same  GET /api/capabilities: preflight and answer for the origins of a panel, the page itself and strangers
+C03  node     rust=pass oracle=pass same  POST /api/close: preflight and answer for the origins of a panel, the page itself and strangers
+C04  node     rust=pass oracle=pass same  GET /api/config: preflight and answer for the origins of a panel, the page itself and strangers
+C05  node     rust=pass oracle=pass same  GET /api/events: preflight and answer for the origins of a panel, the page itself and strangers
+C06  node     rust=pass oracle=pass same  GET /api/feedback: preflight and answer for the origins of a panel, the page itself and strangers
+C07  node     rust=pass oracle=pass same  GET /api/get-feedback-prompts: preflight and answer for the origins of a panel, the page itself and strangers
+C08  node     rust=pass oracle=pass same  GET /api/get-notification-config: preflight and answer for the origins of a panel, the page itself and strangers
+C09  node     rust=pass oracle=pass same  GET /api/health: preflight and answer for the origins of a panel, the page itself and strangers
+C10  node     rust=pass oracle=pass same  POST /api/lease: preflight and answer for the origins of a panel, the page itself and strangers
+C11  node     rust=pass oracle=pass same  POST /api/lease/release: preflight and answer for the origins of a panel, the page itself and strangers
+C12  node     rust=pass oracle=pass same  GET /api/loops: preflight and answer for the origins of a panel, the page itself and strangers
+C13  node     rust=pass oracle=pass same  POST /api/notify-new-tasks: preflight and answer for the origins of a panel, the page itself and strangers
+C14  node     rust=pass oracle=pass same  POST /api/reset-feedback-config: preflight and answer for the origins of a panel, the page itself and strangers
+C15  node     rust=pass oracle=pass same  POST /api/session: preflight and answer for the origins of a panel, the page itself and strangers
+C16  node     rust=pass oracle=pass same  GET /api/skills: preflight and answer for the origins of a panel, the page itself and strangers
+C17  node     rust=pass oracle=pass same  POST /api/submit: preflight and answer for the origins of a panel, the page itself and strangers
+C18  node     rust=pass oracle=pass same  GET /api/system/api-token-info: preflight and answer for the origins of a panel, the page itself and strangers
+C19  node     rust=pass oracle=pass same  GET /api/system/health: preflight and answer for the origins of a panel, the page itself and strangers
+C20  node     rust=pass oracle=pass same  POST /api/system/ios-a2hs-dismiss: preflight and answer for the origins of a panel, the page itself and strangers
+C21  node     rust=pass oracle=pass same  GET /api/system/log-level: preflight and answer for the origins of a panel, the page itself and strangers
+C22  node     rust=pass oracle=pass same  POST /api/system/log-level: preflight and answer for the origins of a panel, the page itself and strangers
+C23  node     rust=pass oracle=pass same  GET /api/system/metrics: preflight and answer for the origins of a panel, the page itself and strangers
+C24  node     rust=pass oracle=pass same  GET /api/system/network-base-url-status: preflight and answer for the origins of a panel, the page itself and strangers
+C25  node     rust=pass oracle=pass same  POST /api/system/notifications/test: preflight and answer for the origins of a panel, the page itself and strangers
+C26  node     rust=pass oracle=pass same  POST /api/system/open-config-file: preflight and answer for the origins of a panel, the page itself and strangers
+C27  node     rust=pass oracle=pass same  GET /api/system/open-config-file/info: preflight and answer for the origins of a panel, the page itself and strangers
+C28  node     rust=pass oracle=pass same  GET /api/system/recent-logs: preflight and answer for the origins of a panel, the page itself and strangers
+C29  node     rust=pass oracle=pass same  POST /api/system/rotate-api-token: preflight and answer for the origins of a panel, the page itself and strangers
+C30  node     rust=pass oracle=pass same  GET /api/system/sse-stats: preflight and answer for the origins of a panel, the page itself and strangers
+C31  node     rust=pass oracle=pass same  GET /api/tasks: preflight and answer for the origins of a panel, the page itself and strangers
+C32  node     rust=pass oracle=pass same  POST /api/tasks: preflight and answer for the origins of a panel, the page itself and strangers
+C33  node     rust=pass oracle=pass same  GET /api/tasks/<task_id>: preflight and answer for the origins of a panel, the page itself and strangers
+C34  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/activate: preflight and answer for the origins of a panel, the page itself and strangers
+C35  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/close: preflight and answer for the origins of a panel, the page itself and strangers
+C36  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/extend: preflight and answer for the origins of a panel, the page itself and strangers
+C37  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/freeze: preflight and answer for the origins of a panel, the page itself and strangers
+C38  node     rust=pass oracle=pass same  GET /api/tasks/<task_id>/images/<int:index>: preflight and answer for the origins of a panel, the page itself and strangers
+C39  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/submit: preflight and answer for the origins of a panel, the page itself and strangers
+C40  node     rust=pass oracle=pass same  GET /api/tasks/export: preflight and answer for the origins of a panel, the page itself and strangers
+C41  node     rust=pass oracle=pass same  POST /api/test-bark: preflight and answer for the origins of a panel, the page itself and strangers
+C42  node     rust=pass oracle=pass same  GET /api/time: preflight and answer for the origins of a panel, the page itself and strangers
+C43  node     rust=pass oracle=pass same  POST /api/update: preflight and answer for the origins of a panel, the page itself and strangers
+C44  node     rust=pass oracle=pass same  POST /api/update-feedback-config: preflight and answer for the origins of a panel, the page itself and strangers
+C45  node     rust=pass oracle=pass same  POST /api/update-language: preflight and answer for the origins of a panel, the page itself and strangers
+C46  node     rust=pass oracle=pass same  POST /api/update-notification-config: preflight and answer for the origins of a panel, the page itself and strangers
+C47  node     rust=pass oracle=pass same  GET /apidocs: preflight and answer for the origins of a panel, the page itself and strangers
+C48  node     rust=pass oracle=pass same  GET /apidocs/: preflight and answer for the origins of a panel, the page itself and strangers
+C49  node     rust=pass oracle=pass same  GET /favicon.ico: preflight and answer for the origins of a panel, the page itself and strangers
+C50  node     rust=pass oracle=pass known GET /fonts/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+       known: Vary names the same two fields in another order when Flask builds the answer in an error handler (the 404 of a font that is not there). Flask-CORS adds Origin first there and Flask-Compress then appends Accept-Encoding. The Rust pipeline puts Accept-Encoding first on every answer. The contract compares vary as a set, and HTTP gives the list no order. Decision row: vscode-connect, vary-order.
+       $.panel.request.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+       $.self.request.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+       $.localhost.request.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+C51  node     rust=pass oracle=pass same  GET /icons/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C52  node     rust=pass oracle=pass same  GET /manifest.webmanifest: preflight and answer for the origins of a panel, the page itself and strangers
+C53  node     rust=pass oracle=pass same  GET /notification-service-worker.js: preflight and answer for the origins of a panel, the page itself and strangers
+C54  node     rust=pass oracle=pass same  GET /offline.html: preflight and answer for the origins of a panel, the page itself and strangers
+C55  node     rust=pass oracle=pass same  GET /sounds/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C56  node     rust=pass oracle=pass same  GET /static/<path:filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C57  node     rust=pass oracle=pass same  GET /static/css/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C58  node     rust=pass oracle=pass same  GET /static/js/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C59  node     rust=pass oracle=pass same  GET /static/locales/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C60  node     rust=pass oracle=pass same  GET /static/lottie/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C61  node     rust=pass oracle=pass known a client that accepts gzip: Content-Encoding and Vary of the answers
+       known: The oracle compresses a body for a client that accepts gzip, deflate or br. The Rust server sends it as it is and keeps only the Vary: Accept-Encoding line of Flask-Compress. That was decided in the webcore slice. Every client that sends Accept-Encoding decodes both answers, so the extension sees the same JSON. Decision row: vscode-connect, compress-not-ported.
+       $./api/get-notification-config.contentEncoding: rust null  |  oracle "br"
+       $./api/system/health.contentEncoding: rust null  |  oracle "br"
+C62  node     rust=pass oracle=pass same  the allowed-origin set: 23 spellings of an origin, preflight and a write for each
+C63  node     rust=pass oracle=pass same  the write guard for each Origin with each Sec-Fetch-Site a browser can send
+C64  node     rust=pass oracle=pass known answers that are not a success (404, 405, 400) still carry the CORS headers
+       known: The same order of Vary as C50, on the 404 and the 405 that the error handlers of web_ui.py build. The status, the body and every CORS header are equal. Decision row: vscode-connect, vary-order.
+       $.unknown path, origin panel.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+       $.wrong method, origin panel.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+C65  node     rust=pass oracle=pass same  a request that the rate limiter refuses (429) still carries the CORS headers
+H01  node     rust=pass oracle=pass same  the stream opens with 200 and text/event-stream
+H02  node     rust=pass oracle=pass same  the first frame is the comment `: connected` and the real parser sees no event in it
+H03  node     rust=pass oracle=pass same  task events arrive in order with new_status and stats, as extension.ts reads them
+H04  node     rust=pass oracle=pass same  config_changed arrives after config.toml is edited
+H05  node     rust=pass oracle=pass same  a reconnect with Last-Event-ID replays the events after it, in order, once
+H06  node     rust=pass oracle=pass same  after a replay the stream goes on live with the next id
+H07  node     rust=pass oracle=pass same  a quiet stream gets a heartbeat event
+H08  node     rust=pass oracle=pass same  GET /api/tasks has the shape that extension.ts reads
+H09  node     rust=pass oracle=pass same  after an answer the poll shows the next task active
+H10  node     rust=pass oracle=pass same  GET /api/config answers what syncServerLanguage reads
+H11  node     rust=pass oracle=pass same  GET /api/get-notification-config answers what the notification code reads
+H12  node     rust=pass oracle=pass same  normalizeServerUrl accepts the URL of the server and keeps its origin
+H13  node     rust=pass oracle=pass same  discardResponseBody lets the connection go
+H20  node     rust=pass oracle=pass same  activate connects: sse.connected, a poll with ok=true, the status bar shows 0
+H21  node     rust=pass oracle=pass same  the host takes the language of the server (zh-CN) for its own texts
+H22  node     rust=pass oracle=pass same  a new task over HTTP: sse.task_changed, status bar 1, one notification with the prompt
+H23  node     rust=pass oracle=pass same  a task answered over HTTP leaves the count at 0
+H24  node     rust=pass oracle=pass same  a change of serverUrl moves the host to the new server
+H25  node     rust=pass oracle=pass same  the host finds its way back to a server that stopped and started again
+P01  chromium rust=pass oracle=pass same  the panel loads, says ready and shows the server as connected
+P01  webkit   rust=pass oracle=pass same  the panel loads, says ready and shows the server as connected
+P02  chromium rust=pass oracle=pass same  the tasks are shown: tabs, text, options and the image of the prompt
+P02  webkit   rust=pass oracle=pass same  the tasks are shown: tabs, text, options and the image of the prompt
+P03  chromium rust=pass oracle=pass same  a click on a waiting task tab activates it on the server
+P03  webkit   rust=pass oracle=pass same  a click on a waiting task tab activates it on the server
+P04  chromium rust=pass oracle=pass same  a task created over HTTP shows up without a reload
+P04  webkit   rust=pass oracle=pass same  a task created over HTTP shows up without a reload
+P05  chromium rust=pass oracle=pass same  a task answered elsewhere leaves the panel
+P05  webkit   rust=pass oracle=pass same  a task answered elsewhere leaves the panel
+P06  chromium rust=pass oracle=pass same  an answer with an option and text reaches the server
+P06  webkit   rust=pass oracle=pass same  an answer with an option and text reaches the server
+P07  chromium rust=pass oracle=pass same  an answer with an image reaches the server with the same bytes
+P07  webkit   rust=pass oracle=pass same  an answer with an image reaches the server with the same bytes
+P08  chromium rust=pass oracle=pass same  an answer with an option only reaches the server
+P08  webkit   rust=pass oracle=pass same  an answer with an option only reaches the server
+P09  chromium rust=pass oracle=pass same  the settings show what the server has (notification config)
+P09  webkit   rust=pass oracle=pass same  the settings show what the server has (notification config)
+P10  chromium rust=pass oracle=pass same  a changed notification setting is saved on the server
+P10  webkit   rust=pass oracle=pass same  a changed notification setting is saved on the server
+P11  chromium rust=pass oracle=pass same  the settings show and save the feedback prompts
+P11  webkit   rust=pass oracle=pass same  the settings show and save the feedback prompts
+P12  chromium rust=pass oracle=pass same  the Bark test reaches the server and the server pushes to Bark
+P12  webkit   rust=pass oracle=pass same  the Bark test reaches the server and the server pushes to Bark
+P13  chromium rust=pass oracle=pass same  the slash menu asks for the skills
+P13  webkit   rust=pass oracle=pass same  the slash menu asks for the skills
+P14  chromium rust=pass oracle=pass same  the code button asks the host for the clipboard and inserts it
+P14  webkit   rust=pass oracle=pass same  the code button asks the host for the clipboard and inserts it
+P15  chromium rust=pass oracle=pass same  every request with the panel origin got the same CORS answer as the oracle gives (summary)
+P15  webkit   rust=pass oracle=pass same  every request with the panel origin got the same CORS answer as the oracle gives (summary)
+P16  chromium rust=pass oracle=pass same  the messages that the page posted to the host (summary)
+P16  webkit   rust=pass oracle=pass same  the messages that the page posted to the host (summary)
+
+checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+=== run 2 of 3 ===
+out: /private/tmp/aiia-vscode-connect-20261217h/run-2
+rust binary: /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/target/debug/ai-intervention-agent
+oracle: root /private/tmp/aiia-oracle-final, python /Users/xiadengma/Downloads/arch/ai-intervention-agent/.venv/bin/python
+step host finished (log: /private/tmp/aiia-vscode-connect-20261217h/run-2/host.log)
+step page finished (log: /private/tmp/aiia-vscode-connect-20261217h/run-2/page.log)
+step cors finished (log: /private/tmp/aiia-vscode-connect-20261217h/run-2/cors.log)
+C01  node     rust=pass oracle=pass known GET /: preflight and answer for the origins of a panel, the page itself and strangers
+       known: The 200 answer of GET / carries 'wasm-unsafe-eval' after 'self' in script-src of its Content-Security-Policy, for all five origins of the check (panel, self, localhost, foreign, null). The page is a WebAssembly module now, and a browser refuses to compile one without that token. 'unsafe-eval' stays blocked. The diff lists this header and no other. Every other answer keeps the header of the oracle. Decision rows: cutover-src (the server always serves the WebAssembly page and only GET / and HEAD / carry the token), frontend (the server must add the token).
+       $.panel.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+       $.self.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+       $.localhost.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+       $.foreign.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+       $.null.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+C02  node     rust=pass oracle=pass same  GET /api/capabilities: preflight and answer for the origins of a panel, the page itself and strangers
+C03  node     rust=pass oracle=pass same  POST /api/close: preflight and answer for the origins of a panel, the page itself and strangers
+C04  node     rust=pass oracle=pass same  GET /api/config: preflight and answer for the origins of a panel, the page itself and strangers
+C05  node     rust=pass oracle=pass same  GET /api/events: preflight and answer for the origins of a panel, the page itself and strangers
+C06  node     rust=pass oracle=pass same  GET /api/feedback: preflight and answer for the origins of a panel, the page itself and strangers
+C07  node     rust=pass oracle=pass same  GET /api/get-feedback-prompts: preflight and answer for the origins of a panel, the page itself and strangers
+C08  node     rust=pass oracle=pass same  GET /api/get-notification-config: preflight and answer for the origins of a panel, the page itself and strangers
+C09  node     rust=pass oracle=pass same  GET /api/health: preflight and answer for the origins of a panel, the page itself and strangers
+C10  node     rust=pass oracle=pass same  POST /api/lease: preflight and answer for the origins of a panel, the page itself and strangers
+C11  node     rust=pass oracle=pass same  POST /api/lease/release: preflight and answer for the origins of a panel, the page itself and strangers
+C12  node     rust=pass oracle=pass same  GET /api/loops: preflight and answer for the origins of a panel, the page itself and strangers
+C13  node     rust=pass oracle=pass same  POST /api/notify-new-tasks: preflight and answer for the origins of a panel, the page itself and strangers
+C14  node     rust=pass oracle=pass same  POST /api/reset-feedback-config: preflight and answer for the origins of a panel, the page itself and strangers
+C15  node     rust=pass oracle=pass same  POST /api/session: preflight and answer for the origins of a panel, the page itself and strangers
+C16  node     rust=pass oracle=pass same  GET /api/skills: preflight and answer for the origins of a panel, the page itself and strangers
+C17  node     rust=pass oracle=pass same  POST /api/submit: preflight and answer for the origins of a panel, the page itself and strangers
+C18  node     rust=pass oracle=pass same  GET /api/system/api-token-info: preflight and answer for the origins of a panel, the page itself and strangers
+C19  node     rust=pass oracle=pass same  GET /api/system/health: preflight and answer for the origins of a panel, the page itself and strangers
+C20  node     rust=pass oracle=pass same  POST /api/system/ios-a2hs-dismiss: preflight and answer for the origins of a panel, the page itself and strangers
+C21  node     rust=pass oracle=pass same  GET /api/system/log-level: preflight and answer for the origins of a panel, the page itself and strangers
+C22  node     rust=pass oracle=pass same  POST /api/system/log-level: preflight and answer for the origins of a panel, the page itself and strangers
+C23  node     rust=pass oracle=pass same  GET /api/system/metrics: preflight and answer for the origins of a panel, the page itself and strangers
+C24  node     rust=pass oracle=pass same  GET /api/system/network-base-url-status: preflight and answer for the origins of a panel, the page itself and strangers
+C25  node     rust=pass oracle=pass same  POST /api/system/notifications/test: preflight and answer for the origins of a panel, the page itself and strangers
+C26  node     rust=pass oracle=pass same  POST /api/system/open-config-file: preflight and answer for the origins of a panel, the page itself and strangers
+C27  node     rust=pass oracle=pass same  GET /api/system/open-config-file/info: preflight and answer for the origins of a panel, the page itself and strangers
+C28  node     rust=pass oracle=pass same  GET /api/system/recent-logs: preflight and answer for the origins of a panel, the page itself and strangers
+C29  node     rust=pass oracle=pass same  POST /api/system/rotate-api-token: preflight and answer for the origins of a panel, the page itself and strangers
+C30  node     rust=pass oracle=pass same  GET /api/system/sse-stats: preflight and answer for the origins of a panel, the page itself and strangers
+C31  node     rust=pass oracle=pass same  GET /api/tasks: preflight and answer for the origins of a panel, the page itself and strangers
+C32  node     rust=pass oracle=pass same  POST /api/tasks: preflight and answer for the origins of a panel, the page itself and strangers
+C33  node     rust=pass oracle=pass same  GET /api/tasks/<task_id>: preflight and answer for the origins of a panel, the page itself and strangers
+C34  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/activate: preflight and answer for the origins of a panel, the page itself and strangers
+C35  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/close: preflight and answer for the origins of a panel, the page itself and strangers
+C36  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/extend: preflight and answer for the origins of a panel, the page itself and strangers
+C37  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/freeze: preflight and answer for the origins of a panel, the page itself and strangers
+C38  node     rust=pass oracle=pass same  GET /api/tasks/<task_id>/images/<int:index>: preflight and answer for the origins of a panel, the page itself and strangers
+C39  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/submit: preflight and answer for the origins of a panel, the page itself and strangers
+C40  node     rust=pass oracle=pass same  GET /api/tasks/export: preflight and answer for the origins of a panel, the page itself and strangers
+C41  node     rust=pass oracle=pass same  POST /api/test-bark: preflight and answer for the origins of a panel, the page itself and strangers
+C42  node     rust=pass oracle=pass same  GET /api/time: preflight and answer for the origins of a panel, the page itself and strangers
+C43  node     rust=pass oracle=pass same  POST /api/update: preflight and answer for the origins of a panel, the page itself and strangers
+C44  node     rust=pass oracle=pass same  POST /api/update-feedback-config: preflight and answer for the origins of a panel, the page itself and strangers
+C45  node     rust=pass oracle=pass same  POST /api/update-language: preflight and answer for the origins of a panel, the page itself and strangers
+C46  node     rust=pass oracle=pass same  POST /api/update-notification-config: preflight and answer for the origins of a panel, the page itself and strangers
+C47  node     rust=pass oracle=pass same  GET /apidocs: preflight and answer for the origins of a panel, the page itself and strangers
+C48  node     rust=pass oracle=pass same  GET /apidocs/: preflight and answer for the origins of a panel, the page itself and strangers
+C49  node     rust=pass oracle=pass same  GET /favicon.ico: preflight and answer for the origins of a panel, the page itself and strangers
+C50  node     rust=pass oracle=pass known GET /fonts/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+       known: Vary names the same two fields in another order when Flask builds the answer in an error handler (the 404 of a font that is not there). Flask-CORS adds Origin first there and Flask-Compress then appends Accept-Encoding. The Rust pipeline puts Accept-Encoding first on every answer. The contract compares vary as a set, and HTTP gives the list no order. Decision row: vscode-connect, vary-order.
+       $.panel.request.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+       $.self.request.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+       $.localhost.request.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+C51  node     rust=pass oracle=pass same  GET /icons/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C52  node     rust=pass oracle=pass same  GET /manifest.webmanifest: preflight and answer for the origins of a panel, the page itself and strangers
+C53  node     rust=pass oracle=pass same  GET /notification-service-worker.js: preflight and answer for the origins of a panel, the page itself and strangers
+C54  node     rust=pass oracle=pass same  GET /offline.html: preflight and answer for the origins of a panel, the page itself and strangers
+C55  node     rust=pass oracle=pass same  GET /sounds/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C56  node     rust=pass oracle=pass same  GET /static/<path:filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C57  node     rust=pass oracle=pass same  GET /static/css/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C58  node     rust=pass oracle=pass same  GET /static/js/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C59  node     rust=pass oracle=pass same  GET /static/locales/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C60  node     rust=pass oracle=pass same  GET /static/lottie/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C61  node     rust=pass oracle=pass known a client that accepts gzip: Content-Encoding and Vary of the answers
+       known: The oracle compresses a body for a client that accepts gzip, deflate or br. The Rust server sends it as it is and keeps only the Vary: Accept-Encoding line of Flask-Compress. That was decided in the webcore slice. Every client that sends Accept-Encoding decodes both answers, so the extension sees the same JSON. Decision row: vscode-connect, compress-not-ported.
+       $./api/get-notification-config.contentEncoding: rust null  |  oracle "br"
+       $./api/system/health.contentEncoding: rust null  |  oracle "br"
+C62  node     rust=pass oracle=pass same  the allowed-origin set: 23 spellings of an origin, preflight and a write for each
+C63  node     rust=pass oracle=pass same  the write guard for each Origin with each Sec-Fetch-Site a browser can send
+C64  node     rust=pass oracle=pass known answers that are not a success (404, 405, 400) still carry the CORS headers
+       known: The same order of Vary as C50, on the 404 and the 405 that the error handlers of web_ui.py build. The status, the body and every CORS header are equal. Decision row: vscode-connect, vary-order.
+       $.unknown path, origin panel.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+       $.wrong method, origin panel.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+C65  node     rust=pass oracle=pass same  a request that the rate limiter refuses (429) still carries the CORS headers
+H01  node     rust=pass oracle=pass same  the stream opens with 200 and text/event-stream
+H02  node     rust=pass oracle=pass same  the first frame is the comment `: connected` and the real parser sees no event in it
+H03  node     rust=pass oracle=pass same  task events arrive in order with new_status and stats, as extension.ts reads them
+H04  node     rust=pass oracle=pass same  config_changed arrives after config.toml is edited
+H05  node     rust=pass oracle=pass same  a reconnect with Last-Event-ID replays the events after it, in order, once
+H06  node     rust=pass oracle=pass same  after a replay the stream goes on live with the next id
+H07  node     rust=pass oracle=pass same  a quiet stream gets a heartbeat event
+H08  node     rust=pass oracle=pass same  GET /api/tasks has the shape that extension.ts reads
+H09  node     rust=pass oracle=pass same  after an answer the poll shows the next task active
+H10  node     rust=pass oracle=pass same  GET /api/config answers what syncServerLanguage reads
+H11  node     rust=pass oracle=pass same  GET /api/get-notification-config answers what the notification code reads
+H12  node     rust=pass oracle=pass same  normalizeServerUrl accepts the URL of the server and keeps its origin
+H13  node     rust=pass oracle=pass same  discardResponseBody lets the connection go
+H20  node     rust=pass oracle=pass same  activate connects: sse.connected, a poll with ok=true, the status bar shows 0
+H21  node     rust=pass oracle=pass same  the host takes the language of the server (zh-CN) for its own texts
+H22  node     rust=pass oracle=pass same  a new task over HTTP: sse.task_changed, status bar 1, one notification with the prompt
+H23  node     rust=pass oracle=pass same  a task answered over HTTP leaves the count at 0
+H24  node     rust=pass oracle=pass same  a change of serverUrl moves the host to the new server
+H25  node     rust=pass oracle=pass same  the host finds its way back to a server that stopped and started again
+P01  chromium rust=pass oracle=pass same  the panel loads, says ready and shows the server as connected
+P01  webkit   rust=pass oracle=pass same  the panel loads, says ready and shows the server as connected
+P02  chromium rust=pass oracle=pass same  the tasks are shown: tabs, text, options and the image of the prompt
+P02  webkit   rust=pass oracle=pass same  the tasks are shown: tabs, text, options and the image of the prompt
+P03  chromium rust=pass oracle=pass same  a click on a waiting task tab activates it on the server
+P03  webkit   rust=pass oracle=pass same  a click on a waiting task tab activates it on the server
+P04  chromium rust=pass oracle=pass same  a task created over HTTP shows up without a reload
+P04  webkit   rust=pass oracle=pass same  a task created over HTTP shows up without a reload
+P05  chromium rust=pass oracle=pass same  a task answered elsewhere leaves the panel
+P05  webkit   rust=pass oracle=pass same  a task answered elsewhere leaves the panel
+P06  chromium rust=pass oracle=pass same  an answer with an option and text reaches the server
+P06  webkit   rust=pass oracle=pass same  an answer with an option and text reaches the server
+P07  chromium rust=pass oracle=pass same  an answer with an image reaches the server with the same bytes
+P07  webkit   rust=pass oracle=pass same  an answer with an image reaches the server with the same bytes
+P08  chromium rust=pass oracle=pass same  an answer with an option only reaches the server
+P08  webkit   rust=pass oracle=pass same  an answer with an option only reaches the server
+P09  chromium rust=pass oracle=pass same  the settings show what the server has (notification config)
+P09  webkit   rust=pass oracle=pass same  the settings show what the server has (notification config)
+P10  chromium rust=pass oracle=pass same  a changed notification setting is saved on the server
+P10  webkit   rust=pass oracle=pass same  a changed notification setting is saved on the server
+P11  chromium rust=pass oracle=pass same  the settings show and save the feedback prompts
+P11  webkit   rust=pass oracle=pass same  the settings show and save the feedback prompts
+P12  chromium rust=pass oracle=pass same  the Bark test reaches the server and the server pushes to Bark
+P12  webkit   rust=pass oracle=pass same  the Bark test reaches the server and the server pushes to Bark
+P13  chromium rust=pass oracle=pass same  the slash menu asks for the skills
+P13  webkit   rust=pass oracle=pass same  the slash menu asks for the skills
+P14  chromium rust=pass oracle=pass same  the code button asks the host for the clipboard and inserts it
+P14  webkit   rust=pass oracle=pass same  the code button asks the host for the clipboard and inserts it
+P15  chromium rust=pass oracle=pass same  every request with the panel origin got the same CORS answer as the oracle gives (summary)
+P15  webkit   rust=pass oracle=pass same  every request with the panel origin got the same CORS answer as the oracle gives (summary)
+P16  chromium rust=pass oracle=pass same  the messages that the page posted to the host (summary)
+P16  webkit   rust=pass oracle=pass same  the messages that the page posted to the host (summary)
+
+checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+=== run 3 of 3 ===
+out: /private/tmp/aiia-vscode-connect-20261217h/run-3
+rust binary: /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a/target/debug/ai-intervention-agent
+oracle: root /private/tmp/aiia-oracle-final, python /Users/xiadengma/Downloads/arch/ai-intervention-agent/.venv/bin/python
+step host finished (log: /private/tmp/aiia-vscode-connect-20261217h/run-3/host.log)
+step page finished (log: /private/tmp/aiia-vscode-connect-20261217h/run-3/page.log)
+step cors finished (log: /private/tmp/aiia-vscode-connect-20261217h/run-3/cors.log)
+C01  node     rust=pass oracle=pass known GET /: preflight and answer for the origins of a panel, the page itself and strangers
+       known: The 200 answer of GET / carries 'wasm-unsafe-eval' after 'self' in script-src of its Content-Security-Policy, for all five origins of the check (panel, self, localhost, foreign, null). The page is a WebAssembly module now, and a browser refuses to compile one without that token. 'unsafe-eval' stays blocked. The diff lists this header and no other. Every other answer keeps the header of the oracle. Decision rows: cutover-src (the server always serves the WebAssembly page and only GET / and HEAD / carry the token), frontend (the server must add the token).
+       $.panel.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+       $.self.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+       $.localhost.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+       $.foreign.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+       $.null.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+C02  node     rust=pass oracle=pass same  GET /api/capabilities: preflight and answer for the origins of a panel, the page itself and strangers
+C03  node     rust=pass oracle=pass same  POST /api/close: preflight and answer for the origins of a panel, the page itself and strangers
+C04  node     rust=pass oracle=pass same  GET /api/config: preflight and answer for the origins of a panel, the page itself and strangers
+C05  node     rust=pass oracle=pass same  GET /api/events: preflight and answer for the origins of a panel, the page itself and strangers
+C06  node     rust=pass oracle=pass same  GET /api/feedback: preflight and answer for the origins of a panel, the page itself and strangers
+C07  node     rust=pass oracle=pass same  GET /api/get-feedback-prompts: preflight and answer for the origins of a panel, the page itself and strangers
+C08  node     rust=pass oracle=pass same  GET /api/get-notification-config: preflight and answer for the origins of a panel, the page itself and strangers
+C09  node     rust=pass oracle=pass same  GET /api/health: preflight and answer for the origins of a panel, the page itself and strangers
+C10  node     rust=pass oracle=pass same  POST /api/lease: preflight and answer for the origins of a panel, the page itself and strangers
+C11  node     rust=pass oracle=pass same  POST /api/lease/release: preflight and answer for the origins of a panel, the page itself and strangers
+C12  node     rust=pass oracle=pass same  GET /api/loops: preflight and answer for the origins of a panel, the page itself and strangers
+C13  node     rust=pass oracle=pass same  POST /api/notify-new-tasks: preflight and answer for the origins of a panel, the page itself and strangers
+C14  node     rust=pass oracle=pass same  POST /api/reset-feedback-config: preflight and answer for the origins of a panel, the page itself and strangers
+C15  node     rust=pass oracle=pass same  POST /api/session: preflight and answer for the origins of a panel, the page itself and strangers
+C16  node     rust=pass oracle=pass same  GET /api/skills: preflight and answer for the origins of a panel, the page itself and strangers
+C17  node     rust=pass oracle=pass same  POST /api/submit: preflight and answer for the origins of a panel, the page itself and strangers
+C18  node     rust=pass oracle=pass same  GET /api/system/api-token-info: preflight and answer for the origins of a panel, the page itself and strangers
+C19  node     rust=pass oracle=pass same  GET /api/system/health: preflight and answer for the origins of a panel, the page itself and strangers
+C20  node     rust=pass oracle=pass same  POST /api/system/ios-a2hs-dismiss: preflight and answer for the origins of a panel, the page itself and strangers
+C21  node     rust=pass oracle=pass same  GET /api/system/log-level: preflight and answer for the origins of a panel, the page itself and strangers
+C22  node     rust=pass oracle=pass same  POST /api/system/log-level: preflight and answer for the origins of a panel, the page itself and strangers
+C23  node     rust=pass oracle=pass same  GET /api/system/metrics: preflight and answer for the origins of a panel, the page itself and strangers
+C24  node     rust=pass oracle=pass same  GET /api/system/network-base-url-status: preflight and answer for the origins of a panel, the page itself and strangers
+C25  node     rust=pass oracle=pass same  POST /api/system/notifications/test: preflight and answer for the origins of a panel, the page itself and strangers
+C26  node     rust=pass oracle=pass same  POST /api/system/open-config-file: preflight and answer for the origins of a panel, the page itself and strangers
+C27  node     rust=pass oracle=pass same  GET /api/system/open-config-file/info: preflight and answer for the origins of a panel, the page itself and strangers
+C28  node     rust=pass oracle=pass same  GET /api/system/recent-logs: preflight and answer for the origins of a panel, the page itself and strangers
+C29  node     rust=pass oracle=pass same  POST /api/system/rotate-api-token: preflight and answer for the origins of a panel, the page itself and strangers
+C30  node     rust=pass oracle=pass same  GET /api/system/sse-stats: preflight and answer for the origins of a panel, the page itself and strangers
+C31  node     rust=pass oracle=pass same  GET /api/tasks: preflight and answer for the origins of a panel, the page itself and strangers
+C32  node     rust=pass oracle=pass same  POST /api/tasks: preflight and answer for the origins of a panel, the page itself and strangers
+C33  node     rust=pass oracle=pass same  GET /api/tasks/<task_id>: preflight and answer for the origins of a panel, the page itself and strangers
+C34  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/activate: preflight and answer for the origins of a panel, the page itself and strangers
+C35  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/close: preflight and answer for the origins of a panel, the page itself and strangers
+C36  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/extend: preflight and answer for the origins of a panel, the page itself and strangers
+C37  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/freeze: preflight and answer for the origins of a panel, the page itself and strangers
+C38  node     rust=pass oracle=pass same  GET /api/tasks/<task_id>/images/<int:index>: preflight and answer for the origins of a panel, the page itself and strangers
+C39  node     rust=pass oracle=pass same  POST /api/tasks/<task_id>/submit: preflight and answer for the origins of a panel, the page itself and strangers
+C40  node     rust=pass oracle=pass same  GET /api/tasks/export: preflight and answer for the origins of a panel, the page itself and strangers
+C41  node     rust=pass oracle=pass same  POST /api/test-bark: preflight and answer for the origins of a panel, the page itself and strangers
+C42  node     rust=pass oracle=pass same  GET /api/time: preflight and answer for the origins of a panel, the page itself and strangers
+C43  node     rust=pass oracle=pass same  POST /api/update: preflight and answer for the origins of a panel, the page itself and strangers
+C44  node     rust=pass oracle=pass same  POST /api/update-feedback-config: preflight and answer for the origins of a panel, the page itself and strangers
+C45  node     rust=pass oracle=pass same  POST /api/update-language: preflight and answer for the origins of a panel, the page itself and strangers
+C46  node     rust=pass oracle=pass same  POST /api/update-notification-config: preflight and answer for the origins of a panel, the page itself and strangers
+C47  node     rust=pass oracle=pass same  GET /apidocs: preflight and answer for the origins of a panel, the page itself and strangers
+C48  node     rust=pass oracle=pass same  GET /apidocs/: preflight and answer for the origins of a panel, the page itself and strangers
+C49  node     rust=pass oracle=pass same  GET /favicon.ico: preflight and answer for the origins of a panel, the page itself and strangers
+C50  node     rust=pass oracle=pass known GET /fonts/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+       known: Vary names the same two fields in another order when Flask builds the answer in an error handler (the 404 of a font that is not there). Flask-CORS adds Origin first there and Flask-Compress then appends Accept-Encoding. The Rust pipeline puts Accept-Encoding first on every answer. The contract compares vary as a set, and HTTP gives the list no order. Decision row: vscode-connect, vary-order.
+       $.panel.request.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+       $.self.request.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+       $.localhost.request.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+C51  node     rust=pass oracle=pass same  GET /icons/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C52  node     rust=pass oracle=pass same  GET /manifest.webmanifest: preflight and answer for the origins of a panel, the page itself and strangers
+C53  node     rust=pass oracle=pass same  GET /notification-service-worker.js: preflight and answer for the origins of a panel, the page itself and strangers
+C54  node     rust=pass oracle=pass same  GET /offline.html: preflight and answer for the origins of a panel, the page itself and strangers
+C55  node     rust=pass oracle=pass same  GET /sounds/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C56  node     rust=pass oracle=pass same  GET /static/<path:filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C57  node     rust=pass oracle=pass same  GET /static/css/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C58  node     rust=pass oracle=pass same  GET /static/js/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C59  node     rust=pass oracle=pass same  GET /static/locales/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C60  node     rust=pass oracle=pass same  GET /static/lottie/<filename>: preflight and answer for the origins of a panel, the page itself and strangers
+C61  node     rust=pass oracle=pass known a client that accepts gzip: Content-Encoding and Vary of the answers
+       known: The oracle compresses a body for a client that accepts gzip, deflate or br. The Rust server sends it as it is and keeps only the Vary: Accept-Encoding line of Flask-Compress. That was decided in the webcore slice. Every client that sends Accept-Encoding decodes both answers, so the extension sees the same JSON. Decision row: vscode-connect, compress-not-ported.
+       $./api/get-notification-config.contentEncoding: rust null  |  oracle "br"
+       $./api/system/health.contentEncoding: rust null  |  oracle "br"
+C62  node     rust=pass oracle=pass same  the allowed-origin set: 23 spellings of an origin, preflight and a write for each
+C63  node     rust=pass oracle=pass same  the write guard for each Origin with each Sec-Fetch-Site a browser can send
+C64  node     rust=pass oracle=pass known answers that are not a success (404, 405, 400) still carry the CORS headers
+       known: The same order of Vary as C50, on the 404 and the 405 that the error handlers of web_ui.py build. The status, the body and every CORS header are equal. Decision row: vscode-connect, vary-order.
+       $.unknown path, origin panel.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+       $.wrong method, origin panel.headers.vary: rust "Accept-Encoding, Origin"  |  oracle "Origin, Accept-Encoding"
+C65  node     rust=pass oracle=pass same  a request that the rate limiter refuses (429) still carries the CORS headers
+H01  node     rust=pass oracle=pass same  the stream opens with 200 and text/event-stream
+H02  node     rust=pass oracle=pass same  the first frame is the comment `: connected` and the real parser sees no event in it
+H03  node     rust=pass oracle=pass same  task events arrive in order with new_status and stats, as extension.ts reads them
+H04  node     rust=pass oracle=pass same  config_changed arrives after config.toml is edited
+H05  node     rust=pass oracle=pass same  a reconnect with Last-Event-ID replays the events after it, in order, once
+H06  node     rust=pass oracle=pass same  after a replay the stream goes on live with the next id
+H07  node     rust=pass oracle=pass same  a quiet stream gets a heartbeat event
+H08  node     rust=pass oracle=pass same  GET /api/tasks has the shape that extension.ts reads
+H09  node     rust=pass oracle=pass same  after an answer the poll shows the next task active
+H10  node     rust=pass oracle=pass same  GET /api/config answers what syncServerLanguage reads
+H11  node     rust=pass oracle=pass same  GET /api/get-notification-config answers what the notification code reads
+H12  node     rust=pass oracle=pass same  normalizeServerUrl accepts the URL of the server and keeps its origin
+H13  node     rust=pass oracle=pass same  discardResponseBody lets the connection go
+H20  node     rust=pass oracle=pass same  activate connects: sse.connected, a poll with ok=true, the status bar shows 0
+H21  node     rust=pass oracle=pass same  the host takes the language of the server (zh-CN) for its own texts
+H22  node     rust=pass oracle=pass same  a new task over HTTP: sse.task_changed, status bar 1, one notification with the prompt
+H23  node     rust=pass oracle=pass same  a task answered over HTTP leaves the count at 0
+H24  node     rust=pass oracle=pass same  a change of serverUrl moves the host to the new server
+H25  node     rust=pass oracle=pass same  the host finds its way back to a server that stopped and started again
+P01  chromium rust=pass oracle=pass same  the panel loads, says ready and shows the server as connected
+P01  webkit   rust=pass oracle=pass same  the panel loads, says ready and shows the server as connected
+P02  chromium rust=pass oracle=pass same  the tasks are shown: tabs, text, options and the image of the prompt
+P02  webkit   rust=pass oracle=pass same  the tasks are shown: tabs, text, options and the image of the prompt
+P03  chromium rust=pass oracle=pass same  a click on a waiting task tab activates it on the server
+P03  webkit   rust=pass oracle=pass same  a click on a waiting task tab activates it on the server
+P04  chromium rust=pass oracle=pass same  a task created over HTTP shows up without a reload
+P04  webkit   rust=pass oracle=pass same  a task created over HTTP shows up without a reload
+P05  chromium rust=pass oracle=pass same  a task answered elsewhere leaves the panel
+P05  webkit   rust=pass oracle=pass same  a task answered elsewhere leaves the panel
+P06  chromium rust=pass oracle=pass same  an answer with an option and text reaches the server
+P06  webkit   rust=pass oracle=pass same  an answer with an option and text reaches the server
+P07  chromium rust=pass oracle=pass same  an answer with an image reaches the server with the same bytes
+P07  webkit   rust=pass oracle=pass same  an answer with an image reaches the server with the same bytes
+P08  chromium rust=pass oracle=pass same  an answer with an option only reaches the server
+P08  webkit   rust=pass oracle=pass same  an answer with an option only reaches the server
+P09  chromium rust=pass oracle=pass same  the settings show what the server has (notification config)
+P09  webkit   rust=pass oracle=pass same  the settings show what the server has (notification config)
+P10  chromium rust=pass oracle=pass same  a changed notification setting is saved on the server
+P10  webkit   rust=pass oracle=pass same  a changed notification setting is saved on the server
+P11  chromium rust=pass oracle=pass same  the settings show and save the feedback prompts
+P11  webkit   rust=pass oracle=pass same  the settings show and save the feedback prompts
+P12  chromium rust=pass oracle=pass same  the Bark test reaches the server and the server pushes to Bark
+P12  webkit   rust=pass oracle=pass same  the Bark test reaches the server and the server pushes to Bark
+P13  chromium rust=pass oracle=pass same  the slash menu asks for the skills
+P13  webkit   rust=pass oracle=pass same  the slash menu asks for the skills
+P14  chromium rust=pass oracle=pass same  the code button asks the host for the clipboard and inserts it
+P14  webkit   rust=pass oracle=pass same  the code button asks the host for the clipboard and inserts it
+P15  chromium rust=pass oracle=pass same  every request with the panel origin got the same CORS answer as the oracle gives (summary)
+P15  webkit   rust=pass oracle=pass same  every request with the panel origin got the same CORS answer as the oracle gives (summary)
+P16  chromium rust=pass oracle=pass same  the messages that the page posted to the host (summary)
+P16  webkit   rust=pass oracle=pass same  the messages that the page posted to the host (summary)
+
+checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+=== the 3 runs side by side ===
+run 1 (/private/tmp/aiia-vscode-connect-20261217h/run-1): checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+run 2 (/private/tmp/aiia-vscode-connect-20261217h/run-2): checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+run 3 (/private/tmp/aiia-vscode-connect-20261217h/run-3): checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+runs 3: 232 rows, stable 232, flaky 0
+CONNECT_EXIT:0
+END 2026-12-17T21:02:12Z

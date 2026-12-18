@@ -1,0 +1,46 @@
+# A copy for the record. The shebang below is the first line of the original; it is not first here so that this file is not taken for an executable.
+#!/usr/bin/env python3
+"""Filter a long local log the way make-ci.txt and gates.txt were filtered.
+
+usage: filter-log.py IN OUT
+
+Dropped: lines "test NAME ... ok", pytest progress lines (dots and a percent), "Running tests/..." and "Doc-tests ..."
+lines, and the mocha lines "  ✔ NAME". The last line says how many of each were dropped. Trailing spaces are cut.
+Everything else stays as printed. ANSI colour codes are removed.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+TEST_OK = re.compile(r"^test .+ \.\.\. ok$")
+PYTEST_PROGRESS = re.compile(r"^[.sxXEFu]+\s*\[\s*\d+%\]$|^[.sxXEFu]+$")
+RUNNING = re.compile(r"^\s*(Running (tests/|unittests |benches/)|Doc-tests )")
+MOCHA = re.compile(r"^\s*✔ ")
+
+src, dst = Path(sys.argv[1]), Path(sys.argv[2])
+kept: list[str] = []
+dropped = {"test": 0, "progress": 0, "running": 0, "mocha": 0}
+for raw in src.read_text(encoding="utf-8", errors="replace").splitlines():
+    line = ANSI.sub("", raw).rstrip()
+    if TEST_OK.match(line):
+        dropped["test"] += 1
+    elif PYTEST_PROGRESS.match(line):
+        dropped["progress"] += 1
+    elif RUNNING.match(line):
+        dropped["running"] += 1
+    elif MOCHA.match(line):
+        dropped["mocha"] += 1
+    else:
+        kept.append(line)
+kept.append("")
+kept.append(
+    f'FILTER: dropped {dropped["test"]} lines of the form "test NAME ... ok", {dropped["progress"]} pytest progress lines, '
+    f'{dropped["running"]} "Running tests/..." and "Doc-tests" lines, {dropped["mocha"]} mocha lines of the form "✔ NAME". '
+    "Everything else is as printed."
+)
+dst.write_text("\n".join(kept) + "\n", encoding="utf-8")
+print(dropped, len(kept))

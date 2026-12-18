@@ -1,0 +1,151 @@
+The commit that carries the tag v2.0.0
+======================================
+
+Tag      v2.0.0, annotated, not signed, on 8fbf5c8ba68822295f004245459eb09755be0fb3
+         "test(vscode-connect): the summary of the posted messages leaves out the line that depends on the order of two answers"
+Version  2.0.0 in the nine files that `scripts/bump_version.py --check` reads (it says OK). CHANGELOG.md has `## [2.0.0] - 2026-12-17`
+         and, above it, an `## [Unreleased]` section with one placeholder bullet.
+Rule     The tag goes on a commit that every gate has run on. A gate that is red or unexplained stops the tag.
+
+How the candidate moved, and why (times are UTC; `git log` shows local time, UTC+8)
+  e3b4888b  chore(release): 2.0.0. make ci and the other gates (make-ci.txt, gates.txt), release workflow dry run 1 (dry-run.txt).
+  b79c7537  the two macOS wheel names pinned in the wheel-set check. Dry run 2.
+  6272db1e  the browser suite, Chromium and WebKit, 34 rows, every row at full score (browser-run-all.txt).
+  62e6361a  the first push of main (481e8d07..62e6361a, 1,499 commits) at 19:18:14Z, together with the tag python-oracle-final
+            (a1ce4af2, the last Python commit, version 1.9.2, the oracle of the contract and of the browser suite).
+            Tests run 50136649195 on this commit: job `tools` failed at 19:22:00Z (pytest: 2 failed, 6711 passed, 20 skipped).
+            Both tests read docs/api.zh-CN/text_safety.md, one of the 88 generated API pages that c023cdb2 had removed; the local
+            run of that tests/ file had not been repeated after the removal. The jobs `cargo test` and `contract` were
+            cancelled at 19:26:48Z and 19:27:10Z by the next push, and so was CodeQL. clippy, fmt, ui, Workflow Lint,
+            RustSec Audit, VSCode Extension and Scorecard were green.
+  0b85f7eb  the two tests stop reading that page. Pushed at 19:26:48Z. Tests run 50138148264: all six jobs green (cargo clippy,
+            tools, cargo fmt, ui, cargo test, contract; it ended 19:48:57Z). CodeQL and Scorecard green.
+  f555ccbf  fix(vscode): the panel can load strip-markdown.js twice. Found by the connection checks of the VS Code extension
+            (vscode-connect.txt, finding 2).
+  8956c76e  test(vscode-connect): the build of the extension gets strip-markdown.js beside it (finding 1).
+  e00f5249  test(docs): the evidence check leaves out files that a run of the program made. The three commits were pushed at
+            20:04:21Z. Their runs (Tests 50145578759, CodeQL 50145578786, VSCode Extension 50145578767) were cancelled at 20:09:21Z -
+            20:09:40Z by the next push and never finished; Scorecard passed.
+  e1d74d3f  build(deps): lock distlib 0.4.5 and @jridgewell/resolve-uri 3.1.3. Pushed at 20:09:20Z. A push that changes uv.lock
+            makes GitHub run "Graph Update: uv in /." (Dependency Graph run 50146576460, 20:09:22Z). The 36 Dependabot alerts of the
+            baseline (77 to 112) turned to `fixed` between 20:10:58Z and 20:11:02Z (dependabot.txt, alerts-77-112.tsv).
+            The message of this commit says "1,483 commits" and "35 Dependabot alerts". Both numbers are wrong: the first push
+            carried 1,499 commits and the alerts are 36. A pushed commit is not rewritten, so this line is the correction.
+            Local gates on this commit: all green, except that one of three runs of the connection checks flipped P16 (vscode-connect.txt,
+            finding 3). GitHub: Tests 50146568868, CodeQL and Scorecard green; VSCode Extension 50146568734: the ubuntu leg green,
+            the macOS leg got no runner in attempt 1 (cancelled after about 15 minutes) and passed in attempt 2 (20:29:01Z).
+            The tag was NOT put on this commit.
+  8fbf5c8b  the commit that is tagged. The harness of the connection checks stops counting the one line that depends on the order
+            of two answers (files under tools/vscode-connect only). Pushed at 20:36:58Z. GitHub: Tests 50151992246 (all six jobs
+            green, ended 20:50:55Z), CodeQL 50151992287 and Scorecard 50151992315 green. The workflow "VSCode Extension" does not
+            run for this change (its path filter does not match tools/vscode-connect).
+
+What the first gates ran on, and what the tag carries
+  The numbers of make-ci.txt and gates.txt (e3b4888b), dry-run.txt (b79c7537) and browser-run-all.txt (6272db1e) were measured before
+  the last commits. Every gate was then run again on 8fbf5c8b itself (below), so no result depends on the old ones. Here is what
+  differs, for the record. `git diff --stat 6272db1e 8fbf5c8b -- . ':!docs'`:
+    CHANGELOG.md                                       | 10 +++-
+    package-lock.json                                  |  6 +-
+    packages/vscode/strip-markdown.js                  |  2 +
+    scripts/sync_vscode_strip_markdown.py              | 16 +++++-
+    ...e_says_the_version_of_the_program_under_test.py |  6 ++
+    tests/test_docs_say_what_the_code_does.py          | 17 ------
+    tests/test_markdown_renders_as_written_r908.py     | 27 ++++++---
+    .../test_r1127_vscode_strip_matches_web_oracle.py  | 65 ++++++++++++++++++++++
+    tests/test_rust_rewrite_evidence_is_tracked.py     | 64 +++++++++++++++++++++
+    tools/vscode-connect/README.md                     |  6 ++
+    tools/vscode-connect/ext.mjs                       | 16 ++++++
+    tools/vscode-connect/page.mjs                      | 18 +++++-
+    tools/vscode-connect/selftest.mjs                  | 40 ++++++++++++-
+    uv.lock                                            |  6 +-
+    14 files changed, 260 insertions(+), 39 deletions(-)
+  The same command for the paths crates, src, Cargo.toml, Cargo.lock, pyproject.toml, rust-toolchain.toml, .github, tools/browser,
+  tools/ui-dev and contract prints nothing, and so does the command for b79c7537..8fbf5c8b (the commit of dry run 2) on the paths
+  .github, crates, src, Cargo.toml, Cargo.lock, pyproject.toml, rust-toolchain.toml, contract and tools/browser. From
+  e3b4888b (run 1) the product paths are the same too; the only workflow change is the two macOS wheel names of b79c7537.
+  The files that did change and ship: packages/vscode/strip-markdown.js (the wrapper, 2 lines; it is in the VSIX; the Web UI and the
+  Rust program do not read it). package-lock.json and uv.lock moved one development tool each (not in a wheel, not in the VSIX).
+
+Gates on 8fbf5c8b
+  Where: the clean detached worktree /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a (`git status` empty), one script that runs
+  them in order. Times are UTC.
+  make ci ................ exit 0, 20:39:54Z - 20:51:06Z (make-ci-8fbf5c8b.txt). 413 `test result: ok` lines, 0 FAILED; contract 285/285;
+                           MCP contract 118/118; pytest 6734 passed, 3 skipped, 1346 subtests; page 423794 bytes brotli of the 430000
+                           budget; page version 405af9d7c842. No `warning:` or `error:` line.
+  the other gates ........ all exit 0, 20:51:06Z - 20:57:06Z (gates-8fbf5c8b.txt): pre-commit Passed; `cargo xtask e2e` 13/13; MCP
+                           contract with the slow scenarios 122/122; `npm ci` 0 vulnerabilities; `make vscode-check` 202 passing, 2 pending;
+                           `npm run vscode:lint`; the real-notifier run 204 passing; actionlint; `make dependency-audit` (npm audit no
+                           unaccepted finding, 1659 advisories, 455 crates, yanked checker 0 yanked).
+  connection checks ...... three runs in one command, 20:57:07Z - 21:02:12Z (vscode-connect-3runs-8fbf5c8b.txt): every run says
+                           "checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4". The four known
+                           differences are C01, C50, C61 and C64 (vscode-connect.txt). No row changed between the runs (no FLAKE).
+  GitHub on this commit .. Tests 50151992246 (six jobs), CodeQL 50151992287 and OSSF Scorecard 50151992315: success. Release workflow by
+                           hand 50155680495 on this commit: success (dry-run.txt, run 3).
+  The browser suite of 6272db1e is not repeated on this commit: the paths that it exercises did not change (see the diff above), and the
+  page that ships is tested by wheel-tests.txt.
+
+The debug binary changes with every `make ci`; the page does not
+  The sha256 of target/debug/ai-intervention-agent in the acceptance worktree, in the order of the day (first 8 digits):
+    4e0b7051  built at 6272db1e, the binary of the browser suite (browser-run-all.txt); still the same file after the move to 62e6361a
+              (`cargo build` said "Finished" after 0.43 s)
+    da7a4875  0b85f7eb, `cargo build` at 19:26:51Z ("Compiling ... 9.82s")
+    5362fdbb  0b85f7eb, after its `make ci`
+    685c89c4  e1d74d3f, `cargo build` at 20:09:30Z
+    fba3c0f2  e1d74d3f, after its `make ci`; also the file at the start of the run on 8fbf5c8b (no compile: "Finished" after 0.36 s)
+    318c3a06  8fbf5c8b, after `make ci` (the commit of the gates above)
+  So the same sources gave six different files, and the page files are the same every time (app_bg.wasm 5c44beb5483c..., app.js
+  58921a96..., boot.js 5e0049f9...). The first explanation written down for it was wrong; the data that corrected it:
+  Why a debug binary on this Mac changes at every rebuild. The debug map of the executable names the object files of the compile
+  (`...<crate>.<id>.<token>.rcgu.o`), and `<token>` is another string at every compile. Experiment 2 (mtime-experiment2.sh.txt, log in
+  mtime-experiment2-output.txt) rebuilt the crate three times with `cargo clean -p ai-intervention-agent` and `cargo build`, at 8fbf5c8b with
+  an empty `git status`:
+    S0 318c3a06...  the binary of the tree after `make ci` (given)
+    S4 3c65bef2...  rebuild, nothing touched; S4 != S0
+    S5 c929d6ec...  rebuild after a `touch` on src/ai_intervention_agent/icons/apple-touch-icon.png (one embedded file, new mtime)
+    S6 aab97119...  rebuild with the original mtime of the icon restored; S6 != S4
+    S7 88f4d545...  one more rebuild, nothing touched (made for binary-compare.txt); S7 != S6
+  Every rebuild is a new file, with or without the file times of the embedded files. The script expected S4 == S0 and S6 == S4; neither
+  holds. binary-compare.txt compares S6 with S7 byte by byte: 2,466 bytes in 285 clusters; 284 clusters are a token in the name of an
+  object file of the debug map and one is the code signature. No time differs. Experiment 1 (mtime-experiment.sh.txt, log in
+  mtime-experiment-output.txt: S0 != S1 after a `touch` on the icon) is withdrawn as evidence: any rebuild gives that. Its second half did not
+  rebuild at all (S2 = S3 = S1).
+  What the file times do. rust-embed puts the modification time and the creation time of each embedded file into the binary
+  (rust-embed-impl 8.14.0, src/lib.rs lines 318-354: `last_modified` and `created` go into the metadata of every file, unless the feature
+  `deterministic-timestamps` is on; Cargo.toml turns on only `debug-embed`; the server reads `last_modified` for the `Last-Modified`
+  header of the static files: assets/embedded.rs:66, assets/wasm.rs:131). `make ci` writes the page files again (cargo xtask build-ui),
+  so they get a new mtime while the bytes stay. The release profile embeds the times the same way, and there they are the only
+  difference: the macOS arm64 binaries of two release runs of the same sources (dry runs 2 and 3, two CI checkouts, four hours apart)
+  differ in 1,592 of 22,063,376 bytes, in 601 clusters, and every cluster is a checkout time (595 times in a window of four seconds in each
+  binary, one more in the code), the build identifier or the code signature (binary-compare.txt). So no two builds of the program are
+  bit-identical, the behavior is the same, and the release does not claim reproducible builds (decisions.tsv, 2026-12-07, round 24).
+
+The page that ships is not the page of the browser suite
+  The wheels embed the page that the `ui` job of release.yml builds on Ubuntu with the wasm-opt that the workflow pins (binaryen
+  version_133, sha256 checked). Local builds use the wasm-opt on the machine. The two pages, for the same sources:
+                     local (this Mac)                     CI (release.yml, dry runs 2 and 3)
+    wasm-opt         134                                  133 (version_133)
+    page version     405af9d7c842                         c1eb62fbe41b
+    app_bg.wasm      5c44beb5483ce297...  1,300,554 B     b5badf7569d46a59...  1,299,251 B
+    app.js           58921a9622ce9c02...  137,624 B       0ddd0305567bec1a...  138,259 B
+    boot.js          5e0049f9...          same            5e0049f9...
+    brotli, all files 423,794 B                           423,798 B           (budget 430,000)
+  The glue of the two builds differs in more than the wasm-opt version could explain (names that carry a hash, the numbers of some closures),
+  so the two wasm modules are two builds. The cause is not proven: the registry source of the crates (this Mac reads them through the USTC mirror, and the
+  source directory is named mirrors.ustc.edu.cn-38d0e5eb5da2abae) and the paths are candidates. The CI page is byte-identical between dry run 2 and dry run 3 (two separate runs, about four and a half hours apart: the same hashes).
+  How it was found: while the release was prepared, the `release-page` artifact of dry run 2 was compared with the local files, and the
+  hashes were not the same. Every browser run of the day (browser-run-all.txt, the three connection-check runs) had served the local page.
+  What was done: (1) dry run 3 on the tag commit (same page again); (2) the contract replay, the MCP replay with the slow scenarios, the
+  connection checks (page step) and the browser sections were run with the binary of the macOS arm64 wheel of dry run 2 (the file that users
+  of that platform run) and the page files of CI in the scratch checkout: wheel-tests.txt. The binary of the wheel serves exactly the
+  files of the artifact: GET /static/js/wasm/app_bg.wasm, app.js and boot.js have the sha256 above (b5badf75..., 0ddd0305..., 5e0049f9...).
+  Result: the contract replay 285/285 pass; the MCP replay with the slow scenarios 122/122 pass; the page step of the connection checks
+  32/32 (rust pass 32, oracle pass 32, same 32, DIFF 0); the browser sections, Chromium 17 sections 2,623/2,623 and WebKit 4 sections
+  395/395, every row at full score and every score the same as in the run of the local page; the console check of the Rust page (K-02)
+  is clean in every row ("0 errors, 0 warnings and 0 page errors that no check allowed"). One line of output looked like a warning:
+  the connection harness said that a source file was newer than the binary. It was a false positive of the check for a stale cargo
+  build (the binary came out of a wheel, with the file time of the CI build; the sources are the same: `git diff b79c7537 8fbf5c8b --
+  crates` prints nothing). The check now compares a binary with the sources only when it is the file that cargo writes, debug/ or release/ of a target
+  folder (tools/vscode-connect/run.sh, after the release; wheel-tests.txt, last section, and the three cases in wheel-tests-e350cc0d.txt).
+  What remains different from the tag: the wheel of the release is built again by the tag run, so its bytes differ from the wheel of dry
+  run 2 (embedded mtimes, see above); its page is the CI page again (the same toolchain, the same pins). After the release the wheel from PyPI
+  is tested again with the same script (release.txt).

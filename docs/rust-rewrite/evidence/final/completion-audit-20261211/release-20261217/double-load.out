@@ -1,0 +1,4 @@
+{"engine":"chromium","file":"before","errors":["Failed to execute 'write' on 'Document': Identifier 'NOTIFICATION_MARKDOWN_FENCE' has already been declared"],"type":"function","plain":"bold and code","leaked":"undefined"}
+{"engine":"chromium","file":"after","errors":[],"type":"function","plain":"bold and code","leaked":"undefined"}
+{"engine":"webkit","file":"before","errors":["Can't create duplicate variable: 'NOTIFICATION_MARKDOWN_FENCE'"],"type":"function","plain":"bold and code","leaked":"undefined"}
+{"engine":"webkit","file":"after","errors":[],"type":"function","plain":"bold and code","leaked":"undefined"}

@@ -1,0 +1,131 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/usr/bin/env python3
+"""The program as a person who upgrades from 1.9.x meets it: the real config.toml of the author, copied to an isolated home.
+
+usage: real-config-smoke.py BINARY
+It copies ~/Library/Application Support/ai-intervention-agent/config.toml (read only; the original is never opened for writing) to a
+new home folder, runs BINARY there for `--version`, `--print-config` and an MCP handshake on stdio (initialize, tools/list, exit),
+and compares the file before and after. It prints key names, counts, exit codes and the lines of stderr; it never prints a value
+of the config file.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import tomllib
+
+binary = sys.argv[1]
+real = pathlib.Path.home() / "Library/Application Support/ai-intervention-agent/config.toml"
+home = pathlib.Path("/private/tmp/aiia-real-config-home")
+shutil.rmtree(home, ignore_errors=True)
+target_dir = home / "Library/Application Support/ai-intervention-agent"
+target_dir.mkdir(parents=True)
+copy = target_dir / "config.toml"
+shutil.copyfile(real, copy)
+copy.chmod(0o600)
+before = copy.read_bytes()
+
+
+def flat(node: dict, prefix: str = "") -> dict[str, str]:
+    out: dict[str, str] = {}
+    for key, value in node.items():
+        name = f"{prefix}.{key}" if prefix else key
+        if isinstance(value, dict):
+            out.update(flat(value, name))
+        else:
+            out[name] = type(value).__name__
+    return out
+
+
+keys_before = flat(tomllib.loads(before.decode("utf-8")))
+print(f"config copy: {len(before)} bytes, {len(keys_before)} keys in {len({k.split('.')[0] for k in keys_before})} sections, mode {oct(copy.stat().st_mode & 0o777)}")
+env = {"HOME": str(home), "PATH": os.environ.get("PATH", "")}
+ok = True
+
+version = subprocess.run([binary, "--version"], capture_output=True, text=True, timeout=20, env=env, cwd=home, check=False)
+print("--version: exit", version.returncode, "|", version.stdout.strip(), "| stderr bytes", len(version.stderr))
+ok = ok and version.returncode == 0
+
+printed = subprocess.run([binary, "--print-config"], capture_output=True, text=True, timeout=20, env=env, cwd=home, check=False)
+shape = json.loads(printed.stdout) if printed.returncode == 0 else {}
+print("--print-config: exit", printed.returncode, "| stdout bytes", len(printed.stdout), "| stderr bytes", len(printed.stderr), "| top-level keys", sorted(shape))
+print("  using_defaults:", shape.get("using_defaults"), "| sections shown:", sorted(shape.get("sections", {})))
+ok = ok and printed.returncode == 0 and shape.get("using_defaults") is False and not printed.stderr
+
+proc = subprocess.Popen([binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=home, env=env)
+lines: list[str] = []
+err_lines: list[str] = []
+
+
+def reader(stream, sink):
+    for line in stream:
+        sink.append(line.rstrip("\n"))
+
+
+threading.Thread(target=reader, args=(proc.stdout, lines), daemon=True).start()
+threading.Thread(target=reader, args=(proc.stderr, err_lines), daemon=True).start()
+
+
+def send(message: dict) -> None:
+    proc.stdin.write(json.dumps(message) + "\n")
+    proc.stdin.flush()
+
+
+def wait_for(request_id: int, timeout: float = 20.0):
+    end = time.time() + timeout
+    seen = 0
+    while time.time() < end:
+        while seen < len(lines):
+            raw = lines[seen]
+            seen += 1
+            try:
+                message = json.loads(raw)
+            except ValueError:
+                continue
+            if message.get("id") == request_id:
+                return message
+        time.sleep(0.05)
+    return None
+
+
+send({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "real-config-smoke", "version": "0"}}})
+init = wait_for(1)
+if init is None:
+    print("MCP initialize: NO ANSWER within 20 s")
+    ok = False
+else:
+    info = init.get("result", {}).get("serverInfo", {})
+    print("MCP initialize: protocolVersion", init["result"].get("protocolVersion"), "| server", info.get("name"), info.get("version"))
+    send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+    send({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    listed = wait_for(2)
+    tools = [t.get("name") for t in (listed or {}).get("result", {}).get("tools", [])]
+    print("MCP tools/list:", tools)
+    ok = ok and "interactive_feedback" in tools
+proc.stdin.close()
+try:
+    code = proc.wait(timeout=10)
+    print("MCP server exit after stdin closed:", code)
+    ok = ok and code == 0
+except subprocess.TimeoutExpired:
+    proc.kill()
+    print("MCP server did not exit within 10 s; killed")
+    ok = False
+print("MCP stderr lines:", len(err_lines))
+for line in err_lines[:6]:
+    print("  stderr:", line[:170])
+
+after = copy.read_bytes()
+keys_after = flat(tomllib.loads(after.decode("utf-8")))
+print("config file after the three runs: identical bytes" if after == before else f"config file after the three runs: CHANGED ({len(before)} -> {len(after)} bytes)")
+print("  keys only before:", sorted(set(keys_before) - set(keys_after)), "| keys only after:", sorted(set(keys_after) - set(keys_before)), "| mode", oct(copy.stat().st_mode & 0o777))
+ok = ok and after == before
+print("RESULT:", "ok" if ok else "FAILED")
+sys.exit(0 if ok else 1)
