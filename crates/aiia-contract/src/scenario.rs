@@ -104,7 +104,10 @@ pub enum Step {
     },
     /// Wait until the clock has just passed a multiple of `period_ms`. A fixed-window rate limiter
     /// starts a new window on such a multiple, so the steps that follow share one window when they
-    /// finish before the next multiple.
+    /// finish before the next multiple. The default is one second, which suits a limit per second.
+    /// A scenario that counts against a limit per minute starts with `period_ms: 60000`: with one
+    /// second only, a clock that crosses a minute at a later step moves the calls that follow into a
+    /// new window (`notify_settings_rate_limits` failed that way).
     Align {
         #[serde(default = "default_align_period")]
         period_ms: u64,
