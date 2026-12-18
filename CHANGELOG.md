@@ -18,7 +18,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - The VS Code extension tests use `@vscode/test-cli` 0.0.16 (Dependabot pull request #150).
 - GitHub Actions, pinned by SHA: `actions/setup-node` 7.2.0, `astral-sh/setup-uv` 10.4.2, `github/codeql-action` 4.39.7,
   `reviewdog/action-actionlint` 1.85.1, `step-security/harden-runner` 2.24.0 and `taiki-e/install-action` 2.91.1
-  (Dependabot pull request #156).
+  (Dependabot pull request #156). The `upload-sarif` step of the Scorecard workflow now uses the same release of
+  `github/codeql-action` as the CodeQL workflow (4.39.7); its old pin carried a comment (`v3.30.11`) for a tag that
+  does not exist.
 
 ## [2.0.0] - 2026-12-17
 
