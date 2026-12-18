@@ -84,6 +84,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   (`packaging/pypi/smoke_wheel.py`) makes its virtual environment with symlinks on Linux and macOS, as `python -m venv` does, so
   that it also runs on a Mac whose Python comes from uv. No file of the product changes.
 
+### Fixed
+
+- `cargo test` leaves nothing in the temp folder any more. The replay of the configuration manager
+  (`tests/vectors_config_manager.rs`) made one directory `aiia-manager-XXXXXX` for each of its 153 scenarios and left it
+  there, and the rig of the system routes (`tests/system_host_support/rig.rs`) left a few more (`.tmpXXXXXX`). The manager
+  writes a change that still waits for its write when it drops, and the rig's timer writes it after a pause. The test had
+  removed the directory by then, so the write made it again. The directory is the last field of the replay's driver now,
+  and each scenario checks that nothing of it is left. Dropping a rig makes the manager write and stop its timer first.
+  The product is not affected.
+
 ## [2.0.0] - 2026-12-17
 
 ### Added

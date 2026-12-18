@@ -358,8 +358,13 @@ fn make_callbacks(calls: &Calls) -> BTreeMap<&'static str, ConfigCallback> {
     callbacks
 }
 
+/// One scenario: a manager and the directory it works in.
+///
+/// `root` is the last field on purpose. Fields drop in the order they are declared, and a manager
+/// that drops writes a change that still waits for its write (`Shared::drop`). With the directory
+/// first, that write made the directory again after it was removed, and each of the 153
+/// scenarios left one in the temp folder on every run. `finish` checks that nothing is left.
 struct Driver<'a> {
-    root: tempfile::TempDir,
     corpus: &'a Map<String, Value>,
     clock: Arc<ManualClock>,
     timers: Arc<ManualTimers>,
@@ -367,6 +372,7 @@ struct Driver<'a> {
     calls: Calls,
     callbacks: BTreeMap<&'static str, ConfigCallback>,
     stamp: u64,
+    root: tempfile::TempDir,
 }
 
 impl<'a> Driver<'a> {
@@ -415,7 +421,6 @@ impl<'a> Driver<'a> {
         let calls: Calls = Arc::default();
         let callbacks = make_callbacks(&calls);
         let driver = Self {
-            root,
             corpus,
             clock,
             timers,
@@ -423,9 +428,22 @@ impl<'a> Driver<'a> {
             calls,
             callbacks,
             stamp,
+            root,
         };
         let record = driver.record(false, Value::Null);
         (driver, record)
+    }
+
+    /// End the scenario: the manager drops first and may write, then the directory goes. Nothing
+    /// of the directory may be left in the temp folder.
+    fn finish(self, id: &str) {
+        let root = self.root.path().to_path_buf();
+        drop(self);
+        assert!(
+            !root.exists(),
+            "{id}: the scenario left {} behind",
+            root.display()
+        );
     }
 
     fn relative(&self, path: &Path) -> String {
@@ -699,9 +717,11 @@ fn replay_scenario(
             );
         }
         if !differing.is_empty() {
+            driver.finish(id);
             return Some((index, differing));
         }
     }
+    driver.finish(id);
     None
 }
 

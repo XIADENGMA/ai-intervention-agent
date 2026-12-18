@@ -129,11 +129,11 @@ fn rig_of(row: &Value) -> Rig {
             None,
         )),
     );
-    Rig {
-        app: web::app(state.clone()),
-        state,
-        ..base
-    }
+    // A rig that drops stops its config manager, so its fields are set one by one, not moved.
+    let mut rig = base;
+    rig.app = web::app(state.clone());
+    rig.state = state;
+    rig
 }
 
 /// Send one visit. A minute separates two visits of a rig, so that no rate limit sees both.

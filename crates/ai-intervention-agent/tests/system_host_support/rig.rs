@@ -259,3 +259,15 @@ impl Rig {
         std::fs::read_to_string(self.tree.path(file)).expect("the config file")
     }
 }
+
+impl Drop for Rig {
+    /// The manager of the config saves a change after a pause, on a timer that holds the manager.
+    /// If the tree went first, the timer would write the file back later, make the directories
+    /// again and leave them in the temp folder. So the manager writes what waits and stops its
+    /// timer now, while the tree is still there.
+    fn drop(&mut self) {
+        if let Some(manager) = self.state.config.manager() {
+            manager.shutdown();
+        }
+    }
+}
