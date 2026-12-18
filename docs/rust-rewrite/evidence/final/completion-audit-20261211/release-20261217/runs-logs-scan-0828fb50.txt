@@ -1,0 +1,96 @@
+Workflow runs on main at 0828fb50 (pushed 2026-12-18T02:27:20Z), logs read for lines that look like a warning or an error.
+Read at 2026-12-18T02:42:53Z. The archives come without per-step files, so regroup-run-logs.py puts them in the layout that scan-run-logs.py reads.
+
+===== Tests (run 50209510973)
+archive: entries and per-step files: 103 91
+regrouped 6 job logs
+strict reading (lines that the tools mark as warning or error): 0
+jobs read: 6 | lines that look like a warning or an error: 479 | in no known class: 0
+known class: text of the workflow itself: the commands that a step prints, a flag, an option: 31 line(s), 15 distinct
+known class: the log of the runner's agent, of sudo and of the egress monitor (harden-runner): 23 line(s), 3 distinct
+known class: a notice of code of a third party: 4 line(s), 2 distinct
+known class: the name of a test or of a group of tests: 4 line(s), 4 distinct
+known class: a summary line of a test run or of a check: 417 line(s), 3 distinct
+
+===== CodeQL (run 50209510878)
+archive: entries and per-step files: 27 23
+regrouped 2 job logs
+strict reading (lines that the tools mark as warning or error): 0
+jobs read: 2 | lines that look like a warning or an error: 19 | in no known class: 7
+known class: text of the workflow itself: the commands that a step prints, a flag, an option: 4 line(s), 3 distinct
+known class: the log of the runner's agent, of sudo and of the egress monitor (harden-runner): 1 line(s), 1 distinct
+- "description" : "DEPRECATED: Use `--build-mode none` instead.\nA value indicating, which type of extraction the autobuilder should perform. If 'true', then the standalone extractor will be used, otherwise tracing extraction will be performe   [CodeQL _ javascript-typescript, CodeQL _ rust]
+- "title" : "DEPRECATED - Whether to use buildless (standalone) extraction.",   [CodeQL _ javascript-typescript, CodeQL _ rust]
+- Interpreted metric query "Total number of Rust files that were extracted without error" (rust/summary/number-of-successfully-extracted-files) at path /home/runner/work/_temp/codeql_databases/rust/results/codeql/rust-queries/queries/summary/   [CodeQL _ rust]
+- Interpreted pathproblem query "Failure to use HTTPS URLs" (rust/non-https-url) at path /home/runner/work/_temp/codeql_databases/rust/results/codeql/rust-queries/queries/security/CWE-N/UseOfHttp.bqrs.   [CodeQL _ rust]
+- Interpreted problem query "Failure to abandon session" (js/session-fixation) at path /home/runner/work/_temp/codeql_databases/javascript/results/codeql/javascript-queries/Security/CWE-N/SessionFixation.bqrs.   [CodeQL _ javascript-typescript]
+- expect-error: false   [CodeQL _ javascript-typescript, CodeQL _ rust]
+- | Total number of Rust files that were extracted without error |   N |   [CodeQL _ rust]
+
+===== RustSec Audit (run 50209510946)
+archive: entries and per-step files: 11 9
+regrouped 1 job logs
+strict reading (lines that the tools mark as warning or error): 0
+jobs read: 1 | lines that look like a warning or an error: 3 | in no known class: 0
+known class: text of the workflow itself: the commands that a step prints, a flag, an option: 3 line(s), 3 distinct
+
+===== OSSF Scorecard (run 50209510891)
+archive: entries and per-step files: 14 12
+regrouped 1 job logs
+strict reading (lines that the tools mark as warning or error): 5
+  strict: Warning: 'no file associated with this alert' is not a valid URI in 'instance.runs[N].results[N].locations[N].physicalLocation.artifactLocation.uri'.   [Scorecard analysis]
+  strict: Warning: 'no file associated with this alert' is not a valid URI in 'instance.runs[N].results[N].locations[N].physicalLocation.artifactLocation.uri'.   [Scorecard analysis]
+  strict: Warning: 'no file associated with this alert' is not a valid URI in 'instance.runs[N].results[N].locations[N].physicalLocation.artifactLocation.uri'.   [Scorecard analysis]
+  strict: Warning: 'no file associated with this alert' is not a valid URI in 'instance.runs[N].results[N].locations[N].physicalLocation.artifactLocation.uri'.   [Scorecard analysis]
+  strict: Warning: 'no file associated with this alert' is not a valid URI in 'instance.runs[N].results[N].locations[N].physicalLocation.artifactLocation.uri'.   [Scorecard analysis]
+jobs read: 1 | lines that look like a warning or an error: 46 | in no known class: 9
+known class: text of the workflow itself: the commands that a step prints, a flag, an option: 3 line(s), 3 distinct
+- "level": "error"   [Scorecard analysis]
+- "markdown": "**Remediation (click \"Show more\" below)**:\n\n- If the project has only one contributor, or does not have enough reviewers to practically require that all contributions be reviewed, try to recruit more maintainers to the proj   [Scorecard analysis]
+- "markdown": "**Remediation (click \"Show more\" below)**:\n\n- Publish your project as a downloadable package, e.g., if hosted on GitHub, use [GitHub's mechanisms for publishing a package](https://docs.github.com/en/packages/learn-github-pa   [Scorecard analysis]
+- "markdown": "**Remediation (click \"Show more\" below)**:\n\n- Set top-level permissions as `read-all` or `contents: read` as described in GitHub's [documentation](https://docs.github.com/en/actions/reference/workflow-syntax-for-github-acti   [Scorecard analysis]
+- "message": "build(deps): update tracing and tracing-subscriber (Dependabot #N)\n\nDependabot opened #N at N-N-NTN:N:NZ, six seconds after it closed #N on its own, when it read the manifests of\naabaN. The seven pull requests #N to #N had be   [Scorecard analysis]
+- "problem.severity": "error",   [Scorecard analysis]
+- "problem.severity": "warning",   [Scorecard analysis]
+- Warning: 'no file associated with this alert' is not a valid URI in 'instance.runs[N].results[N].locations[N].physicalLocation.artifactLocation.uri'.   [Scorecard analysis]
+- {"date":"N-N-NTN:N:NZ","repo":{"name":"github.com/XIADENGMA/ai-intervention-agent","commit":"NfbNdNbNbNecNeNacNaeeNdc"},"scorecard":{"version":"vN.N.N","commit":"dNfbNcdcNeNfNdNfceN"},"score":N.N,"checks":[{"details":["Info: detected update   [Scorecard analysis]
+
+
+(the dry run of the release workflow on the same commit, read at 2026-12-18T03:03:15Z)
+===== Release (dry run, workflow_dispatch on main) (run 50211205895)
+archive: entries and per-step files: 231 205
+regrouped 13 job logs
+strict reading (lines that the tools mark as warning or error): 1
+  strict: npm warn deprecated @secretlint/secretlint-rule-preset-recommend@N.N.N: Built into secretlint vN and later. Remove this package; the rule id still works. https://github.com/secretlint/secretlint/blo   [Build (wheels + VSIX)]
+jobs read: 13 | lines that look like a warning or an error: 1746 | in no known class: 2
+known class: text of the workflow itself: the commands that a step prints, a flag, an option: 71 line(s), 28 distinct
+known class: a notice of code of a third party: 16 line(s), 2 distinct
+known class: the name of a test or of a group of tests: 14 line(s), 14 distinct
+known class: the log of the runner's agent, of sudo and of the egress monitor (harden-runner): 1225 line(s), 319 distinct
+known class: a summary line of a test run or of a check: 418 line(s), 3 distinct
+- Fri, N Dec N N:N:N GMT:Error checking auditd status: exit status N   [Build (wheels + VSIX)]
+- Fri, N Dec N N:N:N GMT:Error initializing feature flags: failed to fetch feature flags: N Not Found   [Build (wheels + VSIX)]
+
+
+SCAN_RUNS_157_DONE 2026-12-18T02:43:08Z
+SCAN_RUNS_157_DONE 2026-12-18T03:03:22Z
+
+Reading of the lines
+  - Tests (run 50209510973): strict 0, and no line in no known class. The line "Failed to save: Unable to reserve cache ..." that the scan of aaba6698
+    had (main-runs-logs-scan.txt) is not here.
+  - CodeQL (run 50209510878): strict 0. The seven lines in no known class are text that CodeQL prints about itself, the same kinds as in
+    main-runs-logs-scan.txt: the description of its own option "tracing" (the word DEPRECATED is in the description of a flag that this repository
+    does not use), names of queries in its list, and a table row of the Rust extraction.
+  - RustSec Audit (run 50209510946): strict 0, no line in no known class. It is `cargo-audit audit` of GitHub's runner on the new Cargo.lock.
+  - OSSF Scorecard (run 50209510891): strict 5, the five `Warning: 'no file associated with this alert' is not a valid URI ...` lines of
+    upload-sarif (scorecard-warnings.txt); the upload succeeds. The other lines are SARIF and JSON text of the Scorecard result (levels,
+    remediation texts, the message of the last commit, which is now the message of 0828fb50).
+  - Release dry run (run 50211205895, 13 jobs read): strict 1, the `npm warn deprecated @secretlint/secretlint-rule-preset-recommend` notice of a
+    dependency of @vscode/vsce in the job Build (README.txt, third-party notices). Two lines in no known class, both from the Post step "Post Harden
+    runner (audit)" of the job Build: "Error initializing feature flags: failed to fetch feature flags: 404 Not Found" and "Error checking auditd
+    status: exit status 4". The StepSecurity agent of harden-runner prints them. They are new in these scans: the logs of dry run 50192197636
+    (aaba6698), of dry run 50173120254 and of the Release run 50169855853 have neither line (searched in the archives, not only in the scans). In this
+    job the agent printed `AgentType:agent-self-hosted` where the other jobs of the run print `agent-oss`, which looks like an agent that could not
+    read its flags (that is my reading, not proven). The job succeeded, no file of this repository prints these lines, and nothing here changes
+    them. If they come back in the next runs they are a note for the owner (the release notes of step-security/harden-runner).
+  Nothing in these logs comes from a file of this repository.

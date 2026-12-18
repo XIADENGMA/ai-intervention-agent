@@ -1,0 +1,47 @@
+read at 2026-12-18T03:04:58Z
+--- pull request #157
+#157 | CLOSED | merged:no | opened:2026-12-18T00:27:43Z | closed:2026-12-18T02:29:36Z | comments:1 | last:Looks like these dependencies are no longer updatable, so this is no longer needed. | branch:dependabot/cargo/rust-minor-and-patch-ae04b53eac
+--- open pull requests
+0
+--- open Dependabot alerts
+0
+--- open code-scanning alerts by tool (not dismissed by anyone)
+ 132 CodeQL
+   6 Scorecard
+--- branches of the remote
+fb9e715fb1ae4bff5f23b209d726d02b151fcb43	refs/heads/ci/pins-followup
+d6cb9b03699df68a0b43a3cacb18f8d1af3cc6da	refs/heads/deps/integration-dryrun
+0828fb50725d3b9b0ec81e37ac96104aee7447dc	refs/heads/main
+--- workflow runs on 0828fb50725d3b9b0ec81e37ac96104aee7447dc
+50211205895	Release	completed	success	2026-12-18T02:40:17Z	2026-12-18T03:02:55Z
+50209684348	Dependabot Updates	completed	success	2026-12-18T02:28:40Z	2026-12-18T02:29:41Z
+50209510946	RustSec Audit	completed	success	2026-12-18T02:27:22Z	2026-12-18T02:27:43Z
+50209510891	OSSF Scorecard	completed	success	2026-12-18T02:27:22Z	2026-12-18T02:28:08Z
+50209510878	CodeQL	completed	success	2026-12-18T02:27:22Z	2026-12-18T02:36:51Z
+50209510973	Tests	completed	success	2026-12-18T02:27:22Z	2026-12-18T02:42:11Z
+EXIT:0
+
+=== the published 2.0.0, read again with verify-release.sh 2.0.0 (the script of release.txt, section 5; its output follows) ===
+== PyPI 2.0.0
+version 2.0.0 requires_python >=3.8 yanked False
+ai_intervention_agent-2.0.0-py3-none-macosx_10_12_x86_64.whl bdist_wheel 11865941 8eac5bfd610d480c ok
+ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl bdist_wheel 11542808 fc8010c14f2f55a7 ok
+ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_aarch64.whl bdist_wheel 11956398 23158ecfecf16b89 ok
+ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_x86_64.whl bdist_wheel 12388081 c3aee776c1465412 ok
+ai_intervention_agent-2.0.0-py3-none-win_amd64.whl bdist_wheel 12192678 4f00c808db819c23 ok
+files 5
+== PyPI latest
+latest 2.0.0
+== GitHub Release v2.0.0
+{"assets":[{"name":"ai-intervention-agent-2.0.0.sigstore.json","size":11994},{"name":"ai-intervention-agent-2.0.0.vsix","size":3087838},{"name":"ai_intervention_agent-2.0.0-py3-none-macosx_10_12_x86_64.whl","size":11865941},{"name":"ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl","size":11542808},{"name":"ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_aarch64.whl","size":11956398},{"name":"ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_x86_64.whl","size":12388081},{"name":"ai_intervention_agent-2.0.0-py3-none-win_amd64.whl","size":12192678}],"isDraft":false,"isImmutable":false,"isPrerelease":false,"name":"v2.0.0","publishedAt":"2026-12-17T22:30:14Z","tagName":"v2.0.0","url":"https://github.com/XIADENGMA/ai-intervention-agent/releases/tag/v2.0.0"}
+== Open VSX 2.0.0
+{'namespace': 'xiadengma', 'name': 'ai-intervention-agent', 'version': '2.0.0', 'timestamp': '2026-12-17T22:29:26.272603Z', 'error': None}
+== PyPI files against GitHub Release assets (sha256)
+same               ai_intervention_agent-2.0.0-py3-none-macosx_10_12_x86_64.whl 8eac5bfd610d480c
+same               ai_intervention_agent-2.0.0-py3-none-macosx_11_0_arm64.whl fc8010c14f2f55a7
+same               ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_aarch64.whl 23158ecfecf16b89
+same               ai_intervention_agent-2.0.0-py3-none-manylinux_2_28_x86_64.whl c3aee776c1465412
+same               ai_intervention_agent-2.0.0-py3-none-win_amd64.whl 4f00c808db819c23
+assets only on GitHub: ai-intervention-agent-2.0.0.sigstore.json, ai-intervention-agent-2.0.0.vsix
+result: all PyPI files are on the GitHub Release with the same sha256
+EXIT:0 2026-12-18T03:05:54Z

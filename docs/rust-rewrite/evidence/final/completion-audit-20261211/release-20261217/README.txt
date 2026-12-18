@@ -102,6 +102,26 @@ Files
                       The rustup installer of the Linux wheel build is pinned by version and sha256 and the smoke test makes its virtual
                       environment with symlinks: why, what changed, the block tried on this Mac (hash ok, hash wrong, other CPU, the name
                       rustup-init), and the two dry runs on a branch (the first one failed in both Linux legs, the second is green).
+  run3-logs-scan.txt, main-runs-logs-scan.txt, regroup-run-logs.py.txt
+                      The logs of the manual run of release.yml on aaba6698 (run 50192197636, 13 jobs) and of the six push-triggered runs on
+                      that commit, read for lines that look like a warning or an error with scan-run-logs.py.txt. The log archives of these
+                      runs have no per-step files, so regroup-run-logs.py.txt first writes them in the layout that the scanner reads.
+                      The first read of run3 (which found no line to read) is named in the header of run3-logs-scan.txt and not kept.
+  gh-after-push-reading2.txt, code-scanning-open-after-push.tsv
+                      The second reading of what GitHub shows after the push of aaba6698 (the seven pull requests, the open alerts, the
+                      runs; dependabot.txt, part 3 has it in the text) and the list of the 138 open code-scanning alerts at that time.
+  tracing-157.txt, dependency-audit-tracing-157.txt, make-ci-tracing-157.txt, tracing-bump.sh.txt, tracing-bump-2.sh.txt
+                      Dependabot pull request #157 (tracing 0.1.45, tracing-subscriber 0.3.24): what the update is, the lock file that was
+                      tested (aaba6698 plus Cargo.lock), the local checks (make ci, e2e, MCP slow, cargo audit), the dependency audit with
+                      the yanked-crates check that failed twice on this Mac and passed with patient numbers (every output and the two small
+                      scripts are in dependency-audit-tracing-157.txt), the two scripts that ran the chain, and what GitHub did after the
+                      push of 0828fb50. The log of make ci is filtered as "How the logs were filtered" says.
+  gh-after-push-157.sh.txt, gh-after-push-157.txt, runs-logs-scan-0828fb50.txt
+                      The script that reads GitHub after the push of 0828fb50 and its output (pull request #157, open pull requests, open
+                      Dependabot alerts, open code-scanning alerts by tool, the branches of the remote, the runs on the commit; at the end
+                      the published 2.0.0 read again with the script of release.txt), and the logs of the runs on that commit (the four
+                      push runs and the dry run 50211205895 of the release workflow) read for lines that look like a warning or an error.
+                      dependabot.txt, part 4 reads them.
   filter-log.py.txt   The filter that made make-ci*.txt and gates*.txt (see "How the logs were filtered").
 
 Where the runs were made
@@ -114,7 +134,10 @@ Where the runs were made
   Binary              target/debug/ai-intervention-agent, `--version` prints "ai-intervention-agent 2.0.0". The hash of a debug
                       binary is not a property of the commit: see binary-compare.txt. The hashes of the runs are in the files.
   Environment         PATH has ~/.cargo/bin first; DYLD_LIBRARY_PATH is the lib folder of the 1.100.1 toolchain; CARGO_TARGET_DIR is
-                      unset (the cargo fork warns when it is set); UV_FROZEN=1.
+                      unset (the cargo fork warns when it is set); UV_FROZEN=1. From 2026-12-18 09:38 local time (Homebrew moved rustup to
+                      1.29.4) the links of ~/.cargo/bin to rustup are dangling, and the two scripts that ran cargo that day
+                      (tracing-bump.sh.txt, tracing-bump-2.sh.txt) put /opt/homebrew/opt/rustup/libexec/bin after ~/.cargo/bin in PATH;
+                      the home folder was not changed (tracing-157.txt, section 5).
   Browser suite       AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle-final (a worktree of the tag python-oracle-final, version 1.9.2),
                       AIIA_ORACLE_PYTHON=<main checkout>/.venv/bin/python, AIIA_RUST_BINARY=<worktree>/target/debug/ai-intervention-agent,
                       Playwright 1.64.0 in /private/tmp/aiia-pw.

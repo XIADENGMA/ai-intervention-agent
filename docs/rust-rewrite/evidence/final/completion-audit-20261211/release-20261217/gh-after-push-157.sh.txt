@@ -1,0 +1,22 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# What GitHub shows after the push of 0828fb50 (the lock file update of Dependabot pull request #157): the state of #157, the open pull
+# requests, the open Dependabot alerts, the open code-scanning alerts by tool, the branches of the remote, and the runs on the pushed commit.
+# usage: gh-after-push-157.sh SHA
+# Every call has a timeout; the script ends in about a minute. It only reads from GitHub.
+export HOME=/Users/xiadengma
+SHA="${1:?sha}"
+REPO=XIADENGMA/ai-intervention-agent
+echo "read at $(date -u +%FT%TZ)"
+echo "--- pull request #157"
+timeout 20 gh pr view 157 --repo "$REPO" --json number,state,mergedAt,closedAt,createdAt,comments,headRefName --jq '[("#" + (.number|tostring)), .state, ("merged:" + (.mergedAt // "no")), ("opened:" + .createdAt), ("closed:" + (.closedAt // "no")), ("comments:" + (.comments|length|tostring)), ("last:" + (.comments[-1].body // "-")[0:90]), ("branch:" + .headRefName)] | join(" | ")' 2>&1
+echo "--- open pull requests"
+timeout 20 gh pr list --repo "$REPO" --state open --json number,title --jq 'length' 2>&1
+echo "--- open Dependabot alerts"
+timeout 20 gh api "repos/$REPO/dependabot/alerts?state=open&per_page=100" --jq 'length' 2>&1
+echo "--- open code-scanning alerts by tool (not dismissed by anyone)"
+timeout 40 gh api --paginate "repos/$REPO/code-scanning/alerts?state=open&per_page=100" --jq '.[] | .tool.name' 2>&1 | sort | uniq -c
+echo "--- branches of the remote"
+timeout 30 git -C /Users/xiadengma/Downloads/arch/ai-intervention-agent ls-remote --heads origin 2>&1 | cut -c1-120
+echo "--- workflow runs on $SHA"
+timeout 30 gh run list --repo "$REPO" --commit "$SHA" --limit 20 --json databaseId,workflowName,status,conclusion,createdAt,updatedAt --jq '.[] | [.databaseId, .workflowName, .status, (.conclusion // "-"), .createdAt, .updatedAt] | @tsv' 2>&1

@@ -1,0 +1,35 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# The second part of the local checks for the Dependabot pull request #157 (tracing 0.1.45, tracing-subscriber 0.3.24).
+# tracing-bump.sh ran make ci; its next step (`contract verify --slow`) names a flag that `contract verify` does not have (only
+# `contract mcp-verify` has --slow), so it ends there. This script runs the gates that make ci does not run, as in the "remaining gates"
+# of the earlier candidates: e2e, the slow MCP replay, the dependency audit. It starts no AI process and changes nothing outside
+# /private/tmp/aiia-deps-final (build output) and /tmp/aiia-f3.
+export HOME=/Users/xiadengma
+export PATH="$HOME/.cargo/bin:/opt/homebrew/opt/rustup/libexec/bin:$(print -r -- "$PATH" | tr ':' '\n' | rg -v '^/tmp/' | paste -sd: -)"
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR
+export UV_FROZEN=1
+
+LOG=/tmp/aiia-f3/tracing-bump-2.log
+WT=/private/tmp/aiia-deps-final
+say() { print -r -- "$(date -u +%FT%TZ) $*" >> "$LOG"; }
+: > "$LOG"
+
+cd "$WT" || exit 2
+say "START HEAD $(git rev-parse HEAD); Cargo.lock differs from HEAD in $(git diff --numstat -- Cargo.lock | cut -f1,2 | tr '\t' '+') lines"
+
+run() {
+  local name="$1"
+  shift
+  say "=== $name"
+  "$@" > "$LOG.$name" 2>&1
+  local rc=$?
+  say "EXIT:$rc ($name)"
+  return $rc
+}
+
+run e2e cargo xtask e2e
+run mcp-verify-slow cargo xtask contract mcp-verify --slow
+run dependency-audit make dependency-audit
+say "TRACING_BUMP_2_DONE"

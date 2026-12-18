@@ -138,3 +138,143 @@ Code scanning is another feature and is not Dependabot. For the record: 139 code
     2026-11-28 and 8 on 2026-12-17. code-scanning.txt sorts all 139 by file, by creation day and by whether the line is test code.
 Nothing was dismissed, because that changes the record of the owner and the user did not ask for it. It is in the questions of
 the final acceptance.
+
+Part 3. State after the follow-up push of main (aaba6698, pushed 2026-12-18T00:24:57Z), read from GitHub at 2026-12-18T02:06Z
+-----------------------------------------------------------------------------------------------------------------------------
+
+The output of gh-after-push.sh.txt (its argument was the SHA aaba669864015f3b004625aca77790ff4dfc9e82; the `Dependabot Updates` lines
+are the jobs that Dependabot itself starts):
+
+  read at 2026-12-18T02:06:50Z
+  --- pull requests #150 to #156
+  #150 | CLOSED | merged:no | closed:2026-12-18T00:27:09Z | comments:1 | last:Looks like @vscode/test-cli is no longer updatable, so this is no longer needed.
+  #151 | CLOSED | merged:no | closed:2026-12-18T00:27:37Z | comments:1 | last:Looks like these dependencies are updatable in another way, so this is no longer needed.
+  #152 | CLOSED | merged:no | closed:2026-12-18T00:27:13Z | comments:1 | last:Looks like nix is up-to-date now, so this is no longer needed.
+  #153 | CLOSED | merged:no | closed:2026-12-18T00:27:08Z | comments:1 | last:Looks like if-addrs is up-to-date now, so this is no longer needed.
+  #154 | CLOSED | merged:no | closed:2026-12-18T00:27:04Z | comments:1 | last:Looks like mdns-sd is up-to-date now, so this is no longer needed.
+  #155 | CLOSED | merged:no | closed:2026-12-18T00:27:16Z | comments:2 | last:Looks like fancy-regex is up-to-date now, so this is no longer needed.
+  #156 | CLOSED | merged:no | closed:2026-12-18T00:28:39Z | comments:1 | last:Looks like these dependencies are no longer updatable, so this is no longer needed.
+  --- open pull requests
+  1
+  --- open Dependabot alerts
+  0
+  --- workflow runs on aaba669864015f3b004625aca77790ff4dfc9e82
+  50192314508	Dependabot Updates	completed	success	2026-12-18T00:26:28Z
+  50192312524	Dependabot Updates	completed	success	2026-12-18T00:26:27Z
+  50192309508	Dependabot Updates	completed	success	2026-12-18T00:26:26Z
+  50192305058	Dependabot Updates	completed	success	2026-12-18T00:26:24Z
+  50192304108	Dependabot Updates	completed	success	2026-12-18T00:26:24Z
+  50192300660	Dependabot Updates	completed	success	2026-12-18T00:26:23Z
+  50192300858	Dependabot Updates	completed	success	2026-12-18T00:26:23Z
+  50192197636	Release	completed	success	2026-12-18T00:25:40Z
+  50192094021	VSCode Extension (Lint/Test)	completed	success	2026-12-18T00:25:00Z
+  50192093917	CodeQL	completed	success	2026-12-18T00:25:00Z
+  50192093893	Tests	completed	success	2026-12-18T00:25:00Z
+  50192094007	Workflow Lint	completed	success	2026-12-18T00:25:00Z
+  50192093946	RustSec Audit	completed	success	2026-12-18T00:25:00Z
+  50192093982	OSSF Scorecard	completed	success	2026-12-18T00:25:00Z
+
+What it shows
+  - The seven pull requests #150 to #156 of Part 2 were not merged, and nobody closed them by hand. After the push the seven
+    `Dependabot Updates` jobs of 00:26Z (all success) read the new manifests, and Dependabot closed each pull request with its own
+    comment, between 2 and 4 minutes after the push: #154 at 00:27:04Z, #153 at 00:27:08Z, #150 at 00:27:09Z, #152 at 00:27:13Z, #155
+    at 00:27:16Z, #151 at 00:27:37Z and #156 at 00:28:39Z. The comments are "up-to-date now" for nix, if-addrs, mdns-sd and fancy-regex,
+    "no longer updatable" for @vscode/test-cli and for the seven actions of #156, and "updatable in another way" for #151 (its group
+    of eight crates; see the next part for the new pull request that came six seconds later). This is the reading of release-after.txt
+    ("Dependabot closes a pull request by itself when the base branch already holds the version that it proposes"): the push was
+    enough, and no manual close was needed.
+  - Open Dependabot alerts: 0, as before the push (Part 2: all 36 fixed).
+  - The runs on aaba6698: Tests, CodeQL, VSCode Extension (Lint/Test), Workflow Lint, RustSec Audit and OSSF Scorecard, all success;
+    and the dry run of release.yml on main (workflow_dispatch, run 50192197636): 16 jobs, 13 success and the 3 publishing jobs
+    skipped. The logs of all of them are read in main-runs-logs-scan.txt and run3-logs-scan.txt: the only lines that the tools mark as a
+    warning are the `npm warn deprecated @secretlint/...` notice of @vscode/vsce's dependencies and the five upload-sarif lines of the
+    Scorecard run (README.txt, third-party notices); the cache-save line that is new in these two scans is explained there.
+  - Code scanning (not Dependabot): 138 alerts are open on main (132 CodeQL, 6 Scorecard; code-scanning-open-after-push.tsv, read at
+    2026-12-18T02:00Z), one fewer than before the push (139). The Scorecard alert #222 (PinnedDependenciesID, packaging/pypi/
+    build_manylinux.sh, fixed by c993c2cd) is `fixed` since 00:25:39Z, when the Scorecard run of the push ended. The six Scorecard alerts
+    that remain are structural: FuzzingID, CIIBestPracticesID, CodeReviewID and BranchProtectionID (no file), BinaryArtifactsID (the
+    vendored terminal-notifier.app of the VS Code extension) and VulnerabilitiesID (#42: RUSTSEC-2026-0543 for chrono and RUSTSEC-2024-0436
+    for paste, the two "unmaintained" notices that .cargo/audit.toml accepts with a reason each; docs/security/dependency-audit.md).
+    Nothing was dismissed.
+
+
+Part 4. The pull request that came after the seven: #157 (tracing 0.1.45, tracing-subscriber 0.3.24)
+-----------------------------------------------------------------------------------------------------
+
+#157 "chore(deps-rust): bump the rust-minor-and-patch group across 1 directory with 2 updates" was opened by Dependabot at
+2026-12-18T00:27:43Z, six seconds after it closed #151, on the base aaba6698. It changes one file, Cargo.lock (+14 -14): tracing
+0.1.44 -> 0.1.45 and tracing-subscriber 0.3.23 -> 0.3.24 (tracing-attributes 0.1.31 -> 0.1.32 comes with tracing). Both versions
+were published on 2026-12-14, before #151 was opened, and #151 did not have them; the pull request does not say why Dependabot
+proposed them only now. They are patch versions of the logging crates of the server and of nothing else: the page (the wasm module)
+does not contain tracing.
+
+What was done, as for the seven before (the whole record is tracing-157.txt):
+  1. The same update was made in a scratch worktree on aaba6698 with `cargo update -p tracing -p tracing-subscriber`: the three
+     packages above and six edges of windows-sys (0.61.2 -> 0.52.0, both versions were in the lock file already); Dependabot's lock
+     file is the same with one edge more (cssparser-macros -> syn 2.0.119) that the update does not need, so the file of the
+     candidate is not its file.
+  2. Checks on that candidate: `make ci` exit 0 (413 test result lines, contract 285/285, mcp 118/118, pytest 6735 passed and 3
+     skipped, brotli total 423449, page version 64f64a4eec27 as for e350cc0d), `cargo xtask e2e` 13/13, `cargo xtask contract
+     mcp-verify --slow` 122/122, `cargo audit` without a finding. `make dependency-audit` did not pass as it is: the third of its
+     commands (scripts/yanked_crates.py) got `SSL: UNEXPECTED_EOF_WHILE_READING` from the registry mirror twice, for six crates each
+     time and not the same six (the fault that STATUS.md calls F2). The same script with 2 workers and 8 tries per crate passed:
+     459 crates.io packages, 0 yanked; the three new versions are also in the index of the mirror and of index.crates.io, not
+     yanked, with the checksums of the lock file. dependency-audit-tracing-157.txt has every output.
+  3. The lock file and one line of CHANGELOG.md ([Unreleased], "Rust dependencies: tracing 0.1.45, ...", names #157) were
+     committed as 0828fb50 and pushed to main at about 2026-12-18T02:27:20Z (GitHub created the runs at 02:27:22Z). Nothing else
+     is in that commit. No pull request was merged or closed by hand.
+
+What GitHub did, read with gh-after-push-157.sh (gh-after-push-157.sh.txt is the script):
+  - The job `Dependabot Updates` (run 50209684348, "cargo in / for tracing, tracing-subscriber - Update #1799838795") was queued at
+    02:28:40Z and finished with success at 02:29:41Z. Dependabot commented on #157 at 02:29:34Z ("Looks like these dependencies are no
+    longer updatable, so this is no longer needed.") and closed it at 02:29:36Z, 2 min 16 s after the push, and deleted its branch
+    dependabot/cargo/rust-minor-and-patch-ae04b53eac. It is the reading of Part 3: pushing the update is enough, and no manual close is
+    needed.
+  - The reading of the state of GitHub, at 03:04:58Z, when every run on the commit had ended:
+
+  read at 2026-12-18T03:04:58Z
+  --- pull request #157
+  #157 | CLOSED | merged:no | opened:2026-12-18T00:27:43Z | closed:2026-12-18T02:29:36Z | comments:1 | last:Looks like these dependencies are no longer updatable, so this is no longer needed. | branch:dependabot/cargo/rust-minor-and-patch-ae04b53eac
+  --- open pull requests
+  0
+  --- open Dependabot alerts
+  0
+  --- open code-scanning alerts by tool (not dismissed by anyone)
+   132 CodeQL
+     6 Scorecard
+  --- branches of the remote
+  fb9e715fb1ae4bff5f23b209d726d02b151fcb43	refs/heads/ci/pins-followup
+  d6cb9b03699df68a0b43a3cacb18f8d1af3cc6da	refs/heads/deps/integration-dryrun
+  0828fb50725d3b9b0ec81e37ac96104aee7447dc	refs/heads/main
+  --- workflow runs on 0828fb50725d3b9b0ec81e37ac96104aee7447dc
+  50211205895	Release	completed	success	2026-12-18T02:40:17Z	2026-12-18T03:02:55Z
+  50209684348	Dependabot Updates	completed	success	2026-12-18T02:28:40Z	2026-12-18T02:29:41Z
+  50209510946	RustSec Audit	completed	success	2026-12-18T02:27:22Z	2026-12-18T02:27:43Z
+  50209510891	OSSF Scorecard	completed	success	2026-12-18T02:27:22Z	2026-12-18T02:28:08Z
+  50209510878	CodeQL	completed	success	2026-12-18T02:27:22Z	2026-12-18T02:36:51Z
+  50209510973	Tests	completed	success	2026-12-18T02:27:22Z	2026-12-18T02:42:11Z
+  EXIT:0
+
+What it shows
+  - #157 is CLOSED and not merged. The one comment on it is Dependabot's, and its branch is gone. No pull request is open (0) and no
+    Dependabot alert is open (0), as before the push (Part 2: all 36 fixed). Nobody closed or merged anything by hand.
+  - The runs on 0828fb50 are all success: Tests (14 min 49 s), CodeQL (9 min 29 s), RustSec Audit (21 s; it is `cargo-audit audit` of
+    GitHub's runner on the new lock file), OSSF Scorecard, the Dependabot job, and a manual run of release.yml on main (run 50211205895,
+    02:40:17Z to 03:02:55Z, 22 min 38 s): 16 jobs, 13 success and the 3 publishing jobs skipped. That run built the five wheels, one of them
+    on a Windows runner, which no local check of the candidate can do (the six windows-sys edges of the lock file are compiled there), and
+    the VSIX, and ran the six jobs of Tests again. The workflows VSCode Extension and Workflow Lint did not start: their path filters
+    (packages/vscode/**, package.json, ... and .github/workflows/**) match no file of the commit.
+  - The logs of these runs are read in runs-logs-scan-0828fb50.txt. The lines that a tool marks as a warning are the five upload-sarif lines of
+    the Scorecard run and the npm deprecation notice of a dependency of @vscode/vsce in the Build job of the dry run (README.txt, third-party
+    notices). Two lines of the harden-runner agent in the Post step of that Build job are new in these scans and are explained in the file
+    (they are not printed by a file of this repository, and the job succeeded).
+  - Code scanning (not Dependabot): 138 alerts are open on main (132 CodeQL, 6 Scorecard), the number of Part 3. The CodeQL, Scorecard and
+    release runs on 0828fb50 opened none and closed none: the sorted alert numbers of this reading and of code-scanning-open-after-push.tsv
+    (02:00Z) are the same 138, `diff` of the two lists prints nothing. Nothing was dismissed.
+  - The remote has three branches: main, ci/pins-followup (fb9e715f) and deps/integration-dryrun (d6cb9b03). The other two branches of the
+    work, deps/post-2.0.0 (e350cc0d) and release/2.0.0-rc1 (b79c7537), are ancestors of main (`git merge-base --is-ancestor`), so they held no
+    commit that main lacks, and I deleted them at about 02:43Z, after the pushes of Part 3 and of this part. The two that remain each have one
+    commit that main does not have and that the evidence cites (the dry runs of the Dependabot candidate and of the CI pin follow-up), so they
+    stay until the owner says that they can go.
+  - The published 2.0.0 is as before: the last section of gh-after-push-157.txt (read at 03:05:54Z) has PyPI with the five wheels (not yanked,
+    latest 2.0.0), the GitHub Release with the same sha256 for them and two more files (the VSIX and the sigstore bundle), and Open VSX 2.0.0.

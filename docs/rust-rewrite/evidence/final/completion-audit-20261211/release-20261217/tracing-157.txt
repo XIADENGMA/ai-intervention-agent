@@ -1,0 +1,138 @@
+Dependabot pull request #157: tracing 0.1.45 and tracing-subscriber 0.3.24
+==========================================================================
+
+Written 2026-12-18, after the push of aaba6698. It is about the one pull request that Dependabot opened after it had closed the seven pull
+requests of release-after.txt (dependabot.txt, part 3). The candidate is aaba6698 with one changed file, Cargo.lock; the commit that carries
+it is named in section 6.
+
+1. What the pull request is
+---------------------------
+  #157 "chore(deps-rust): bump the rust-minor-and-patch group across 1 directory with 2 updates", opened 2026-12-18T00:27:43Z, six seconds after
+  Dependabot closed #151 (its eight updates were in main since e350cc0d). Base main (aaba6698). One file, Cargo.lock, +14 -14.
+    tracing             0.1.44 -> 0.1.45   crates.io: published 2026-12-14T21:02:45Z, not yanked, rust-version 1.71
+    tracing-subscriber  0.3.23 -> 0.3.24   crates.io: published 2026-12-14T21:20:01Z, not yanked, rust-version 1.71
+  The workspace says rust-version 1.90 (Cargo.toml), so the new minimum of tracing is no problem. Release notes of tracing 0.1.45 (from the
+  pull request): Instrumented::span_and_inner_pin_mut added; a function converts Level to log::Level to make less generated code; MSRV 1.71;
+  a simpler interest check in the macros; the core uses const initializers instead of once_cell.
+  Only the server crate uses tracing (crates/ai-intervention-agent/Cargo.toml: tracing, tracing-log, tracing-subscriber with env-filter).
+  The page (the wasm module) does not: `cargo tree -p aiia-ui-web --target wasm32-unknown-unknown -e normal -i tracing` prints "nothing to
+  print", and the page that build-ui writes for this candidate has the same version hash as the one of e350cc0d (64f64a4eec27; brotli
+  total 423449 in both). The browser suite and the VS Code connection checks of the earlier candidates test the page and the extension; this
+  update changes neither, so they were not run again. The checks that read the server's behaviour were (section 3).
+
+2. What the change of the lock file is
+--------------------------------------
+  `cargo update -p tracing -p tracing-subscriber` on aaba6698 (cargo 1.102.0, the fork of ~/.cargo/bin; rustc 1.100.1 from rust-toolchain.toml)
+  prints "Locking 3 packages to highest Rust 1.90 compatible versions": tracing 0.1.44 -> 0.1.45, tracing-attributes 0.1.31 -> 0.1.32 and
+  tracing-subscriber 0.3.23 -> 0.3.24. tracing 0.1.45 asks for tracing-attributes 0.1.32 (the registry manifest says `version = "0.1.32"`),
+  and tracing-attributes 0.1.32 asks for syn 3.0.6 (0.1.31 asked for syn 2.0); syn 3.0.10 is in the lock already. Both lock files have 469
+  packages. The lock file that I tested is /tmp/aiia-f3/Cargo.lock.tracing-p (13 lines +, 13 lines -), compared with the lock file of main by
+  parsing both with Python's tomllib:
+    only in the old lock:  tracing 0.1.44, tracing-attributes 0.1.31, tracing-subscriber 0.3.23
+    only in the new lock:  tracing 0.1.45, tracing-attributes 0.1.32, tracing-subscriber 0.3.24
+    six packages keep their version and change one dependency edge, from "windows-sys 0.61.2" to "windows-sys 0.52.0":
+      errno 0.3.15, quinn-udp 0.5.16, rustix 1.1.6, rustls-platform-verifier 0.7.1, tempfile 3.27.0, winapi-util 0.1.11
+  The six edges are not what the update is about. Both versions of windows-sys, 0.52.0 and 0.61.2, were in the lock before, and each of the six
+  crates accepts both (rustix 1.1.6 declares `>=0.52, <0.62`, read in its Cargo.toml in the registry cache); `cargo metadata --locked` accepts
+  the file, and `cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings` of `make ci` compiles those crates
+  for Windows with it. The 469 packages and the two windows-sys versions stay.
+  Dependabot's lock file is the same, with one more edge: in #157 the package cssparser-macros 0.7.1 moves from "syn 3.0.10" to "syn 2.0.119"
+  (line 870 of the file). I applied the diff of #157 (gh pr diff 157) to the lock file of main with `patch -p1` and compared the result
+  with my file: that is the only difference (`diff` prints one line pair). That edge has no reason in this update, and the candidate does not
+  have it.
+
+3. The checks on the candidate
+------------------------------
+  The scripts are tracing-bump.sh.txt and tracing-bump-2.sh.txt (copies of /tmp/aiia-f3/tracing-bump.sh and tracing-bump-2.sh; their steps are
+  the ones named here). The worktree is /private/tmp/aiia-deps-final on aaba6698 with the lock file above and nothing else changed. It has
+  node_modules (from the earlier runs).
+  The environment variables AIIA_ORACLE_ROOT and AIIA_ORACLE_PYTHON were not set.
+  - `cargo metadata --locked`: exit 0.
+  - `make ci`: exit 0, 2026-12-18T02:02:46Z to 02:16:10Z (13 min 24 s). make-ci-tracing-157.txt is the log, filtered as README.txt says. In it:
+    fmt and clippy (workspace, wasm32, Windows gnu) with -D warnings, rustdoc with -D warnings, build-ui, size-gate (brotli total 423449 of
+    430000; page version 64f64a4eec27), lottie-scan, `cargo test --workspace --no-fail-fast`: 413 `test result: ok` lines and no FAILED
+    line, contract 285 scenarios: 285 pass, 0 pending, 0 fail, mcp 118 scenarios: 118 pass, the tool checks, and pytest "6735 passed, 3 skipped,
+    1346 subtests passed" (the 3 are the one test that needs the oracle and the two that never run in this tree; skip-check-e350cc0d.txt). The
+    log has no line with `warning:` and no line that starts with `error`.
+    (The 413 `test result: ok` lines and the 4492 filtered `test ... ok` lines are the same numbers as for e350cc0d; pytest has one test more,
+    the one of c993c2cd.)
+  - `cargo xtask e2e`: exit 0, "total 13: 13 pass, 0 fail, 0 skip", 68 s.
+  - `cargo xtask contract mcp-verify --slow`: exit 0, "122 scenarios: 122 pass, 0 pending, 0 fail".
+  - The server has its own logging layer on top of tracing-subscriber (crates/ai-intervention-agent/src/logging/layer.rs and level.rs). Tests
+    that read the lines that it writes are in the cargo test run, for example crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs
+    (the log engine of the Web UI: its layer, its sanitizer, its ring); they pass with tracing-subscriber 0.3.24. No test or golden file changed.
+    The contract replays compare answers of the HTTP routes and of the MCP tools with the golden files, not log lines.
+  - The audit of the new lock file: see section 4.
+
+4. The dependency audit
+-----------------------
+  The whole record, with every output and the sources of the two small scripts, is dependency-audit-tracing-157.txt. In short:
+  - `make dependency-audit` did NOT pass on this Mac, and I did not say it did. It runs three commands, and the third failed:
+    `scripts/dependency_audit.py --gate local` passed (npm audit; the script says that it does not read Cargo.lock); `cargo audit --no-yanked`
+    exited 0 (1659 advisories, 469 crate dependencies, no finding); `scripts/yanked_crates.py` exited 1. It reads the index entry of every one
+    of the 459 crates.io packages, 8 requests at a time, then 2, then 1, with four tries per crate, and it counts a crate that it cannot read as
+    a failure. Six crates ended with `URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol>`
+    (the first run: signal-hook-registry, simd-adler32, simd_cesu8, simdutf8, slab, strsim). Run again alone, it failed for six other crates
+    (valuable, zbus, zbus_macros, zbus_utils, zcheapstr, zerofrom) with the same error. A different six each time says that the fault is the
+    connection to the mirror (the registry replacement of cargo here is sparse+https://mirrors.ustc.edu.cn/crates.io-index/) and not those
+    crates. No proxy variable is set and Python's urllib finds no proxy, but the address that the name of the mirror resolves to is
+    198.18.102.249, in the range 198.18.0.0/15 that a proxy tool on the Mac (Surge is installed here) uses for virtual addresses, so the
+    connection passes a local proxy tool. `curl` to the same mirror answered HTTP 200 three times in 0.17 to 0.20 s at 02:31:59Z.
+  - Asked directly: the three packages that this update puts into the lock file (tracing 0.1.45, tracing-attributes 0.1.32, tracing-subscriber
+    0.3.24) are in the index of the mirror and in the index of index.crates.io, `"yanked": false`, with the checksums of Cargo.lock (9261c4c3...,
+    a1bf18ed..., 9e98ad6e...). The first run of that small script got the same SSL error for two of its six requests, so it got four tries per
+    request; with them all six answered at once. Both outputs are in the file.
+  - The whole check with patient numbers: yanked-patient.py loads scripts/yanked_crates.py as it is and changes two numbers in the loaded
+    module, 2 workers (not 8) and 8 tries per crate (not 4). 02:26:44Z to 02:29:24Z (160 s): "yanked-crates: PASS: 459 crates.io packages,
+    0 yanked", exit 0. The script of the tree is not changed: the logic that decides is the script's own.
+  - So the candidate has no yanked package, and the only thing that failed twice is the way this Mac reaches the mirror. A more patient script
+    for that (a longer last pass, or a stop when the connection is down) is a change of tooling and not part of this update; it is named in
+    the final question as an option.
+
+5. Tries that did not give a result (named, as in the files before)
+-------------------------------------------------------------------
+  - The first start of the chain, at 2026-12-18T00:31Z, was a `nohup` job started inside a call that ended right after it; the job was gone
+    when I came back at 02:00Z, in the middle of the first `cargo clippy`. It had printed nothing but compile lines. It is not a result, and
+    nothing of it is kept. The chain was started again as the only command of a background call.
+  - The second start, at 02:00:29Z, stopped at once: `cargo metadata` said "could not execute process `rustc -vV` (never executed)". Homebrew
+    had upgraded rustup from 1.29.3 to 1.29.4 at 09:38 local time (the folder /opt/homebrew/Cellar/rustup/1.29.4 is dated 09:38; only rustup
+    changed in the Cellar since 08:00), and the links in ~/.cargo/bin (rustc, rustdoc, cargo-clippy, cargo-fmt, rustfmt, ...) point to
+    ~/.cargo/bin/rustup, which is a link to /opt/homebrew/Cellar/rustup/1.29.3/libexec/bin/rustup, a folder that is gone. `ls -la` and `file`
+    say "broken symbolic link". Nothing in the home folder was changed for this run: the script puts /opt/homebrew/opt/rustup/libexec/bin
+    (the proxies of the installed rustup) after ~/.cargo/bin in PATH, so that `cargo` is still the cargo of ~/.cargo/bin and `rustc`,
+    `cargo-clippy` and `rustfmt` come from the new rustup; they select the toolchain 1.100.1 through rust-toolchain.toml as before
+    (rustc 1.100.1, clippy 0.1.100, rustfmt 1.11.0). The line that repairs the link for every other shell, and so for other projects, is
+    `ln -sfn /opt/homebrew/opt/rustup/libexec/bin/rustup ~/.cargo/bin/rustup`; it is a change of the user's home folder, and it is in the
+    question of the final acceptance, not done.
+  - The third step of tracing-bump.sh (`cargo xtask contract verify --slow`) names a flag that `contract verify` does not have; only
+    `contract mcp-verify` has `--slow` (`xtask contract verify --help`). It ended with "error: unexpected argument '--slow' found" and exit 2,
+    and the chain stopped there. tracing-bump-2.sh ran the checks that make ci does not run: e2e, `contract mcp-verify --slow`, and
+    `make dependency-audit`. The contract replay without --slow is a step of make ci (285/285).
+
+6. What was pushed and what GitHub did
+--------------------------------------
+  - The commit is 0828fb50 ("build(deps): update tracing and tracing-subscriber (Dependabot #157)"), parent aaba6698, two files: Cargo.lock
+    (+13 -13) and CHANGELOG.md (+2: one bullet under [Unreleased], Changed, that names #157). `cmp` says that the committed Cargo.lock is byte
+    for byte the file of section 3 (/tmp/aiia-f3/Cargo.lock.tracing-p). The pre-commit hooks that had a file to read passed (the two checks of
+    CHANGELOG.md); the others had nothing to check. It was pushed to main as a fast-forward (aaba6698..0828fb50) at about 2026-12-18T02:27:20Z.
+  - Pull request #157: Dependabot's job `Dependabot Updates` (run 50209684348, "cargo in / for tracing, tracing-subscriber") was queued at
+    02:28:40Z and ended with success at 02:29:41Z. Dependabot commented at 02:29:34Z ("Looks like these dependencies are no longer updatable, so
+    this is no longer needed."), closed #157 at 02:29:36Z (2 min 16 s after the push) and deleted its branch
+    dependabot/cargo/rust-minor-and-patch-ae04b53eac. Nobody merged or closed it by hand.
+  - The runs on 0828fb50, all success: Tests 50209510973 (14 min 49 s), CodeQL 50209510878 (9 min 29 s; the Rust and the JavaScript analysis),
+    RustSec Audit 50209510946 (21 s: `cargo-audit audit` of GitHub's runner on the new lock file, so the audit of section 4 is also done where
+    the network is not this Mac's), OSSF Scorecard 50209510891. VSCode Extension and Workflow Lint did not start: their path filters
+    (packages/vscode/**, package.json, ... and .github/workflows/**) match no file of the commit.
+  - A manual run of release.yml on main (workflow_dispatch, run 50211205895, 02:40:17Z to 03:02:55Z, 22 min 38 s): 16 jobs, 13 success, the 3
+    publishing jobs (PyPI, Open VSX, GitHub Release) skipped by design. It built the five wheels from the new lock file, the Windows wheel on a
+    Windows runner (the one part of the update that no local check can run), and the VSIX, and ran the six jobs of Tests again.
+  - The logs of the five runs are read in runs-logs-scan-0828fb50.txt: the lines that a tool marks as a warning are the five upload-sarif lines of
+    Scorecard and the npm deprecation notice of a dependency of @vscode/vsce (README.txt, third-party notices). Two lines of the harden-runner
+    agent in the Build job of the dry run are new and are explained in that file; the job succeeded.
+  - The state of GitHub at 2026-12-18T03:04:58Z (gh-after-push-157.txt): #157 closed and not merged, no open pull request, no open Dependabot
+    alert, 138 open code-scanning alerts (132 CodeQL, 6 Scorecard; none dismissed; the alert numbers are the same 138 as in
+    code-scanning-open-after-push.tsv, so these runs opened none and closed none), three branches on the remote (main, ci/pins-followup,
+    deps/integration-dryrun; the two merged helper branches of the day were deleted).
+  - Not claimed: that `make dependency-audit` passes on this Mac (section 4), and that the harden-runner lines are explained (they are named
+    and put aside). Not done: a patch release (nothing here fixes a defect of 2.0.0), the repair of the rustup links of the home folder, and any
+    change to the script scripts/yanked_crates.py; the last two are in the final question to the owner.

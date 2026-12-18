@@ -1,0 +1,186 @@
+The dependency audit of the Dependabot #157 candidate (tracing 0.1.45, tracing-subscriber 0.3.24)
+==================================================================================================
+
+Written 2026-12-18. It belongs to section 4 of tracing-157.txt. The candidate is aaba6698 with the lock file that commit 0828fb50 has; the
+worktree is /private/tmp/aiia-deps-final. Nothing here is edited except that the paths of the scripts are the ones of /tmp/aiia-f3 (not in the
+tree). Every result is named, the ones that failed too.
+
+Summary
+-------
+  - scripts/dependency_audit.py --gate local   PASS (npm audit has no unaccepted findings; the script does not read Cargo.lock)
+  - cargo audit --no-yanked                    exit 0: 1659 advisories, 469 crate dependencies, no finding
+  - scripts/yanked_crates.py, as it is         FAIL, twice, six crates each time and not the same six: the registry mirror closed the TLS
+                                               connection (SSL: UNEXPECTED_EOF_WHILE_READING). `make dependency-audit` did NOT pass here.
+  - the three new packages, asked directly     PASS: version, checksum and "yanked": false (mirror and index.crates.io), part C
+  - scripts/yanked_crates.py, patient numbers  PASS: 459 crates.io packages, 0 yanked, 160 s (2 workers, 8 attempts per crate), part D
+  The script in the tree was not changed. The authoritative RustSec run of GitHub for the pushed commit is named in tracing-157.txt, section 6.
+
+Part A. `make dependency-audit` (tracing-bump-2.sh; 2026-12-18T02:18:38Z to 02:21:23Z; exit 2 of make = the third command exited 1)
+-----------------------------------------------------------------------------------------------------------------------------------
+    uv run --frozen python scripts/dependency_audit.py --gate local
+    [dependency-audit] gate=local
+    [dependency-audit] PASS: npm audit has no unaccepted findings
+    [dependency-audit] NOTE: Rust crates (Cargo.lock) are not audited by this script. `make dependency-audit` runs `cargo audit --no-yanked` and `scripts/yanked_crates.py`. The release workflow runs `cargo-audit audit`. A pass here says nothing about them.
+    cargo audit --no-yanked
+        Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+          Loaded 1659 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+        Scanning Cargo.lock for vulnerabilities (469 crate dependencies)
+    uv run --frozen python scripts/yanked_crates.py
+    yanked-crates: FAIL: signal-hook-registry: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+    yanked-crates: FAIL: simd-adler32: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+    yanked-crates: FAIL: simd_cesu8: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+    yanked-crates: FAIL: simdutf8: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+    yanked-crates: FAIL: slab: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+    yanked-crates: FAIL: strsim: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+    make: *** [dependency-audit] Error 1
+
+Part B. scripts/yanked_crates.py again, alone, as it is in the tree (yanked-rerun.sh; its whole output; 02:21:46Z to 02:25:56Z)
+---------------------------------------------------------------------------------------------------------------------------
+    2026-12-18T02:21:46Z START (Cargo.lock differs from HEAD in 13+13 lines)
+    yanked-crates: FAIL: valuable: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+    yanked-crates: FAIL: zbus: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+    yanked-crates: FAIL: zbus_macros: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+    yanked-crates: FAIL: zbus_utils: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+    yanked-crates: FAIL: zcheapstr: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+    yanked-crates: FAIL: zerofrom: URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>
+    2026-12-18T02:25:56Z EXIT:1 (scripts/yanked_crates.py)
+
+Part C. The three packages that the update puts into the lock file, asked directly (index-check-new.py, source below)
+---------------------------------------------------------------------------------------------------------------------
+First run of the script (it had no retry yet): two of the six requests, both to the mirror, got the same SSL error; the other four answered.
+That is the same fault as in A and B, here for a request that nothing repeats, which is why the script got four tries per request afterwards.
+    https://mirrors.ustc.edu.cn/crates.io-index/ tracing 0.1.45: FETCH FAILED URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1016)>
+    https://mirrors.ustc.edu.cn/crates.io-index/ tracing-attributes 0.1.32: FETCH FAILED URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1016)>
+    https://mirrors.ustc.edu.cn/crates.io-index/ tracing-subscriber 0.3.24: yanked=False cksum 9e98ad6ef3fc.. matches Cargo.lock: True pubtime=2026-12-14T21:20:01Z
+    https://index.crates.io/ tracing 0.1.45: yanked=False cksum 9261c4c33832.. matches Cargo.lock: True pubtime=2026-12-14T21:02:45Z
+    https://index.crates.io/ tracing-attributes 0.1.32: yanked=False cksum a1bf18edb3c3.. matches Cargo.lock: True pubtime=2026-12-11T17:02:19Z
+    https://index.crates.io/ tracing-subscriber 0.3.24: yanked=False cksum 9e98ad6ef3fc.. matches Cargo.lock: True pubtime=2026-12-14T21:20:01Z
+    RESULT: FAIL (2)
+
+Second run, with four tries per request (this is the result; no line says that a try failed, so every request answered at once):
+
+    https://mirrors.ustc.edu.cn/crates.io-index/ tracing 0.1.45: yanked=False cksum 9261c4c33832.. matches Cargo.lock: True pubtime=2026-12-14T21:02:45Z
+    https://mirrors.ustc.edu.cn/crates.io-index/ tracing-attributes 0.1.32: yanked=False cksum a1bf18edb3c3.. matches Cargo.lock: True pubtime=2026-12-11T17:02:19Z
+    https://mirrors.ustc.edu.cn/crates.io-index/ tracing-subscriber 0.3.24: yanked=False cksum 9e98ad6ef3fc.. matches Cargo.lock: True pubtime=2026-12-14T21:20:01Z
+    https://index.crates.io/ tracing 0.1.45: yanked=False cksum 9261c4c33832.. matches Cargo.lock: True pubtime=2026-12-14T21:02:45Z
+    https://index.crates.io/ tracing-attributes 0.1.32: yanked=False cksum a1bf18edb3c3.. matches Cargo.lock: True pubtime=2026-12-11T17:02:19Z
+    https://index.crates.io/ tracing-subscriber 0.3.24: yanked=False cksum 9e98ad6ef3fc.. matches Cargo.lock: True pubtime=2026-12-14T21:20:01Z
+    RESULT: PASS
+
+Source of index-check-new.py:
+
+    #!/usr/bin/env python3
+    """Reads the sparse registry index (the mirror that cargo uses here, and index.crates.io) for the three packages that the lock file update
+    changes, and compares version, checksum and the `yanked` flag with Cargo.lock. Starts no other process; only HTTPS GET requests, one per
+    crate and index, with a time limit.
+    usage: index-check-new.py LOCK
+    """
+    import json
+    import sys
+    import time
+    import tomllib
+    import urllib.request
+
+    WANT = {"tracing": "0.1.45", "tracing-attributes": "0.1.32", "tracing-subscriber": "0.3.24"}
+    INDEXES = ("https://mirrors.ustc.edu.cn/crates.io-index/", "https://index.crates.io/")
+
+
+    def index_path(name: str) -> str:
+        n = name.lower()
+        if len(n) == 1:
+            return f"1/{n}"
+        if len(n) == 2:
+            return f"2/{n}"
+        if len(n) == 3:
+            return f"3/{n[0]}/{n}"
+        return f"{n[:2]}/{n[2:4]}/{n}"
+
+
+    def main() -> int:
+        lock = tomllib.load(open(sys.argv[1], "rb"))
+        lock_sum = {(p["name"], p["version"]): p.get("checksum") for p in lock["package"]}
+        bad = 0
+        for base in INDEXES:
+            for name, vers in WANT.items():
+                url = base + index_path(name)
+                body = None
+                failure = ""
+                for attempt in range(1, 5):  # the mirror drops some TLS connections here (SSL EOF), so a request gets four tries
+                    try:
+                        with urllib.request.urlopen(url, timeout=15) as resp:
+                            body = resp.read().decode()
+                        break
+                    except Exception as err:  # noqa: BLE001 - a report line, not a crash
+                        failure = f"{type(err).__name__}: {err}"
+                        time.sleep(0.5 * attempt)
+                else:
+                    print(f"{base} {name} {vers}: FETCH FAILED after 4 attempts: {failure}")
+                    bad += 1
+                    continue
+                if attempt > 1:
+                    print(f"  ({base} {name}: answered on attempt {attempt}; the attempts before failed with: {failure})")
+                rows = [json.loads(x) for x in body.splitlines() if x.strip()]
+                hit = [r for r in rows if r["vers"] == vers]
+                if len(hit) != 1:
+                    print(f"{base} {name} {vers}: NOT IN INDEX ({len(rows)} versions listed)")
+                    bad += 1
+                    continue
+                r = hit[0]
+                same = r["cksum"] == lock_sum.get((name, vers))
+                print(f"{base} {name} {vers}: yanked={r['yanked']} cksum {r['cksum'][:12]}.. matches Cargo.lock: {same} pubtime={r.get('pubtime')}")
+                if r["yanked"] or not same:
+                    bad += 1
+        print("RESULT:", "PASS" if bad == 0 else f"FAIL ({bad})")
+        return 1 if bad else 0
+
+
+    sys.exit(main())
+
+Part D. scripts/yanked_crates.py with patient numbers (yanked-patient.sh runs yanked-patient.py; 2026-12-18T02:26:44Z to 02:29:24Z)
+------------------------------------------------------------------------------------------------------------------------------------
+    2026-12-18T02:26:44Z START (Cargo.lock differs from HEAD in 13+13 lines)
+    yanked-crates: PASS: 459 crates.io packages, 0 yanked
+    patient run: 160 s, exit 0
+    2026-12-18T02:29:24Z EXIT:0 (yanked-patient.py)
+
+Source of yanked-patient.sh:
+
+    #!/bin/zsh
+    # Runs yanked-patient.py on the Cargo.lock of the tracing candidate (see that file for why). It starts no AI process and changes nothing.
+    export HOME=/Users/xiadengma
+    LOG=/tmp/aiia-f3/yanked-patient.log
+    cd /private/tmp/aiia-deps-final || exit 2
+    print -r -- "$(date -u +%FT%TZ) START (Cargo.lock differs from HEAD in $(git diff --numstat -- Cargo.lock | cut -f1,2 | tr '\t' '+') lines)" > "$LOG"
+    /Users/xiadengma/Downloads/arch/ai-intervention-agent/.venv/bin/python /tmp/aiia-f3/yanked-patient.py /private/tmp/aiia-deps-final/Cargo.lock /private/tmp/aiia-deps-final >> "$LOG" 2>&1
+    rc=$?
+    print -r -- "$(date -u +%FT%TZ) EXIT:$rc (yanked-patient.py)" >> "$LOG"
+
+Source of yanked-patient.py:
+
+    #!/usr/bin/env python3
+    """A more patient run of scripts/yanked_crates.py on a lock file.
+
+    The script of the repository (8 workers, then 2, then 1; 4 attempts per crate) failed twice on this Mac this morning with
+    `URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] ...>` for six crates each time, a different six each time, while curl
+    read the same index files in 0.13 s. This run loads the same module and changes only two numbers: the first pass has 2 workers (not 8)
+    and each crate gets 8 attempts (not 4). The logic that reads the index, finds the version and decides "yanked" or "missing" is the
+    module's own. Usage: yanked-patient.py LOCK ROOT. It only reads from the network and writes nothing.
+    """
+
+    import importlib.util
+    import sys
+    import time
+    from pathlib import Path
+
+    lock, root = Path(sys.argv[1]), Path(sys.argv[2])
+    spec = importlib.util.spec_from_file_location("yanked_crates", root / "scripts" / "yanked_crates.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.WORKERS = 2
+    module.FETCH_ATTEMPTS = 8
+    started = time.time()
+    code, lines = module.check(lock, root)
+    for line in lines:
+        print(line)
+    print(f"patient run: {time.time() - started:.0f} s, exit {code}")
+    sys.exit(code)

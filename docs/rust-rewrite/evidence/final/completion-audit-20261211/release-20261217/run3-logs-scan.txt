@@ -1,0 +1,33 @@
+Dry run 50192197636 (release.yml on main at aaba6698, started 2026-12-18T00:25:40Z, ended 00:46:36Z): the logs read for lines that look like a
+warning or an error, with scan-run-logs.py.txt. The run has 16 jobs: 13 success and the 3 publishing jobs skipped (a dry run does not publish).
+
+The archive that `gh api repos/XIADENGMA/ai-intervention-agent/actions/runs/50192197636/logs` returned has one file per job at the top (the log of all
+its steps) and a folder per job that holds only system.txt; the files of the single steps, which scan-run-logs.py reads, are not in it (the archives
+of the runs before had them). regroup-run-logs.py.txt copies the top-level file of each job to "Job/all-steps.txt" so that the scanner reads it.
+The text of the logs is not changed. (A first run of the scanner on the archive as it came read 13 folders with system.txt and found no line; that
+reading is not kept, because it read none of the logs.)
+
+Read at 2026-12-18T02:00Z. The output of the scanner follows.
+
+strict reading (lines that the tools mark as warning or error): 1
+  strict: npm warn deprecated @secretlint/secretlint-rule-preset-recommend@N.N.N: Built into secretlint vN and later. Remove this package; the rule id still works. https://github.com/secretlint/secretlint/blo   [Build (wheels + VSIX)]
+jobs read: 13 | lines that look like a warning or an error: 1522 | in no known class: 5
+known class: text of the workflow itself: the commands that a step prints, a flag, an option: 71 line(s), 28 distinct
+known class: a notice of code of a third party: 16 line(s), 2 distinct
+known class: the name of a test or of a group of tests: 14 line(s), 14 distinct
+known class: the log of the runner's agent, of sudo and of the egress monitor (harden-runner): 998 line(s), 281 distinct
+known class: a summary line of a test run or of a check: 418 line(s), 3 distinct
+- Failed to save: Unable to reserve cache with key node-cache-Linux-xN-npm-NeNeNdcceNcNceNaNbeNfdNaNaNdbacNcdNcNaN, another job may be creating this cache.   [Tests (test.yml) _ tools]
+- Failed to save: Unable to reserve cache with key vN-rust-clippy-Linux-xN-Nca-NbN, another job may be creating this cache.   [Tests (test.yml) _ cargo clippy]
+- Failed to save: Unable to reserve cache with key vN-rust-contract-Linux-xN-Nca-NbN, another job may be creating this cache.   [Tests (test.yml) _ contract]
+- Failed to save: Unable to reserve cache with key vN-rust-test-Linux-xN-Nca-NbN, another job may be creating this cache.   [Tests (test.yml) _ cargo test]
+- Failed to save: Unable to reserve cache with key vN-rust-ui-Linux-xN-Nca-NbN, another job may be creating this cache.   [Tests (test.yml) _ ui]
+
+Reading of the lines
+  - strict reading, 1 line: `npm warn deprecated @secretlint/secretlint-rule-preset-recommend@N.N.N` in the job "Build (wheels + VSIX)", the same notice as in
+    the earlier dry runs (README.txt, third-party notices): it comes from the dependencies of @vscode/vsce.
+  - the 5 lines in no known class: `Failed to save: Unable to reserve cache with key ..., another job may be creating this cache.` in the Post steps of the
+    jobs tools, cargo clippy, contract, cargo test and ui of test.yml. The dry run calls test.yml for the commit that the push of main was testing at the same
+    time (Tests run 50192093893, started 00:25:00Z, 40 seconds before this run); both write the same cache keys and the second writer is told that the
+    key is taken. The line is information, not an annotation of the tool, and no job failed. The Release run of the tag v2.0.0 (run 50169855853), which
+    started when the Tests of its commit had ended, has no such line in its scan.

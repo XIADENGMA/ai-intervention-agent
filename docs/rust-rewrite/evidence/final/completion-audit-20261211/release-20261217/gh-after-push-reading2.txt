@@ -1,0 +1,28 @@
+read at 2026-12-18T02:06:50Z
+--- pull requests #150 to #156
+#150 | CLOSED | merged:no | closed:2026-12-18T00:27:09Z | comments:1 | last:Looks like @vscode/test-cli is no longer updatable, so this is no longer needed.
+#151 | CLOSED | merged:no | closed:2026-12-18T00:27:37Z | comments:1 | last:Looks like these dependencies are updatable in another way, so this is no longer needed.
+#152 | CLOSED | merged:no | closed:2026-12-18T00:27:13Z | comments:1 | last:Looks like nix is up-to-date now, so this is no longer needed.
+#153 | CLOSED | merged:no | closed:2026-12-18T00:27:08Z | comments:1 | last:Looks like if-addrs is up-to-date now, so this is no longer needed.
+#154 | CLOSED | merged:no | closed:2026-12-18T00:27:04Z | comments:1 | last:Looks like mdns-sd is up-to-date now, so this is no longer needed.
+#155 | CLOSED | merged:no | closed:2026-12-18T00:27:16Z | comments:2 | last:Looks like fancy-regex is up-to-date now, so this is no longer needed.
+#156 | CLOSED | merged:no | closed:2026-12-18T00:28:39Z | comments:1 | last:Looks like these dependencies are no longer updatable, so this is no longer needed.
+--- open pull requests
+1
+--- open Dependabot alerts
+0
+--- workflow runs on aaba669864015f3b004625aca77790ff4dfc9e82
+50192314508	Dependabot Updates	completed	success	2026-12-18T00:26:28Z
+50192312524	Dependabot Updates	completed	success	2026-12-18T00:26:27Z
+50192309508	Dependabot Updates	completed	success	2026-12-18T00:26:26Z
+50192305058	Dependabot Updates	completed	success	2026-12-18T00:26:24Z
+50192304108	Dependabot Updates	completed	success	2026-12-18T00:26:24Z
+50192300660	Dependabot Updates	completed	success	2026-12-18T00:26:23Z
+50192300858	Dependabot Updates	completed	success	2026-12-18T00:26:23Z
+50192197636	Release	completed	success	2026-12-18T00:25:40Z
+50192094021	VSCode Extension (Lint/Test)	completed	success	2026-12-18T00:25:00Z
+50192093917	CodeQL	completed	success	2026-12-18T00:25:00Z
+50192093893	Tests	completed	success	2026-12-18T00:25:00Z
+50192094007	Workflow Lint	completed	success	2026-12-18T00:25:00Z
+50192093946	RustSec Audit	completed	success	2026-12-18T00:25:00Z
+50192093982	OSSF Scorecard	completed	success	2026-12-18T00:25:00Z

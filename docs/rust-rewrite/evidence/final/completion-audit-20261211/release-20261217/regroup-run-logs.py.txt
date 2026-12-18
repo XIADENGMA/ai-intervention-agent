@@ -1,0 +1,28 @@
+# A copy for the record. The shebang below is the first line of the original; it is not first here so that this file is not taken for an executable.
+#!/usr/bin/env python3
+"""Put the job logs of a GitHub Actions run in the layout that scan-run-logs.py reads.
+
+Usage: regroup-run-logs.py LOGS.zip REGROUPED.zip
+
+`gh api repos/OWNER/REPO/actions/runs/ID/logs` gave, for the dry run 50192197636, one file per job at the top of the archive
+("3_Build (wheels + VSIX).txt") and a folder per job that holds only system.txt. The files of the single steps ("Job/N_step.txt"),
+which scan-run-logs.py reads, were not in it (the dry runs before had them). The top-level file of a job is the log of all its steps.
+This script copies each of them to "Job/all-steps.txt". The text of the log is not changed. The script only reads and writes the two zips;
+it starts no AI process.
+"""
+
+import re
+import sys
+import zipfile
+
+source = zipfile.ZipFile(sys.argv[1])
+target = zipfile.ZipFile(sys.argv[2], "w", zipfile.ZIP_DEFLATED)
+count = 0
+for name in sorted(source.namelist()):
+    if "/" in name or not name.endswith(".txt"):
+        continue
+    job = re.sub(r"^\d+_", "", name[:-4])
+    target.writestr(f"{job}/all-steps.txt", source.read(name))
+    count += 1
+target.close()
+print(f"regrouped {count} job logs")

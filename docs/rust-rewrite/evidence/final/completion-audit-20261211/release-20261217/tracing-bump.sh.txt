@@ -1,0 +1,47 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# A background chain of local steps for the Dependabot pull request #157 (tracing 0.1.45, tracing-subscriber 0.3.24).
+# It applies the lock file that `cargo update -p tracing -p tracing-subscriber` wrote on the commit aaba6698 (saved in
+# /tmp/aiia-f3/Cargo.lock.tracing-p), checks that the lock file is consistent, and runs make ci and the slow contract replays.
+# Every step logs "=== name", "EXIT:n" and the times. It starts no AI process and changes nothing outside the scratch worktree
+# /private/tmp/aiia-deps-final and /tmp/aiia-f3.
+export HOME=/Users/xiadengma
+# Homebrew moved rustup from 1.29.3 to 1.29.4 on 2026-12-18 at 09:38 (local time). The links in ~/.cargo/bin (rustc, rustdoc, ...) point to
+# the removed 1.29.3 folder and are dangling. The folder of the proxies of the installed rustup is put after ~/.cargo/bin, so that `cargo`
+# stays the cargo of ~/.cargo/bin and `rustc` and the other proxies come from the installed rustup. Nothing in the home folder is changed.
+export PATH="$HOME/.cargo/bin:/opt/homebrew/opt/rustup/libexec/bin:$(print -r -- "$PATH" | tr ':' '\n' | rg -v '^/tmp/' | paste -sd: -)"
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR
+export UV_FROZEN=1
+
+LOG=/tmp/aiia-f3/tracing-bump.log
+WT=/private/tmp/aiia-deps-final
+say() { print -r -- "$(date -u +%FT%TZ) $*" >> "$LOG"; }
+: > "$LOG"
+
+cd "$WT" || exit 2
+say "START base $(git rev-parse HEAD)"
+if [[ "$(git rev-parse HEAD)" != aaba669864015f3b004625aca77790ff4dfc9e82 ]]; then say "STOP: the worktree is not on aaba6698"; exit 3; fi
+if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then say "STOP: tracked changes before the start"; git status --short >> "$LOG"; exit 4; fi
+
+cp /tmp/aiia-f3/Cargo.lock.tracing-p Cargo.lock
+say "lock applied: $(git diff --numstat -- Cargo.lock | tr '\t' ' ')"
+cargo metadata --locked --format-version 1 > /dev/null 2>> "$LOG"
+code=$?
+say "EXIT:$code (cargo metadata --locked)"
+if [[ "$code" != "0" ]]; then say "STOP: the lock file is not consistent"; exit 5; fi
+
+run() {
+  local name="$1"
+  shift
+  say "=== $name"
+  "$@" >> "$LOG.$name" 2>&1
+  local rc=$?
+  say "EXIT:$rc ($name)"
+  return $rc
+}
+
+run make-ci make ci || { say "STOP: make ci failed, the rest of the chain is left to a person"; exit 6; }
+run contract-verify-slow cargo xtask contract verify --slow || exit 7
+run contract-mcp-verify-slow cargo xtask contract mcp-verify --slow || exit 8
+say "TRACING_BUMP_DONE"
