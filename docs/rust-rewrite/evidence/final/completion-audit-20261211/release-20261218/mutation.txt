@@ -1,0 +1,55 @@
+Mutation checks of the offline page and of the service worker (2026-12-18)
+==========================================================================
+
+Each check breaks the code in one small way, runs the tests that guard it, and wants a failure. The player of
+offline.html is broken in 28 ways (mutate.py.txt) and the worker in 9 (mutate_sw.py.txt). The runs were made on a
+scratch copy of the work tree (mutate-copy.sh.txt: a detached worktree plus the changed files of the tree, equal to
+the files that were committed; `cmp` said so), so that they did not touch the tree that `make ci` was reading. The
+tests are the ones that were committed: tests/test_offline_art_plays_the_overview_lottie_r1128.py and
+tests/test_offline_page_is_friendly_r895.py for the player; tests/test_service_worker_keeps_the_offline_art_r1128.py,
+tests/test_service_worker_runtime_r452.py and tests/test_service_worker_activate_cleanup_one_pass_r558.py for the worker.
+
+The player (28 breaks)
+----------------------
+copied 137 files
+KILLED   layers front to back | 1 failed, 9 passed in 2.07s
+KILLED   layer lives to op inclusive | 1 failed in 0.49s
+KILLED   no clip for comps | 1 failed, 7 passed in 1.64s
+KILLED   comp time ignores st | 1 failed, 7 passed in 0.71s
+KILLED   comp time ignores sr | 1 failed, 7 passed in 0.68s
+KILLED   anchor ignored | 1 failed, 11 passed in 0.80s
+KILLED   rotation in the wrong unit | 1 failed, 11 passed in 0.81s
+KILLED   opacity not multiplied | 1 failed, 10 passed in 0.77s
+KILLED   group opacity ignored | 1 failed, 10 passed in 0.78s
+KILLED   fade longer | 1 failed, 2 passed in 0.18s
+KILLED   no fade | 1 failed, 2 passed in 0.18s
+KILLED   ink not mapped | 1 failed, 14 passed in 0.92s
+KILLED   tangent not relative | 1 failed, 1 passed in 0.14s
+KILLED   closed path not closed | 1 failed, 6 passed in 0.50s
+KILLED   even odd ignored | 1 failed, 13 passed in 0.89s
+KILLED   hidden groups drawn | 1 failed, 8 passed in 0.71s
+KILLED   fill covers only its own path | 1 failed, 4 passed in 0.25s
+KILLED   frames not modulo | 1 failed, 1 passed in 0.14s
+KILLED   catch up every frame | 1 failed in 0.11s
+KILLED   reduced motion ignored | 1 failed, 17 passed in 1.13s
+KILLED   hidden tab keeps playing | 1 failed, 20 passed in 1.22s
+KILLED   resume from the start | 1 failed, 18 passed in 1.17s
+KILLED   dpr not capped | 1 failed, 23 passed, 2 subtests passed in 1.40s
+KILLED   no repaint on resize | 1 failed, 23 passed, 1 subtests passed in 1.34s
+KILLED   colours not re-read | 2 failed, 26 passed, 2 subtests passed in 1.50s
+KILLED   failure leaves the canvas | 1 failed, 26 passed, 4 subtests passed in 1.52s
+KILLED   status not checked | 1 failed, 31 passed, 4 subtests passed in 1.72s
+KILLED   probe after the art | 1 failed, 3 passed in 0.22s
+done 16:03:32
+
+The worker (9 breaks)
+---------------------
+KILLED   install skips the files | 1 failed, 3 passed in 0.23s
+KILLED   install does not bypass the http cache | 1 failed, 3 passed in 0.23s
+KILLED   install keeps errors | 1 failed, 2 passed in 0.19s
+KILLED   one failed file stops the install | 1 failed in 0.12s
+KILLED   route removed | 1 failed, 4 passed in 0.26s
+KILLED   cache ignored | 1 failed, 4 passed in 0.25s
+KILLED   network answer not kept | 1 failed, 4 passed in 0.26s
+KILLED   errors kept | 1 failed, 6 passed in 0.34s
+KILLED   no offline answer | 1 failed, 9 passed in 0.45s

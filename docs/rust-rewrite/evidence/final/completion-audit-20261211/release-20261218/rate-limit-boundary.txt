@@ -1,0 +1,118 @@
+Contract scenario notify_settings_rate_limits and the minute boundary
+=====================================================================
+
+Date: 2026-12-18. Work tree on top of ca104fd3 (the default texts and the offline page not yet committed).
+
+What failed
+  `make ci` on the work tree (excerpt: contract-failure-first-try.txt) stopped in `cargo test --workspace`. The test
+  `rust_server_matches_the_golden_contract` found one failing scenario of 285:
+
+      FAIL    notify_settings_rate_limits
+          [reset#9] status        expected 429, actual 200
+
+  A run of that scenario alone (`cargo xtask contract verify notify_settings_rate_limits`) failed in the same way at
+  15:50 (local time). The next run, at 15:51:04, passed. Nothing in the diff of the work tree touches the limiter, the
+  route or the scenario; the golden file of the scenario changed only in the 40 lines that hold the new default texts.
+
+Why
+  The route `POST /api/reset-feedback-config` allows 10 calls a minute. The limiter counts in fixed windows that start on the
+  wall-clock minute (`crates/ai-intervention-agent/src/web/limiter.rs`: `window_start = floor(now / period) * period`), and the
+  Python oracle does the same. The scenario sends one reset (`reset_after_update_limit`), waits for the next full second
+  (`align`, 1000 ms), and sends ten more (`reset`). In one window the first reset and `reset#0` to `reset#8` make 10 calls and
+  are answered, and `reset#9` is the 11th call and gets 429. When the clock crosses a minute during that `align` step, the ten
+  resets are counted in a new window, `reset#9` is only the 10th call there, and the answer is 200. That is the failure above,
+  and it is the only difference: the other 284 scenarios and the other nine resets match.
+  The chance of it in one run is about one in sixty (the second at which the step ends has to be second 0 of a minute). Two
+  failures in the first three runs of the day is more than that chance suggests, so the proof below forces the second instead
+  of relying on luck. The golden of the scenario was recorded from the oracle in a minute where the step did not end on the
+  boundary. The rule that the other scenarios follow, in `contract/scenarios/`, is to start with
+  `{"op": "align", "period_ms": 60000}` when the scenario counts against a limit "per minute": tasks_write_rate_limits,
+  system_obs_log_level_limits, webcore_limits_every_read_route, notify_send_system_test_limit, service_web_lease_rate_limit
+  and service_web_lease_rate_limit_release do so. This scenario had only the one-second step, so it was the exception.
+
+  A scan of the other scenarios (every scenario without a 60000 ms step whose golden has a 429, and a route that is hit
+  before and after an align step) found one more route with hits on both sides of a step, and that route is not decided by
+  a minute window: the 12 calls of `GET /api/get-notification-config` in one second are limited by "10 per second" and the
+  minute limit is 60. The rest (`tasks_write_rate_limits_default`, `webcore_order_limit_first`, `webcore_rate_limit`) count
+  at most 26 calls of a route in all, against a limit of 60 a minute. So no other scenario depends on a minute window across a
+  step.
+
+What was changed
+  `contract/scenarios/notify_settings_rate_limits.json`: the first step is `{"op": "align", "period_ms": 60000}` (it was
+  `{"op": "align"}`), and `about` says why. The requests are the same, so the golden file is not touched by this fix. The
+  scenario now waits up to a minute at its start, like the six scenarios above; the contract test runs the scenarios in
+  parallel, so its time does not change.
+
+Proof
+  `rate-limit-boundary.sh.txt` starts the scenario at chosen seconds of the minute (the harness needs about one second to
+  start the server, and the scenario ends its first step on the next full second), once with the scenario of the commit
+  ca104fd3 and once with the new one. The log:
+
+  scenario  started at     ended at       result
+  old (ca104fd3)  15:56:57.004  15:57:03.102  pass
+  old (ca104fd3)  15:57:57.421  15:58:04.095  FAIL (reset#9: expected 429, actual 200)
+  old (ca104fd3)  15:58:57.822  15:59:04.097  FAIL (reset#9: expected 429, actual 200)
+  new             15:59:57.423  16:00:05.093  pass
+  new             16:00:57.825  16:01:05.099  pass
+
+Result: the old scenario failed in 2 of 3 forced runs, always at `reset#9` and nowhere else; the new scenario passed in 2 of 2 runs started at the same seconds.
+
+The log of rate-limit-boundary.sh, as it was written:
+
+== OLD scenario, start at :57.0: started at 15:56:57.004, second of the minute asked for: 57.0
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.13s
+     Running `target/debug/xtask contract verify notify_settings_rate_limits`
+pass    notify_settings_rate_limits
+1 scenarios: 1 pass, 0 pending, 0 fail
+== OLD scenario, start at :57.0: ended at 15:57:03.102
+
+== OLD scenario, start at :57.4: started at 15:57:57.421, second of the minute asked for: 57.4
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.13s
+     Running `target/debug/xtask contract verify notify_settings_rate_limits`
+FAIL    notify_settings_rate_limits
+    [reset#9] status
+        expected 429, actual 200
+    [reset#9] header retry-after is missing
+        expected (present)
+    [reset#9] json body
+        $.error: missing, expected "rate_limit_exceeded"
+        $.defaults: unexpected, actual {"backend_max_wait":600,"frontend_countdown":240,"local_image_dirs":["auto"],"prompt_suffix":"\n\n- **禁止使用子代理！**\n- **禁止等待终端、等待任何超过
+        $.message: unexpected, actual "反馈配置已重置为默认值"
+        $.status: unexpected, actual "success"
+1 scenarios: 0 pass, 0 pending, 1 fail
+Error: contract verification failed
+== OLD scenario, start at :57.4: ended at 15:58:04.095
+
+== OLD scenario, start at :57.8: started at 15:58:57.822, second of the minute asked for: 57.8
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.13s
+     Running `target/debug/xtask contract verify notify_settings_rate_limits`
+FAIL    notify_settings_rate_limits
+    [reset#9] status
+        expected 429, actual 200
+    [reset#9] header retry-after is missing
+        expected (present)
+    [reset#9] json body
+        $.error: missing, expected "rate_limit_exceeded"
+        $.defaults: unexpected, actual {"backend_max_wait":600,"frontend_countdown":240,"local_image_dirs":["auto"],"prompt_suffix":"\n\n- **禁止使用子代理！**\n- **禁止等待终端、等待任何超过
+        $.message: unexpected, actual "反馈配置已重置为默认值"
+        $.status: unexpected, actual "success"
+1 scenarios: 0 pass, 0 pending, 1 fail
+Error: contract verification failed
+== OLD scenario, start at :57.8: ended at 15:59:04.097
+
+== NEW scenario, start at :57.4: started at 15:59:57.423, second of the minute asked for: 57.4
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.12s
+     Running `target/debug/xtask contract verify notify_settings_rate_limits`
+pass    notify_settings_rate_limits
+1 scenarios: 1 pass, 0 pending, 0 fail
+== NEW scenario, start at :57.4: ended at 16:00:05.093
+
+== NEW scenario, start at :57.8: started at 16:00:57.825, second of the minute asked for: 57.8
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.12s
+     Running `target/debug/xtask contract verify notify_settings_rate_limits`
+pass    notify_settings_rate_limits
+1 scenarios: 1 pass, 0 pending, 0 fail
+== NEW scenario, start at :57.8: ended at 16:01:05.099
+
+all runs done at 16:01:05.125
+restored the new scenario

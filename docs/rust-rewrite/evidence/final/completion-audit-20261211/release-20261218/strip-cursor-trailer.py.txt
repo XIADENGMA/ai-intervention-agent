@@ -1,0 +1,15 @@
+import re
+
+# git-filter-repo message callback: `message` is the commit message as bytes, the return value is the new one.
+# It removes exactly one kind of line: the Cursor co-author trailer. Every other byte stays as it is.
+trailer = re.compile(rb"[ \t]*co-authored-by:[ \t]*cursor[ \t]*<cursoragent@cursor\.com>[ \t]*\r?", re.IGNORECASE)
+
+lines = message.split(b"\n")
+kept = [line for line in lines if not trailer.fullmatch(line)]
+if len(kept) == len(lines):
+    return message
+
+# The trailer sat at the end, after a blank line. Drop the blank lines it leaves behind, end with one newline.
+while kept and not kept[-1].strip():
+    kept.pop()
+return b"\n".join(kept) + b"\n"

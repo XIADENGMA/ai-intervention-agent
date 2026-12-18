@@ -1,0 +1,100 @@
+The whole browser suite of tools/browser (tools/browser/run-all.sh: every script, Chromium then WebKit, k_matrix left out as always).
+This is the SECOND run. The first run (started 19:05 local) was aborted by the tool host at 19:15:12 (the status of the background job is
+"aborted") after three rows; all three passed (browser-suite-aborted-attempt.txt). The power log shows no sleep of the machine in that time.
+Nothing of the first run is used. This run started at 22:12 in its own session.
+
+It has ONE failing check: story-6 of s11_story in Chromium (76 of 77; the FAIL line is in the log below). The check read the raw field of a
+form, and the browser had written the line breaks of the reply as CRLF; the product was right (s11-line-breaks.txt). I changed that one
+check at 23:02:48, when the 17 rows of Chromium had ended and the rows of WebKit had not begun. So the rows of Chromium ran on tree A and the rows of
+WebKit on tree B, and tree B is tree A plus that one file (tree-A-B.txt). s11_story ran again in both engines on tree B after the suite
+(browser-s11-rerun.txt). The exit status of run-all.sh is 1 in this log (BROWSER_EXIT:1) because of that one check.
+
+START 2026-12-18T14:12:17Z
+HEAD ca104fd3bfb0b59f1ba91d8d2f744c84712591da
+ORACLE 9b16728d changed tracked files: 0
+   Compiling aws-lc-sys v0.47.0
+   Compiling mac-notification-sys v0.6.15
+   Compiling notify-rust v4.19.0
+   Compiling aws-lc-rs v1.19.0
+   Compiling rustls v0.23.46
+   Compiling rustls-webpki v0.103.17
+   Compiling tokio-rustls v0.26.6
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+   Compiling ai-intervention-agent v2.0.0 (/Users/xiadengma/Downloads/arch/ai-intervention-agent/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 8.84s
+     Cleaned 22 stale build units, 1.7GiB freed (build.gc)
+BUILD_EXIT:0
+BINARY 9a9d291da289c3ebc0dd75005ebdb44da5b352dc721e7744207534cc4f42c860
+s1_foundation chromium 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 16 Rust pages
+s1b_server chromium 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live chromium 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 92 lines allowed; 18 Rust pages
+s3_tabs chromium 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit chromium 168/168
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 45 lines allowed; 21 Rust pages
+s5_composer chromium 385/385
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 33 Rust pages
+s6_images chromium 183/183
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 4 Rust pages
+s7_render chromium 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify chromium 378/378
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 47 Rust pages
+s9_settings chromium 346/346
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 41 lines allowed; 28 Rust pages
+s10_theme chromium 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 15 lines allowed; 26 Rust pages
+s11_story chromium 76/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 4 Rust pages
+  [chromium] story-6 FAIL  the request holds the configured reply and says it is automatic  (got ["**现在我有事出远门，请你自动的继续任务，等我回来时我要看到你还在工作，我如果回来了我会和你说，不要结束任务，不要长时间等待！！！**\r\n\r\n这是你的项目，从积极进取的角度出发，按你推荐来继续任务。\r\n\r\n- 如果出现问题，仔细分析和深度思考以及网络搜索，并且考虑边界情况，不希望出现类似的说是解决了、可以了，然后去实际测试，结果还是不行的情况，特别是非但没有解决老问题，还出现了新问题。\r\n- 代码和测试结果不要有 warning、error 这些信息，如果有，请修复\r\n- 需要我做决定，或者任务全部完成时，请调用 interactive_feedback 工具向我反馈，不要自己结束","1"], want ["**现在我有事出远门，请你自动的继续任务，等我回来时我要看到你还在工作，我如果回来了我会和你说，不要结束任务，不要长时间等待！！！**\n\n这是你的项目，从积极进取的角度出发，按你推荐来继续任务。\n\n- 如果出现问题，仔细分析和深度思考以及网络搜索，并且考虑边界情况，不希望出现类似的说是解决了、可以了，然后去实际测试，结果还是不行的情况，特别是非但没有 ...[cut]
+s12_pages chromium 135/135
+  K-02 no Rust page was opened through openPage
+s13_a11y chromium 27/27
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a chromium 237/237
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 12 Rust pages
+g_page_b chromium 104/104
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 8 Rust pages
+g_page_c chromium 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+s1_foundation webkit 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages
+s1b_server webkit 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
+s2_live webkit 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 77 lines allowed; 18 Rust pages
+s3_tabs webkit 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit webkit 164/164
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 20 Rust pages
+s5_composer webkit 380/380
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 33 Rust pages
+s6_images webkit 184/184
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 4 Rust pages
+s7_render webkit 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify webkit 378/378
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 47 Rust pages
+s9_settings webkit 345/345
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 39 lines allowed; 28 Rust pages
+s10_theme webkit 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 28 lines allowed; 26 Rust pages
+s11_story webkit 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 10 lines allowed; 4 Rust pages
+s12_pages webkit 135/135
+  K-02 no Rust page was opened through openPage
+s13_a11y webkit 27/27
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a webkit 237/237
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 46 lines allowed; 12 Rust pages
+g_page_b webkit 104/104
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 11 lines allowed; 8 Rust pages
+g_page_c webkit 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+BROWSER_EXIT:1
+END 2026-12-18T16:04:09Z

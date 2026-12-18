@@ -1,0 +1,39 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# Show that the scenario notify_settings_rate_limits fails when the clock crosses a minute between its first
+# reset and the ten resets that follow, and that the scenario with a wait for the start of a minute does not.
+# Each run starts at a chosen second of the minute (the harness needs about one second to start the server).
+set -u
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent || exit 1
+export PATH="$HOME/.cargo/bin:$PATH"
+S=contract/scenarios/notify_settings_rate_limits.json
+cp "$S" /tmp/aiia-f3/rl-new.json
+git show "HEAD:$S" > /tmp/aiia-f3/rl-old.json
+trap 'cp /tmp/aiia-f3/rl-new.json "$S"; echo "restored the new scenario"' EXIT
+
+stamp() { python3 -c 'import time; t=time.time(); print(time.strftime("%H:%M:%S", time.localtime(t)) + ".%03d" % int((t % 1) * 1000))'; }
+
+run_at() {
+  label="$1"; file="$2"; target="$3"
+  cp "$file" "$S"
+  python3 - "$target" <<'PY'
+import sys, time
+target = float(sys.argv[1])
+while True:
+    gap = (target - time.time() % 60) % 60
+    if gap < 0.02 or gap > 59.9:   # on the second, or at most 0.1 s late
+        break
+    time.sleep(min(max(gap - 0.03, 0.001), 0.5))
+PY
+  echo "== $label: started at $(stamp), second of the minute asked for: $target"
+  cargo xtask contract verify notify_settings_rate_limits 2>&1 | tail -n 14 | cut -c1-170
+  echo "== $label: ended at $(stamp)"
+  echo
+}
+
+run_at "OLD scenario, start at :57.0" /tmp/aiia-f3/rl-old.json 57.0
+run_at "OLD scenario, start at :57.4" /tmp/aiia-f3/rl-old.json 57.4
+run_at "OLD scenario, start at :57.8" /tmp/aiia-f3/rl-old.json 57.8
+run_at "NEW scenario, start at :57.4" /tmp/aiia-f3/rl-new.json 57.4
+run_at "NEW scenario, start at :57.8" /tmp/aiia-f3/rl-new.json 57.8
+echo "all runs done at $(stamp)"

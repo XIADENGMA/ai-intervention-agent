@@ -1,0 +1,25 @@
+Tree A and tree B (2026-12-18)
+==============================
+
+Tree A: the work tree of the first gates: 145 changed paths (136 changed tracked files and 9 new files).
+  fingerprint f27f25290a09119e 45ef86e26fcf0ad8 145
+Tree B: tree A plus one file, tools/browser/s11_story.mjs (the check story-6, see s11-line-breaks.txt): 146 changed paths.
+  fingerprint bc892ba192f342ba 45ef86e26fcf0ad8 146
+  The commits hold tree B: committed-equals-tree-B.txt compares every path of tree B with the file in HEAD.
+A fingerprint is three words: the first 16 characters of the sha256 of `git diff HEAD`, the first 16 of the sha256 of the sha256 list of the
+new files, and the number of lines of `git status --short`.
+
+The difference, from the two lists of sha256 per path (tree-A.sha and tree-B.sha were taken with `shasum -a 256` before and after the edit):
+  only in tree B: 3c26400a7933207f045ac41f9a175488def5b3cfce7d63bab8e6489532c672f2  tools/browser/s11_story.mjs
+  nothing is only in tree A; every other path has the same sha256.
+
+What ran on which tree
+  make ci, make pre-commit, cargo xtask e2e, mcp-verify --slow: on tree A in the first chain (19:03 to 19:05), results below; on tree B again
+      in post-ci4.sh.txt (make-ci.txt, gates.txt): `make ci` on the work tree: exit 0, 414 `test result: ok` lines, contract 285/285, mcp 118/118, pytest 6931 passed and 2 skipped, brotli 423449 <= 430000; the log has 0 `warning:` or `error:` lines. `cargo xtask e2e` 13/13. `cargo xtask contract mcp-verify --slow` 122/122; `make pre-commit` 27 hooks Passed.
+      On tree A: make ci exit 0, 414 `test result: ok` lines, pytest 6931 passed and 2 skipped; pre-commit 27 hooks Passed; e2e 13/13; mcp slow 122/122.
+  The rows of Chromium of the browser suite (17 scripts): on tree A, from 22:12 to 23:02 (the edit was at 23:02:48).
+  The rows of WebKit of the suite (17 scripts), the upgrade check and Firefox (s8 install and offline, s12): on tree B.
+  s11_story in both engines: on tree B, after the suite (browser-s11-rerun.txt).
+Why this is enough for the rows of Chromium that ran on tree A: no other script, test or workflow reads s11_story.mjs. `rg -l s11_story` over the
+tree (without target, node_modules and the evidence folder) finds only documents, the cutover inventory (files.tsv), the READMEs, comments in
+run-all.sh (it finds the scripts with a glob, not by name) and the script itself. A change to this one file cannot change a row of another script.

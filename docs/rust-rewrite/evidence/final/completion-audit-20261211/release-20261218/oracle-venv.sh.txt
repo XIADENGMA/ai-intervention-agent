@@ -1,0 +1,28 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# Make the oracle as the READMEs say, from nothing: a worktree of the tag, then `uv sync` in it.
+# The main checkout has no Flask any more (its lock file holds the development tools only), so its .venv cannot run the oracle.
+# Log: /tmp/aiia-f3/logs/oracle-venv.log (the last line is "exit N").
+setopt nonomatch
+export PATH="$HOME/.cargo/bin:$PATH"
+LOG=/tmp/aiia-f3/logs/oracle-venv.log
+O=/private/tmp/aiia-oracle
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent || exit 2
+echo "START $(date -u +%FT%TZ)" > "$LOG"
+if [ -e "$O" ]; then
+  echo "\$ the old folder $O is removed first" >> "$LOG"
+  git worktree remove --force "$O" >> "$LOG" 2>&1 || rm -rf "$O"
+  git worktree prune >> "$LOG" 2>&1
+fi
+echo "\$ git worktree add /private/tmp/aiia-oracle python-oracle-final" >> "$LOG"
+git worktree add "$O" python-oracle-final >> "$LOG" 2>&1 || { echo "exit 2" >> "$LOG"; exit 2; }
+echo "\$ git -C /private/tmp/aiia-oracle rev-parse --short HEAD" >> "$LOG"
+git -C "$O" rev-parse --short HEAD >> "$LOG" 2>&1
+echo "\$ (cd /private/tmp/aiia-oracle && uv sync --frozen --no-install-project --no-dev)" >> "$LOG"
+(cd "$O" && uv sync --frozen --no-install-project --no-dev) >> "$LOG" 2>&1
+code=$?
+echo "\$ the Python of the oracle names the packages of the old product" >> "$LOG"
+"$O/.venv/bin/python" -W error -c "import importlib.metadata as m; print({n: m.version(n) for n in ('flask', 'fastmcp', 'mcp')})" >> "$LOG" 2>&1 || code=$?
+echo "END $(date -u +%FT%TZ)" >> "$LOG"
+echo "exit $code" >> "$LOG"
+exit $code

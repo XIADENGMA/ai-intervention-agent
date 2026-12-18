@@ -1,0 +1,40 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# Run the page mutation check on a scratch copy of the work tree, so that it does not touch the tree that make ci reads.
+setopt nonomatch
+export PATH="$HOME/.cargo/bin:$PATH"
+REPO=/Users/xiadengma/Downloads/arch/ai-intervention-agent
+COPY=/private/tmp/aiia-mut
+cd "$REPO" || exit 1
+rm -rf "$COPY"
+git worktree prune
+git worktree add --detach "$COPY" HEAD > /dev/null 2>&1 || { echo "worktree failed"; exit 1; }
+# the changed and new files of the work tree
+git status --porcelain -z --untracked-files=all | python3 -c '
+import sys, shutil, pathlib
+repo = pathlib.Path("'"$REPO"'"); copy = pathlib.Path("'"$COPY"'")
+count = 0
+for entry in sys.stdin.read().split("\0"):
+    if not entry: continue
+    status, name = entry[:2], entry[3:]
+    src = repo / name
+    dst = copy / name
+    if status.strip() == "D":
+        dst.unlink(missing_ok=True)
+        continue
+    if src.is_file():
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        count += 1
+print("copied", count, "files")
+'
+cd "$COPY" || exit 1
+sed -e "s#^REPO = Path(.*#REPO = Path(\"$COPY\")#" \
+    -e 's#^GOOD = Path(.*#GOOD = Path("/tmp/aiia-f3/offline.copy-good.html")#' \
+    -e 's#"uv",#"'"$REPO"'/.venv/bin/python", "-m",#' \
+    -e '/^        "run",$/d' \
+    -e '/^        "--frozen",$/d' \
+    -e 's#^        "pytest",#        "pytest",#' \
+    /tmp/aiia-f3/mutate.py > /tmp/aiia-f3/mutate_copy.py
+python3 /tmp/aiia-f3/mutate_copy.py
+echo "done $(date +%T)"

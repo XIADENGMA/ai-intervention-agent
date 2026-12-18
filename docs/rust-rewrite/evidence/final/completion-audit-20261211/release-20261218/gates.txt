@@ -1,0 +1,225 @@
+These three gates ran on tree B (the tree that the commits hold), after `make ci` (make-ci.txt), in post-ci4.sh.txt, when the browser
+suite had ended. Tree B is tree A plus one file, tools/browser/s11_story.mjs (tree-A-B.txt). The same three gates ran on tree A in the
+first chain (post-ci2.sh.txt, 19:03 to 19:05 local time) with the same results; tree-A-B.txt lists both.
+
+=== make pre-commit
+START precommit 2026-12-18T16:19:08Z
+uv run --frozen pre-commit run --all-files
+ruff (legacy alias)......................................................Passed
+ruff format..............................................................Passed
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check json...............................................................Passed
+check toml...............................................................Passed
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+mixed line ending........................................................Passed
+debug statements (python)................................................Passed
+check that scripts with shebangs are executable..........................Passed
+check that executables have shebangs.....................................Passed
+CSS 品牌色硬编码漂移检测.................................................Passed
+CSS 字符串引号一致性检测.................................................Passed
+CHANGELOG.md 已发布区段 diff 范围检查....................................Passed
+CHANGELOG.md 双反引号 inline-code 检测...................................Passed
+uv.lock 只含公共源地址...................................................Passed
+ty 静态类型检查..........................................................Passed
+locale / 静态资源预压缩副本新鲜度........................................Passed
+静态资源 .min.js / .min.css 新鲜度.......................................Passed
+i18n TypeScript .d.ts 新鲜度.............................................Passed
+pseudo locale 新鲜度.....................................................Passed
+PWA icons (PNG/ICO) 与源 SVG 新鲜度......................................Passed
+空态页 Lottie 动画是优化器的输出.........................................Passed
+VS Code strip-markdown.js 与 Web UI oracle 同步..........................Passed
+cargo fmt 格式检查.......................................................Passed
+END precommit 2026-12-18T16:19:14Z exit 0
+
+=== cargo xtask e2e
+START e2e 2026-12-18T16:19:14Z
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.11s
+     Running `target/debug/xtask e2e`
+built /Users/xiadengma/Downloads/arch/ai-intervention-agent/target/debug/ai-intervention-agent
+   Compiling tokio-rustls v0.26.6
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+   Compiling ai-intervention-agent v2.0.0 (/Users/xiadengma/Downloads/arch/ai-intervention-agent/crates/ai-intervention-agent)
+   Compiling aiia-contract v2.0.0 (/Users/xiadengma/Downloads/arch/ai-intervention-agent/crates/aiia-contract)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 10.57s
+     Running tests/e2e_session.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/debug/build/ai-intervention-agent/5b08689c183c3da1/out/e2e_session-30095e1f86ebfa57)
+
+running 3 tests
+test the_rig_is_the_whole_world_of_a_process_and_it_notices_a_python_call ... ok
+test rmcp_client_runs_the_session_against_the_rust_web_ui ... ok
+test rmcp_client_in_auto_mode_runs_the_same_session ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+
+     Running tests/e2e_state.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/debug/build/ai-intervention-agent/816e65f7772c666e/out/e2e_state-392da55377d91836)
+
+running 3 tests
+test a_kill_while_tasks_are_added_leaves_a_snapshot_that_the_next_start_reads ... ok
+test a_restart_brings_back_the_open_task_and_not_the_answered_one ... ok
+test an_edit_of_the_config_reaches_the_page_the_tasks_and_the_mcp_process ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.22s
+
+     Running tests/e2e_stories.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/debug/build/ai-intervention-agent/815c11fb6307debb/out/e2e_stories-f8f46b053ae2c2ee)
+
+running 7 tests
+test an_older_web_ui_with_an_open_task_is_kept_and_used ... ok
+test an_older_web_ui_without_a_task_is_replaced ... ok
+test a_start_lock_holder_that_dies_does_not_make_the_next_process_wait_the_whole_timeout ... ok
+test two_mcp_processes_that_start_at_once_start_one_web_ui ... ok
+test the_web_ui_stays_for_the_last_lease_and_ends_after_it ... ok
+test a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task ... ok
+test a_killed_mcp_process_loses_its_lease_and_the_web_ui_ends_by_itself ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.19s
+
+
+story            result  seconds  title
+4-rmcp           pass        0.9  rmcp client, handshake: list, read, three calls with text, options and an image
+4-rmcp-auto      pass        0.9  rmcp client, auto mode: discovers the 2026-07-28 era, same session
+8a               pass        0.9  two MCP processes start at once: the start lock lets one Web UI start
+8b               pass        2.8  the start lock holder dies with SIGKILL: the next process goes on, not after 20 s
+8c               pass        4.2  two leases: the first process ends and the Web UI stays, the second ends and it follows
+8d-keep          pass        0.5  an older Web UI with an open task is kept and the new process attaches to it
+8d-replace       pass        1.3  an older Web UI that no task uses is replaced
+8e               pass       42.2  an MCP process dies with SIGKILL: its lease runs out and the Web UI ends by itself
+8f               pass        6.6  the Web UI dies while a call waits: the manager starts it again and the task is back
+config-edit      pass        7.2  an edit of config.toml reaches an SSE client, the next page, the tasks and the MCP process
+persist-kill     pass        0.3  SIGKILL while tasks are added: every task that was acknowledged comes back
+persist-restart  pass        0.6  SIGTERM and a start on the same port and state directory: the open task is listed
+rig              pass        0.0  the rig: fake python and python3, nothing else on PATH or in the environment
+total 13: 13 pass, 0 fail, 0 skip
+the tests took 61 s
+END e2e 2026-12-18T16:20:16Z exit 0
+
+=== cargo xtask contract mcp-verify --slow
+START mcp-slow 2026-12-18T16:20:16Z
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.11s
+     Running `target/debug/xtask contract mcp-verify --slow`
+pass    mcp_call_aliases
+pass    mcp_call_answer_texts
+pass    mcp_call_auto_resubmit
+pass    mcp_call_blank_message
+pass    mcp_call_cancel_at_once
+pass    mcp_call_cancel_text_id
+pass    mcp_call_cancel_unknown
+pass    mcp_call_cancelled
+pass    mcp_call_concurrent
+pass    mcp_call_image
+pass    mcp_call_image_only
+pass    mcp_call_input_closed
+pass    mcp_call_local_image_paths
+pass    mcp_call_local_images_input_closed
+pass    mcp_call_local_images_no_roots
+pass    mcp_call_local_images_roots
+pass    mcp_call_local_images_roots_error
+pass    mcp_call_local_images_roots_silent
+pass    mcp_call_local_images_temp
+pass    mcp_call_message_cleaning
+pass    mcp_call_options_only
+pass    mcp_call_oversize_message
+pass    mcp_call_plain
+pass    mcp_call_predefined_options
+pass    mcp_call_progress
+pass    mcp_call_text_and_options
+pass    mcp_call_timeout
+pass    mcp_call_web_ui_absent
+pass    mcp_call_web_ui_dies
+pass    mcp_call_web_ui_foreign
+pass    mcp_cli_print_config
+pass    mcp_cli_print_config_config_file_dir
+pass    mcp_cli_print_config_config_file_dir_empty
+pass    mcp_cli_print_config_config_file_dir_new
+pass    mcp_cli_print_config_env_all
+pass    mcp_cli_print_config_env_blank
+pass    mcp_cli_print_config_env_host
+pass    mcp_cli_print_config_env_language
+pass    mcp_cli_print_config_env_language_unsupported
+pass    mcp_cli_print_config_env_port
+pass    mcp_cli_print_config_env_port_digits
+pass    mcp_cli_print_config_env_port_invalid
+pass    mcp_cli_print_config_env_port_range
+pass    mcp_cli_print_config_env_port_underscore
+pass    mcp_cli_print_config_invalid_toml
+pass    mcp_cli_print_config_legacy_jsonc
+pass    mcp_cli_print_config_missing_file
+pass    mcp_cli_print_config_secrets
+pass    mcp_cli_print_config_unknown_sections_keys
+pass    mcp_cli_print_config_wrong_type_port
+pass    mcp_cli_unknown_argument
+pass    mcp_cli_version
+pass    mcp_images_all_refused
+pass    mcp_images_modern_roots
+pass    mcp_images_remote_only
+pass    mcp_initialize
+pass    mcp_initialize_invalid
+pass    mcp_initialize_negotiation
+pass    mcp_initialize_roots_flag
+pass    mcp_lifecycle
+pass    mcp_lifecycle_gate_order
+pass    mcp_lifecycle_initialized
+pass    mcp_logging_set_level
+pass    mcp_malformed_input
+pass    mcp_modern_call
+pass    mcp_modern_call_cancel_at_once
+pass    mcp_modern_call_cancel_text_id
+pass    mcp_modern_call_cancelled
+pass    mcp_modern_call_input_closed
+pass    mcp_modern_call_progress
+pass    mcp_modern_call_quiet
+pass    mcp_modern_call_warning
+pass    mcp_modern_discover
+pass    mcp_modern_dotted_keys
+pass    mcp_modern_error_stats
+pass    mcp_modern_first_frames_dropped
+pass    mcp_modern_first_frames_envelope
+pass    mcp_modern_first_frames_eof
+pass    mcp_modern_first_frames_kept
+pass    mcp_modern_first_frames_lines
+pass    mcp_modern_first_frames_lines_kept
+pass    mcp_modern_lists
+pass    mcp_modern_log_level
+pass    mcp_modern_meta_errors
+pass    mcp_modern_mixed_envelope_first
+pass    mcp_modern_mixed_handshake_first
+pass    mcp_modern_notifications
+pass    mcp_modern_prompts
+pass    mcp_modern_rate_limit
+pass    mcp_modern_removed_methods
+pass    mcp_modern_resources
+pass    mcp_modern_subscriptions
+pass    mcp_modern_tool_errors
+pass    mcp_modern_unsupported_version
+pass    mcp_notify_answer_not_held_by_bark
+pass    mcp_notify_bark_error_retried
+pass    mcp_notify_bark_off
+pass    mcp_notify_bark_server_error
+pass    mcp_notify_cancel_retracts
+pass    mcp_notify_cancel_while_pushing
+pass    mcp_notify_click_link
+pass    mcp_notify_click_link_loopback
+pass    mcp_notify_exit_bark_stuck
+pass    mcp_notify_exit_input_closed
+pass    mcp_notify_exit_signal_term
+pass    mcp_notify_markdown_long_prompt
+pass    mcp_notify_multibyte_cut
+pass    mcp_notify_push_and_retract
+pass    mcp_notify_retract_off
+pass    mcp_notify_title_auto_language
+pass    mcp_notify_title_env_language
+pass    mcp_ping_params
+pass    mcp_rate_limit
+pass    mcp_resources_list
+pass    mcp_resources_read_errors
+pass    mcp_resources_read_info
+pass    mcp_signal_term
+pass    mcp_signal_term_open_task
+pass    mcp_tool_bad_arguments
+pass    mcp_tool_unknown
+pass    mcp_tools_list
+pass    mcp_unknown_method
+122 scenarios: 122 pass, 0 pending, 0 fail
+END mcp-slow 2026-12-18T16:21:19Z exit 0

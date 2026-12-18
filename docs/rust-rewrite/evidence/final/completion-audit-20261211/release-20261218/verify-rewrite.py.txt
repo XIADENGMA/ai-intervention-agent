@@ -1,0 +1,146 @@
+"""Compare a history before and after the rewrite. Read-only. Usage:
+
+    verify-rewrite.py OLD_REPO NEW_REPO COMMIT_MAP
+
+OLD_REPO still has the old commits (the local repository), NEW_REPO is the rewritten clone.
+Checks, one per commit that the map lists:
+  1. the tree is the same (no file changed, not one byte),
+  2. author, committer, both dates and the encoding header are the same,
+  3. the parents are the mapped parents,
+  4. the message differs only by the removed trailer (and by commit hashes that were rewritten),
+and then, for the whole history: the same number of commits, no AI trailer left, tags in place.
+"""
+
+import re
+import subprocess
+import sys
+
+old_repo, new_repo, commit_map = sys.argv[1:4]
+
+TRAILER = re.compile(r"^[ \t]*co-authored-by:[ \t]*cursor[ \t]*<cursoragent@cursor\.com>[ \t]*\r?$", re.IGNORECASE)
+HASH = re.compile(r"\b[0-9a-f]{7,40}\b")
+
+
+def git(repo, *args, text=True):
+    out = subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True).stdout
+    return out.decode("utf-8", "surrogateescape") if text else out
+
+
+def commits(repo, refs):
+    """sha -> dict(tree, parents, author, committer, message) for every commit reachable from refs."""
+    fmt = "%H%x00%T%x00%P%x00%an%x00%ae%x00%ad%x00%cn%x00%ce%x00%cd%x00%e%x00%B%x01"
+    raw = git(repo, "log", *refs, "--date=raw", "--format=" + fmt)
+    result = {}
+    for record in raw.split("\x01"):
+        record = record.lstrip("\n")
+        if not record:
+            continue
+        sha, tree, parents, an, ae, ad, cn, ce, cd, enc, body = record.split("\x00", 10)
+        result[sha] = {
+            "tree": tree,
+            "parents": parents.split(),
+            "who": (an, ae, ad, cn, ce, cd, enc),
+            "message": body,
+        }
+    return result
+
+
+def strip(message):
+    lines = message.split("\n")
+    kept = [line for line in lines if not TRAILER.match(line)]
+    if len(kept) == len(lines):
+        return message, 0
+    removed = len(lines) - len(kept)
+    while kept and not kept[-1].strip():
+        kept.pop()
+    return "\n".join(kept) + "\n", removed
+
+
+def shape(message):
+    return HASH.sub("<H>", message)
+
+
+mapping = {}
+with open(commit_map) as handle:
+    next(handle)  # header: "old new"
+    for line in handle:
+        old, new = line.split()
+        mapping[old] = new
+
+old_refs = sys.argv[4:] or ["--branches", "--tags"]
+old = commits(old_repo, old_refs)
+new = commits(new_repo, ["--branches", "--tags"])
+print(f"commits before: {len(old)}   after: {len(new)}   map rows: {len(mapping)}")
+
+problems = []
+changed = 0
+unchanged_sha = 0
+trailers_removed = 0
+for sha, info in old.items():
+    target = mapping.get(sha, sha)  # a commit that the map does not list was not touched: same hash
+    if target == "0" * 40:
+        problems.append(f"{sha[:8]} was dropped by the rewrite")
+        continue
+    if target == sha:
+        unchanged_sha += 1
+    else:
+        changed += 1
+    other = new.get(target)
+    if other is None:
+        problems.append(f"{sha[:8]} -> {target[:8]} is missing in the new repository")
+        continue
+    if info["tree"] != other["tree"]:
+        problems.append(f"{sha[:8]} tree differs")
+    if info["who"] != other["who"]:
+        problems.append(f"{sha[:8]} author/committer/date/encoding differs")
+    wanted_parents = [mapping.get(p, p) for p in info["parents"]]
+    if wanted_parents != other["parents"]:
+        problems.append(f"{sha[:8]} parents differ")
+    expected, removed = strip(info["message"])
+    trailers_removed += removed
+    if shape(expected) != shape(other["message"]):
+        problems.append(f"{sha[:8]} message differs by more than the trailer")
+
+print(f"commits that kept their hash: {unchanged_sha}   commits with a new hash: {changed}")
+print(f"trailer lines removed: {trailers_removed}")
+
+# whole-history checks on the new repository
+bad = [s for s, i in new.items() if any(TRAILER.match(l) for l in i["message"].split("\n")) or "cursoragent" in i["message"].lower()]
+if bad:
+    problems.append(f"{len(bad)} commits in the new repository still mention the trailer")
+
+old_tags = dict(line.split()[::-1] for line in git(old_repo, "for-each-ref", "refs/tags", "--format=%(objectname) %(refname:strip=2)").splitlines())
+new_tags = dict(line.split()[::-1] for line in git(new_repo, "for-each-ref", "refs/tags", "--format=%(objectname) %(refname:strip=2)").splitlines())
+print(f"tags before: {len(old_tags)}   after: {len(new_tags)}")
+for name in sorted(set(old_tags) | set(new_tags)):
+    if name not in new_tags:
+        problems.append(f"tag {name} is missing after the rewrite")
+        continue
+    if name not in old_tags:
+        problems.append(f"tag {name} is new")
+        continue
+    old_target = git(old_repo, "rev-parse", old_tags[name] + "^{commit}").strip()
+    new_target = git(new_repo, "rev-parse", new_tags[name] + "^{commit}").strip()
+    if mapping.get(old_target, old_target) != new_target:
+        problems.append(f"tag {name} points to {new_target[:8]}, the map says {str(mapping.get(old_target, old_target))[:8]}")
+    if old_target not in mapping and old_tags[name] != new_tags[name]:
+        problems.append(f"tag {name} was not in range but its object changed")
+
+# annotated tags: the tag object itself keeps tagger and message (apart from rewritten hashes)
+for name in sorted(old_tags):
+    if name not in new_tags:
+        continue
+    if git(old_repo, "cat-file", "-t", old_tags[name]).strip() == "tag":
+        a = git(old_repo, "cat-file", "tag", old_tags[name]).split("\n\n", 1)
+        b = git(new_repo, "cat-file", "tag", new_tags[name]).split("\n\n", 1)
+        tagger_old = [l for l in a[0].splitlines() if l.startswith("tagger ")]
+        tagger_new = [l for l in b[0].splitlines() if l.startswith("tagger ")]
+        if tagger_old != tagger_new or shape(a[1] if len(a) > 1 else "") != shape(b[1] if len(b) > 1 else ""):
+            problems.append(f"annotated tag {name} changed beyond its target")
+
+if problems:
+    print(f"PROBLEMS: {len(problems)}")
+    for line in problems[:40]:
+        print("  -", line)
+    sys.exit(1)
+print("OK: every commit has the same tree, identity, dates and mapped parents; messages differ only by the trailer")

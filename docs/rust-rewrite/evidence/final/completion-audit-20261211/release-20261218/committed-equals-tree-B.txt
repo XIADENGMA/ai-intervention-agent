@@ -1,0 +1,10 @@
+The committed files against tree B (the tree that the gates read)
+==================================================================
+
+HEAD: b17d0f367ae082e81658eb3451df528bcc91f164
+paths in the list of tree B: 146
+paths whose bytes in HEAD equal the bytes of tree B: 146
+paths that differ or are missing in HEAD: 0
+`git status --porcelain --untracked-files=all` lines after the commits: 0
+
+Result: every changed path of tree B is in HEAD with the same bytes.

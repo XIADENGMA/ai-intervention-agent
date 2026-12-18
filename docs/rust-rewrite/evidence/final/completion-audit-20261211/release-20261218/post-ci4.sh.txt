@@ -1,0 +1,43 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# The gates of tree B: the tree of the first chain plus ONE file, tools/browser/s11_story.mjs (the check story-6 compared the raw
+# form field of the browser, which has CRLF, with a reply of several lines that has LF; the server stores LF). The suite of
+# post-ci3.sh ran on tree A for the first rows of Chromium and on tree B after 23:03. The gates that read the tree as a whole
+# are run again on tree B, after post-ci3.sh has ended (the browser checks have timing checks, so nothing heavy runs next to them).
+# Order: make ci, pre-commit, e2e, mcp slow, then s11 in both engines. Logs as before; the logs of tree A are in logs/tree-A/.
+# The script waits for "all done" in post-ci.status (written by post-ci3.sh) and starts then.
+setopt nonomatch
+export PATH="$HOME/.cargo/bin:$PATH"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent || exit 2
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw
+L=/tmp/aiia-f3/logs
+S=$L/post-ci.status
+fp() { { git diff HEAD | shasum -a 256 | cut -c1-16; git ls-files --others --exclude-standard | sort | xargs shasum -a 256 | shasum -a 256 | cut -c1-16; git status --short | wc -l | tr -d ' '; } | paste -sd' ' -; }
+
+until rg -q "all done" "$S"; do sleep 20; done
+echo "$(date +%T) post-ci4 starts on tree B, fingerprint $(fp)" >> "$S"
+
+step() {
+  name="$1"; shift
+  echo "START $name $(date -u +%FT%TZ)" > "$L/$name.log"
+  "$@" >> "$L/$name.log" 2>&1
+  code=$?
+  echo "END $name $(date -u +%FT%TZ) exit $code" >> "$L/$name.log"
+  echo "$(date +%T) $name exit $code (tree B)" >> "$S"
+}
+
+/tmp/aiia-f3/make-ci-final.sh
+if ! tail -n 1 "$L/make-ci-final.log" | rg -q '^exit 0$'; then
+  echo "$(date +%T) make ci did not exit 0 on tree B; the gates after it were not run" >> "$S"
+  exit 1
+fi
+echo "$(date +%T) make-ci exit 0 (tree B)" >> "$S"
+step precommit make pre-commit
+step e2e cargo xtask e2e
+step mcp-slow cargo xtask contract mcp-verify --slow
+/tmp/aiia-f3/run-browser.sh s11_story
+echo "$(date +%T) s11 both engines exit $? (tree B)" >> "$S"
+echo "$(date +%T) post-ci4 ends, fingerprint $(fp)" >> "$S"
+echo "$(date +%T) all done 4" >> "$S"

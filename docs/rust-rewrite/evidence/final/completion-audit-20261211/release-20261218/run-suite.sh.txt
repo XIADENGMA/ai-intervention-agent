@@ -1,0 +1,28 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# The whole browser suite of the final tree (Chromium, then WebKit; every script of tools/browser except k_matrix)
+# against the pristine oracle that oracle-venv.sh made. s8 and s12 are part of it.
+# Log: /tmp/aiia-f3/logs/browser-suite-final.log (lines BUILD_EXIT, BINARY, BROWSER_EXIT, END). Per-script logs: $WORK/<engine>/<script>.log
+setopt nonomatch
+export PATH="$HOME/.cargo/bin:$PATH"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent || exit 2
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw
+export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/private/tmp/aiia-oracle/.venv/bin/python
+WORK=/private/tmp/aiia-browser-runs-final
+LOG=/tmp/aiia-f3/logs/browser-suite-final.log
+echo "START $(date -u +%FT%TZ)" > "$LOG"
+echo "HEAD $(git rev-parse HEAD)" >> "$LOG"
+echo "ORACLE $(git -C "$AIIA_ORACLE_ROOT" rev-parse --short HEAD) changed tracked files: $(git -C "$AIIA_ORACLE_ROOT" status --porcelain --untracked-files=no | wc -l | tr -d ' ')" >> "$LOG"
+cargo build -p ai-intervention-agent >> "$LOG" 2>&1
+echo "BUILD_EXIT:$?" >> "$LOG"
+export AIIA_RUST_BINARY="$PWD/target/debug/ai-intervention-agent"
+echo "BINARY $(shasum -a 256 "$AIIA_RUST_BINARY" | cut -d' ' -f1)" >> "$LOG"
+rm -rf "$WORK"
+tools/browser/run-all.sh --work "$WORK" >> "$LOG" 2>&1
+code=$?
+echo "BROWSER_EXIT:$code" >> "$LOG"
+echo "END $(date -u +%FT%TZ)" >> "$LOG"
+exit $code

@@ -1,0 +1,332 @@
+The offline page plays the Overview animation (work of 2026-12-18, for the next release)
+=========================================================================================
+
+What the owner asked: the page "稍等，服务还没回来" (templates/offline.html) had an animation of a crossed-out Wi-Fi icon
+that the owner did not like. The first redesign of the day (a beacon with ripples) did not please either. The owner chose the
+"全景产品总览" Lottie of the design library folder instead.
+
+The file
+  source     /Users/xiadengma/Downloads/arch/cluade-design/component/lottie/68c004190c4e4446cd87c39e_Overview.json
+             2,049,996 bytes, sha256 2518a3a82272bc40bd83c1fd35cae58af2388df5f313a7e195431804724b6772
+  shipped    src/ai_intervention_agent/static/lottie/overview.json
+             1,816,327 bytes, sha256 4175ec79c402fa3777848dddf02ab59229b0ecb210a833cda217295490d7f4d5
+             the lossless step of scripts/optimize_lottie.py (editor metadata out, equal neighbour frames merged, float noise
+             out); `optimize_lottie.py --check` says the file is a fixed point of the tool
+  copies     overview.json.br 309,946 bytes, overview.json.gz 414,316 bytes (scripts/precompress_static.py, `--check` passes)
+  content    Lottie 5.12.1, 2160 x 2160, 12 frames per second, frames 0 to 240 (20 s), two top-level precompositions that hold
+             one layer per frame, static properties only (no keyframes, expressions, masks, effects or time remapping)
+  who has it only the Web UI; the VS Code extension does not ship it (scripts/optimize_lottie.py names it as web-only)
+  size       +2,540,589 bytes in the tree for the three files (1.8 MB JSON, 0.3 MB .br, 0.4 MB .gz)
+  origin     the design library folder of the owner. The repository already ships five animations that came the same way
+             (checkmark, confetti, fireworks, shapes, windows: scripts/optimize_lottie.py calls them "design library"
+             exports). Whether the owner may redistribute this file is the owner's to confirm.
+
+The player (in templates/offline.html, lines 398 to about 775: ES5 with comments, no dependency)
+  - It reads the file with fetch, builds one Path2D for each shape group, and draws the frame on a canvas. It supports the
+    subset that cargo xtask lottie-scan guards: static properties, fills of bezier paths, precompositions, group transforms.
+    Merge paths are ignored on the canvas, as lottie-web does.
+  - The frame comes from the wall clock (floor(elapsed / step) modulo the frame count) at 12 fps with setTimeout: no
+    requestAnimationFrame, no catch-up after a pause.
+  - The colours: the file's ink 131314 becomes the text colour of the page (light in the dark theme), the file's accent
+    d97757 becomes the brand orange (LinkText under forced colours). The player reads both from two hidden elements, so
+    the theme, forced colours and reduced motion can change while the page is open.
+  - The last 12 frames fade out, so the loop has no hard cut. Reduced motion draws the last frame once and sets no timer.
+    A hidden tab stops the timer and the player goes on from the frame where it stopped. The canvas follows the size of
+    its box with a cap of 2 for the device pixel ratio.
+  - A failure (no Path2D, no network, an answer that is not ok, a file that is not a Lottie of the subset, a frame count
+    below 1) shows the still picture and leaves the rest of the page as it was.
+  - The probe (HEAD /?_offline_ping=1 every 5 s, reload 600 ms after a reply, the recovery mark in sessionStorage) does not
+    wait for the animation.
+
+The worker (static/js/notification-service-worker.js)
+  - OFFLINE_ASSET_URLS = ['/static/lottie/overview.json']; the install fetches /offline.html and each file with
+    {cache: 'reload'} into aiia-offline-v9, keeps only answers that are ok, and calls skipWaiting in any case.
+  - A request for such a file answers from the offline cache first (by path, so ?v= does not matter), then from the network
+    (a 200 answer of type basic or default is kept for the next time), then with an empty 503 and X-AIIA-SW-Offline: 1.
+  - The old caches aiia-static-* and aiia-offline-* are deleted at activate, as before.
+
+Results on the final tree
+=========================
+
+Parity with lottie-web (parity.mjs.txt)
+---------------------------------------
+006 0
+011 0
+016 0
+021 0
+026 0
+031 0
+036 0
+041 0
+046 0
+051 0
+056 0
+061 0
+066 0
+071 0
+076 0
+081 0
+086 0
+091 0
+096 0
+101 0
+106 0
+111 0
+112 0
+115 0
+116 0
+118 0
+121 0
+124 0
+126 0
+127 0
+130 0
+131 0
+133 0
+136 0
+139 0
+141 0
+142 0
+145 0
+146 0
+148 0
+151 0
+154 0
+156 0
+157 0
+160 0
+161 0
+166 0
+171 0
+176 0
+181 0
+186 0
+191 0
+196 0
+201 0
+206 0
+211 0
+216 0
+221 0
+226 0
+
+Mutation checks (mutation.txt)
+------------------------------
+  Mutation checks on a scratch copy of the tree (equal files): 28 of 28 breaks of the player and 9 of 9 breaks of the worker are noticed.
+
+Browser scripts, whole runs (browser-s8.txt, browser-s12.txt)
+-------------------------------------------------------------
+  s8_notify: chromium 378 of 378, webkit 378 of 378. s12_pages: chromium 135 of 135, webkit 135 of 135. Firefox: the install and offline sections of s8 43 of 43, s12 135 of 135. (browser-s8-firefox.txt, browser-s12-firefox.txt)
+  The rows of s8 that look at the worker and at the animation (H-02, H-03), and the row of s12 that looks at the page (J-01):
+  [chromium] H-02 pass  old: the worker script comes with Service-Worker-Allowed: /  ({"content-type":"text/javascript; charset=utf-8","cache-control":"no-cache, no-store, must-revalidate","x-content-type-options":"nosniff","service-worker-allowed":"/"})
+  [chromium] H-02 pass  old: the worker is registered with scope / and its script is /notification-service-worker.js  ({"scope":"/","active":"/notification-service-worker.js","state":"activated"})
+  [chromium] H-02 pass  old: the caches are aiia-static-v2 and the cache of the offline page that the worker names (aiia-offline-v7)  (["aiia-offline-v7","aiia-static-v2"])
+  [chromium] H-02 pass  old: the register call is the one of the old page  (equal, 116 characters)
+  [chromium] H-02 pass  old: no console error or page error
+  [chromium] H-02 pass  proxy: the worker script comes with Service-Worker-Allowed: /  ({"content-type":"text/javascript; charset=utf-8","cache-control":"no-cache, no-store, must-revalidate","x-content-type-options":"nosniff","service-worker-allowed":"/"})
+  [chromium] H-02 pass  proxy: the worker is registered with scope / and its script is /notification-service-worker.js  ({"scope":"/","active":"/notification-service-worker.js","state":"activated"})
+  [chromium] H-02 pass  proxy: the caches are aiia-static-v2 and the cache of the offline page that the worker names (aiia-offline-v9)  (["aiia-offline-v9","aiia-static-v2"])
+  [chromium] H-02 pass  proxy: the worker keeps the page and the files of OFFLINE_ASSET_URLS (/static/lottie/overview.json) in aiia-offline-v9  ({"urls":["/static/lottie/overview.json"],"kept":["/offline.html","/static/lottie/overview.json"]})
+  [chromium] H-02 pass  proxy: each kept copy has the bytes of the file that the server sends  ({"unequal":[],"network":{"/static/lottie/overview.json":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}},"kept":{"/offline.html":{"status":200,"bytes":32121,"hash":"6b502bd1ffa9"},"/static/lottie/overview.json":{"status":200,"bytes
+  [chromium] H-02 pass  proxy: the register call is the one of the old page  (equal, 116 characters)
+  [chromium] H-02 pass  proxy: no console error or page error
+  [chromium] H-02 pass  server: the worker script comes with Service-Worker-Allowed: /  ({"content-type":"text/javascript; charset=utf-8","cache-control":"no-cache, no-store, must-revalidate","x-content-type-options":"nosniff","service-worker-allowed":"/"})
+  [chromium] H-02 pass  server: the worker is registered with scope / and its script is /notification-service-worker.js  ({"scope":"/","active":"/notification-service-worker.js","state":"activated"})
+  [chromium] H-02 pass  server: the caches are aiia-static-v2 and the cache of the offline page that the worker names (aiia-offline-v9)  (["aiia-offline-v9","aiia-static-v2"])
+  [chromium] H-02 pass  server: the worker keeps the page and the files of OFFLINE_ASSET_URLS (/static/lottie/overview.json) in aiia-offline-v9  ({"urls":["/static/lottie/overview.json"],"kept":["/offline.html","/static/lottie/overview.json"]})
+  [chromium] H-02 pass  server: each kept copy has the bytes of the file that the server sends  ({"unequal":[],"network":{"/static/lottie/overview.json":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}},"kept":{"/offline.html":{"status":200,"bytes":32121,"hash":"4eaa50685263"},"/static/lottie/overview.json":{"status":200,"byte
+  [chromium] H-02 pass  server: the register call is the one of the old page  (equal, 116 characters)
+  [chromium] H-02 pass  server: no console error or page error
+  [chromium] H-03 pass  old page: 8 static files answer from the cache while offline, with the size they had online  ({"controlled":true,"wrong":[]})
+  [chromium] H-03 pass  old page: a static file that was never loaded answers the empty 503 with X-AIIA-SW-Offline: 1  ({"status":503,"mark":"1","length":0})
+  [chromium] H-03 pass  old page: an API call and the probe fail while offline  ({"api":{"error":"TypeError"},"head":{"error":"TypeError"}})
+  [chromium] H-03 pass  old page: a reload offline shows the offline page  ("Offline · AI Intervention Agent")
+  [chromium] H-03 pass  old page: the offline page probes with HEAD /?_offline_ping=1 every 5 s (2 probes in 13 s)  ({"times":[4996,10001],"gaps":[5005]})
+  [chromium] H-03 pass  Rust page: 6 static files answer from the cache while offline, with the size they had online  ({"controlled":true,"wrong":[]})
+  [chromium] H-03 pass  Rust page: a static file that was never loaded answers the empty 503 with X-AIIA-SW-Offline: 1  ({"status":503,"mark":"1","length":0})
+  [chromium] H-03 pass  Rust page: an API call and the probe fail while offline  ({"api":{"error":"TypeError"},"head":{"error":"TypeError"}})
+  [chromium] H-03 pass  Rust page: a reload offline shows the offline page  ("Offline · AI Intervention Agent")
+  [chromium] H-03 pass  Rust page: the offline page probes with HEAD /?_offline_ping=1 every 5 s (2 probes in 13 s)  ({"times":[4989,9994],"gaps":[5005]})
+  [chromium] H-03 pass  Rust page: the offline page draws its animation from the copy that the worker kept (116 sampled pixels drawn on a 320x320 canvas)  ({"ready":true,"failed":false,"canvasShown":true,"fallbackShown":false,"size":[320,320],"box":[320,320],"painted":116})
+  [chromium] H-03 pass  Rust page: without a kept copy of the animation and without a network the offline page shows the still picture, and the page itself is the same  ({"emptied":{"controlled":true,"name":"aiia-offline-v9","deleted":true},"art":{"ready":false,"failed":true,"canvasShown":false,"fallbackShown":true,"size":[300,150
+  [chromium] H-03 pass  Rust page: the offline page and the empty 503 are the same as in the old page  (equal, 224 characters)
+  [webkit] H-02 pass  old: the worker script comes with Service-Worker-Allowed: /  ({"content-type":"text/javascript; charset=utf-8","cache-control":"no-cache, no-store, must-revalidate","x-content-type-options":"nosniff","service-worker-allowed":"/"})
+  [webkit] H-02 pass  old: the worker is registered with scope / and its script is /notification-service-worker.js  ({"scope":"/","active":"/notification-service-worker.js","state":"activated"})
+  [webkit] H-02 pass  old: the caches are aiia-static-v2 and the cache of the offline page that the worker names (aiia-offline-v7)  (["aiia-offline-v7","aiia-static-v2"])
+  [webkit] H-02 pass  old: the register call is the one of the old page  (equal, 116 characters)
+  [webkit] H-02 pass  old: no console error or page error
+  [webkit] H-02 pass  proxy: the worker script comes with Service-Worker-Allowed: /  ({"content-type":"text/javascript; charset=utf-8","cache-control":"no-cache, no-store, must-revalidate","x-content-type-options":"nosniff","service-worker-allowed":"/"})
+  [webkit] H-02 pass  proxy: the worker is registered with scope / and its script is /notification-service-worker.js  ({"scope":"/","active":"/notification-service-worker.js","state":"activated"})
+  [webkit] H-02 pass  proxy: the caches are aiia-static-v2 and the cache of the offline page that the worker names (aiia-offline-v9)  (["aiia-offline-v9","aiia-static-v2"])
+  [webkit] H-02 pass  proxy: the worker keeps the page and the files of OFFLINE_ASSET_URLS (/static/lottie/overview.json) in aiia-offline-v9  ({"urls":["/static/lottie/overview.json"],"kept":["/offline.html","/static/lottie/overview.json"]})
+  [webkit] H-02 pass  proxy: each kept copy has the bytes of the file that the server sends  ({"unequal":[],"network":{"/static/lottie/overview.json":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}},"kept":{"/offline.html":{"status":200,"bytes":32121,"hash":"971fd773ee5f"},"/static/lottie/overview.json":{"status":200,"bytes":
+  [webkit] H-02 pass  proxy: the register call is the one of the old page  (equal, 116 characters)
+  [webkit] H-02 pass  proxy: no console error or page error
+  [webkit] H-02 pass  server: the worker script comes with Service-Worker-Allowed: /  ({"content-type":"text/javascript; charset=utf-8","cache-control":"no-cache, no-store, must-revalidate","x-content-type-options":"nosniff","service-worker-allowed":"/"})
+  [webkit] H-02 pass  server: the worker is registered with scope / and its script is /notification-service-worker.js  ({"scope":"/","active":"/notification-service-worker.js","state":"activated"})
+  [webkit] H-02 pass  server: the caches are aiia-static-v2 and the cache of the offline page that the worker names (aiia-offline-v9)  (["aiia-offline-v9","aiia-static-v2"])
+  [webkit] H-02 pass  server: the worker keeps the page and the files of OFFLINE_ASSET_URLS (/static/lottie/overview.json) in aiia-offline-v9  ({"urls":["/static/lottie/overview.json"],"kept":["/offline.html","/static/lottie/overview.json"]})
+  [webkit] H-02 pass  server: each kept copy has the bytes of the file that the server sends  ({"unequal":[],"network":{"/static/lottie/overview.json":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}},"kept":{"/offline.html":{"status":200,"bytes":32121,"hash":"e578182f69b4"},"/static/lottie/overview.json":{"status":200,"bytes"
+  [webkit] H-02 pass  server: the register call is the one of the old page  (equal, 116 characters)
+  [webkit] H-02 pass  server: no console error or page error
+  [webkit] H-03 pass  old page: 8 static files answer from the cache while offline, with the size they had online  ({"controlled":true,"wrong":[]})
+  [webkit] H-03 pass  old page: a static file that was never loaded answers the empty 503 with X-AIIA-SW-Offline: 1  ({"status":503,"mark":"1","length":0})
+  [webkit] H-03 pass  old page: an API call and the probe fail while offline  ({"api":{"error":"TypeError"},"head":{"error":"TypeError"}})
+  [webkit] H-03 pass  old page: a reload offline shows the offline page  ("Offline · AI Intervention Agent")
+  [webkit] H-03 pass  old page: the offline page probes with HEAD /?_offline_ping=1 every 5 s (2 probes in 13 s)  ({"times":[4987,9991],"gaps":[5004]})
+  [webkit] H-03 pass  Rust page: 6 static files answer from the cache while offline, with the size they had online  ({"controlled":true,"wrong":[]})
+  [webkit] H-03 pass  Rust page: a static file that was never loaded answers the empty 503 with X-AIIA-SW-Offline: 1  ({"status":503,"mark":"1","length":0})
+  [webkit] H-03 pass  Rust page: an API call and the probe fail while offline  ({"api":{"error":"TypeError"},"head":{"error":"TypeError"}})
+  [webkit] H-03 pass  Rust page: a reload offline shows the offline page  ("Offline · AI Intervention Agent")
+  [webkit] H-03 pass  Rust page: the offline page probes with HEAD /?_offline_ping=1 every 5 s (2 probes in 13 s)  ({"times":[4984,9988],"gaps":[5004]})
+  [webkit] H-03 pass  Rust page: the offline page draws its animation from the copy that the worker kept (120 sampled pixels drawn on a 320x320 canvas)  ({"ready":true,"failed":false,"canvasShown":true,"fallbackShown":false,"size":[320,320],"box":[320,320],"painted":120})
+  [webkit] H-03 pass  Rust page: without a kept copy of the animation and without a network the offline page shows the still picture, and the page itself is the same  ({"emptied":{"controlled":true,"name":"aiia-offline-v9","deleted":true},"art":{"ready":false,"failed":true,"canvasShown":false,"fallbackShown":true,"size":[300,150],
+  [webkit] H-03 pass  Rust page: the offline page and the empty 503 are the same as in the old page  (equal, 224 characters)
+  [chromium] J-01 pass  en offline page, stored language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [chromium] J-01 pass  en offline page, stored language: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [chromium] J-01 pass  en offline page, stored language: same words in the heading and the button  (["Hang on, the service isn't back yet","Try again"] | ["Hang on, the service isn't back yet","Try again"])
+  [chromium] J-01 pass  en offline page, stored language: same lang, dir and title  (en/ltr/Offline · AI Intervention Agent | en/ltr/Offline · AI Intervention Agent)
+  [chromium] J-01 pass  en offline page, stored language: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [chromium] J-01 pass  en offline page, stored language: the page says en  (en)
+  [chromium] J-01 pass  en offline page, browser language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [chromium] J-01 pass  en offline page, browser language: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [chromium] J-01 pass  en offline page, browser language: same words in the heading and the button  (["Hang on, the service isn't back yet","Try again"] | ["Hang on, the service isn't back yet","Try again"])
+  [chromium] J-01 pass  en offline page, browser language: same lang, dir and title  (en/ltr/Offline · AI Intervention Agent | en/ltr/Offline · AI Intervention Agent)
+  [chromium] J-01 pass  en offline page, browser language: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [chromium] J-01 pass  en offline page, browser language: the page says en  (en)
+  [chromium] J-01 pass  en browser, zh-CN stored: offline page: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [chromium] J-01 pass  en browser, zh-CN stored: offline page: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [chromium] J-01 pass  en browser, zh-CN stored: offline page: same words in the heading and the button  (["稍等，服务还没回来","再试试"] | ["稍等，服务还没回来","再试试"])
+  [chromium] J-01 pass  en browser, zh-CN stored: offline page: same lang, dir and title  (zh-CN/ltr/离线 · AI Intervention Agent | zh-CN/ltr/离线 · AI Intervention Agent)
+  [chromium] J-01 pass  en browser, zh-CN stored: offline page: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [chromium] J-01 pass  en browser, zh-CN stored: the stored language wins  (zh-CN)
+  [chromium] J-01 pass  zh-CN offline page, stored language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [chromium] J-01 pass  zh-CN offline page, stored language: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [chromium] J-01 pass  zh-CN offline page, stored language: same words in the heading and the button  (["稍等，服务还没回来","再试试"] | ["稍等，服务还没回来","再试试"])
+  [chromium] J-01 pass  zh-CN offline page, stored language: same lang, dir and title  (zh-CN/ltr/离线 · AI Intervention Agent | zh-CN/ltr/离线 · AI Intervention Agent)
+  [chromium] J-01 pass  zh-CN offline page, stored language: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [chromium] J-01 pass  zh-CN offline page, stored language: the page says zh-CN  (zh-CN)
+  [chromium] J-01 pass  zh-CN offline page, browser language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [chromium] J-01 pass  zh-CN offline page, browser language: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [chromium] J-01 pass  zh-CN offline page, browser language: same words in the heading and the button  (["稍等，服务还没回来","再试试"] | ["稍等，服务还没回来","再试试"])
+  [chromium] J-01 pass  zh-CN offline page, browser language: same lang, dir and title  (zh-CN/ltr/离线 · AI Intervention Agent | zh-CN/ltr/离线 · AI Intervention Agent)
+  [chromium] J-01 pass  zh-CN offline page, browser language: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [chromium] J-01 pass  zh-CN offline page, browser language: the page says zh-CN  (zh-CN)
+  [chromium] J-01 pass  zh-CN browser, en stored: offline page: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [chromium] J-01 pass  zh-CN browser, en stored: offline page: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [chromium] J-01 pass  zh-CN browser, en stored: offline page: same words in the heading and the button  (["Hang on, the service isn't back yet","Try again"] | ["Hang on, the service isn't back yet","Try again"])
+  [chromium] J-01 pass  zh-CN browser, en stored: offline page: same lang, dir and title  (en/ltr/Offline · AI Intervention Agent | en/ltr/Offline · AI Intervention Agent)
+  [chromium] J-01 pass  zh-CN browser, en stored: offline page: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [chromium] J-01 pass  zh-CN browser, en stored: the stored language wins  (en)
+  [chromium] J-01 pass  zh-TW offline page, stored language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [chromium] J-01 pass  zh-TW offline page, stored language: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [chromium] J-01 pass  zh-TW offline page, stored language: same words in the heading and the button  (["稍等，服務還沒回來","再試試"] | ["稍等，服務還沒回來","再試試"])
+  [chromium] J-01 pass  zh-TW offline page, stored language: same lang, dir and title  (zh-TW/ltr/離線 · AI Intervention Agent | zh-TW/ltr/離線 · AI Intervention Agent)
+  [chromium] J-01 pass  zh-TW offline page, stored language: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [chromium] J-01 pass  zh-TW offline page, stored language: the page says zh-TW  (zh-TW)
+  [chromium] J-01 pass  zh-TW offline page, browser language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [chromium] J-01 pass  zh-TW offline page, browser language: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [chromium] J-01 pass  zh-TW offline page, browser language: same words in the heading and the button  (["稍等，服務還沒回來","再試試"] | ["稍等，服務還沒回來","再試試"])
+  [chromium] J-01 pass  zh-TW offline page, browser language: same lang, dir and title  (zh-TW/ltr/離線 · AI Intervention Agent | zh-TW/ltr/離線 · AI Intervention Agent)
+  [chromium] J-01 pass  zh-TW offline page, browser language: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [chromium] J-01 pass  zh-TW offline page, browser language: the page says zh-TW  (zh-TW)
+  [chromium] J-01 pass  zh-TW browser, en stored: offline page: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [chromium] J-01 pass  zh-TW browser, en stored: offline page: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [chromium] J-01 pass  zh-TW browser, en stored: offline page: same words in the heading and the button  (["Hang on, the service isn't back yet","Try again"] | ["Hang on, the service isn't back yet","Try again"])
+  [chromium] J-01 pass  zh-TW browser, en stored: offline page: same lang, dir and title  (en/ltr/Offline · AI Intervention Agent | en/ltr/Offline · AI Intervention Agent)
+  [chromium] J-01 pass  zh-TW browser, en stored: offline page: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [chromium] J-01 pass  zh-TW browser, en stored: the stored language wins  (en)
+  [webkit] J-01 pass  en offline page, stored language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [webkit] J-01 pass  en offline page, stored language: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [webkit] J-01 pass  en offline page, stored language: same words in the heading and the button  (["Hang on, the service isn't back yet","Try again"] | ["Hang on, the service isn't back yet","Try again"])
+  [webkit] J-01 pass  en offline page, stored language: same lang, dir and title  (en/ltr/Offline · AI Intervention Agent | en/ltr/Offline · AI Intervention Agent)
+  [webkit] J-01 pass  en offline page, stored language: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [webkit] J-01 pass  en offline page, stored language: the page says en  (en)
+  [webkit] J-01 pass  en offline page, browser language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [webkit] J-01 pass  en offline page, browser language: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [webkit] J-01 pass  en offline page, browser language: same words in the heading and the button  (["Hang on, the service isn't back yet","Try again"] | ["Hang on, the service isn't back yet","Try again"])
+  [webkit] J-01 pass  en offline page, browser language: same lang, dir and title  (en/ltr/Offline · AI Intervention Agent | en/ltr/Offline · AI Intervention Agent)
+  [webkit] J-01 pass  en offline page, browser language: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [webkit] J-01 pass  en offline page, browser language: the page says en  (en)
+  [webkit] J-01 pass  en browser, zh-CN stored: offline page: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [webkit] J-01 pass  en browser, zh-CN stored: offline page: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [webkit] J-01 pass  en browser, zh-CN stored: offline page: same words in the heading and the button  (["稍等，服务还没回来","再试试"] | ["稍等，服务还没回来","再试试"])
+  [webkit] J-01 pass  en browser, zh-CN stored: offline page: same lang, dir and title  (zh-CN/ltr/离线 · AI Intervention Agent | zh-CN/ltr/离线 · AI Intervention Agent)
+  [webkit] J-01 pass  en browser, zh-CN stored: offline page: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [webkit] J-01 pass  en browser, zh-CN stored: the stored language wins  (zh-CN)
+  [webkit] J-01 pass  zh-CN offline page, stored language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [webkit] J-01 pass  zh-CN offline page, stored language: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [webkit] J-01 pass  zh-CN offline page, stored language: same words in the heading and the button  (["稍等，服务还没回来","再试试"] | ["稍等，服务还没回来","再试试"])
+  [webkit] J-01 pass  zh-CN offline page, stored language: same lang, dir and title  (zh-CN/ltr/离线 · AI Intervention Agent | zh-CN/ltr/离线 · AI Intervention Agent)
+  [webkit] J-01 pass  zh-CN offline page, stored language: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [webkit] J-01 pass  zh-CN offline page, stored language: the page says zh-CN  (zh-CN)
+  [webkit] J-01 pass  zh-CN offline page, browser language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [webkit] J-01 pass  zh-CN offline page, browser language: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [webkit] J-01 pass  zh-CN offline page, browser language: same words in the heading and the button  (["稍等，服务还没回来","再试试"] | ["稍等，服务还没回来","再试试"])
+  [webkit] J-01 pass  zh-CN offline page, browser language: same lang, dir and title  (zh-CN/ltr/离线 · AI Intervention Agent | zh-CN/ltr/离线 · AI Intervention Agent)
+  [webkit] J-01 pass  zh-CN offline page, browser language: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [webkit] J-01 pass  zh-CN offline page, browser language: the page says zh-CN  (zh-CN)
+  [webkit] J-01 pass  zh-CN browser, en stored: offline page: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [webkit] J-01 pass  zh-CN browser, en stored: offline page: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [webkit] J-01 pass  zh-CN browser, en stored: offline page: same words in the heading and the button  (["Hang on, the service isn't back yet","Try again"] | ["Hang on, the service isn't back yet","Try again"])
+  [webkit] J-01 pass  zh-CN browser, en stored: offline page: same lang, dir and title  (en/ltr/Offline · AI Intervention Agent | en/ltr/Offline · AI Intervention Agent)
+  [webkit] J-01 pass  zh-CN browser, en stored: offline page: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [webkit] J-01 pass  zh-CN browser, en stored: the stored language wins  (en)
+  [webkit] J-01 pass  zh-TW offline page, stored language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [webkit] J-01 pass  zh-TW offline page, stored language: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [webkit] J-01 pass  zh-TW offline page, stored language: same words in the heading and the button  (["稍等，服務還沒回來","再試試"] | ["稍等，服務還沒回來","再試試"])
+  [webkit] J-01 pass  zh-TW offline page, stored language: same lang, dir and title  (zh-TW/ltr/離線 · AI Intervention Agent | zh-TW/ltr/離線 · AI Intervention Agent)
+  [webkit] J-01 pass  zh-TW offline page, stored language: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [webkit] J-01 pass  zh-TW offline page, stored language: the page says zh-TW  (zh-TW)
+  [webkit] J-01 pass  zh-TW offline page, browser language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [webkit] J-01 pass  zh-TW offline page, browser language: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [webkit] J-01 pass  zh-TW offline page, browser language: same words in the heading and the button  (["稍等，服務還沒回來","再試試"] | ["稍等，服務還沒回來","再試試"])
+  [webkit] J-01 pass  zh-TW offline page, browser language: same lang, dir and title  (zh-TW/ltr/離線 · AI Intervention Agent | zh-TW/ltr/離線 · AI Intervention Agent)
+  [webkit] J-01 pass  zh-TW offline page, browser language: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [webkit] J-01 pass  zh-TW offline page, browser language: the page says zh-TW  (zh-TW)
+  [webkit] J-01 pass  zh-TW browser, en stored: offline page: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
+  [webkit] J-01 pass  zh-TW browser, en stored: offline page: same Cache-Control  (public, max-age=600 | public, max-age=600)
+  [webkit] J-01 pass  zh-TW browser, en stored: offline page: same words in the heading and the button  (["Hang on, the service isn't back yet","Try again"] | ["Hang on, the service isn't back yet","Try again"])
+  [webkit] J-01 pass  zh-TW browser, en stored: offline page: same lang, dir and title  (en/ltr/Offline · AI Intervention Agent | en/ltr/Offline · AI Intervention Agent)
+  [webkit] J-01 pass  zh-TW browser, en stored: offline page: the Rust page prints no console error, warning or page error that the old page does not  (old [], new [])
+  [webkit] J-01 pass  zh-TW browser, en stored: the stored language wins  (en)
+  K-02 (the console of the Rust pages must stay clean):
+  K-02 allowed x10 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+  K-02 allowed x10 (a section makes the registration fail or answer with nothing): warning: Notification service worker registration failed: Cannot read properties of undefined (reading 'scope')
+  K-02 allowed x6 (a section makes the sound refuse): error: Play sound failed: createBufferSource refused by the test
+  K-02 allowed x5 (a section makes the registration fail or answer with nothing): warning: Notification service worker registration failed: blocked by the test
+  K-02 allowed x3 (the offline section cuts the network, so the pings and the config read of the page fail): error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ /?_offline_ping=#
+  K-02 allowed x1 (a section drops the notification of the service worker on purpose): warning: Service worker notification was silently dropped (likely an embedded webview host); falling back to page Notification
+  K-02 allowed x1 (the offline section asks for a file that the worker never cached, and the worker answers 503): error: Failed to load resource: the server responded with a status of # (Service Unavailable (offline)) @ /static/js/never-loaded.js
+  K-02 allowed x1 (the offline section cuts the network, so the pings and the config read of the page fail): error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ /api/config
+  K-02 allowed x1 (the offline section takes the kept animation out of the cache and cuts the network, so the worker answers 503 and the page shows its still picture): error: Failed to load resource: the server responded with a status of # (Service Unavailable (offline)) @ /static/lottie/overview.json
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 47 Rust pages
+  K-02 allowed x10 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+  K-02 allowed x10 (a section makes the registration fail or answer with nothing): warning: Notification service worker registration failed: undefined is not an object (evaluating 'registration.scope')
+  K-02 allowed x6 (a section makes the sound refuse): error: Play sound failed: createBufferSource refused by the test
+  K-02 allowed x5 (a section makes the registration fail or answer with nothing): warning: Notification service worker registration failed: blocked by the test
+  K-02 allowed x3 (the offline section cuts the network, so the pings and the config read of the page fail): error: Failed to load resource: WebKit encountered an internal error @ /?_offline_ping=#
+  K-02 allowed x1 (a section drops the notification of the service worker on purpose): warning: Service worker notification was silently dropped (likely an embedded webview host); falling back to page Notification
+  K-02 allowed x1 (the offline section asks for a file that the worker never cached, and the worker answers 503): error: Failed to load resource: the server responded with a status of # (Service Unavailable (offline)) @ /static/js/never-loaded.js
+  K-02 allowed x1 (the offline section cuts the network, so the pings and the config read of the page fail): error: Failed to load resource: WebKit encountered an internal error @ /api/config
+  K-02 allowed x1 (the offline section takes the kept animation out of the cache and cuts the network, so the worker answers 503 and the page shows its still picture): error: Failed to load resource: the server responded with a status of # (Service Unavailable (offline)) @ /static/lottie/overview.json
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 47 Rust pages
+
+The upgrade from the worker of 2.0.0 (upgrade_check.mjs.txt, upgrade-check.txt)
+-------------------------------------------------------------------------------
+  10 of 10 checks pass (the old worker is served by a proxy until the update).
+  [chromium] pass  the worker of 2.0.0 is installed and made aiia-offline-v7, not aiia-offline-v9  ({"active":"activated","names":["aiia-offline-v7"],"has":{"v7":true,"v9":false}})
+  [chromium] pass  after the update the caches are aiia-static-* and aiia-offline-v9: aiia-offline-v7 is gone  (["aiia-offline-v9"])
+  [chromium] pass  aiia-offline-v9 holds /offline.html and the animation, and the animation has the bytes that the server sends  ({"kept":{"/offline.html":{"status":200,"bytes":32121,"hash":"ae490deb7edf"},"/static/lottie/overview.json":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}},"server":{"status":200,"bytes":1816327,"h
+  [chromium] pass  a reload without a network shows the offline page, and it draws the animation from the kept copy  ({"ready":true,"failed":false,"painted":116,"title":"Offline · AI Intervention Agent","heading":"Hang on, the service isn't back yet"})
+  [chromium] pass  no console error, warning or page error besides the failed probes of the offline page  ([])
+  [webkit] pass  the worker of 2.0.0 is installed and made aiia-offline-v7, not aiia-offline-v9  ({"active":"activated","names":["aiia-offline-v7"],"has":{"v7":true,"v9":false}})
+  [webkit] pass  after the update the caches are aiia-static-* and aiia-offline-v9: aiia-offline-v7 is gone  (["aiia-offline-v9"])
+  [webkit] pass  aiia-offline-v9 holds /offline.html and the animation, and the animation has the bytes that the server sends  ({"kept":{"/offline.html":{"status":200,"bytes":32121,"hash":"0c6855e3e206"},"/static/lottie/overview.json":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}},"server":{"status":200,"bytes":1816327,"has
+  [webkit] pass  a reload without a network shows the offline page, and it draws the animation from the kept copy  ({"ready":true,"failed":false,"painted":64,"title":"Offline · AI Intervention Agent","heading":"Hang on, the service isn't back yet"})
+  [webkit] pass  no console error, warning or page error besides the failed probes of the offline page  ([])
+
+Gates (make-ci.txt, gates.txt)
+------------------------------
+  `make ci` on the work tree: exit 0, 414 `test result: ok` lines, contract 285/285, mcp 118/118, pytest 6931 passed and 2 skipped, brotli 423449 <= 430000; the log has 0 `warning:` or `error:` lines.
+  `cargo xtask e2e` 13/13. `cargo xtask contract mcp-verify --slow` 122/122; `make pre-commit` 27 hooks Passed.

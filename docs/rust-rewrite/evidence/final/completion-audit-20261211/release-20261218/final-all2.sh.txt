@@ -1,0 +1,18 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# The whole check of the final tree, second round (the browser harness changed): the oracle as the READMEs make it, then
+# make ci and, when it exits 0, the gates after it (pre-commit, e2e, mcp slow, the whole browser suite, upgrade, Firefox).
+# Logs: /tmp/aiia-f3/logs/oracle-venv.log, make-ci-final.log (last line "exit N"), post-ci.status and one log for each gate.
+setopt nonomatch
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent || exit 2
+/tmp/aiia-f3/oracle-venv.sh
+if ! tail -n 1 /tmp/aiia-f3/logs/oracle-venv.log | grep -q '^exit 0$'; then
+  echo "$(date +%T) the oracle could not be made; nothing was run" > /tmp/aiia-f3/logs/post-ci.status
+  exit 2
+fi
+/tmp/aiia-f3/make-ci-final.sh
+if tail -n 1 /tmp/aiia-f3/logs/make-ci-final.log | grep -q '^exit 0$'; then
+  /tmp/aiia-f3/post-ci2.sh
+else
+  echo "$(date +%T) make ci did not exit 0; the gates after it were not run" > /tmp/aiia-f3/logs/post-ci.status
+fi

@@ -1,0 +1,81 @@
+The proxy of the browser scripts sent the offline page to the oracle (2026-12-18, evening)
+==========================================================================================
+
+Short version. The first run of s8_notify on a plain worktree of the tag failed three checks of H-03 in each engine. The checks
+look at the animation of the offline page. The cause was in the test harness, not in the product: the proxy that stands in front of
+the oracle answered `/offline.html` from the oracle, which has the old page (no animation), so the service worker of the Rust page
+kept the old page. The earlier pass of s8 (756 of 756 checks) had rested on an oracle worktree that held a copy of the new page
+(see oracle-worktree-copied-page.txt): the check had set the new page against itself. That pass said nothing about the page that the
+Rust server sends. The harness is fixed, and the whole browser suite was run again on the final tree.
+
+1. The failure (browser-s8-failed-run.txt has the failing lines and the summaries)
+   s8_notify, Chromium and WebKit, oracle = the plain worktree /private/tmp/aiia-oracle:  750 of 756 checks pass. 6 fail: the same
+   three H-03 checks in each engine. s8_notify, Firefox, install and offline sections:  40 of 43 checks pass; the same three fail.
+     - "the offline page probes with HEAD /?_offline_ping=1 every 5 s": 3 probes in 13 s in place of 2. The script waits up to
+       six seconds for the animation to be ready, and it never was, so the window held a third probe.
+     - "the offline page draws its animation from the copy that the worker kept": 0 sampled pixels on a null canvas
+       ({"ready":false,"failed":false,"canvasShown":false,"fallbackShown":false,"size":null,"box":null,"painted":0}).
+     - "without a kept copy of the animation ... the offline page shows the still picture": the page has no still picture either.
+   The numbers in `size`, `box` and `painted` are what the script finds when the page has no `#art` element at all. That is the old page.
+   s12_pages passed on the same tree (270 of 270, Chromium and WebKit; 135 of 135, Firefox).
+
+2. The cause
+   a. `startSite()` of tools/ui-dev/lib.mjs puts a proxy in front of the oracle: `startProxy(oracle, { serveProduct: true })`. With
+      `serveProduct`, the proxy answers `/static/*` and the install files (`/manifest.webmanifest`, `/notification-service-worker.js`,
+      `/icons/`, `/sounds/`) from this checkout. Everything else goes to the oracle, and `/offline.html` was "everything else".
+   b. The worker of the current tree (served from the checkout) fetches `/offline.html` when it installs. Through the proxy it got
+      the page of the oracle. The oracle is the tag python-oracle-final: its `offline.html` is the old card with the Wi-Fi icon.
+      So the worker kept the old page, and a reload with no network showed it.
+   c. The earlier run passed because the oracle worktree of that run (/private/tmp/aiia-oracle-rec) held the NEW `offline.html`,
+      copied in to record the vector pages_templates (oracle-worktree-copied-page.txt). The proxy sent that file to the worker. The
+      check compared the new page with the new page. The same copy made J-01 of s12 fail (404 for the animation on the old page),
+      and that is how the copy was found. The s8 side of the same fault had no symptom: it passed.
+   d. With the plain worktree, the old page is the old page again, and s8 told the truth.
+
+3. The fix
+   - tools/ui-dev/lib.mjs, `currentOfflinePage()`: starts a throwaway Rust server, reads `/offline.html` (the bytes and the headers,
+     with the CSP header that holds the nonce of the markup), and stops the server. It reads once for each process. The proxy
+     answers `GET` and `HEAD` for `/offline.html` from it when `serveProduct` is set. Where no Rust server starts (no binary) or the
+     page has no CSP nonce, the oracle answers as before, so a script that needs no binary is not changed.
+   - tools/ui-dev/lib.mjs, `assertOracleUnchanged(root)`: `startOracle` stops when a tracked file of the oracle worktree has a change,
+     and the message names the files. Untracked files (.venv, caches), a folder that is no worktree, a copy of the tag inside another
+     repository and this checkout are not looked at. With that, a copied-in page is not silent any more.
+   - tools/ui-dev/README.md and tools/browser/README.md say both.
+   - Tests (no browser, no oracle):
+       tests/test_browser_site_proxy_gives_the_current_offline_page_r1129.py  6 tests, with a fake Rust server: the page and the
+         headers, one start for each process, other paths still go to the oracle, a proxy of the old page, no binary, a page without a
+         CSP nonce.
+       tests/test_browser_oracle_must_be_the_tag_as_it_is_r1129.py  11 tests, on throwaway git repositories: a clean worktree, files
+         that git does not track, a changed file, a deleted file, a staged change, a change that is undone, a folder that is no worktree,
+         a copy inside another repository, this checkout, the call in `startOracle`, the READMEs.
+     Mutation checks on the code (each run, then the file was restored and its hash compared):
+       the guard switched off          4 of the 11 tests fail
+       the proxy branch switched off   2 of the 6 tests fail
+       the header cache-control dropped from the replay   1 of the 6 tests fails
+     The whole pytest suite on the final tree is a stage of `make ci` (make-ci.txt).
+
+4. After the fix
+   - s8_notify, install and offline sections, Chromium and WebKit, plain worktree: 86 of 86 checks pass, twice (the second time on the
+     final lib.mjs, with the fallback for a missing binary). H-03 now reads: "the offline page draws its animation from the copy that
+     the worker kept (N sampled pixels drawn on a 320x320 canvas)" in each engine; "without a kept copy of the animation
+     and without a network the offline page shows the still picture, and the page itself is the same"; "the offline page and the empty
+     503 are the same as in the old page (equal, 224 characters)". The offline cache of the Rust page is aiia-offline-v9 and the one of
+     the old page is aiia-offline-v7, as it must be.
+   - The change of the proxy reaches every script that installs the worker through a `serveProduct` proxy (s1, s4, s5, s6, s7, s8, s9,
+     g_page_a, g_page_b, g_page_c, s1b), and `assertOracleUnchanged` reaches every script that starts the oracle. So the whole suite
+     of tools/browser (every script, Chromium and WebKit, k_matrix left out as always) was run again on the final tree, against a
+     plain worktree that oracle-venv.sh made from nothing (browser-suite.txt):
+       34 rows (script and engine) ran; 33 pass in full, and one, s11_story in Chromium, has 76 of 77 (the check story-6, a fault of the check and not of the product: s11-line-breaks.txt); 5212 of 5213 checks pass; K-02 clean in all 32 reports (0 errors, 0 warnings, 0 page errors that no check allowed). After the fix of that check, s11_story ran again in both engines on the final tree: 154 of 154 checks pass (Chromium 77, WebKit 77, none fail).
+     s8_notify: Chromium 378 of 378, WebKit 378 of 378. s12_pages: Chromium 135 of 135, WebKit 135 of 135.
+     Firefox: the install and offline sections of s8 43 of 43, s12 135 of 135.
+
+5. A failed attempt of the chain of gates itself (not the product)
+   The first start of the final chain stopped in `make ci` at "cargo clippy ... --target x86_64-pc-windows-gnu": "can't find crate for
+   `std`". My script computed `DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"` before it entered the repository. In another folder
+   the rustup proxy picks the default toolchain (`stable-aarch64-apple-darwin`), which has no Windows target, and a rustc of the same
+   version took its sysroot from that path. The scripts enter the repository first now (make-ci.sh.txt, post-ci2.sh.txt,
+   run-suite.sh.txt). The log of the failed attempt is not evidence of the product; the run that counts is the one that ended with exit 0.
+
+6. What this changes in the earlier text of this folder
+   Any earlier statement that s8 passed with the animation checks refers to a run on the copied page and is not used. The files of
+   this folder that show s8 are from the final run only (browser-suite.txt, browser-s8.txt).

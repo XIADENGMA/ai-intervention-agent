@@ -1,0 +1,88 @@
+History rewrite of 2026-12-18: the Co-authored-by lines that name Cursor
+=========================================================================
+
+What the owner asked: take the "Co-authored-by: Cursor <cursoragent@cursor.com>" lines out of the commit messages of the
+repository, so that GitHub no longer lists the account "cursoragent" under Contributors.
+
+What was done
+  1. A mirror clone of GitHub was filtered with git filter-repo. The only callback is a message callback that deletes
+     that one trailer line (strip-cursor-trailer.py.txt). The tree, the author, the committer, both dates and the
+     parents of every commit stay as they were.
+  2. verify-rewrite.py.txt compared the old and the new history commit by commit before the push (output below, run again
+     after the push): the same tree, the same author, committer and dates, the mapped parents, and a message that differs
+     only by the removed line.
+  3. rewrite-push.sh.txt pushed the result in one atomic push with a lease on every ref (main, the tags v2.0.0 and
+     python-oracle-final, and the branches ci/pins-followup and deps/integration-dryrun). Around the push it lifted the
+     rule "main protect" (ruleset 13994112) and disabled the workflow Release (a tag push would start it), and after the
+     push it put both back. The rule was saved first and compared with the saved copy after the restore: identical.
+  4. The old tips are kept in the local repository: refs/backup/pre-rewrite/{main, ci-pins-followup,
+     deps-integration-dryrun, tag-v2.0.0, tag-python-oracle-final}. A bundle of the old history was also made
+     (102 MB, in a temporary folder that is removed at the end of the task).
+
+What the numbers are
+  - The five pushed refs hold 2703 commits, before and after (main alone: 2697). 815 trailer lines were removed, one in each
+    of 815 commits. 1482 commits have a new id (the 815 and their descendants). 1221 commits keep their id, because neither
+    they nor any ancestor carried the line.
+  - 0 commits on main name cursoragent or Cursor after the rewrite. 64 commits keep a Co-authored-by line of
+    dependabot[bot], on purpose: the owner asked for the AI coding agents only.
+  - Contributors (GitHub API, after the push): XIADENGMA 2637, dependabot[bot] 60. cursoragent is gone.
+
+What a rewrite cannot reach
+  - Forks, and the hidden refs refs/pull/* of the pull requests, keep the old commits.
+  - A clone made before the push, or a link or a note that holds an old commit id, still points at the old history.
+  - The files of the 2.0.0 release (PyPI, GitHub Release, Open VSX) are not rebuilt. Their build information names the
+    commit 8fbf5c8b, the old id of the commit that the tag v2.0.0 points at (the new id is in the push log below).
+
+The push (rewrite-push.sh.txt go; times are local, UTC+8)
+---------------------------------------------------------
+== 14:46:35 pre-flight: refs on GitHub are the ones the rewrite started from
+== 14:46:46 pre-flight: the rewritten clone has the expected new ids
+== 14:46:47 pre-flight: same files before and after (tree of every pushed commit)
+== 14:46:47 pre-flight: the rule on GitHub is the saved one
+ruleset matches the saved copy
+== 14:46:50 pre-flight done
+== 14:46:50 disable the Release workflow (a tag push would start it)
+== 14:46:52 lift the main protect rule
+disabled
+== 14:46:53 push (atomic, a lease on every ref)
+To https://github.com/XIADENGMA/ai-intervention-agent.git
+ + fb9e715f...2b87de84 ci/pins-followup -> ci/pins-followup (forced update)
+ + d6cb9b03...2f94609a deps/integration-dryrun -> deps/integration-dryrun (forced update)
+ + 7a85c749...467bcc9f main -> main (forced update)
+ + a1ce4af2...9b16728d python-oracle-final -> python-oracle-final (forced update)
+ + 906f10cc...01ad7ba2 v2.0.0 -> v2.0.0 (forced update)
+== 14:48:21 push exit code 0
+== 14:48:21 restore: rule back to active
+active
+== 14:48:23 restore: Release workflow back to enabled
+== 14:48:25 verify GitHub refs
+ok   refs/heads/main 467bcc9f9de0a5b4b4539023fa9291d73e27a62f
+ok   refs/heads/ci/pins-followup 2b87de84ddf9ed15a092f83e95a4e41928a5c77e
+ok   refs/heads/deps/integration-dryrun 2f94609aaca7c5846ee35aa066ba2b1acc9003e7
+ok   refs/tags/v2.0.0 01ad7ba2d43285b21b1766c9596d006203f917c6
+ok   refs/tags/python-oracle-final 9b16728d48602a298ffb55cec39911efb959656f
+== 14:48:35 verify the rule is the saved one again
+ruleset restored exactly
+== 14:48:38 verify the workflow state
+Release	active
+== 14:48:40 done (push exit code 0)
+
+The check of old against new (verify-rewrite.py.txt, run after the push)
+------------------------------------------------------------------------
+The old side is a bare repository that holds the old tips from refs/backup/pre-rewrite/* and the old tags; the new side is
+the rewritten clone that was pushed.
+commits before: 2703   after: 2703   map rows: 1483
+commits that kept their hash: 1221   commits with a new hash: 1482
+trailer lines removed: 815
+tags before: 86   after: 86
+OK: every commit has the same tree, identity, dates and mapped parents; messages differ only by the trailer
+exit 0
+
+GitHub after the push
+---------------------
+Runs on main 467bcc9f (started 2026-12-18T06:48:24Z), all completed with conclusion success:
+  50242936832 Tests, 50242936845 CodeQL, 50242936885 VSCode Extension (Lint/Test), 50242936891 Workflow Lint,
+  50242936957 RustSec Audit, 50242936816 OSSF Scorecard.
+Contributors (gh api repos/XIADENGMA/ai-intervention-agent/contributors): XIADENGMA 2637, dependabot[bot] 60.
+Rule "main protect" (ruleset 13994112): enforcement active. Workflow Release: active.
+Open pull requests: 0. Open Dependabot alerts: 0.

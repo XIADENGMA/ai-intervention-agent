@@ -1,0 +1,36 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# The gates after make ci, one after the other, each with its own log and a line in post-ci.status.
+# Order: pre-commit, e2e, mcp slow, the whole browser suite (chromium, webkit), upgrade check, Firefox (s8 install|offline, s12).
+# The mutation checks ran on a scratch copy of the tree (mutate-copy.sh), so they do not touch the tree.
+setopt nonomatch
+export PATH="$HOME/.cargo/bin:$PATH"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent || exit 2
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw
+L=/tmp/aiia-f3/logs
+S=$L/post-ci.status
+: > "$S"
+
+step() {
+  name="$1"; shift
+  echo "START $name $(date -u +%FT%TZ)" > "$L/$name.log"
+  "$@" >> "$L/$name.log" 2>&1
+  code=$?
+  echo "END $name $(date -u +%FT%TZ) exit $code" >> "$L/$name.log"
+  echo "$(date +%T) $name exit $code" >> "$S"
+}
+
+step precommit make pre-commit
+step e2e cargo xtask e2e
+step mcp-slow cargo xtask contract mcp-verify --slow
+step suite /tmp/aiia-f3/run-suite.sh
+step upgrade env AIIA_BROWSER_WORK=/private/tmp/aiia-upgrade-check node /tmp/aiia-f3/upgrade_check.mjs chromium,webkit
+if [ -d "$HOME/Library/Caches/ms-playwright" ] && ls "$HOME/Library/Caches/ms-playwright" | rg -q "^firefox"; then
+  step s8-ff /tmp/aiia-f3/run-browser.sh s8_notify --engine firefox --only "install|offline"
+  cp "$L/browser-s8_notify.log" "$L/final-s8-firefox.log"
+  step s12-ff /tmp/aiia-f3/run-browser.sh s12_pages --engine firefox
+  cp "$L/browser-s12_pages.log" "$L/final-s12-firefox.log"
+fi
+echo "$(date +%T) all done" >> "$S"

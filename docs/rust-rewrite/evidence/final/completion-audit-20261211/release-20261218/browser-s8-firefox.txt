@@ -1,0 +1,50 @@
+oracle on http://127.0.0.1:54184, Rust page on http://127.0.0.1:54188, wasm version 64f64a4eec27
+Rust server on http://127.0.0.1:54199
+[firefox] H-01 pass  old: the manifest and every icon in it answer 200  ([])
+[firefox] H-01 pass  proxy: the manifest and every icon in it answer 200  ([])
+[firefox] H-01 pass  server: the manifest and every icon in it answer 200  ([])
+[firefox] H-01 pass  proxy: the same manifest, icons and sounds as the old page, and a worker script with the same status and headers (16 files: status, headers, size and hash, except the text of the worker)
+[firefox] H-01 pass  proxy: the manifest JSON is equal  (equal, 1408 characters)
+[firefox] H-01 pass  server: the same manifest, icons and sounds as the old page, and a worker script with the same status and headers (16 files: status, headers, size and hash, except the text of the worker)
+[firefox] H-01 pass  server: the manifest JSON is equal  (equal, 1408 characters)
+[firefox] H-02 pass  old: the worker script comes with Service-Worker-Allowed: /  ({"content-type":"text/javascript; charset=utf-8","cache-control":"no-cache, no-store, must-revalidate","x-content-type-options":"nosniff","service-worker-allowed":"/"})
+[firefox] H-02 pass  old: the worker is registered with scope / and its script is /notification-service-worker.js  ({"scope":"/","active":"/notification-service-worker.js","state":"activated"})
+[firefox] H-02 pass  old: the caches are aiia-static-v2 and the cache of the offline page that the worker names (aiia-offline-v7)  (["aiia-offline-v7","aiia-static-v2"])
+[firefox] H-02 pass  old: the register call is the one of the old page  (equal, 116 characters)
+[firefox] H-02 pass  old: no console error or page error
+[firefox] H-02 pass  proxy: the worker script comes with Service-Worker-Allowed: /  ({"content-type":"text/javascript; charset=utf-8","cache-control":"no-cache, no-store, must-revalidate","x-content-type-options":"nosniff","service-worker-allowed":"/"})
+[firefox] H-02 pass  proxy: the worker is registered with scope / and its script is /notification-service-worker.js  ({"scope":"/","active":"/notification-service-worker.js","state":"activated"})
+[firefox] H-02 pass  proxy: the caches are aiia-static-v2 and the cache of the offline page that the worker names (aiia-offline-v9)  (["aiia-offline-v9","aiia-static-v2"])
+[firefox] H-02 pass  proxy: the worker keeps the page and the files of OFFLINE_ASSET_URLS (/static/lottie/overview.json) in aiia-offline-v9  ({"urls":["/static/lottie/overview.json"],"kept":["/offline.html","/static/lottie/overview.json"]})
+[firefox] H-02 pass  proxy: each kept copy has the bytes of the file that the server sends  ({"unequal":[],"network":{"/static/lottie/overview.json":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}},"kept":{"/offline.html":{"status":200,"bytes":32121,"hash":"82649fdd3e2c"},"/static/lottie/overview.json":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}}})
+[firefox] H-02 pass  proxy: the register call is the one of the old page  (equal, 116 characters)
+[firefox] H-02 pass  proxy: no console error or page error
+[firefox] H-02 pass  server: the worker script comes with Service-Worker-Allowed: /  ({"content-type":"text/javascript; charset=utf-8","cache-control":"no-cache, no-store, must-revalidate","x-content-type-options":"nosniff","service-worker-allowed":"/"})
+[firefox] H-02 pass  server: the worker is registered with scope / and its script is /notification-service-worker.js  ({"scope":"/","active":"/notification-service-worker.js","state":"activated"})
+[firefox] H-02 pass  server: the caches are aiia-static-v2 and the cache of the offline page that the worker names (aiia-offline-v9)  (["aiia-offline-v9","aiia-static-v2"])
+[firefox] H-02 pass  server: the worker keeps the page and the files of OFFLINE_ASSET_URLS (/static/lottie/overview.json) in aiia-offline-v9  ({"urls":["/static/lottie/overview.json"],"kept":["/offline.html","/static/lottie/overview.json"]})
+[firefox] H-02 pass  server: each kept copy has the bytes of the file that the server sends  ({"unequal":[],"network":{"/static/lottie/overview.json":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}},"kept":{"/offline.html":{"status":200,"bytes":32121,"hash":"82d96281ef2f"},"/static/lottie/overview.json":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}}})
+[firefox] H-02 pass  server: the register call is the one of the old page  (equal, 116 characters)
+[firefox] H-02 pass  server: no console error or page error
+[firefox] H-03 pass  old page: 8 static files answer from the cache while offline, with the size they had online  ({"controlled":true,"wrong":[]})
+[firefox] H-03 pass  old page: a static file that was never loaded answers the empty 503 with X-AIIA-SW-Offline: 1  ({"status":503,"mark":"1","length":0})
+[firefox] H-03 pass  old page: an API call and the probe fail while offline  ({"api":{"error":"TypeError"},"head":{"error":"TypeError"}})
+[firefox] H-03 pass  old page: a reload offline shows the offline page  ("Offline · AI Intervention Agent")
+[firefox] H-03 pass  old page: the offline page probes with HEAD /?_offline_ping=1 every 5 s (2 probes in 13 s)  ({"times":[4989,10013],"gaps":[5024]})
+[firefox] H-04 pass  old page: the page comes back by itself when the network returns (2882 ms)  ({"backAfter":2882})
+[firefox] H-04 pass  old page: the page that comes back is the app, and the offline page left its recovery mark  ({"path":"/","title":"AI Intervention Agent","mark":"1797609878603"})
+[firefox] H-03 pass  Rust page: 6 static files answer from the cache while offline, with the size they had online  ({"controlled":true,"wrong":[]})
+[firefox] H-03 pass  Rust page: a static file that was never loaded answers the empty 503 with X-AIIA-SW-Offline: 1  ({"status":503,"mark":"1","length":0})
+[firefox] H-03 pass  Rust page: an API call and the probe fail while offline  ({"api":{"error":"TypeError"},"head":{"error":"TypeError"}})
+[firefox] H-03 pass  Rust page: a reload offline shows the offline page  ("Offline · AI Intervention Agent")
+[firefox] H-03 pass  Rust page: the offline page probes with HEAD /?_offline_ping=1 every 5 s (2 probes in 13 s)  ({"times":[4990,10005],"gaps":[5015]})
+[firefox] H-04 pass  Rust page: the page comes back by itself when the network returns (2072 ms)  ({"backAfter":2072})
+[firefox] H-04 pass  Rust page: the page that comes back is the app, and the offline page left its recovery mark  ({"path":"/","title":"AI Intervention Agent","mark":"1797609894919"})
+[firefox] H-03 pass  Rust page: the offline page draws its animation from the copy that the worker kept (116 sampled pixels drawn on a 320x320 canvas)  ({"ready":true,"failed":false,"canvasShown":true,"fallbackShown":false,"size":[320,320],"box":[320,320],"painted":116})
+[firefox] H-03 pass  Rust page: without a kept copy of the animation and without a network the offline page shows the still picture, and the page itself is the same  ({"emptied":{"controlled":true,"name":"aiia-offline-v9","deleted":true},"art":{"ready":false,"failed":true,"canvasShown":false,"fallbackShown":true,"size":[300,150],"box":[320,320],"painted":0},"page":{"title":"Offline · AI Intervention Agent","heading":"Hang on, the service isn't back yet","button":"Try again"}})
+[firefox] H-03 pass  Rust page: the offline page and the empty 503 are the same as in the old page  (equal, 224 characters)
+
+43 of 43 checks pass. Report: /private/tmp/aiia-browser-s8_notify/report.json
+K-02 left out in firefox x4 (the AudioContext that both pages make when they load): Rust pages: 1 pages, 1 lines, at most 1 on one page; other pages: 2 pages, 3 lines, at most 2 on one page; a Rust page may print 2 on one page
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 4 Rust pages
+exit 0

@@ -1,0 +1,39 @@
+START 2026-12-18T07:36:18Z
+HEAD ca104fd3bfb0b59f1ba91d8d2f744c84712591da
+136 changed paths
+...
+---- rust_server_matches_the_golden_contract stdout ----
+FAIL    notify_settings_rate_limits
+    [reset#9] status
+        expected 429, actual 200
+    [reset#9] header retry-after is missing
+        expected (present)
+    [reset#9] json body
+        $.error: missing, expected "rate_limit_exceeded"
+        $.defaults: unexpected, actual {"backend_max_wait":600,"frontend_countdown":240,"local_image_dirs":["auto"],"prompt_suffix":"\n\n- **禁止使用子代理！**\n- **禁止等待终端、等待任何超过 60s，你有这个能力来在原本应该等待的时候正常工作。**...
+        $.message: unexpected, actual "反馈配置已重置为默认值"
+        $.status: unexpected, actual "success"
+285 scenarios: 284 pass, 0 pending, 1 fail
+
+
+thread 'rust_server_matches_the_golden_contract' (39129913) panicked at crates/ai-intervention-agent/tests/contract.rs:19:5:
+contract verification failed:
+FAIL    notify_settings_rate_limits
+    [reset#9] status
+        expected 429, actual 200
+    [reset#9] header retry-after is missing
+        expected (present)
+    [reset#9] json body
+        $.error: missing, expected "rate_limit_exceeded"
+        $.defaults: unexpected, actual {"backend_max_wait":600,"frontend_countdown":240,"local_image_dirs":["auto"],"prompt_suffix":"\n\n- **禁止使用子代理！**\n- **禁止等待终端、等待任何超过 60s，你有这个能力来在原本应该等待的时候正常工作。**...
+        $.message: unexpected, actual "反馈配置已重置为默认值"
+        $.status: unexpected, actual "success"
+...
+error: test failed, to rerun pass `-p ai-intervention-agent --test contract`
+     Running tests/diagnostics_docs_parity.rs (/Users/xiadengma/.cargo/targets/ai-intervention-agent-a30d863f/debug/build/ai-intervention-agent/6c11ce67da4d775a/out/diagnostics_docs_parity-493318f5eb2d0043)
+
+...
+error: 1 target failed:
+make: *** [ci] Error 101
+END 2026-12-18T07:45:57Z
+exit 2

@@ -1,0 +1,41 @@
+// Pixel parity: the offline page's player against lottie-web (canvas renderer) on the same frames, 640x640 each.
+// Writes /tmp/aiia-f3/parity/{mine,lw}-NNN.png ; compare them with magick afterwards.
+const fs = await import("node:fs/promises");
+const FRAMES = [];
+for (let f = 6; f <= 226; f += 5) FRAMES.push(f);
+for (let f = 112; f <= 160; f += 3) FRAMES.push(f);
+FRAMES.sort((a, b) => a - b);
+const frames = [...new Set(FRAMES)];
+const task = await useTaskSpace("offline page redesign");
+const page = task.page("p1");
+
+// 1. lottie-web, a 640 px container at device pixel ratio 1
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 800, height: 800, deviceScaleFactor: 1, mobile: false });
+await page.goto("http://127.0.0.1:18940/index.html?f=overview-ship.json&size=640");
+await page.waitForFunction(() => window.ready === true, undefined, { timeout: 20000 });
+for (const f of frames) {
+  const url = await page.evaluate((frame) => { anim.goToAndStop(frame, true); return document.querySelector("#stage canvas").toDataURL("image/png"); }, f);
+  await fs.writeFile(`/tmp/aiia-f3/parity/lw-${String(f).padStart(3, "0")}.png`, Buffer.from(url.split(",")[1], "base64"));
+}
+console.log("lottie-web frames saved:", frames.length);
+
+// 2. the offline page: a 640 px canvas at device pixel ratio 2, with the ink forced to the colour of the file
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1000, height: 800, deviceScaleFactor: 2, mobile: false });
+await page.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+await page.goto("http://127.0.0.1:18941/offline.html");
+await page.evaluate(() => { localStorage.setItem("theme-preference", "light"); });
+const { identifier } = await page.cdp("Page.addScriptToEvaluateOnNewDocument", {
+  source: "window.__t = 0; performance.now = () => window.__t; const realFetch = window.fetch.bind(window); window.fetch = (u, o) => String(u).includes('_offline_ping') ? Promise.reject(new TypeError('offline')) : realFetch(u, o); document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '.swatch-ink{color:#131314 !important}.swatch-accent{color:#d97757 !important}'; document.head.append(s); });",
+});
+await page.goto("http://127.0.0.1:18941/offline.html");
+await page.waitForFunction(() => document.getElementById("art").classList.contains("is-ready"), undefined, { timeout: 8000 });
+const size = await page.evaluate(() => document.getElementById("art-canvas").width);
+console.log("offline page canvas:", size);
+for (const f of frames) {
+  await page.evaluate((ms) => { window.__t = ms; }, (f + 0.5) * (1000 / 12));
+  await new Promise((r) => setTimeout(r, 140));
+  const url = await page.evaluate(() => document.getElementById("art-canvas").toDataURL("image/png"));
+  await fs.writeFile(`/tmp/aiia-f3/parity/mine-${String(f).padStart(3, "0")}.png`, Buffer.from(url.split(",")[1], "base64"));
+}
+await page.cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+console.log("offline page frames saved:", frames.length);

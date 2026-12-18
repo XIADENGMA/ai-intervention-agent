@@ -1,0 +1,81 @@
+"""Mutation check for the service worker."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+REPO = Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent")
+TARGET = REPO / "src/ai_intervention_agent/static/js/notification-service-worker.js"
+GOOD = Path("/tmp/aiia-f3/sw.good.js")
+TESTS = [
+    "tests/test_service_worker_keeps_the_offline_art_r1128.py",
+    "tests/test_service_worker_runtime_r452.py",
+    "tests/test_service_worker_activate_cleanup_one_pass_r558.py",
+]
+
+MUTATIONS = {
+    "install skips the files": (
+        "        for (const url of OFFLINE_ASSET_URLS) {\n          await keepOfflineFile(cache, url)\n        }\n",
+        "",
+    ),
+    "install does not bypass the http cache": (
+        "fetch(url, { cache: 'reload' })",
+        "fetch(url)",
+    ),
+    "install keeps errors": (
+        "    if (response && response.ok) {\n      await cache.put(url, response.clone())",
+        "    if (response) {\n      await cache.put(url, response.clone())",
+    ),
+    "one failed file stops the install": (
+        "  try {\n    const response = await fetch(url, { cache: 'reload' })",
+        "  {\n    const response = await fetch(url, { cache: 'reload' })",
+    ),
+    "route removed": (
+        "  if (OFFLINE_ASSET_URLS.includes(url.pathname)) {\n    event.respondWith(handleOfflineAsset(request, url))\n    return\n  }\n",
+        "",
+    ),
+    "cache ignored": (
+        "    const kept = await cache.match(url.pathname)\n    if (kept) return kept\n",
+        "",
+    ),
+    "network answer not kept": (
+        "      cache.put(url.pathname, networkResponse.clone()).catch(() => {})\n",
+        "",
+    ),
+    "errors kept": (
+        "      networkResponse.ok &&\n      networkResponse.status === 200 &&\n      (networkResponse.type === 'basic' || networkResponse.type === 'default')\n    ) {\n      cache.put(url.pathname",
+        "      networkResponse\n    ) {\n      cache.put(url.pathname",
+    ),
+    "no offline answer": (
+        "  } catch (_e) {\n    return makeOfflineResponse(request)\n  }\n}\n\nasync function handleNavigationWithOfflineFallback",
+        "  } catch (_e) {\n    throw _e\n  }\n}\n\nasync function handleNavigationWithOfflineFallback",
+    ),
+}
+
+
+def run() -> list[str]:
+    cmd = ["uv", "run", "--frozen", "pytest", "-q", "-x", "-p", "no:cacheprovider", *TESTS]
+    done = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, timeout=50)
+    return done.stdout.strip().splitlines()[-3:]
+
+
+def main() -> None:
+    shutil.copy(TARGET, GOOD)
+    good = GOOD.read_text(encoding="utf-8")
+    try:
+        for name, (old, new) in MUTATIONS.items():
+            if good.count(old) != 1:
+                print(f"{name}: pattern found {good.count(old)} times", flush=True)
+                continue
+            TARGET.write_text(good.replace(old, new), encoding="utf-8")
+            tail = run()
+            killed = any("failed" in line or "error" in line.lower() for line in tail)
+            print(("KILLED  " if killed else "SURVIVED"), name, "|", tail[-1][:100], flush=True)
+    finally:
+        shutil.copy(GOOD, TARGET)
+
+
+if __name__ == "__main__":
+    main()

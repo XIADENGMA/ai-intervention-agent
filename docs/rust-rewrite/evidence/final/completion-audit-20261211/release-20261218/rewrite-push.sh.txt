@@ -1,0 +1,148 @@
+# Publish the cleaned history. Usage: zsh rewrite-push.sh check   (reads only)
+#                                      zsh rewrite-push.sh go      (changes GitHub)
+# Order: check old values -> disable the Release workflow -> lift the "main protect" rule ->
+# one atomic push with a lease on every ref -> put the rule and the workflow back -> verify.
+# The put-back also runs when anything fails in between (trap).
+MODE="${1:-check}"
+REPO=XIADENGMA/ai-intervention-agent
+URL="https://github.com/${REPO}.git"
+CLONE=/private/tmp/aiia-rewrite/repo.git
+RULESET=13994112
+WORKFLOW=release.yml
+SAVED=/tmp/aiia-f3/ruleset-13994112.keep.json
+
+OLD_MAIN=7a85c749a4f1ae043517928b52304789fe9f4a42
+OLD_PINS=fb9e715fb1ae4bff5f23b209d726d02b151fcb43
+OLD_DEPS=d6cb9b03699df68a0b43a3cacb18f8d1af3cc6da
+OLD_TAG_V2=906f10ccda7535dce28b6137eb48cbe3139be00c
+OLD_TAG_ORACLE=a1ce4af2b30202cf43697d4fc1cfe740c5871171
+
+NEW_MAIN=467bcc9f9de0a5b4b4539023fa9291d73e27a62f
+NEW_PINS=2b87de84ddf9ed15a092f83e95a4e41928a5c77e
+NEW_DEPS=2f94609aaca7c5846ee35aa066ba2b1acc9003e7
+NEW_TAG_V2=01ad7ba2d43285b21b1766c9596d006203f917c6
+NEW_TAG_ORACLE=9b16728d48602a298ffb55cec39911efb959656f
+
+say() { echo "== $(date +%T) $*"; }
+fail() { echo "FAIL: $*"; exit 1; }
+
+remote_ref() { git ls-remote "$URL" "$1" | awk 'NR==1{print $1}'; }
+clone_ref() { git -C "$CLONE" rev-parse "$1"; }
+
+ruleset_keep() {
+  gh api "repos/${REPO}/rulesets/${RULESET}" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+keep = {k: d[k] for k in ("id", "name", "target", "enforcement", "conditions", "rules", "bypass_actors")}
+for r in keep["rules"]:
+    r.pop("parameters", None) if r.get("parameters") is None else None
+print(json.dumps(keep, sort_keys=True, indent=1))
+'
+}
+
+say "pre-flight: refs on GitHub are the ones the rewrite started from"
+[ "$(remote_ref refs/heads/main)" = "$OLD_MAIN" ] || fail "main moved on GitHub"
+[ "$(remote_ref refs/heads/ci/pins-followup)" = "$OLD_PINS" ] || fail "ci/pins-followup moved"
+[ "$(remote_ref refs/heads/deps/integration-dryrun)" = "$OLD_DEPS" ] || fail "deps/integration-dryrun moved"
+[ "$(remote_ref refs/tags/v2.0.0)" = "$OLD_TAG_V2" ] || fail "tag v2.0.0 moved"
+[ "$(remote_ref refs/tags/python-oracle-final)" = "$OLD_TAG_ORACLE" ] || fail "tag python-oracle-final moved"
+say "pre-flight: the rewritten clone has the expected new ids"
+[ "$(clone_ref refs/heads/main)" = "$NEW_MAIN" ] || fail "clone main differs"
+[ "$(clone_ref refs/heads/ci/pins-followup)" = "$NEW_PINS" ] || fail "clone ci/pins-followup differs"
+[ "$(clone_ref refs/heads/deps/integration-dryrun)" = "$NEW_DEPS" ] || fail "clone deps differs"
+[ "$(clone_ref refs/tags/v2.0.0)" = "$NEW_TAG_V2" ] || fail "clone v2.0.0 differs"
+[ "$(clone_ref refs/tags/python-oracle-final)" = "$NEW_TAG_ORACLE" ] || fail "clone python-oracle-final differs"
+say "pre-flight: same files before and after (tree of every pushed commit)"
+for pair in "$OLD_MAIN:$NEW_MAIN" "$OLD_PINS:$NEW_PINS" "$OLD_DEPS:$NEW_DEPS"; do
+  old="${pair%%:*}"; new="${pair##*:}"
+  [ "$(git -C /Users/xiadengma/Downloads/arch/ai-intervention-agent rev-parse "$old^{tree}")" = "$(clone_ref "$new^{tree}")" ] || fail "tree differs for $new"
+done
+say "pre-flight: the rule on GitHub is the saved one"
+ruleset_keep > /tmp/aiia-f3/ruleset-now.json
+python3 - <<'PY' || fail "ruleset differs from the saved copy"
+import json
+a = json.load(open("/tmp/aiia-f3/ruleset-13994112.keep.json"))
+b = json.load(open("/tmp/aiia-f3/ruleset-now.json"))
+def norm(d):
+    d = json.loads(json.dumps(d))
+    for r in d["rules"]:
+        if r.get("parameters") is None:
+            r.pop("parameters", None)
+    return d
+assert norm(a) == norm(b), (a, b)
+print("ruleset matches the saved copy")
+PY
+gh workflow list --all -R "$REPO" --json name,state,path --jq '.[] | select(.path==".github/workflows/release.yml") | .state' | grep -qx active || fail "release workflow is not active now"
+say "pre-flight done"
+
+if [ "$MODE" != "go" ]; then
+  say "check mode: a dry run of the push, nothing is written"
+  git -C "$CLONE" push --dry-run --atomic \
+    --force-with-lease=refs/heads/main:$OLD_MAIN \
+    --force-with-lease=refs/heads/ci/pins-followup:$OLD_PINS \
+    --force-with-lease=refs/heads/deps/integration-dryrun:$OLD_DEPS \
+    --force-with-lease=refs/tags/v2.0.0:$OLD_TAG_V2 \
+    --force-with-lease=refs/tags/python-oracle-final:$OLD_TAG_ORACLE \
+    "$URL" \
+    refs/heads/main:refs/heads/main refs/heads/ci/pins-followup:refs/heads/ci/pins-followup \
+    refs/heads/deps/integration-dryrun:refs/heads/deps/integration-dryrun \
+    refs/tags/v2.0.0:refs/tags/v2.0.0 refs/tags/python-oracle-final:refs/tags/python-oracle-final 2>&1 | tail -n 12
+  exit 0
+fi
+
+RESTORED=0
+restore() {
+  [ "$RESTORED" = 1 ] && return
+  RESTORED=1
+  say "restore: rule back to active"
+  gh api -X PUT "repos/${REPO}/rulesets/${RULESET}" -f enforcement=active --jq '.enforcement' || echo "RESTORE OF THE RULE FAILED - do it by hand"
+  say "restore: Release workflow back to enabled"
+  gh workflow enable "$WORKFLOW" -R "$REPO" || echo "RESTORE OF THE WORKFLOW FAILED - do it by hand"
+}
+trap restore EXIT
+
+say "disable the Release workflow (a tag push would start it)"
+gh workflow disable "$WORKFLOW" -R "$REPO" || fail "could not disable the workflow"
+say "lift the main protect rule"
+gh api -X PUT "repos/${REPO}/rulesets/${RULESET}" -f enforcement=disabled --jq '.enforcement' || fail "could not lift the rule"
+
+say "push (atomic, a lease on every ref)"
+git -C "$CLONE" push --atomic \
+  --force-with-lease=refs/heads/main:$OLD_MAIN \
+  --force-with-lease=refs/heads/ci/pins-followup:$OLD_PINS \
+  --force-with-lease=refs/heads/deps/integration-dryrun:$OLD_DEPS \
+  --force-with-lease=refs/tags/v2.0.0:$OLD_TAG_V2 \
+  --force-with-lease=refs/tags/python-oracle-final:$OLD_TAG_ORACLE \
+  "$URL" \
+  refs/heads/main:refs/heads/main refs/heads/ci/pins-followup:refs/heads/ci/pins-followup \
+  refs/heads/deps/integration-dryrun:refs/heads/deps/integration-dryrun \
+  refs/tags/v2.0.0:refs/tags/v2.0.0 refs/tags/python-oracle-final:refs/tags/python-oracle-final
+PUSH_RC=$?
+say "push exit code $PUSH_RC"
+
+restore
+trap - EXIT
+
+say "verify GitHub refs"
+for spec in "refs/heads/main:$NEW_MAIN" "refs/heads/ci/pins-followup:$NEW_PINS" "refs/heads/deps/integration-dryrun:$NEW_DEPS" "refs/tags/v2.0.0:$NEW_TAG_V2" "refs/tags/python-oracle-final:$NEW_TAG_ORACLE"; do
+  ref="${spec%%:*}"; want="${spec##*:}"; got="$(remote_ref "$ref")"
+  if [ "$got" = "$want" ]; then echo "ok   $ref $got"; else echo "DIFF $ref got=$got want=$want"; fi
+done
+say "verify the rule is the saved one again"
+ruleset_keep > /tmp/aiia-f3/ruleset-after.json
+python3 - <<'PY'
+import json
+def norm(path):
+    d = json.load(open(path))
+    for r in d["rules"]:
+        if r.get("parameters") is None:
+            r.pop("parameters", None)
+    return d
+a = norm("/tmp/aiia-f3/ruleset-13994112.keep.json")
+b = norm("/tmp/aiia-f3/ruleset-after.json")
+print("ruleset restored exactly" if a == b else f"RULESET DIFFERS: {a} vs {b}")
+PY
+say "verify the workflow state"
+gh workflow list --all -R "$REPO" --json name,state,path --jq '.[] | select(.path==".github/workflows/release.yml") | [.name, .state] | @tsv'
+say "done (push exit code $PUSH_RC)"
+exit $PUSH_RC

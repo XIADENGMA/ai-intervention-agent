@@ -1,0 +1,45 @@
+The oracle worktree held the new offline page: J-01 of s12_pages failed in Chromium and WebKit (2026-12-18, 17:52 local time)
+The environment finding that comes with it is in oracle-python.txt. This one came after it, in the same run of the gates.
+
+1. The failure. final-s12.log of that run (the browser gates of the tree, oracle = /private/tmp/aiia-oracle-rec):
+   252 of 270 checks pass. The 18 that fail are all of check J-01, 9 in Chromium and 9 in WebKit; no other check failed.
+   The log prints each failure twice: when the check runs, and in the list at the end. The first, the second and the last line of the log:
+   [chromium] J-01 FAIL  en offline page, stored language: the Rust page prints no console error, warning or page error that the old page does not  (old ["error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"], new [])
+   [chromium] J-01 FAIL  en offline page, browser language: the Rust page prints no console error, warning or page error that the old page does not  (old ["error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"], new [])
+   FAIL [webkit] J-01 zh-TW browser, en stored: offline page: the Rust page prints no console error, warning or page error that the old page does not  old ["error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"], new []
+   the summary lines of that log:
+   252 of 270 checks pass. Report: /private/tmp/aiia-browser-s12_pages/report.json
+   exit 1
+   the same script in Firefox (final-s12-firefox.log): 135 of 135 checks pass. Report: /private/tmp/aiia-browser-s12_pages/report.json
+
+2. The cause. The check says: the Rust page prints no console error that the old page does not. The old page printed one: a 404.
+   $ git -C /private/tmp/aiia-oracle-rec status --short
+    M contract/vectors/pages_templates.json.gz
+    M src/ai_intervention_agent/templates/offline.html
+   $ ls /private/tmp/aiia-oracle-rec/src/ai_intervention_agent/static/lottie/
+   hourglass.json
+   hourglass.json.br
+   hourglass.json.gz
+   sprout.json
+   sprout.json.br
+   sprout.json.gz
+   $ grep -n 'ART_URL =' /private/tmp/aiia-oracle-rec/src/ai_intervention_agent/templates/offline.html
+   406:        var ART_URL = "/static/lottie/overview.json";
+   /private/tmp/aiia-oracle-rec is the worktree in which the vector pages_templates was recorded, with the new offline.html copied over the old one
+   (tools/golden/README.md). The browser gates used it as the oracle. So the old product served the new page, the page asked for
+   /static/lottie/overview.json, the old product has no such file, and Chromium and WebKit print a 404 as a console error. Firefox does not print it,
+   which is why the same script passed in Firefox. The Rust page found the file and printed nothing.
+
+3. The fix. A plain worktree of the tag at the path that the READMEs name, made as the READMEs say (oracle-venv.sh.txt does it from nothing):
+   $ git worktree add /private/tmp/aiia-oracle python-oracle-final
+   $ (cd /private/tmp/aiia-oracle && uv sync --frozen --no-install-project --no-dev)
+   run-browser.sh names /private/tmp/aiia-oracle now. The same script in Chromium against it (exploratory, before the final run):
+   135 of 135 checks pass. Report: /private/tmp/aiia-browser-s12_pages/report.json
+   exit 0
+   tools/golden/README.md says now that the recording of a changed page belongs in a second worktree, and tools/browser/README.md says that
+   the worktree of the oracle stays as the tag has it.
+
+4. A second effect of the same copy, found later in the same run of the gates (harness-offline-page.txt): s8_notify H-03 passed on it
+   when it should not have. The proxy of the browser scripts sent /offline.html to the oracle, so the worker of the Rust page kept the
+   new page only because the copy had put it there. A run on the plain worktree failed three H-03 checks in each engine until the
+   proxy read the page from a Rust server. Since then, `startOracle` stops when a tracked file of the oracle worktree has a change.

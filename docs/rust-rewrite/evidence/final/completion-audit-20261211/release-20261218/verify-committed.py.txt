@@ -1,0 +1,53 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/usr/bin/env python3
+"""After the commits: does every file of HEAD equal the file of tree B (the tree that the gates read)?
+
+Reads /tmp/aiia-f3/tree-B.sha (`shasum -a 256` of each changed or new path of the work tree, taken at 23:10 on 2026-12-18),
+hashes `git show HEAD:<path>` for each path and compares. Prints a short report; exit 1 on any difference.
+usage: verify-committed.py [OUT]   (OUT: the file of the evidence folder to write)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import pathlib
+import subprocess
+import sys
+
+REPO = pathlib.Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent")
+LIST = pathlib.Path("/tmp/aiia-f3/tree-B.sha")
+
+rows = []
+for line in LIST.read_text(encoding="utf-8").splitlines():
+    digest, _, path = line.partition("  ")
+    rows.append((digest, path))
+
+bad = []
+for digest, path in rows:
+    shown = subprocess.run(["git", "show", f"HEAD:{path}"], cwd=REPO, capture_output=True)
+    if shown.returncode != 0:
+        bad.append((path, "not in HEAD"))
+        continue
+    if hashlib.sha256(shown.stdout).hexdigest() != digest:
+        bad.append((path, "differs"))
+
+head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
+status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=REPO, capture_output=True, text=True, check=True).stdout
+lines = [
+    "The committed files against tree B (the tree that the gates read)",
+    "==================================================================",
+    "",
+    f"HEAD: {head}",
+    f"paths in the list of tree B: {len(rows)}",
+    f"paths whose bytes in HEAD equal the bytes of tree B: {len(rows) - len(bad)}",
+    f"paths that differ or are missing in HEAD: {len(bad)}",
+]
+lines += [f"  {path}: {why}" for path, why in bad]
+lines.append(f"`git status --porcelain --untracked-files=all` lines after the commits: {len(status.splitlines())}")
+lines.append("")
+lines.append("Result: " + ("every changed path of tree B is in HEAD with the same bytes." if not bad and not status.strip() else "DIFFERENCE, see above."))
+text = "\n".join(lines) + "\n"
+print(text)
+if len(sys.argv) > 1:
+    pathlib.Path(sys.argv[1]).write_text(text, encoding="utf-8")
+sys.exit(1 if bad or status.strip() else 0)

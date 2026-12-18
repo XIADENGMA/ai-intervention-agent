@@ -1,0 +1,21 @@
+The failing lines of the s8_notify runs on the plain worktree of the tag, before the proxy was fixed (2026-12-18).
+Cause and fix: harness-offline-page.txt.
+
+== s8_notify, Chromium and WebKit, the whole script
+[chromium] H-03 FAIL  Rust page: the offline page probes with HEAD /?_offline_ping=1 every 5 s (3 probes in 13 s)  ({"times":[4993,9998,15003],"gaps":[5005,5005]})
+[chromium] H-03 FAIL  Rust page: the offline page draws its animation from the copy that the worker kept (0 sampled pixels drawn on a null canvas)  ({"ready":false,"failed":false,"canvasShown":false,"fallbackShown":false,"size":null,"box":null,"painted":0})
+[chromium] H-03 FAIL  Rust page: without a kept copy of the animation and without a network the offline page shows the still picture, and the page itself is the same  ({"emptied":{"controlled":true,"name":"aiia-offline-v9","deleted":true},"art":{"ready":false,"failed":false,"canvasShown":false,"fallbackShown":false,"size":null,"box":null,"painted":0},"page":{"title":"Offline · AI Intervention Agent","heading":"Hang on, the service isn't back yet","button":"Try again"}})
+[webkit] H-03 FAIL  Rust page: the offline page probes with HEAD /?_offline_ping=1 every 5 s (3 probes in 13 s)  ({"times":[4986,9987,14989],"gaps":[5001,5002]})
+[webkit] H-03 FAIL  Rust page: the offline page draws its animation from the copy that the worker kept (0 sampled pixels drawn on a null canvas)  ({"ready":false,"failed":false,"canvasShown":false,"fallbackShown":false,"size":null,"box":null,"painted":0})
+[webkit] H-03 FAIL  Rust page: without a kept copy of the animation and without a network the offline page shows the still picture, and the page itself is the same  ({"emptied":{"controlled":true,"name":"aiia-offline-v9","deleted":true},"art":{"ready":false,"failed":false,"canvasShown":false,"fallbackShown":false,"size":null,"box":null,"painted":0},"page":{"title":"Offline · AI Intervention Agent","heading":"Hang on, the service isn't back yet","button":"Try again"}})
+750 of 756 checks pass. Report: /private/tmp/aiia-browser-s8_notify/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 78 lines allowed; 94 Rust pages
+exit 1
+
+== s8_notify, Firefox, the install and offline sections
+[firefox] H-03 FAIL  Rust page: the offline page probes with HEAD /?_offline_ping=1 every 5 s (3 probes in 13 s)  ({"times":[4984,10005,15017],"gaps":[5021,5012]})
+[firefox] H-03 FAIL  Rust page: the offline page draws its animation from the copy that the worker kept (0 sampled pixels drawn on a null canvas)  ({"ready":false,"failed":false,"canvasShown":false,"fallbackShown":false,"size":null,"box":null,"painted":0})
+[firefox] H-03 FAIL  Rust page: without a kept copy of the animation and without a network the offline page shows the still picture, and the page itself is the same  ({"emptied":{"controlled":true,"name":"aiia-offline-v9","deleted":true},"art":{"ready":false,"failed":false,"canvasShown":false,"fallbackShown":false,"size":null,"box":null,"painted":0},"page":{"title":"Offline · AI Intervention Agent","heading":"Hang on, the service isn't back yet","button":"Try again"}})
+40 of 43 checks pass. Report: /private/tmp/aiia-browser-s8_notify/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 4 Rust pages
+exit 1

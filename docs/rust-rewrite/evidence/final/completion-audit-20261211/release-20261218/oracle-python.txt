@@ -1,0 +1,71 @@
+The Python of the oracle: the browser gates could not start it (2026-12-18)
+==========================================================================
+
+What the gates need
+  The browser scripts s8_notify and s12_pages compare the Rust page with the old page. They start the old page from a worktree of
+  the tag python-oracle-final (AIIA_ORACLE_ROOT) with a Python that has the packages of the old product (AIIA_ORACLE_PYTHON). The
+  READMEs under tools/ said: "A worktree of the tag has no .venv, so use the one of the main checkout", and the example path was the
+  .venv of the clone ai-intervention-agent-rust, which task 3 removed. For the gates of the day I had set the variable to the .venv
+  of this checkout.
+
+What happened
+  The browser gates on the final tree stopped in every script and every engine (Chromium, WebKit, Firefox) with the same error,
+  exit 1. The first lines of the logs of s8 and of s12:
+
+    Error: the oracle did not start
+        at startOracle (file:///Users/xiadengma/Downloads/arch/ai-intervention-agent/tools/ui-dev/lib.mjs:378:13)
+    ...
+    Error: the oracle did not start
+        at startOracle (file:///Users/xiadengma/Downloads/arch/ai-intervention-agent/tools/ui-dev/lib.mjs:378:13)
+    ...
+
+  post-ci.sh wrote "exit 0" for these steps. The runner (run-browser.sh) did not pass the exit code of node on; the logs hold the
+  real code on their last line ("exit 1"), and the script that assembles this folder reads the logs, so no number was taken from the
+  status file. run-browser.sh passes the code on now.
+
+Why
+  Started by hand, the oracle says:
+    ModuleNotFoundError: No module named 'flask'
+  The .venv of this checkout is the environment of its own lock file now: 35 packages, the development tools (pytest, ruff, ty,
+  pre-commit, jinja2, werkzeug, zeroconf and others), no Flask and no MCP SDK. It was not so earlier on the same day: a run of s8 at
+  15:35 (browser-s8-install-offline-chromium-webkit.txt, first line: "oracle on http://127.0.0.1:55967") started the oracle with this
+  .venv (it was made in March, when main was the Python product; it held the old product as an install from this checkout). The third `make ci` of the day was the first that reached the stage "tools", and that stage starts with
+  `uv sync --frozen --all-groups`. A sync removes every package that the lock file does not name. The log of that run
+  is make-ci-second-try.txt of this folder (filtered like make-ci.txt); the lines are copied here:
+
+    uv sync --frozen --all-groups
+    Uninstalled 68 packages in 488ms
+     - ai-intervention-agent==1.9.2 (from file:///Users/xiadengma/Downloads/arch/ai-intervention-agent)
+     - fastmcp==4.2.6
+     - flask==3.1.3
+     - flask-compress==1.26
+     - flask-cors==6.0.5
+     - mcp==2.3.0
+    ... (68 lines of the list are in the log)
+
+  The fourth run says "Checked 35 packages in 5ms" for the same command: nothing was left to remove. So the sentence in the READMEs ("use the
+  .venv of the main checkout") held until a `make ci` ran after the cutover, and it never held for a new clone. `make install` runs
+  the same sync.
+
+Fix
+  The oracle gets its own environment, made from the lock file of the tag, in the worktree of the tag:
+
+    cd /private/tmp/aiia-oracle-rec && uv sync --frozen --no-install-project --no-dev
+    START 2026-12-18T09:37:41Z
+    a1ce4af2
+    Using CPython 3.13.15
+    Creating virtual environment at: .venv
+    ... 82 packages installed, among them:
+     + fastmcp==4.2.6
+     + flask==3.1.3
+     + flask-compress==1.26
+     + flask-cors==6.0.5
+     + mcp==2.3.0
+    END 2026-12-18T09:37:41Z
+    exit 0
+
+  Started with that Python, the oracle answers /api/health with 200. The browser gates ran again with it (browser-s8.txt,
+  browser-s12.txt). The four READMEs (tools/golden, tools/browser, tools/ui-dev, tools/vscode-connect) and the doc comment of
+  PYTHON_VAR in crates/aiia-contract/src/oracle.rs say now: make the worktree, run the `uv sync` line in it, and set
+  AIIA_ORACLE_PYTHON to the .venv there. The tools default to .venv/bin/python in the oracle folder, so that path needs no more
+  than the sync.

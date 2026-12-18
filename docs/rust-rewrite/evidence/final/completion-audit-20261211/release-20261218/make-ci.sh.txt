@@ -1,0 +1,17 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# The whole local CI on the work tree (T4 + T5 changes, not committed yet).
+# Log: /tmp/aiia-f3/logs/make-ci-final.log ; the last line is "exit N" with the time.
+setopt nonomatch
+export PATH="$HOME/.cargo/bin:$PATH"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent || exit 2
+export DYLD_LIBRARY_PATH="$(rustc --print sysroot)/lib"
+unset CARGO_TARGET_DIR
+LOG=/tmp/aiia-f3/logs/make-ci-final.log
+echo "START $(date -u +%FT%TZ)" > "$LOG"
+echo "HEAD $(git rev-parse HEAD)" >> "$LOG"
+git status --short | wc -l | sed 's/^ *//; s/$/ changed paths/' >> "$LOG"
+make ci >> "$LOG" 2>&1
+code=$?
+echo "END $(date -u +%FT%TZ)" >> "$LOG"
+echo "exit $code" >> "$LOG"

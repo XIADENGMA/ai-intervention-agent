@@ -1,0 +1,25 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# Run one browser parity script against the Python oracle and the Rust binary, in the background.
+# Usage: run-browser.sh s12_pages|s8_notify [more args for the script]
+# Writes /tmp/aiia-f3/logs/browser-<name>.log and a last line "exit N".
+#
+# The oracle is the pristine worktree of the tag, made as the READMEs say:
+#   git worktree add /private/tmp/aiia-oracle python-oracle-final
+#   (cd /private/tmp/aiia-oracle && uv sync --frozen --no-install-project --no-dev)
+# Do not use a worktree that holds a copied-in page (/private/tmp/aiia-oracle-rec holds the new offline.html,
+# which asks for an animation that the old product does not have: J-01 failed on that 404 in Chromium and WebKit).
+setopt nonomatch
+export PATH="$HOME/.cargo/bin:$PATH"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent || exit 1
+NAME="$1"; shift
+export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/private/tmp/aiia-oracle/.venv/bin/python
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw
+export AIIA_BROWSER_WORK="/private/tmp/aiia-browser-${NAME}"
+rm -rf "$AIIA_BROWSER_WORK"; mkdir -p "$AIIA_BROWSER_WORK"
+LOG="/tmp/aiia-f3/logs/browser-${NAME}.log"
+node "tools/browser/${NAME}.mjs" "$@" > "$LOG" 2>&1
+code=$?
+echo "exit $code" >> "$LOG"
+exit $code

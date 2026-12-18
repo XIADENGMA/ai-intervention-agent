@@ -1,0 +1,148 @@
+// Upgrade check: a browser that has the worker of 2.0.0 (cache aiia-offline-v7) gets the worker of this tree.
+//
+// The server is the Rust binary of this tree. A small proxy in front of it answers the request for the worker
+// script with the script of the tag v2.0.0 until the phase is "new". The browser installs that old worker, then
+// updates it (registration.update()), and then loses the network. The checks:
+//   1. the old worker made aiia-offline-v7 and not aiia-offline-v9,
+//   2. after the update the caches are aiia-static-* and aiia-offline-v9 only: v7 is gone,
+//   3. aiia-offline-v9 holds /offline.html and /static/lottie/overview.json with the bytes the server sends,
+//   4. a reload without a network shows the offline page and the page draws its animation from the kept copy.
+//
+// usage: node upgrade_check.mjs [chromium,webkit]    (PLAYWRIGHT_DIR and the Rust binary as for the other scripts)
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+
+import { REPO, loadPlaywright, startRust } from "/Users/xiadengma/Downloads/arch/ai-intervention-agent/tools/ui-dev/lib.mjs";
+
+const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-upgrade-check";
+fs.rmSync(WORK, { recursive: true, force: true });
+fs.mkdirSync(WORK, { recursive: true });
+
+const oldWorker = execFileSync("git", ["show", "v2.0.0:src/ai_intervention_agent/static/js/notification-service-worker.js"], { cwd: REPO, maxBuffer: 1 << 24 });
+const newWorker = fs.readFileSync(path.join(REPO, "src/ai_intervention_agent/static/js/notification-service-worker.js"));
+const ENGINES = (process.argv[2] || "chromium,webkit").split(",");
+const rows = [];
+const check = (engine, name, ok, detail) => {
+  rows.push({ engine, name, ok });
+  console.log(`[${engine}] ${ok ? "pass" : "FAIL"}  ${name}  (${typeof detail === "string" ? detail : JSON.stringify(detail)})`);
+};
+const sha = (buffer) => createHash("sha256").update(buffer).digest("hex").slice(0, 12);
+
+const rust = await startRust({ work: WORK });
+let phase = "old";
+const proxy = http.createServer((req, res) => {
+  const headers = { ...req.headers, host: new URL(rust.base).host, "accept-encoding": "identity" };
+  const upstream = http.request(rust.base + req.url, { method: req.method, headers }, (reply) => {
+    if (phase === "old" && req.url.split("?")[0] === "/notification-service-worker.js") {
+      const out = { ...reply.headers, "content-length": String(oldWorker.length) };
+      delete out.etag;
+      delete out["last-modified"];
+      reply.resume();
+      res.writeHead(reply.statusCode, out);
+      res.end(oldWorker);
+      return;
+    }
+    res.writeHead(reply.statusCode, reply.headers);
+    reply.pipe(res);
+  });
+  upstream.on("error", () => res.destroy());
+  req.pipe(upstream);
+});
+await new Promise((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+const base = `http://127.0.0.1:${proxy.address().port}`;
+console.log(`old worker ${oldWorker.length} bytes sha ${sha(oldWorker)}, new worker ${newWorker.length} bytes sha ${sha(newWorker)}; server ${rust.base}, proxy ${base}`);
+
+const playwright = loadPlaywright();
+try {
+  for (const engine of ENGINES) {
+    phase = "old";
+    const browser = await playwright[engine].launch();
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+    const page = await context.newPage();
+    const lines = [];
+    page.on("console", (message) => lines.push(`${message.type()}: ${message.text()}`));
+    page.on("pageerror", (error) => lines.push(`pageerror: ${error.message}`));
+    try {
+      // A plain document of the same origin: the offline page itself would reload itself when the server answers.
+      await page.goto(`${base}/api/health`);
+      const before = await page.evaluate(async () => {
+        const registration = await navigator.serviceWorker.register("/notification-service-worker.js", { scope: "/" });
+        await navigator.serviceWorker.ready;
+        for (let attempt = 0; attempt < 100 && !(registration.active && registration.active.state === "activated"); attempt += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+        const text = await (await fetch("/notification-service-worker.js", { cache: "reload" })).text();
+        return { active: registration.active && registration.active.state, names: (await caches.keys()).sort(), has: { v7: text.includes("aiia-offline-v7"), v9: text.includes("aiia-offline-v9") } };
+      });
+      check(engine, "the worker of 2.0.0 is installed and made aiia-offline-v7, not aiia-offline-v9", before.active === "activated" && before.names.includes("aiia-offline-v7") && !before.names.includes("aiia-offline-v9") && before.has.v7 && !before.has.v9, before);
+
+      phase = "new";
+      const after = await page.evaluate(async () => {
+        const registration = await navigator.serviceWorker.getRegistration();
+        await registration.update();
+        let names = [];
+        for (let attempt = 0; attempt < 150; attempt += 1) {
+          names = (await caches.keys()).sort();
+          if (names.includes("aiia-offline-v9") && !names.includes("aiia-offline-v7")) break;
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        const cache = await caches.open("aiia-offline-v9");
+        const kept = {};
+        for (const request of await cache.keys()) {
+          const response = await cache.match(request);
+          const buffer = await response.arrayBuffer();
+          const digest = await crypto.subtle.digest("SHA-256", buffer);
+          kept[new URL(request.url).pathname] = { status: response.status, bytes: buffer.byteLength, hash: [...new Uint8Array(digest)].slice(0, 6).map((byte) => byte.toString(16).padStart(2, "0")).join("") };
+        }
+        return { names, kept, active: registration.active && registration.active.state };
+      });
+      check(engine, "after the update the caches are aiia-static-* and aiia-offline-v9: aiia-offline-v7 is gone", after.names.includes("aiia-offline-v9") && !after.names.includes("aiia-offline-v7") && after.names.every((name) => /^aiia-(static-v\d+|offline-v9)$/.test(name)), after.names);
+      const served = await fetch(`${rust.base}/static/lottie/overview.json`);
+      const servedBytes = Buffer.from(await served.arrayBuffer());
+      const kept = after.kept["/static/lottie/overview.json"];
+      check(engine, "aiia-offline-v9 holds /offline.html and the animation, and the animation has the bytes that the server sends", Boolean(after.kept["/offline.html"]) && Boolean(kept) && kept.status === 200 && kept.bytes === servedBytes.length && kept.hash === sha(servedBytes), { kept: after.kept, server: { status: served.status, bytes: servedBytes.length, hash: sha(servedBytes) } });
+
+      await context.setOffline(true);
+      await page.reload();
+      await page.waitForSelector("#retry-btn", { timeout: 10000 });
+      const art = await page.evaluate(async () => {
+        const root = document.getElementById("art");
+        const canvas = document.getElementById("art-canvas");
+        const copy = document.createElement("canvas");
+        const copyContext = copy.getContext("2d", { willReadFrequently: true });
+        const painted = () => {
+          copy.width = canvas.width;
+          copy.height = canvas.height;
+          copyContext.drawImage(canvas, 0, 0);
+          const data = copyContext.getImageData(0, 0, copy.width, copy.height).data;
+          let count = 0;
+          for (let index = 3; index < data.length; index += 16) if (data[index] > 0) count += 1;
+          return count;
+        };
+        let seen = { ready: false, failed: false, painted: 0 };
+        for (let attempt = 0; attempt < 80; attempt += 1) {
+          seen = { ready: root.classList.contains("is-ready"), failed: root.classList.contains("is-failed"), painted: 0 };
+          if (seen.failed) break;
+          if (seen.ready) {
+            seen.painted = painted();
+            if (seen.painted > 50) break;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        return { ...seen, title: document.title, heading: document.getElementById("offline-title").textContent };
+      });
+      check(engine, "a reload without a network shows the offline page, and it draws the animation from the kept copy", art.title === "Offline · AI Intervention Agent" && art.ready && !art.failed && art.painted > 50, art);
+    } finally {
+      const lastLines = lines.filter((line) => !/ERR_INTERNET_DISCONNECTED|WebKit encountered an internal error|_offline_ping/.test(line));
+      check(engine, "no console error, warning or page error besides the failed probes of the offline page", lastLines.length === 0, lastLines);
+      await browser.close();
+    }
+  }
+} finally {
+  proxy.close();
+  rust.stop();
+}
+const failed = rows.filter((row) => !row.ok);
+console.log(`\n${rows.length - failed.length} of ${rows.length} checks pass.`);
+process.exit(failed.length ? 1 : 0);

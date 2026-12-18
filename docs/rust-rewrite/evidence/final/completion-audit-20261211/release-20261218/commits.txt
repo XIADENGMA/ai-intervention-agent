@@ -1,0 +1,218 @@
+Commits after the history rewrite that no remote had before the push (work of 2026-12-18)
+=====================================================================================
+
+origin/main before the push: 467bcc9f (the rewritten history; the six workflows were green on it)
+These commits are on top of it, oldest first. The commit of this folder comes last and is not in the list (its id is not known
+before it is made).
+
+ca104fd3  2026-12-18 14:49  🔧 chore(hooks): remove AI co-author trailers in a commit-msg hook
+10007e51  2026-12-19 00:25  🐛 fix(docs): the cutover inventory decides scripts/strip_ai_coauthors.py
+1b95de68  2026-12-19 00:25  ✅ test(contract): notify_settings_rate_limits waits for the start of a minute
+e8043a3e  2026-12-19 00:25  ✨ feat(config): longer default resubmit_prompt and prompt_suffix
+fbc4bfc8  2026-12-19 00:25  ✨ feat(offline): the offline page plays the overview animation of the product
+b17d0f36  2026-12-19 00:25  🐛 fix(tools): the browser oracle has its own .venv, and a changed worktree stops the start
+
+Files of each commit (git show --stat --format=%h)
+---------------------------------------------------
+
+ca104fd3 🔧 chore(hooks): remove AI co-author trailers in a commit-msg hook
+
+ .github/CONTRIBUTING.md          |  21 +++-
+ .github/CONTRIBUTING.zh-CN.md    |  18 +++-
+ .pre-commit-config.yaml          |  24 ++++-
+ CHANGELOG.md                     |   9 ++
+ Makefile                         |  10 +-
+ docs/release-recovery.md         |   2 +-
+ docs/release-recovery.zh-CN.md   |   2 +-
+ docs/workflow.md                 |   2 +-
+ docs/workflow.zh-CN.md           |   2 +-
+ scripts/README.md                |   7 ++
+ scripts/strip_ai_coauthors.py    | 459 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tests/test_strip_ai_coauthors.py | 557 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 12 files changed, 1102 insertions(+), 11 deletions(-)
+
+10007e51 🐛 fix(docs): the cutover inventory decides scripts/strip_ai_coauthors.py
+
+ docs/rust-rewrite/cutover/files.tsv | 1 +
+ 1 file changed, 1 insertion(+)
+
+1b95de68 ✅ test(contract): notify_settings_rate_limits waits for the start of a minute
+
+ contract/scenarios/notify_settings_rate_limits.json | 4 ++--
+ crates/aiia-contract/src/scenario.rs                | 5 ++++-
+ 2 files changed, 6 insertions(+), 3 deletions(-)
+
+e8043a3e ✨ feat(config): longer default resubmit_prompt and prompt_suffix
+
+ CHANGELOG.md                                                           |  10 ++
+ config.toml.default                                                    |  16 ++-
+ contract/golden/config_web_ui_notify.json                              |   4 +-
+ contract/golden/notify_settings_bodies.json                            |  44 +++----
+ contract/golden/notify_settings_feedback_countdown.json                | 108 ++++++++--------
+ contract/golden/notify_settings_feedback_lists.json                    |  44 +++----
+ contract/golden/notify_settings_feedback_prompts.json                  |  44 +++----
+ contract/golden/notify_settings_feedback_reset.json                    |  36 +++---
+ contract/golden/notify_settings_file_reset.json                        |  12 +-
+ contract/golden/notify_settings_file_text.json                         |   4 +-
+ contract/golden/notify_settings_language_header.json                   |  20 +--
+ contract/golden/notify_settings_persist_failed.json                    |  12 +-
+ contract/golden/notify_settings_rate_limits.json                       |  80 ++++++------
+ contract/golden/notify_settings_read_defaults.json                     |  16 +--
+ contract/golden/routes_web_ui_notify.json                              |  10 +-
+ contract/golden/submit_surrogates_file.json                            |   4 +-
+ contract/mcp/golden/mcp_call_aliases.json                              |   6 +-
+ contract/mcp/golden/mcp_call_answer_texts.json                         |   6 +-
+ contract/mcp/golden/mcp_call_auto_resubmit.json                        |  10 +-
+ contract/mcp/golden/mcp_call_concurrent.json                           |   4 +-
+ contract/mcp/golden/mcp_call_image.json                                |   2 +-
+ contract/mcp/golden/mcp_call_image_only.json                           |   2 +-
+ contract/mcp/golden/mcp_call_local_image_paths.json                    |   4 +-
+ contract/mcp/golden/mcp_call_local_images_no_roots.json                |   2 +-
+ contract/mcp/golden/mcp_call_local_images_roots.json                   |   2 +-
+ contract/mcp/golden/mcp_call_local_images_roots_error.json             |   2 +-
+ contract/mcp/golden/mcp_call_local_images_roots_silent.json            |   2 +-
+ contract/mcp/golden/mcp_call_local_images_temp.json                    |   2 +-
+ contract/mcp/golden/mcp_call_message_cleaning.json                     |   6 +-
+ contract/mcp/golden/mcp_call_options_only.json                         |   2 +-
+ contract/mcp/golden/mcp_call_oversize_message.json                     |   2 +-
+ contract/mcp/golden/mcp_call_plain.json                                |   2 +-
+ contract/mcp/golden/mcp_call_predefined_options.json                   |  14 +-
+ contract/mcp/golden/mcp_call_progress.json                             |   2 +-
+ contract/mcp/golden/mcp_call_text_and_options.json                     |   2 +-
+ contract/mcp/golden/mcp_call_web_ui_absent.json                        |   2 +-
+ contract/mcp/golden/mcp_call_web_ui_dies.json                          |   2 +-
+ contract/mcp/golden/mcp_call_web_ui_foreign.json                       |   4 +-
+ contract/mcp/golden/mcp_cli_print_config.json                          |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_config_file_dir.json          |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_config_file_dir_empty.json    |   8 +-
+ contract/mcp/golden/mcp_cli_print_config_config_file_dir_new.json      |   8 +-
+ contract/mcp/golden/mcp_cli_print_config_env_all.json                  |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_env_blank.json                |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_env_host.json                 |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_env_language.json             |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_env_language_unsupported.json |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_env_port.json                 |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_env_port_digits.json          |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_env_port_invalid.json         |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_env_port_range.json           |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_env_port_underscore.json      |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_invalid_toml.json             |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_legacy_jsonc.json             |   8 +-
+ contract/mcp/golden/mcp_cli_print_config_missing_file.json             |   8 +-
+ contract/mcp/golden/mcp_cli_print_config_secrets.json                  |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_unknown_sections_keys.json    |   4 +-
+ contract/mcp/golden/mcp_cli_print_config_wrong_type_port.json          |   4 +-
+ contract/mcp/golden/mcp_images_all_refused.json                        |   2 +-
+ contract/mcp/golden/mcp_images_modern_roots.json                       |   2 +-
+ contract/mcp/golden/mcp_images_remote_only.json                        |   2 +-
+ contract/mcp/golden/mcp_logging_set_level.json                         |   4 +-
+ contract/mcp/golden/mcp_modern_call.json                               |   2 +-
+ contract/mcp/golden/mcp_modern_call_progress.json                      |   2 +-
+ contract/mcp/golden/mcp_modern_call_quiet.json                         |   2 +-
+ contract/mcp/golden/mcp_modern_call_warning.json                       |   2 +-
+ contract/mcp/golden/mcp_modern_log_level.json                          |   4 +-
+ contract/mcp/golden/mcp_notify_answer_not_held_by_bark.json            |   2 +-
+ contract/mcp/golden/mcp_notify_bark_error_retried.json                 |   2 +-
+ contract/mcp/golden/mcp_notify_bark_off.json                           |   2 +-
+ contract/mcp/golden/mcp_notify_bark_server_error.json                  |   2 +-
+ contract/mcp/golden/mcp_notify_click_link.json                         |   2 +-
+ contract/mcp/golden/mcp_notify_click_link_loopback.json                |   2 +-
+ contract/mcp/golden/mcp_notify_markdown_long_prompt.json               |   2 +-
+ contract/mcp/golden/mcp_notify_multibyte_cut.json                      |   2 +-
+ contract/mcp/golden/mcp_notify_push_and_retract.json                   |   2 +-
+ contract/mcp/golden/mcp_notify_retract_off.json                        |   2 +-
+ contract/mcp/golden/mcp_notify_title_auto_language.json                |   2 +-
+ contract/mcp/golden/mcp_notify_title_env_language.json                 |   2 +-
+ contract/mcp/mcp_call_auto_resubmit.json                               |   4 +-
+ contract/vectors/config_sections.json.gz                               | Bin 277657 -> 292678 bytes
+ contract/vectors/gap_page_c_prompts.json.gz                            | Bin 26232 -> 28665 bytes
+ contract/vectors/mcp_settings.json.gz                                  | Bin 24010 -> 25574 bytes
+ contract/vectors/notify_settings_feedback.json.gz                      | Bin 50867 -> 75975 bytes
+ crates/ai-intervention-agent/src/config/model.rs                       |  37 +++++-
+ crates/ai-intervention-agent/src/mcp/settings.rs                       |   5 +-
+ crates/ai-intervention-agent/tests/config_template_defaults.rs         |  51 ++++++++
+ crates/ai-intervention-agent/tests/e2e_state.rs                        |   8 +-
+ crates/ai-intervention-agent/tests/gap_notify_config_file.rs           |  15 +--
+ crates/ai-intervention-agent/tests/gap_notify_update_routes.rs         |   7 +-
+ crates/ai-intervention-agent/tests/mcp_feedback_flow.rs                |  19 +--
+ crates/ai-intervention-agent/tests/mcp_real_client.rs                  |   4 +-
+ crates/ai-intervention-agent/tests/mcp_server.rs                       |   3 +-
+ crates/ai-intervention-agent/tests/vectors_config_manager.rs           | 139 +++++++++++++++++++-
+ crates/ai-intervention-agent/tests/web_peer/mod.rs                     |   7 +-
+ crates/aiia-contract/src/vectors.rs                                    |   4 +-
+ docs/configuration.md                                                  |   5 +-
+ docs/configuration.zh-CN.md                                            |   5 +-
+ tools/browser/s11_story.mjs                                            |   8 +-
+ tools/golden/README.md                                                 |   8 ++
+ tools/golden/retext_defaults.py                                        | 431 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 101 files changed, 1064 insertions(+), 384 deletions(-)
+
+fbc4bfc8 ✨ feat(offline): the offline page plays the overview animation of the product
+
+ .pre-commit-config.yaml                                                   |    2 +
+ CHANGELOG.md                                                              |   15 +
+ contract/golden/pages_offline.json                                        |   14 +-
+ contract/golden/pages_offline_errors.json                                 |    6 +-
+ contract/golden/routes_static_edges.json                                  |    2 +-
+ contract/golden/static_conditional.json                                   |    2 +-
+ contract/golden/static_raw_paths.json                                     |    6 +-
+ contract/golden/static_root_files.json                                    |   10 +-
+ contract/golden/webcore_wall_every_route.json                             |    4 +-
+ contract/vectors/pages_templates.json.gz                                  |  Bin 108382 -> 112573 bytes
+ crates/ai-intervention-agent/tests/static_routes.rs                       |  169 ++++++++-
+ docs/performance.md                                                       |   10 +-
+ docs/performance.zh-CN.md                                                 |    9 +-
+ docs/rust-rewrite/cutover/ci.md                                           |    2 +-
+ docs/rust-rewrite/cutover/files.tsv                                       |    2 +-
+ docs/rust-rewrite/frontend/architecture.md                                |    2 +-
+ docs/rust-rewrite/frontend/parity-checklist.md                            |    6 +-
+ scripts/optimize_lottie.py                                                |   13 +-
+ src/ai_intervention_agent/static/js/notification-service-worker.js        |   65 +++-
+ src/ai_intervention_agent/static/js/notification-service-worker.js.br     |  Bin 1509 -> 1853 bytes
+ src/ai_intervention_agent/static/js/notification-service-worker.js.gz     |  Bin 1787 -> 2187 bytes
+ src/ai_intervention_agent/static/js/notification-service-worker.min.js    |   18 +-
+ src/ai_intervention_agent/static/js/notification-service-worker.min.js.br |  Bin 1294 -> 1431 bytes
+ src/ai_intervention_agent/static/js/notification-service-worker.min.js.gz |  Bin 1491 -> 1637 bytes
+ src/ai_intervention_agent/static/lottie/overview.json                     |    1 +
+ src/ai_intervention_agent/static/lottie/overview.json.br                  |  Bin 0 -> 309946 bytes
+ src/ai_intervention_agent/static/lottie/overview.json.gz                  |  Bin 0 -> 414316 bytes
+ src/ai_intervention_agent/templates/offline.html                          |  600 ++++++++++++++++++++++++-------
+ tests/test_browser_site_proxy_gives_the_current_offline_page_r1129.py     |  209 +++++++++++
+ tests/test_docs_say_what_the_code_does.py                                 |   14 +
+ tests/test_empty_and_offline_pages_reach_aa_r995.py                       |   48 ++-
+ tests/test_offline_art_plays_the_overview_lottie_r1128.py                 | 1095 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tests/test_offline_page_is_friendly_r895.py                               |  340 ++++++++++--------
+ tests/test_optimize_lottie_r1125.py                                       |   11 +-
+ tests/test_service_worker_activate_cleanup_one_pass_r558.py               |    4 +
+ tests/test_service_worker_keeps_the_offline_art_r1128.py                  |  276 +++++++++++++++
+ tools/browser/s12_pages.mjs                                               |   31 +-
+ tools/browser/s8_notify.mjs                                               |  137 +++++++-
+ tools/golden/README.md                                                    |    8 +
+ tools/ui-dev/README.md                                                    |    2 +-
+ tools/ui-dev/lib.mjs                                                      |   55 ++-
+ 41 files changed, 2826 insertions(+), 362 deletions(-)
+
+b17d0f36 🐛 fix(tools): the browser oracle has its own .venv, and a changed worktree stops the start
+
+ CHANGELOG.md                                                |   5 ++
+ crates/aiia-contract/src/oracle.rs                          |  11 ++--
+ tests/test_browser_oracle_must_be_the_tag_as_it_is_r1129.py | 196 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tools/browser/README.md                                     |   5 +-
+ tools/golden/README.md                                      |   5 +-
+ tools/ui-dev/README.md                                      |   8 ++-
+ tools/ui-dev/lib.mjs                                        |  29 +++++++++++
+ tools/vscode-connect/README.md                              |   5 +-
+ 8 files changed, 253 insertions(+), 11 deletions(-)
+
+Author and committer of every commit in the list
+------------------------------------------------
+ca104fd3  author: xiadengma <52972447+XIADENGMA@users.noreply.github.com>  committer: xiadengma <52972447+XIADENGMA@users.noreply.github.com>
+10007e51  author: xiadengma <52972447+XIADENGMA@users.noreply.github.com>  committer: xiadengma <52972447+XIADENGMA@users.noreply.github.com>
+1b95de68  author: xiadengma <52972447+XIADENGMA@users.noreply.github.com>  committer: xiadengma <52972447+XIADENGMA@users.noreply.github.com>
+e8043a3e  author: xiadengma <52972447+XIADENGMA@users.noreply.github.com>  committer: xiadengma <52972447+XIADENGMA@users.noreply.github.com>
+fbc4bfc8  author: xiadengma <52972447+XIADENGMA@users.noreply.github.com>  committer: xiadengma <52972447+XIADENGMA@users.noreply.github.com>
+b17d0f36  author: xiadengma <52972447+XIADENGMA@users.noreply.github.com>  committer: xiadengma <52972447+XIADENGMA@users.noreply.github.com>
+
+Co-authored-by lines in the messages of the list (the hook and the pre-push check want none from an AI agent)
+-----------------------------------------------------------------------------------------------------------
+none

@@ -1,0 +1,33 @@
+One check of s11_story found a gap that the new default text opened: the line breaks of a reply (2026-12-18)
+============================================================================================================
+
+What failed
+  The second run of the whole browser suite (browser-suite.txt) had one failing check in 34 rows: story-6 of s11_story in Chromium,
+  "the request holds the configured reply and says it is automatic" (76 of 77 checks; browser-s11-failed-run.txt). The other checks of the
+  row passed, among them "the server holds the task as completed with the reply". The tree was tree A (tree-A-B.txt).
+
+Cause
+  The default `resubmit_prompt` has five lines now (task 4 of this day); before, it was one line. When the countdown of a task ends, the
+  page sends the reply as a form. A browser writes each line break of a form field as CRLF in a multipart body (the encoding rule of the
+  HTML standard). So the field that the check read had CRLF where the configured reply has LF. The check wanted the two to be equal.
+  The server turns CRLF into LF before it stores the text. The old product does this (web_ui_routes/task.py, with a comment that says
+  so: a browser form has CRLF line breaks, and they are made LF before the text is stored), and so does the Rust server
+  (crates/ai-intervention-agent/src/web/body.rs). So the server held the reply with LF, and the check that reads the task from the
+  server passed in the same run.
+  With a reply of one line the two forms are the same text, so the check could not tell them apart. A person who types a reply of several
+  lines in the box takes the same way.
+  It is a fault of the check. The product was right and is not changed.
+
+Why it was found late
+  s11_story is a script of the whole suite, and the whole suite had not run to its end on a tree with the new default texts: the first
+  run of the suite was aborted by the tool host after three rows (browser-suite-aborted-attempt.txt), and the earlier runs on this tree were
+  single scripts (s8, s12 and the upgrade check).
+
+The fix (tools/browser/s11_story.mjs, in the commit of the default texts)
+  The check turns CRLF and CR into LF in the field before it compares (the function `lf`, with a comment that gives the reason), as the
+  server does. The configured reply and every other check are as before.
+
+Checks after the fix
+  s11_story ran again in both engines on the final tree: 154 of 154 checks pass (Chromium 77, WebKit 77, none fail).
+  The first run after the edit is in browser-s11-rerun.txt (Chromium only, 77 of 77, at 23:04); the run that counts is the second one in that
+  file: both engines, on tree B, after the suite, `make ci`, pre-commit, e2e and mcp slow.

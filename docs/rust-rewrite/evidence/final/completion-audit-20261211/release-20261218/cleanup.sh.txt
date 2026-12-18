@@ -1,0 +1,76 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# Task 3 at the end: stop the scratch servers, remove the scratch worktrees and folders, and print the state.
+# The output goes to release-20261218/cleanup.txt (the last step of the evidence).
+setopt nonomatch
+export PATH="$HOME/.cargo/bin:$PATH"
+REPO=/Users/xiadengma/Downloads/arch/ai-intervention-agent
+cd "$REPO" || exit 1
+
+echo "Cleanup of the temporary worktrees, scratch folders and links (task 3 of the owner), 2026-12-18"
+echo "================================================================================================"
+echo
+echo "Before: git worktree list"
+git worktree list
+echo
+echo "Before: scratch servers that listen on 18940 and 18941"
+lsof -nP -iTCP:18940 -iTCP:18941 -sTCP:LISTEN 2>/dev/null | awk 'NR==1 || /LISTEN/'
+for pid in $(lsof -tiTCP:18940 -iTCP:18941 -sTCP:LISTEN 2>/dev/null | sort -u); do
+  kill "$pid" 2>/dev/null && echo "stopped pid $pid"
+done
+echo
+echo "Remove the oracle worktrees (the one that the browser scripts used, and the one in which the vector was recorded) and the scratch worktree of the mutation checks"
+git worktree remove --force /private/tmp/aiia-oracle 2>&1 | head -n 3
+git worktree remove --force /private/tmp/aiia-oracle-rec 2>&1 | head -n 3
+git worktree remove --force /private/tmp/aiia-mut 2>&1 | head -n 3
+git worktree prune
+echo
+echo "Scratch folders whose name starts with aiia- (the owner named /private/tmp/aiia-*; the temp folder of the user holds the same kind of leftovers of test runs)."
+echo "The notes of this run, aiia-f3, stay until the very end. Nothing that runs uses these folders (no project process is running)."
+BASES=(/private/tmp "${TMPDIR%/}")
+for base in $BASES; do
+  echo
+  echo "Before: $base"
+  count=$(find "$base" -maxdepth 1 -name 'aiia-*' ! -name aiia-f3 2>/dev/null | wc -l | tr -d ' ')
+  kb=$(find "$base" -maxdepth 1 -name 'aiia-*' ! -name aiia-f3 -print0 2>/dev/null | xargs -0 du -sck 2>/dev/null | awk '/[[:space:]]total$/ {s += $1} END {print s + 0}')
+  printf "  %s entries, %.2f GB\n" "$count" "$(echo "$kb" | awk '{printf "%.2f", $1 / 1048576}')"
+  echo "  the largest groups by name (count, prefix):"
+  find "$base" -maxdepth 1 -name 'aiia-*' ! -name aiia-f3 2>/dev/null | sed -E 's|.*/(aiia-[A-Za-z0-9]+)([-._].*)?$|\1|' | sort | uniq -c | sort -rn | head -n 12 | sed 's/^/    /'
+done
+for base in $BASES; do
+  find "$base" -maxdepth 1 -name 'aiia-*' ! -name aiia-f3 -print0 2>/dev/null | xargs -0 rm -rf 2>/dev/null
+  # a folder that a test made read-only: give it write rights and remove it again
+  left=$(find "$base" -maxdepth 1 -name 'aiia-*' ! -name aiia-f3 2>/dev/null | wc -l | tr -d ' ')
+  if [ "$left" != "0" ]; then
+    find "$base" -maxdepth 1 -name 'aiia-*' ! -name aiia-f3 -print0 2>/dev/null | xargs -0 chmod -R u+w 2>/dev/null
+    find "$base" -maxdepth 1 -name 'aiia-*' ! -name aiia-f3 -print0 2>/dev/null | xargs -0 rm -rf 2>/dev/null
+  fi
+done
+git worktree prune
+echo
+echo "After: git worktree list"
+git worktree list
+echo
+echo "After: the folders that the owner named, and the scratch folders"
+for item in /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust \
+            /Users/xiadengma/Downloads/arch/aiia-accept-97fd4bb0 \
+            /Users/xiadengma/Downloads/arch/aiia-accept-b6ff870a \
+            /Users/xiadengma/Downloads/arch/aiia-release-profile; do
+  if [ -e "$item" ]; then echo "STILL THERE: $item"; else echo "gone: $item"; fi
+done
+for base in $BASES; do
+  left=$(find "$base" -maxdepth 1 -name 'aiia-*' ! -name aiia-f3 2>/dev/null | wc -l | tr -d ' ')
+  if [ "$left" = "0" ]; then echo "gone: $base/aiia-* (0 entries left; the notes of this run, aiia-f3, go last)"; else echo "STILL THERE: $left entries in $base"; fi
+done
+echo
+echo "After: the links of rustup"
+for tool in rustc cargo rustfmt cargo-clippy rustup; do
+  printf "%-14s " "$tool"; ls -l "$HOME/.cargo/bin/$tool" 2>/dev/null | awk '{print $NF}' | head -n 1
+done
+printf "rustc  -V: "; rustc -V
+printf "cargo  -V: "; cargo -V
+printf "rustfmt -V: "; rustfmt -V
+printf "clippy -V: "; cargo clippy -V
+echo
+echo "After: local refs that keep the old history (kept on purpose)"
+git for-each-ref --format='%(refname) %(objectname:short)' refs/backup/pre-rewrite

@@ -1,0 +1,15 @@
+START upgrade 2026-12-18T16:04:09Z
+old worker 6003 bytes sha 6bd4bc3774f6, new worker 7528 bytes sha 4185c244e3ff; server http://127.0.0.1:54159, proxy http://127.0.0.1:54162
+[chromium] pass  the worker of 2.0.0 is installed and made aiia-offline-v7, not aiia-offline-v9  ({"active":"activated","names":["aiia-offline-v7"],"has":{"v7":true,"v9":false}})
+[chromium] pass  after the update the caches are aiia-static-* and aiia-offline-v9: aiia-offline-v7 is gone  (["aiia-offline-v9"])
+[chromium] pass  aiia-offline-v9 holds /offline.html and the animation, and the animation has the bytes that the server sends  ({"kept":{"/offline.html":{"status":200,"bytes":32121,"hash":"ae490deb7edf"},"/static/lottie/overview.json":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}},"server":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}})
+[chromium] pass  a reload without a network shows the offline page, and it draws the animation from the kept copy  ({"ready":true,"failed":false,"painted":116,"title":"Offline · AI Intervention Agent","heading":"Hang on, the service isn't back yet"})
+[chromium] pass  no console error, warning or page error besides the failed probes of the offline page  ([])
+[webkit] pass  the worker of 2.0.0 is installed and made aiia-offline-v7, not aiia-offline-v9  ({"active":"activated","names":["aiia-offline-v7"],"has":{"v7":true,"v9":false}})
+[webkit] pass  after the update the caches are aiia-static-* and aiia-offline-v9: aiia-offline-v7 is gone  (["aiia-offline-v9"])
+[webkit] pass  aiia-offline-v9 holds /offline.html and the animation, and the animation has the bytes that the server sends  ({"kept":{"/offline.html":{"status":200,"bytes":32121,"hash":"0c6855e3e206"},"/static/lottie/overview.json":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}},"server":{"status":200,"bytes":1816327,"hash":"4175ec79c402"}})
+[webkit] pass  a reload without a network shows the offline page, and it draws the animation from the kept copy  ({"ready":true,"failed":false,"painted":64,"title":"Offline · AI Intervention Agent","heading":"Hang on, the service isn't back yet"})
+[webkit] pass  no console error, warning or page error besides the failed probes of the offline page  ([])
+
+10 of 10 checks pass.
+END upgrade 2026-12-18T16:04:14Z exit 0

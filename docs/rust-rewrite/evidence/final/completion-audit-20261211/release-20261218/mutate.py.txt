@@ -1,0 +1,160 @@
+"""Mutation check: break the player of the offline page in small ways; the tests must notice each one."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent")
+PAGE = REPO / "src/ai_intervention_agent/templates/offline.html"
+GOOD = Path("/tmp/aiia-f3/offline.good.html")
+TESTS = [
+    "tests/test_offline_art_plays_the_overview_lottie_r1128.py",
+    "tests/test_offline_page_is_friendly_r895.py",
+]
+
+MUTATIONS = {
+    "layers front to back": (
+        "for (var i = list.length - 1; i >= 0; i -= 1) {\n            var layer = list[i];",
+        "for (var i = 0; i < list.length; i += 1) {\n            var layer = list[i];",
+    ),
+    "layer lives to op inclusive": (
+        "time < layer.ip || time >= layer.op",
+        "time < layer.ip || time > layer.op",
+    ),
+    "no clip for comps": (
+        "              artCtx.clip();\n",
+        "",
+    ),
+    "comp time ignores st": (
+        "(time - (layer.st || 0)) / (layer.sr || 1)",
+        "time / (layer.sr || 1)",
+    ),
+    "comp time ignores sr": (
+        "(time - (layer.st || 0)) / (layer.sr || 1)",
+        "(time - (layer.st || 0))",
+    ),
+    "anchor ignored": (
+        "          artCtx.translate(-a[0], -a[1]);\n",
+        "",
+    ),
+    "rotation in the wrong unit": (
+        "artCtx.rotate((r * Math.PI) / 180)",
+        "artCtx.rotate(r)",
+    ),
+    "opacity not multiplied": (
+        "var here = alpha * percent(layer.ks && layer.ks.o);",
+        "var here = alpha;",
+    ),
+    "group opacity ignored": (
+        "                (built.transform ? percent(built.transform.o) : 1);",
+        "                1;",
+    ),
+    "fade longer": ("var ART_FADE_FRAMES = 12;", "var ART_FADE_FRAMES = 24;"),
+    "no fade": (
+        "return artStill || left > ART_FADE_FRAMES ? 1 : left / ART_FADE_FRAMES;",
+        "return 1;",
+    ),
+    "ink not mapped": (
+        "if (fill.key === ART_INK) return artColors.ink;",
+        "",
+    ),
+    "tangent not relative": (
+        "v[from][0] + data.o[from][0],\n                v[from][1] + data.o[from][1],",
+        "data.o[from][0],\n                data.o[from][1],",
+    ),
+    "closed path not closed": ("              path.closePath();\n", ""),
+    "even odd ignored": ('rule: item.r === 2 ? "evenodd" : "nonzero"', 'rule: "nonzero"'),
+    "hidden groups drawn": (
+        'if (!group || group.ty !== "gr" || group.hd) continue;',
+        'if (!group || group.ty !== "gr") continue;',
+    ),
+    "fill covers only its own path": (
+        "path: pathOf(shapes),",
+        "path: pathOf(shapes.splice(0, shapes.length)),",
+    ),
+    "frames not modulo": (
+        "var frame = count % anim.frames;",
+        "var frame = Math.min(count, anim.frames - 1);",
+    ),
+    "catch up every frame": (
+        "if (frame !== artFrame) paint(frame);",
+        "for (var f = Math.max(artFrame + 1, 0); f <= frame; f += 1) paint(f);",
+    ),
+    "reduced motion ignored": (
+        "if (prefersReducedMotion()) {\n              // 减少动态效果",
+        "if (false) {\n              // 减少动态效果",
+    ),
+    "hidden tab keeps playing": (
+        "if (!anim || artStill || isHidden()) return;",
+        "if (!anim || artStill) return;",
+    ),
+    "resume from the start": (
+        "(artFrame < 0 ? 0 : ((artFrame + 0.5) * 1000) / anim.fr)",
+        "0",
+    ),
+    "dpr not capped": (
+        "var dpr = Math.min(window.devicePixelRatio || 1, ART_MAX_DPR);",
+        "var dpr = window.devicePixelRatio || 1;",
+    ),
+    "no repaint on resize": (
+        "if (sizeCanvas()) repaintArt();\n            }).observe(artCanvas);",
+        "sizeCanvas();\n            }).observe(artCanvas);",
+    ),
+    "colours not re-read": (
+        "            readColors();\n            if (artFrame >= 0) paint(artFrame);",
+        "            if (artFrame >= 0) paint(artFrame);",
+    ),
+    "failure leaves the canvas": (
+        '            artRoot.classList.add("is-failed");',
+        "",
+    ),
+    "status not checked": (
+        'if (!res.ok) throw new Error("status " + res.status);',
+        "",
+    ),
+    "probe after the art": (
+        "        resumeAutoCheck(false);\n",
+        "",
+    ),
+}
+
+
+def run() -> list[str]:
+    cmd = [
+        "uv",
+        "run",
+        "--frozen",
+        "pytest",
+        "-q",
+        "-x",
+        "-p",
+        "no:cacheprovider",
+        *TESTS,
+    ]
+    done = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, timeout=50)
+    return done.stdout.strip().splitlines()[-3:]
+
+
+def main(names: list[str]) -> None:
+    shutil.copy(PAGE, GOOD)
+    good = GOOD.read_text(encoding="utf-8")
+    try:
+        for name in names:
+            old, new = MUTATIONS[name]
+            if good.count(old) != 1:
+                print(f"{name}: pattern found {good.count(old)} times", flush=True)
+                continue
+            PAGE.write_text(good.replace(old, new), encoding="utf-8")
+            tail = run()
+            killed = any("failed" in line or "error" in line.lower() for line in tail)
+            print(("KILLED  " if killed else "SURVIVED"), name, "|", tail[-1][:100], flush=True)
+    finally:
+        shutil.copy(GOOD, PAGE)
+
+
+if __name__ == "__main__":
+    selected = sys.argv[1:] or list(MUTATIONS)
+    main(selected)

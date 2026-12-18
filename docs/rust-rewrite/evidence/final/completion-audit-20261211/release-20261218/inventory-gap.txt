@@ -1,0 +1,61 @@
+A gap in the cutover inventory that the whole test run found (2026-12-18)
+=======================================================================
+
+What happened
+  Commit ca104fd3 (the commit-msg hook) added scripts/strip_ai_coauthors.py. It did not add a row for the file to
+  docs/rust-rewrite/cutover/files.tsv. The inventory has to decide every tracked path outside tests/, and
+  tests/test_cutover_inventory_decides_every_tracked_path.py runs `python tools/cutover/run.py files-check` for that. The commit
+  ran its own tests (114) and not the whole suite, so nothing saw the gap until a run of the whole suite.
+
+How it showed
+  The runs of `make ci` before it stopped in the Rust tests (the clock-dependent scenario, see contract-failure-first-try.txt) or
+  were stopped by me (see README.txt). This run was the first that reached pytest on a tree with the commit. Before pytest, the
+  Rust tests (414 `test result: ok` lines), the contract (285/285) and the MCP contract (118/118) had passed.
+  Start of that run: START 2026-12-18T08:10:44Z, HEAD ca104fd3bfb0b59f1ba91d8d2f744c84712591da, 140 changed paths.
+  The end of its log (the part from the first FAILURES line, lines cut at 240 characters):
+
+    =================================== FAILURES ===================================
+    _____________________ test_files_check_finds_no_loose_end ______________________
+    [gw3] darwin -- Python 3.11.15 /Users/xiadengma/Downloads/arch/ai-intervention-agent/.venv/bin/python
+    tests/test_cutover_inventory_decides_every_tracked_path.py:55: in test_files_check_finds_no_loose_end
+        assert done.returncode == 0, done.stdout + done.stderr
+    E   AssertionError: 6185 paths outside tests/
+    E       remove: 0
+    E       keep: 5943
+    E       rewrite: 56
+    E       generate: 185
+    E       defer: 0
+    E     unmatched: scripts/strip_ai_coauthors.py
+    E
+    E   assert 1 == 0
+    E    +  where 1 = CompletedProcess(args=['/Users/xiadengma/Downloads/arch/ai-intervention-agent/.venv/bin/python', '/Users/xiadengma/Dow...e: 0\n  keep: 5943\n  rewrite: 56\n  generate: 185\n  defer: 0\nunmatched: scripts/strip_ai_coauthors
+    =========================== short test summary info ============================
+    FAILED tests/test_cutover_inventory_decides_every_tracked_path.py::test_files_check_finds_no_loose_end
+    1 failed, 6913 passed, 2 skipped, 1359 subtests passed in 43.89s
+    make: *** [ci] Error 1
+    END 2026-12-18T08:23:10Z
+    exit 2
+
+The fix
+  A row for the script in files.tsv: class script, action keep (a Python tool of the hooks that reads git and the commit message
+  and uses only the standard library). It has its own commit, right after ca104fd3. The row of scripts/optimize_lottie.py in the
+  same file names overview.json now (that edit is in the commit of the offline page).
+
+After the fix
+  `python tools/cutover/run.py files-check` on the tree (the check of the test, with the interpreter of the project):
+    6185 paths outside tests/
+      remove: 0
+      keep: 5944
+      rewrite: 56
+      generate: 185
+      defer: 0
+    exit code 0
+  The whole pytest suite on the same tree, with the options of `make ci` (pytest-only.sh.txt):
+    START 2026-12-18T08:28:58Z
+    6914 passed, 2 skipped, 1359 subtests passed in 43.52s
+    END 2026-12-18T08:29:42Z
+    exit 0
+  Then `make ci` ran again on the whole tree (make-ci.txt).
+
+Why it matters
+  Pushing ca104fd3 as it was would have failed the Tests workflow on GitHub on this one test.

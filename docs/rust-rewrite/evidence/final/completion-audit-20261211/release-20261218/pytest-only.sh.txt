@@ -1,0 +1,12 @@
+# A copy of the script for the record. The first line of the original is the shebang below; it is not first here so that the file is not taken for an executable.
+#!/bin/zsh
+# The pytest stage of make ci, alone, with the same options. Log: /tmp/aiia-f3/logs/pytest-after-fix.log (ends with "exit N").
+setopt nonomatch
+export PATH="$HOME/.cargo/bin:$PATH"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent || exit 2
+LOG=/tmp/aiia-f3/logs/pytest-after-fix.log
+echo "START $(date -u +%FT%TZ)" > "$LOG"
+uv run --frozen pytest -q -o log_cli=false -n 4 --dist=loadfile >> "$LOG" 2>&1
+code=$?
+echo "END $(date -u +%FT%TZ)" >> "$LOG"
+echo "exit $code" >> "$LOG"
