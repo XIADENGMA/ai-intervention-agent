@@ -29,7 +29,7 @@ help:
 	@echo "AI Intervention Agent · Makefile entry points"
 	@echo ""
 	@echo "  make install           install dev deps via uv (--frozen --all-groups)"
-	@echo "  make install-hooks     install pre-commit + pre-push git hooks"
+	@echo "  make install-hooks     install pre-commit + pre-push + commit-msg git hooks"
 	@echo "  make lock              lock the dependencies against pypi.org (after a change in pyproject.toml)"
 	@echo "  make lint              cargo fmt + clippy, ruff format + check, ty type-check"
 	@echo "                         it fixes the format; CI only checks"
@@ -51,10 +51,12 @@ help:
 install:
 	uv sync --frozen --all-groups
 
-# Install the pre-commit and pre-push git hooks. The pre-push hooks run
-# check_tag_push_safety.py and cargo clippy. Safe to run again after `make install`.
+# Install the pre-commit, pre-push and commit-msg git hooks. The pre-push hooks run
+# check_tag_push_safety.py, the scan for AI attribution and cargo clippy. The commit-msg hook
+# (strip_ai_coauthors.py) removes the Co-authored-by lines of AI agents. Safe to run again
+# after `make install`.
 install-hooks:
-	uv run --frozen pre-commit install --hook-type pre-commit --hook-type pre-push
+	uv run --frozen pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg
 
 # Lock the dependencies against pypi.org. Run it after a change to a dependency in
 # `pyproject.toml`, then run `make install`. `env -u UV_FROZEN` lifts the freeze above for

@@ -9,6 +9,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- A `commit-msg` Git hook, `scripts/strip_ai_coauthors.py`, removes the `Co-authored-by` lines of AI coding agents (Claude, Cursor,
+  Codex, Copilot, aider and others) from a commit message, and refuses a commit whose author or committer is such an agent.
+  GitHub lists the name in such a line under Contributors, and this project does not want an AI agent there. `make install-hooks`
+  installs the hook. The `pre-push` stage runs the same check on the commits that no remote has yet, so a commit that skipped
+  `commit-msg` still stops there. `--scan --all` checks a whole history, and `--amend-head` cleans `HEAD` for
+  `git rebase --exec`. Other trailers (`Made-with:`, `Assisted-by:`), automation bots such as Dependabot, and people stay.
+
 ### Changed
 
 - Rust dependencies: `fancy-regex` 0.14 → 0.21 (the stripping of Markdown from notification text; the output is the same on

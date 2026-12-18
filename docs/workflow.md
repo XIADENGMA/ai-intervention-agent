@@ -41,7 +41,7 @@ Development and release steps for this repo. Reusable notes live here because `T
 - VS Code: `npm run vscode:check` (headless Linux: `xvfb-run -a npm run vscode:check`; fnm: `fnm exec --using 24 -- npm run vscode:check`)
   - Creates a `.vsix` under `packages/vscode/` (gitignored). After a manual run: `rm -f packages/vscode/*.vsix`
 - Hooks:
-  - `make install-hooks` ≡ `uv run --frozen pre-commit install --hook-type pre-commit --hook-type pre-push`
+  - `make install-hooks` ≡ `uv run --frozen pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`. The `commit-msg` hook removes the `Co-authored-by` lines of AI agents (Claude, Cursor, Codex, Copilot, aider and others) from the commit message and refuses a commit whose author or committer is an AI agent. The `pre-push` hook runs the same check on the commits that no remote has yet. See [Commit attribution](../.github/CONTRIBUTING.md#commit-attribution).
   - `make pre-commit` ≡ `uv run --frozen pre-commit run --all-files`
 
 ## Release

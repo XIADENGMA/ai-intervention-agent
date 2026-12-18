@@ -165,7 +165,7 @@ gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-manylinux_2_28_x86_
 
 Run locally before `git push v*.*.*`. The `Tests` workflow runs when a commit reaches `main`, not when you push a tag. The release calls it again as its first job, and nothing is published until it is green, so a red commit no longer reaches PyPI. It still leaves a red `Release` run and a tag to move (v1.7.2 retagged `36222a3` → `35f9671` after a docs check miss), and this checklist saves that.
 
-Install once: `make install-hooks` (`pre-commit install --hook-type pre-commit --hook-type pre-push`). The pre-push hook runs `check_tag_push_safety.py`. Bypass: `git push --no-verify`.
+Install once: `make install-hooks` (`pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`). The pre-push hook runs `check_tag_push_safety.py`. Bypass: `git push --no-verify`.
 
 Run `export UV_FROZEN=1` first and keep it set in this shell. With it, every `uv` command below reads `uv.lock` and never writes it. Without it, a uv config that makes a PyPI mirror the default index rewrites the whole lock into mirror URLs, and `git add -A` puts that rewrite into the release commit. The `check-uv-lock-is-public` pre-commit hook stops such a commit.
 

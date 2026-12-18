@@ -41,7 +41,7 @@
 - VS Code：`npm run vscode:check`（无头 Linux：`xvfb-run -a npm run vscode:check`；fnm：`fnm exec --using 24 -- npm run vscode:check`）
   - 会在 `packages/vscode/` 生成 `.vsix`（已 gitignore）。手动跑完后：`rm -f packages/vscode/*.vsix`
 - 钩子：
-  - `make install-hooks` ≡ `uv run --frozen pre-commit install --hook-type pre-commit --hook-type pre-push`
+  - `make install-hooks` ≡ `uv run --frozen pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`。`commit-msg` 钩子会删掉提交说明里 AI 代理（Claude、Cursor、Codex、Copilot、aider 等）的 `Co-authored-by` 行，并拒绝作者或提交者本身是 AI 代理的提交；`pre-push` 钩子对还没推到任何远端的提交再查一遍。见[提交署名](../.github/CONTRIBUTING.zh-CN.md#提交署名)。
   - `make pre-commit` ≡ `uv run --frozen pre-commit run --all-files`
 
 ## 发布

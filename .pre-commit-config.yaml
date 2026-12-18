@@ -1,9 +1,13 @@
 # pre-commit hooks 配置
-# 安装：make install-hooks（装 pre-commit 和 pre-push 两种 hook；只跑 uv run --frozen pre-commit install 不会装 pre-push）
+# 安装：make install-hooks（装 pre-commit、pre-push 和 commit-msg 三种 hook；只跑 uv run --frozen pre-commit install 只装 pre-commit）
 # 手动运行：uv run --frozen pre-commit run --all-files
 # 每个本地 hook 的 uv run 都带 --frozen：hook 只检查，不改 uv.lock。
 # 本机若把 PyPI 镜像设成默认索引，不带 --frozen 的 uv run 会把整份 uv.lock 改写成镜像地址。
 # 改了依赖以后，先跑 make lock。
+
+# 没写 stages 的 hook 只跑在 commit、push 和手动三个阶段。pre-commit 的默认是所有阶段，
+# 装了 commit-msg 以后，格式类 hook 会把提交说明文件也当成待检查的文件。
+default_stages: [pre-commit, pre-push, manual]
 
 repos:
   # Ruff：lint + format（替代 flake8 / isort / black）
@@ -75,6 +79,24 @@ repos:
         pass_filenames: false
         stages: [pre-push]
         always_run: true
+
+  # AI 署名：编码代理会在提交说明末尾加 ``Co-authored-by: Cursor <...>`` 之类的行，
+  # GitHub 据此把代理列进 Contributors。commit-msg 阶段删掉这些行，并拒绝作者 / 提交者
+  # 本身是 AI 代理的提交；pre-push 阶段再查一遍未推送的提交，绕过 commit-msg 的也拦得住。
+  - repo: local
+    hooks:
+      - id: strip-ai-coauthors
+        name: 删除提交说明里的 AI Co-authored-by
+        entry: uv run --frozen python scripts/strip_ai_coauthors.py
+        language: system
+        stages: [commit-msg]
+      - id: check-no-ai-coauthors
+        name: 未推送的提交没有 AI 署名
+        entry: uv run --frozen python scripts/strip_ai_coauthors.py --scan
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
 
   # CHANGELOG.md：限制已发布区段的大幅改动（格式化应单独 commit）
   - repo: local

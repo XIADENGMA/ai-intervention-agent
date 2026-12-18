@@ -16,7 +16,7 @@ cd ai-intervention-agent
 
 rustup toolchain install
 uv sync --frozen --all-groups    # same as: make install
-make install-hooks      # pre-commit + pre-push hooks
+make install-hooks      # pre-commit + pre-push + commit-msg hooks
 
 fnm use 24              # VS Code extension and the i18n red-team of make ci; CI uses Node 24 (see .github/workflows/)
 npm install
@@ -83,6 +83,25 @@ Examples:
 🐛 fix(notification): route Bark through MCP backend for plugin-only sessions
 🧪 test(server-identity): cover icon/version fallback paths
 ```
+
+### Commit attribution
+
+AI coding tools (Claude Code, Cursor, Codex, Copilot CLI, aider and others) can add a
+`Co-authored-by: <tool> <address>` line to a commit message. GitHub lists the tool in the
+repository's Contributors because of that line. This project does not want AI agents there.
+
+`make install-hooks` installs a `commit-msg` hook, [`scripts/strip_ai_coauthors.py`](../scripts/strip_ai_coauthors.py).
+It removes the `Co-authored-by` lines of AI agents from the message and says which lines it removed.
+It refuses a commit whose author or committer is an AI agent: set a human `user.name` and
+`user.email` for that. The same script runs in the `pre-push` stage on the commits that no remote
+has yet, so a commit made with `--no-verify` or through a library that skips hooks stops there.
+
+- It matches the `Co-authored-by` line only, because only that line makes a Contributor. Other
+  lines (`Made-with:`, `Assisted-by:`) stay. Automation bots (Dependabot) and people stay.
+- Check the whole history: `python3 scripts/strip_ai_coauthors.py --scan --all` (exit 1 when a commit has one).
+- Fix unpushed commits: `git rebase <base> --exec 'python3 scripts/strip_ai_coauthors.py --amend-head'`.
+- The hook runs on your machine only. A commit made on github.com (for example a suggestion from a
+  review bot) does not pass it.
 
 ## Documentation
 

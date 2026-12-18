@@ -16,7 +16,7 @@ cd ai-intervention-agent
 
 rustup toolchain install
 uv sync --frozen --all-groups    # 等同于：make install
-make install-hooks      # 安装 pre-commit 与 pre-push
+make install-hooks      # 安装 pre-commit、pre-push 与 commit-msg
 
 fnm use 24              # VS Code 扩展和 make ci 里的 i18n red-team 要用；CI 用 Node 24（见 .github/workflows/）
 npm install
@@ -80,6 +80,22 @@ node scripts/red_team_i18n_runtime.mjs       # 仅 i18n 运行时
 🐛 fix(notification): route Bark through MCP backend for plugin-only sessions
 🧪 test(server-identity): cover icon/version fallback paths
 ```
+
+### 提交署名
+
+AI 编码工具（Claude Code、Cursor、Codex、Copilot CLI、aider 等）会在提交说明里加一行
+`Co-authored-by: <工具名> <邮箱>`，GitHub 据此把工具列进仓库的 Contributors。本项目不要 AI 代理出现在那里。
+
+`make install-hooks` 会装一个 `commit-msg` 钩子，即 [`scripts/strip_ai_coauthors.py`](../scripts/strip_ai_coauthors.py)：
+删掉说明里 AI 代理的 `Co-authored-by` 行，并告诉你删了哪几行；作者或提交者本身是 AI 代理的提交会被拒绝，
+这时请给仓库配真人的 `user.name` 与 `user.email`。同一个脚本在 `pre-push` 阶段还会检查没推到任何远端的提交，
+所以用 `--no-verify` 或跳过钩子的库做出来的提交也会在推送前被拦下。
+
+- 只认 `Co-authored-by` 这一行，因为只有它会让 GitHub 记 Contributor；`Made-with:`、`Assisted-by:` 等行不动。
+  自动化机器人（Dependabot）和真人也不动。
+- 检查全部历史：`python3 scripts/strip_ai_coauthors.py --scan --all`（有提交带 AI 署名则退出 1）。
+- 修未推送的提交：`git rebase <base> --exec 'python3 scripts/strip_ai_coauthors.py --amend-head'`。
+- 钩子只在你的机器上运行；在 github.com 上生成的提交（例如应用评审机器人的建议）不会经过它。
 
 ## 文档在哪
 

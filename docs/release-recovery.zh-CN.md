@@ -165,7 +165,7 @@ gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-manylinux_2_28_x86_
 
 在 `git push v*.*.*` 前本地执行。`Tests` workflow 在提交推到 `main` 时运行，单推 tag 不会触发它。release 的第一个 job 会再调用它一次，它不绿就不发布任何东西，所以有问题的提交不会再到达 PyPI。但仍会留下一次红色的 `Release` 运行和一个要移动的 tag（v1.7.2 因 docs 检查未过，将 `36222a3` retag 到 `35f9671`），这份清单就是为了省掉这件事。
 
-一次性安装：`make install-hooks`（`pre-commit install --hook-type pre-commit --hook-type pre-push`）。pre-push hook 会跑 `check_tag_push_safety.py`。绕过：`git push --no-verify`。
+一次性安装：`make install-hooks`（`pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`）。pre-push hook 会跑 `check_tag_push_safety.py`。绕过：`git push --no-verify`。
 
 先执行 `export UV_FROZEN=1`，并在这个 shell 里一直保留。设了它，下面每个 `uv` 命令只读 `uv.lock`，不会写它。不设的话，本机的 uv 配置若把 PyPI 镜像设成默认索引，整份锁文件会被改写成镜像地址，`git add -A` 又会把这次改写带进发布提交。`pre-commit` 的 `check-uv-lock-is-public` hook 会拦下这样的提交。
 

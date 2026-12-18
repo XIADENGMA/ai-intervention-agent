@@ -1,0 +1,557 @@
+"""``scripts/strip_ai_coauthors.py``：``commit-msg`` 钩子与历史审计。
+
+GitHub 按 ``Co-authored-by`` trailer 把 AI 编码代理列进 Contributors。测试锁住：
+
+* 各家代理真实会写的署名都认得（样本来自仓库历史、GitHub 提交搜索与各工具的 issue / 文档）；
+  真人、Dependabot 等机器人、缩进的示例文字不误删；
+* 删行后的说明排版（空行、CRLF、无末尾换行、注释行）；
+* 钩子写回文件、拒绝 AI 身份；``--scan`` 与 ``--amend-head`` 在真实 git 仓库里的行为；
+* ``.pre-commit-config.yaml``、Makefile、文档把钩子接好了。
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+import yaml
+
+from scripts import strip_ai_coauthors as mod
+
+REPO = Path(__file__).resolve().parents[1]
+
+# --------------------------------------------------------------------------- who counts as an AI agent
+
+#: 真实样本。每行都是整行 trailer。
+AI_TRAILERS = [
+    # Cursor：本仓库历史里 815 次。
+    "Co-authored-by: Cursor <cursoragent@cursor.com>",
+    # Claude Code：大小写、型号后缀、带引号的名字。
+    "Co-Authored-By: Claude <noreply@anthropic.com>",
+    "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+    "Co-authored-by: Claude Sonnet 4 <noreply@anthropic.com>",
+    'Co-authored-by: "Claude" <noreply@anthropic.com>',
+    "co-authored-by: claude <noreply@anthropic.com>",
+    # Codex：codex@ 与 noreply@ 两种邮箱，大小写不一。
+    "Co-authored-by: Codex <codex@openai.com>",
+    "Co-authored-by: codex <codex@openai.com>",
+    "Co-Authored-By: Codex <noreply@openai.com>",
+    "Co-Authored-By: OpenAI Codex <codex@openai.com>",
+    # Copilot CLI / coding agent。
+    "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+    "Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",
+    "Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>",
+    # aider：名字里带模型。
+    "Co-authored-by: aider (gpt-4o) <noreply@aider.chat>",
+    "Co-authored-by: aider (anthropic/claude-sonnet-4) <aider@aider.chat>",
+    # Warp Oz、Qwen Code。
+    "Co-Authored-By: Oz <oz-agent@warp.dev>",
+    "Co-authored-by: Qwen-Coder <qwen-coder@alibabacloud.com>",
+    # GitHub 机器人账号型的代理。
+    "Co-authored-by: factory-droid[bot] <138933559+factory-droid[bot]@users.noreply.github.com>",
+    "Co-authored-by: Devin AI <158243242+devin-ai-integration[bot]@users.noreply.github.com>",
+    "Co-authored-by: google-labs-jules[bot] <161369871+google-labs-jules[bot]@users.noreply.github.com>",
+    "Co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>",
+    # 名字是代理、邮箱换成了厂商域名或 noreply：工具改邮箱也认得。
+    "Co-authored-by: Gemini <noreply@google.com>",
+    "Co-authored-by: Cursor Agent <noreply@cursor.com>",
+    "Co-authored-by: Claude <noreply@example.com>",
+    "Co-authored-by: Claude Code <claude@anthropic.com>",
+    # 没有邮箱的署名：GitHub 不认，但仍是 AI 署名。
+    "Co-authored-by: Claude",
+    # 下面都是 GitHub 提交搜索里真实出现的写法（2026-12）。
+    # Cursor 把它跑的模型当名字，邮箱不变。
+    "Co-authored-by: Grok Build <cursoragent@cursor.com>",
+    "Co-Authored-By: Grok 4.7 <cursoragent@cursor.com>",
+    # Copilot 的几种名字与邮箱。
+    "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+    "Co-Authored-By: GitHub Copilot <noreply@github.com>",
+    "Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",
+    "Co-authored-by: Gemini <gemini-code-assist@google.com>",
+    "Co-Authored-By: Aider+Gemini2.5Flash <noreply@aider.chat>",
+    "Co-Authored-By: SWE-2.1 <noreply@cognition.ai>",
+    "Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>",
+    # OpenCode：厂商邮箱、没有邮箱、占位邮箱、名字里带第二对尖括号。
+    "Co-Authored-By: OpenCode <noreply@opencode.ai>",
+    "Co-authored-by: OpenCode",
+    "Co-authored-by: OpenCode · GPT-6 Luna <agent+runner-opencode-c8875b71961333b73b9e@studio.noreply>",
+    "Co-authored-by: opencode (glm-5.3) <ai@local>",
+    "Co-Authored-By: opencode <deepseek-v4.1-flash> <noreply@opencode.ai>",
+    "Co-authored-by: codex (gpt-6-astra) <ai@local>",
+    "Co-authored-by: trae (glm-5.2) <ai@local>",
+    # Warp、Crush（用 Anthropic 的邮箱写模型名）、Kiro、Trae。
+    "Co-Authored-By: Warp <agent@warp.dev>",
+    "Co-authored-by: warp-agent-staging[bot] <240773466+warp-agent-staging[bot]@users.noreply.github.com>",
+    "Co-Authored-By: GPT-6.1 Sol <noreply@anthropic.com>",
+    "Co-Authored-By: Kiro <kiro@amazon.com>",
+    "Co-authored-by: Kiro <noreply@kiro.dev>",
+    "Co-authored-by: TRAE CLI <traecli@bytedance.com>",
+    "Co-authored-by: TRAE CLI <noreply@bytedance.com>",
+]
+
+#: 不能删的行：真人、自动化机器人、别的 trailer、缩进或夹在句子里的示例。
+KEPT_LINES = [
+    "Co-authored-by: Jane Doe <jane@example.com>",
+    "Co-authored-by: Claude Martin <claude@gmail.com>",
+    "Co-authored-by: Oz Ben-Ami <oz@example.com>",
+    "Co-authored-by: Jules Dupont <12345+jules@users.noreply.github.com>",
+    "Co-authored-by: Cody <cody@github.com>",
+    "Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+    "Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",
+    "Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+    "Co-authored-by: switchboard-automation <switchboard-automation@users.noreply.github.com>",
+    # 同一家公司的真人：邮箱不是代理专用的。
+    "Co-authored-by: Hong Yi Chen <hongyi@warp.dev>",
+    "Co-authored-by: Christie Ellks <calinc@google.com>",
+    "Co-authored-by: Shawn M. Jones <jones.shawn.m@gmail.com>",
+    "Co-authored-by: Trae Young <trae@example.com>",
+    "Co-authored-by: Opus Jones <opus@example.com>",
+    "Signed-off-by: Claude <noreply@anthropic.com>",
+    "Made-with: Cursor",
+    "Assisted-by: Claude:claude-opus-5",
+    "    Co-authored-by: Claude <noreply@anthropic.com>",
+    "> Co-authored-by: Claude <noreply@anthropic.com>",
+    "A line that says Co-authored-by: Claude <noreply@anthropic.com> inline.",
+]
+
+
+@pytest.mark.parametrize("line", AI_TRAILERS)
+def test_an_ai_agent_trailer_is_removed(line: str) -> None:
+    text = f"subject\n\nbody\n\n{line}\n"
+    cleaned, removed = mod.strip_ai_coauthors(text)
+    assert removed == [line.strip()]
+    assert cleaned == "subject\n\nbody\n"
+
+
+@pytest.mark.parametrize("line", KEPT_LINES)
+def test_a_person_a_bot_or_another_trailer_stays(line: str) -> None:
+    text = f"subject\n\nbody\n\n{line}\n"
+    assert mod.strip_ai_coauthors(text) == (text, [])
+
+
+@pytest.mark.parametrize(
+    ("name", "email", "expected"),
+    [
+        ("aider (gpt-4o)", "noreply@aider.chat", True),
+        ("Jane Doe (aider)", "jane@example.com", True),  # aider 给作者名加的后缀
+        ("Jane Doe", "jane@example.com", False),
+        ("xiadengma", "xiadengma@users.noreply.github.com", False),
+        ("GitHub", "noreply@github.com", False),
+        ("Claude", "claude@gmail.com", False),
+        ("Claude", "noreply@anthropic.com", True),
+        ("Copilot", "223556219+Copilot@users.noreply.github.com", True),
+    ],
+)
+def test_the_identity_rule(name: str, email: str, expected: bool) -> None:
+    assert mod.is_ai_agent(name, email) is expected
+
+
+def test_every_agent_row_can_fire() -> None:
+    """表里的每一行：它的名字配它的厂商域名，或配 noreply 邮箱，或没有邮箱，都要判成 AI。"""
+    assert mod.AGENTS
+    for agent in mod.AGENTS:
+        assert agent.tool and agent.names
+        # 名字正则里只有单词的备选项才能直接当样本；带正则符号的（``swe-\\d``）由上面的真实样本覆盖。
+        for name in (n for n in agent.names.split("|") if re.fullmatch(r"[a-z ]+", n)):
+            assert mod.is_ai_agent(name, None), (agent.tool, name)
+            assert mod.is_ai_agent(name.title(), "noreply@example.org"), (
+                agent.tool,
+                name,
+            )
+            for domain in agent.domains:
+                assert mod.is_ai_agent(name, f"agent@{domain}"), (
+                    agent.tool,
+                    name,
+                    domain,
+                )
+        for mailbox in agent.mailboxes:
+            re.compile(mailbox)  # 写错的正则在这里抛 re.error
+
+
+# --------------------------------------------------------------------------- the layout after a removal
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        # 常见：正文 + 空行 + 署名。
+        (
+            "subject\n\nbody\n\nCo-authored-by: Cursor <cursoragent@cursor.com>\n",
+            "subject\n\nbody\n",
+        ),
+        # 署名后面还有别的 trailer：只删这一行，空行留着。
+        (
+            "subject\n\nCo-authored-by: Cursor <cursoragent@cursor.com>\nSigned-off-by: Me <me@example.org>\n",
+            "subject\n\nSigned-off-by: Me <me@example.org>\n",
+        ),
+        # 署名在 trailer 段落的最后，且文件没有结尾换行。
+        (
+            "subject\n\nSigned-off-by: Me <me@example.org>\nCo-authored-by: Cursor <cursoragent@cursor.com>",
+            "subject\n\nSigned-off-by: Me <me@example.org>\n",
+        ),
+        # 两个 AI 署名连着。
+        (
+            "subject\n\nCo-authored-by: Cursor <cursoragent@cursor.com>\n"
+            "Co-authored-by: Claude <noreply@anthropic.com>\n",
+            "subject\n",
+        ),
+        # CRLF 原样保留。
+        (
+            "subject\r\n\r\nbody\r\n\r\nCo-Authored-By: Claude <noreply@anthropic.com>\r\n",
+            "subject\r\n\r\nbody\r\n",
+        ),
+        # 编辑器模板留下的注释行不动，也不留两个空行。
+        (
+            "subject\n\nCo-authored-by: Cursor <cursoragent@cursor.com>\n\n# Please enter the message\n# more\n",
+            "subject\n\n# Please enter the message\n# more\n",
+        ),
+        # 署名夹在正文中间。
+        (
+            "subject\n\nfirst\nCo-authored-by: Cursor <cursoragent@cursor.com>\nsecond\n",
+            "subject\n\nfirst\nsecond\n",
+        ),
+        # 没有 AI 署名：一个字节都不变。
+        ("subject\n\nbody\n", "subject\n\nbody\n"),
+        ("", ""),
+    ],
+)
+def test_the_message_layout_after_removal(before: str, after: str) -> None:
+    assert mod.strip_ai_coauthors(before)[0] == after
+
+
+def test_form_feed_and_line_separator_do_not_split_a_line() -> None:
+    # str.splitlines 会在这些字符处断行；说明里出现它们时，其余内容不能被动。
+    text = "subject\n\nbody\x0cmore\u2028text\n\nCo-authored-by: Cursor <cursoragent@cursor.com>\n"
+    assert mod.strip_ai_coauthors(text)[0] == "subject\n\nbody\x0cmore\u2028text\n"
+
+
+# --------------------------------------------------------------------------- the hook
+
+
+HUMAN = [
+    ("author", "Jane Doe", "jane@example.org"),
+    ("committer", "Jane Doe", "jane@example.org"),
+]
+
+
+def test_the_hook_rewrites_the_message_file_and_says_what_it_removed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(mod, "current_identities", lambda: HUMAN)
+    message = tmp_path / "COMMIT_EDITMSG"
+    message.write_bytes(
+        b"subject\n\nbody\n\nCo-authored-by: Cursor <cursoragent@cursor.com>\n"
+    )
+    assert mod.main([str(message)]) == 0
+    assert message.read_bytes() == b"subject\n\nbody\n"
+    err = capsys.readouterr().err
+    assert "removed 'Co-authored-by: Cursor <cursoragent@cursor.com>'" in err
+
+
+def test_the_hook_leaves_a_clean_message_byte_for_byte(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(mod, "current_identities", lambda: HUMAN)
+    message = tmp_path / "COMMIT_EDITMSG"
+    raw = "subject é\r\n\r\nbody \xff\r\n".encode(
+        "latin-1"
+    )  # 非 UTF-8 字节也要原样回写
+    message.write_bytes(raw)
+    assert mod.main([str(message)]) == 0
+    assert message.read_bytes() == raw
+    assert capsys.readouterr().err == ""
+
+
+def test_the_hook_keeps_non_utf8_bytes_when_it_removes_a_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(mod, "current_identities", lambda: HUMAN)
+    message = tmp_path / "COMMIT_EDITMSG"
+    message.write_bytes(
+        b"subject \xff\n\nbody\n\nCo-authored-by: Cursor <cursoragent@cursor.com>\n"
+    )
+    assert mod.main([str(message)]) == 0
+    assert message.read_bytes() == b"subject \xff\n\nbody\n"
+
+
+@pytest.mark.parametrize(
+    "identities",
+    [
+        [("author", "Cursor Agent", "cursoragent@cursor.com"), HUMAN[1]],
+        [HUMAN[0], ("committer", "Jane Doe (aider)", "jane@example.org")],
+        [HUMAN[0], ("committer", "Claude", "noreply@anthropic.com")],
+    ],
+)
+def test_the_hook_refuses_an_ai_author_or_committer(
+    identities: list[tuple[str, str, str]],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(mod, "current_identities", lambda: identities)
+    message = tmp_path / "COMMIT_EDITMSG"
+    message.write_text("subject\n", encoding="utf-8")
+    assert mod.main([str(message)]) == 1
+    assert "written by an AI agent" in capsys.readouterr().err
+
+
+def test_the_hook_needs_a_target_or_a_mode(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as stop:
+        mod.main([])
+    assert stop.value.code == 2
+    assert "--scan" in capsys.readouterr().err
+
+
+# --------------------------------------------------------------------------- a real repository
+
+
+class Repo:
+    """一个临时 git 仓库；不读用户的 git 配置，身份只来自环境变量。"""
+
+    def __init__(self, path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.path = path
+        for key, value in {
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_CONFIG_SYSTEM": "/dev/null",
+            "GIT_AUTHOR_NAME": "Jane Doe",
+            "GIT_AUTHOR_EMAIL": "jane@example.org",
+            "GIT_COMMITTER_NAME": "Jane Doe",
+            "GIT_COMMITTER_EMAIL": "jane@example.org",
+            "GIT_SEQUENCE_EDITOR": ":",
+            "GIT_EDITOR": ":",
+        }.items():
+            monkeypatch.setenv(key, value)
+        monkeypatch.delenv("PRE_COMMIT_TO_REF", raising=False)
+        monkeypatch.chdir(path)
+        self.git("init", "-q", "-b", "main")
+
+    def git(self, *args: str, stdin: str | None = None) -> str:
+        done = subprocess.run(
+            ["git", *args],
+            cwd=self.path,
+            input=stdin,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return done.stdout
+
+    def commit(self, message: str, name: str = "file") -> str:
+        (self.path / name).write_text(message, encoding="utf-8")
+        self.git("add", name)
+        # --no-verify：测试要造出「绕过了 commit-msg」的提交。
+        self.git("commit", "-q", "--no-verify", "-F", "-", stdin=message)
+        return self.git("rev-parse", "HEAD").strip()
+
+
+@pytest.fixture
+def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
+    path = tmp_path / "work"
+    path.mkdir()
+    return Repo(path, monkeypatch)
+
+
+def test_scan_all_lists_the_commits_with_ai_attribution(
+    repo: Repo, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo.commit("clean one\n", "a")
+    dirty = repo.commit(
+        "agent made this\n\nCo-authored-by: Cursor <cursoragent@cursor.com>\n", "b"
+    )
+    repo.commit("clean two\n\nCo-authored-by: Jane Roe <roe@example.org>\n", "c")
+    assert mod.main(["--scan", "--all"]) == 1
+    out = capsys.readouterr()
+    assert f"{dirty[:12]} agent made this" in out.out
+    assert "trailer: Co-authored-by: Cursor <cursoragent@cursor.com>" in out.out
+    assert "clean one" not in out.out
+    assert "clean two" not in out.out
+    assert "--amend-head" in out.err
+
+
+def test_scan_reports_an_ai_author_and_an_ai_committer(
+    repo: Repo, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GIT_AUTHOR_NAME", "Claude")
+    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "noreply@anthropic.com")
+    monkeypatch.setenv("GIT_COMMITTER_NAME", "Jane Doe (aider)")
+    repo.commit("written by an agent\n")
+    assert mod.main(["--scan", "--all"]) == 1
+    out = capsys.readouterr().out
+    assert "author: Claude <noreply@anthropic.com>" in out
+    assert "committer: Jane Doe (aider) <jane@example.org>" in out
+
+
+def test_scan_of_a_clean_history_is_silent(
+    repo: Repo, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo.commit("one\n", "a")
+    repo.commit("two\n\nCo-authored-by: Jane Roe <roe@example.org>\n", "b")
+    assert mod.main(["--scan", "--all"]) == 0
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == ""
+
+
+def test_scan_without_an_argument_checks_only_what_no_remote_has(
+    repo: Repo, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo.commit(
+        "old, already published\n\nCo-authored-by: Cursor <cursoragent@cursor.com>\n",
+        "a",
+    )
+    remote = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
+    repo.git("remote", "add", "origin", str(remote))
+    repo.git("push", "-q", "origin", "main")
+    # 已经推出去的提交不查；新提交查。
+    assert mod.main(["--scan"]) == 0
+    fresh = repo.commit("new\n\nCo-authored-by: Claude <noreply@anthropic.com>\n", "b")
+    assert mod.main(["--scan"]) == 1
+    out = capsys.readouterr().out
+    assert fresh[:12] in out
+    assert "old, already published" not in out
+
+
+def test_scan_takes_a_revision_range(
+    repo: Repo, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo.commit("base\n\nCo-authored-by: Claude <noreply@anthropic.com>\n", "a")
+    repo.commit("clean\n", "b")
+    assert mod.main(["--scan", "HEAD~1..HEAD"]) == 0
+    assert mod.main(["--scan", "HEAD"]) == 1
+    capsys.readouterr()
+
+
+def test_scan_reports_a_git_failure_with_exit_2(
+    repo: Repo, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo.commit("one\n")
+    assert mod.main(["--scan", "no-such-ref..HEAD"]) == 2
+    assert "strip-ai-coauthors: git log" in capsys.readouterr().err
+
+
+def test_amend_head_cleans_the_message_and_keeps_author_and_tree(
+    repo: Repo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GIT_AUTHOR_NAME", "Original Author")
+    monkeypatch.setenv("GIT_AUTHOR_DATE", "2026-01-02T03:04:05+0800")
+    repo.commit("keep\n", "a")
+    repo.commit(
+        "subject\n\nbody\n\nCo-authored-by: Cursor <cursoragent@cursor.com>\n", "b"
+    )
+    tree = repo.git("rev-parse", "HEAD^{tree}")
+    before = repo.git("rev-list", "--count", "HEAD").strip()
+    # 修的时候环境里是另一个作者：--amend 要保留原作者和原日期。
+    monkeypatch.setenv("GIT_AUTHOR_NAME", "Someone Else")
+    monkeypatch.delenv("GIT_AUTHOR_DATE")
+    assert mod.main(["--amend-head"]) == 0
+    assert (
+        repo.git("log", "-1", "--format=%B") == "subject\n\nbody\n\n"
+    )  # %B 末尾多一个换行
+    assert repo.git("rev-parse", "HEAD^{tree}") == tree
+    assert (
+        repo.git("log", "-1", "--format=%an|%aI")
+        == "Original Author|2026-01-02T03:04:05+08:00\n"
+    )
+    assert repo.git("rev-list", "--count", "HEAD").strip() == before
+
+
+def test_amend_head_does_nothing_when_the_message_is_clean(repo: Repo) -> None:
+    head = repo.commit("clean\n")
+    assert mod.main(["--amend-head"]) == 0
+    assert repo.git("rev-parse", "HEAD").strip() == head
+
+
+def test_amend_head_fixes_a_range_through_rebase_exec(repo: Repo) -> None:
+    root = repo.commit("root\n", "a")
+    repo.commit("one\n\nCo-authored-by: Cursor <cursoragent@cursor.com>\n", "b")
+    repo.commit("two\n\nCo-authored-by: Claude <noreply@anthropic.com>\n", "c")
+    assert mod.main(["--scan", "--all"]) == 1
+    script = REPO / "scripts" / "strip_ai_coauthors.py"
+    repo.git("rebase", root, "--exec", f"python3 {script} --amend-head")
+    assert mod.main(["--scan", "--all"]) == 0
+    assert repo.git("log", "--format=%s", "--reverse").split() == ["root", "one", "two"]
+
+
+def test_the_identity_check_follows_git_var(
+    repo: Repo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert mod.ai_identities() == []
+    monkeypatch.setenv("GIT_COMMITTER_NAME", "Cursor Agent")
+    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "cursoragent@cursor.com")
+    assert mod.ai_identities() == ["committer Cursor Agent <cursoragent@cursor.com>"]
+
+
+# --------------------------------------------------------------------------- the wiring
+
+
+def _hooks() -> dict[str, dict]:
+    config = yaml.safe_load(
+        (REPO / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    )
+    return {hook["id"]: hook for repo in config["repos"] for hook in repo["hooks"]}
+
+
+def test_pre_commit_runs_the_script_on_commit_msg_and_on_pre_push() -> None:
+    hooks = _hooks()
+    msg = hooks["strip-ai-coauthors"]
+    assert msg["stages"] == ["commit-msg"]
+    assert msg["entry"].endswith("scripts/strip_ai_coauthors.py")
+    assert msg["language"] == "system"
+    push = hooks["check-no-ai-coauthors"]
+    assert push["stages"] == ["pre-push"]
+    assert push["entry"].endswith("scripts/strip_ai_coauthors.py --scan")
+    assert push["pass_filenames"] is False
+    assert push["always_run"] is True
+
+
+def test_the_other_hooks_do_not_run_on_the_commit_message() -> None:
+    config = yaml.safe_load(
+        (REPO / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    )
+    assert "commit-msg" not in config["default_stages"], (
+        "没写 stages 的 hook 会在 commit-msg 阶段对提交说明文件跑一遍"
+    )
+    assert {"pre-commit", "pre-push"} <= set(config["default_stages"])
+
+
+def test_make_install_hooks_installs_the_commit_msg_hook() -> None:
+    makefile = (REPO / "Makefile").read_text(encoding="utf-8")
+    recipe = makefile.split("install-hooks:\n", 1)[1].splitlines()[0]
+    for hook_type in ("pre-commit", "pre-push", "commit-msg"):
+        assert f"--hook-type {hook_type}" in recipe
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "docs/workflow.md",
+        "docs/workflow.zh-CN.md",
+        "docs/release-recovery.md",
+        "docs/release-recovery.zh-CN.md",
+    ],
+)
+def test_the_docs_state_the_same_install_command(path: str) -> None:
+    text = (REPO / path).read_text(encoding="utf-8")
+    assert (
+        "pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg"
+        in text
+    )
+
+
+@pytest.mark.parametrize(
+    ("path", "heading"),
+    [
+        (".github/CONTRIBUTING.md", "### Commit attribution"),
+        (".github/CONTRIBUTING.zh-CN.md", "### 提交署名"),
+    ],
+)
+def test_contributing_explains_the_hook(path: str, heading: str) -> None:
+    text = (REPO / path).read_text(encoding="utf-8")
+    assert heading in text
+    section = text.split(heading, 1)[1].split("\n## ", 1)[0]
+    assert "scripts/strip_ai_coauthors.py" in section
+    assert "--scan --all" in section
+    assert "--amend-head" in section

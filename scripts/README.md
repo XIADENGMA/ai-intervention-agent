@@ -169,6 +169,13 @@ The other workflows call `release_notes.py`, `package_vscode_vsix.mjs`,
   `critical`/`high` alerts (default severities; tune with `--cve-severity`;
   bypass `--allow-cve` with stderr warning). Without `gh` or Dependabot, passes
   with a log line. `make release-check-cve` passes `--check-cve`.
+- [`strip_ai_coauthors.py`](strip_ai_coauthors.py): the `commit-msg` hook of
+  `make install-hooks`. It removes the `Co-authored-by` lines of AI agents (Claude, Cursor, Codex,
+  Copilot, aider and others) from a commit message and refuses a commit whose author or
+  committer is an AI agent. `--scan [RANGE | --all]` lists the commits that carry such a line
+  or identity (exit 1; without an argument it checks the commits no remote has, and the
+  `pre-push` hook runs it so). `--amend-head` cleans the message of `HEAD` for
+  `git rebase --exec`. Stdlib only. It leaves other trailers, bots such as Dependabot, and people alone.
 - [`dependency_audit.py`](dependency_audit.py): `npm audit --audit-level=moderate` for
   npm only. It says in its output that `cargo audit` covers the Rust dependencies
   (`make dependency-audit` then runs `cargo audit --no-yanked` and `scripts/yanked_crates.py`,
