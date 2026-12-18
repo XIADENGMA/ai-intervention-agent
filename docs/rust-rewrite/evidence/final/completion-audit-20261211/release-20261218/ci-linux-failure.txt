@@ -1,0 +1,78 @@
+The first run of GitHub on the pushed head: one failure on Linux (2026-12-18, 16:50Z to 17:05Z)
+===============================================================================================
+
+The push
+  467bcc9f..cf36ddd4  main -> main, at 2026-12-18T16:50:37Z (00:50 local time on 2026-12-19). Seven commits, the last is the commit of this folder.
+
+The runs on cf36ddd4
+  OSSF Scorecard   success
+  CodeQL           success   (16:50 to 16:59)
+  Tests            failure   (16:50 to 17:05); of its jobs: cargo fmt, ui, cargo clippy, contract and cargo test succeeded; the job `tools` failed.
+The job `tools` runs the Python checks on Linux. Its pytest step ended with
+  2 failed, 6910 passed, 20 skipped, 1359 subtests passed in 121.02s
+The two failures are in tests/test_browser_site_proxy_gives_the_current_offline_page_r1129.py (the file of finding d). On my Mac the same file
+had passed 6 of 6, and the whole pytest run had 6931 passed and 2 skipped.
+
+The failing lines of the log of the job (the time stamps are cut)
+-----------------------------------------------------------------
+=================================== FAILURES ===================================
+_______ test_the_worker_gets_the_page_and_the_headers_of_the_rust_server _______
+[gw3] linux -- Python 3.13.18 /home/runner/work/ai-intervention-agent/ai-intervention-agent/.venv/bin/python
+tests/test_browser_site_proxy_gives_the_current_offline_page_r1129.py:160: in test_the_worker_gets_the_page_and_the_headers_of_the_rust_server
+    assert got["text"] == PAGE
+E   AssertionError: assert 'oracle:GET:/offline.html' == '<!doctype ht... server</p>\n'
+E
+E     - <!doctype html><title>Offline</title><p>the offline page of the Rust server</p>
+E     + oracle:GET:/offline.html
+_________________ test_a_page_without_a_csp_nonce_is_not_taken _________________
+[gw3] linux -- Python 3.13.18 /home/runner/work/ai-intervention-agent/ai-intervention-agent/.venv/bin/python
+tests/test_browser_site_proxy_gives_the_current_offline_page_r1129.py:203: in test_a_page_without_a_csp_nonce_is_not_taken
+    assert launches >= 1
+E   assert 0 >= 1
+=========================== short test summary info ============================
+FAILED tests/test_browser_site_proxy_gives_the_current_offline_page_r1129.py::test_the_worker_gets_the_page_and_the_headers_of_the_rust_server - AssertionError: assert 'oracle:GET:/offline.html' == '<!doctype ht... server</p>\n'
+
+  - <!doctype html><title>Offline</title><p>the offline page of the Rust server</p>
+  + oracle:GET:/offline.html
+FAILED tests/test_browser_site_proxy_gives_the_current_offline_page_r1129.py::test_a_page_without_a_csp_nonce_is_not_taken - assert 0 >= 1
+2 failed, 6910 passed, 20 skipped, 1359 subtests passed in 121.02s (0:02:01)
+##[error]Process completed with exit code 1.
+
+The cause
+---------
+`currentOfflinePage()` in tools/ui-dev/lib.mjs makes a scratch folder for the short Rust server that it reads the offline page from. It made that
+folder with `fs.mkdtempSync(path.join("/private/tmp", "aiia-shell-"))`. `/private/tmp` is a macOS path. On Linux the call throws ENOENT, so the
+promise is rejected, and the proxy does what the file says for a proxy without a Rust server: it lets the oracle answer `/offline.html`.
+That is what the first test saw (`oracle:GET:/offline.html` in place of the page of the Rust server), and the fake Rust server of the second test
+was never started (`launches` was 0). `renderCurrentPage()` of the same file has had the same line since commit 303abe31 (2026-12-13); the browser scripts that use it run on the Mac only.
+I copied that line when I wrote `currentOfflinePage` (commit fbc4bfc8), and `currentOfflinePage` is the one that the tests of CI reach.
+
+Why my own gates did not see it
+  Every run of mine (make ci, the browser suite, the pytest runs) was on macOS, where `/private/tmp` exists. The two tests were new, and GitHub's
+  run was the first Linux run of them. The tests were written to need no build and no Rust binary, and that is why they could run on Linux; they
+  did not check where the scratch folder is.
+
+The fix (commit 44152a01)
+-------------------------
+  - Both functions make the scratch folder in `os.tmpdir()` (a new helper `scratchDir()`), and remove it when the Rust server has stopped
+    (`dropScratch()`). Before, the folders stayed after every run, and aiia-shell-* folders were among the leftovers that task 3 removed.
+  - A new test, `test_the_rust_server_works_in_the_temp_folder_of_the_machine`: it runs the probe with its own TMPDIR, and wants the HOME of the
+    fake Rust server (a folder inside the scratch folder) below that TMPDIR, and no scratch folder left after the run.
+
+Checks of the fix on the Mac (the only machine here)
+  1. The new test against the old lib.mjs (`git show HEAD:tools/ui-dev/lib.mjs` put back, then restored): it FAILS, as it must, on macOS too:
+       AssertionError: the scratch folder of the Rust server is not in the temp folder: /private/tmp/aiia-shell-CTp2Pc/rust-home
+       1 failed, 6 passed in 5.47s
+  2. The same file with the fix: 7 passed in 5.48s, and no aiia-shell-* folder in the temp folder or in /private/tmp after the run.
+  3. A run of both helpers against the real binary (target/debug/ai-intervention-agent, built at 00:16 from the tree that the commits hold):
+       renderCurrentPage: 120143 bytes of html; csp has a nonce: true
+       currentOfflinePage: 32121 bytes; the headers of the server (content-security-policy, cache-control, content-type and others)
+       scratch folders in the temp folder, before and after: 0 0
+  4. `node --check tools/ui-dev/lib.mjs`, ruff format and ruff check on the test: clean. The hooks of the commit passed.
+
+What is left on `/private/tmp` in tools/
+  The defaults of the browser scripts and of the dev server (PLAYWRIGHT_DIR, the oracle worktree, the work folders of s1 to s12, k_matrix) and the
+  READMEs name `/private/tmp/...`. Those are the tools of the maintainer's Mac, run by hand; no test in tests/ and no workflow runs them, and the
+  whole pytest run on Linux passed apart from the two tests above. I left them as they are.
+
+The run of GitHub on the commit with the fix is not in this file: a commit cannot hold the result of its own run. It is on the Actions page.

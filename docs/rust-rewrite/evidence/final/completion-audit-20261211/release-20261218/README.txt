@@ -22,6 +22,9 @@ The tasks
        copied page): the proxy reads the page from a Rust server now (fbc4bfc8), a changed oracle worktree stops a run (b17d0f36).
     e  The check story-6 of s11_story read the raw field of a form. The new default reply has several lines, a browser writes their breaks as CRLF, and the
        server stores LF. The check compares as the server does now (e8043a3e); the product is unchanged.
+    f  Two tests of the proxy helper failed on Linux in the first run of GitHub on the pushed head: the helper made its scratch folder in
+       /private/tmp, a path that only macOS has. It uses os.tmpdir() now (44152a01), and a new test fails on the old code on a Mac too.
+       ci-linux-failure.txt.
 
 Files
   history-rewrite.txt     Task 1: what was done, the numbers, what a rewrite cannot reach, the log of the push, the check of old
@@ -80,6 +83,8 @@ Files
   cleanup.txt, cleanup.sh.txt
                           Task 3: the worktrees, the links of rustup, the scratch folders, and the script that removed them. The script ran twice;
                           the first run did the work and its output was lost, and the head of cleanup.txt says what I saw before and why.
+  ci-linux-failure.txt    The first run of GitHub on the pushed head: the Tests workflow failed in one job, on Linux (two tests of the proxy helper). The
+                          lines of the log, the cause (a macOS-only path), the fix (44152a01) and the checks of the fix.
   commits.txt             The six commits that no remote had before the push (hook, inventory row, scenario, defaults, offline page, tooling): files,
                           author and committer, and the scan for AI co-author lines. The commit of this folder comes after them. The runs of GitHub
                           on the pushed head are on the Actions page of the repository; a commit cannot hold the result of its own run.

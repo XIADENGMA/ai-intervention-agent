@@ -216,3 +216,11 @@ b17d0f36  author: xiadengma <52972447+XIADENGMA@users.noreply.github.com>  commi
 Co-authored-by lines in the messages of the list (the hook and the pre-push check want none from an AI agent)
 -----------------------------------------------------------------------------------------------------------
 none
+
+Commits after the first push (2026-12-19)
+-----------------------------------------
+The six commits above and the commit of this folder (cf36ddd4, 00:49) went to origin/main at 00:50 in one fast-forward push (467bcc9f..cf36ddd4).
+The first Linux run of GitHub on that head found one failure (ci-linux-failure.txt), and two more commits follow:
+  44152a01  the proxy helper makes its scratch folder in os.tmpdir() (code and the test)
+  the next commit adds ci-linux-failure.txt, the seventh row of the findings, and the rows of the ledger, STATUS, CHECK-REPORT and decisions.tsv
+Both are pushed together; the id of the second is on GitHub.
