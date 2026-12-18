@@ -13,8 +13,12 @@ use anyhow::{Result, bail};
 /// The variable that names the folder of the oracle.
 pub const ROOT_VAR: &str = "AIIA_ORACLE_ROOT";
 
-/// The variable that names the Python that runs the oracle. The oracle needs the packages of the
-/// virtual environment of the main checkout, so no default inside the oracle folder can be right.
+/// The variable that names the Python that runs the oracle. Without it the tools use
+/// `.venv/bin/python` in the oracle folder. The oracle needs the packages of the old product
+/// (Flask, FastMCP and others), which the lock file of the tag names, so make that `.venv` with
+/// `uv sync --frozen --no-install-project --no-dev` in the oracle folder. The `.venv` of the main
+/// checkout cannot serve: its lock file names the development tools only, and `uv sync` removes
+/// every other package from it.
 pub const PYTHON_VAR: &str = "AIIA_ORACLE_PYTHON";
 
 /// A folder holds the Python product when this file is in it.
@@ -81,7 +85,8 @@ pub fn locate(repo: &Path, var: &dyn Fn(&str) -> Option<OsString>) -> Result<Fou
     if !python.is_file() {
         bail!(
             "the oracle python is not at {}. Set {PYTHON_VAR} to a Python that has the packages of \
-             the oracle, such as the .venv of the main checkout",
+             the oracle, or make the .venv of the oracle folder with `uv sync --frozen \
+             --no-install-project --no-dev`",
             python.display()
         );
     }

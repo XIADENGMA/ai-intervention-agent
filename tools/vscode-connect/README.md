@@ -25,11 +25,12 @@ The Python product is no longer in this branch. The oracle is that product at th
 
 ```text
 git worktree add /private/tmp/aiia-oracle python-oracle-final
+(cd /private/tmp/aiia-oracle && uv sync --frozen --no-install-project --no-dev)
 export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
-export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_ORACLE_PYTHON=/private/tmp/aiia-oracle/.venv/bin/python
 ```
 
-`AIIA_ORACLE_PYTHON` is a Python that has the packages of the oracle. A worktree of the tag has no `.venv`, so use the one of the main checkout.
+The `uv sync` line puts the packages of the old product (Flask, FastMCP and others) in `/private/tmp/aiia-oracle/.venv`, and `AIIA_ORACLE_PYTHON` names the Python of that environment. Do not use the `.venv` of this checkout: its lock file holds the development tools only, so `uv sync` here removes the packages of the oracle.
 
 Without the variable the oracle side of each check says `skip`, the run prints why, and the report counts the skips apart from the passes. The Rust checks run on the Rust server alone. The exit code is 0 when no check failed, no check differs from the oracle without a reason in `known.json`, and no step died without a result.
 

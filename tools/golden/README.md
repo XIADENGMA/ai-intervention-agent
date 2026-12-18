@@ -6,11 +6,12 @@ This branch holds no Python product and no script of the old page. The recorders
 
 ```text
 git worktree add /private/tmp/aiia-oracle python-oracle-final
+(cd /private/tmp/aiia-oracle && uv sync --frozen --no-install-project --no-dev)
 export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
-export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_ORACLE_PYTHON=/private/tmp/aiia-oracle/.venv/bin/python
 ```
 
-`AIIA_ORACLE_PYTHON` is a Python that has the packages of the oracle. A worktree of the tag has no `.venv`, so use the one of the main checkout. Do not move or recreate the tag. The files in this folder stay as a record. The tag holds the code that they ran against.
+The `uv sync` line puts the packages of the old product (Flask, FastMCP and others) in `/private/tmp/aiia-oracle/.venv`, and `AIIA_ORACLE_PYTHON` names the Python of that environment. Do not use the `.venv` of this checkout: its lock file holds the development tools only, so `uv sync` here removes the packages of the oracle. Do not move or recreate the tag. The files in this folder stay as a record. The tag holds the code that they ran against.
 
 ## Scenarios and routes
 

@@ -14,11 +14,12 @@ The Python product is no longer in this branch. The oracle is that product at th
 
 ```text
 git worktree add /private/tmp/aiia-oracle python-oracle-final
+(cd /private/tmp/aiia-oracle && uv sync --frozen --no-install-project --no-dev)
 export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
-export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_ORACLE_PYTHON=/private/tmp/aiia-oracle/.venv/bin/python
 ```
 
-`AIIA_ORACLE_PYTHON` is a Python that has the packages of the oracle. A worktree of the tag has no `.venv`, so use the one of the main checkout.
+The `uv sync` line puts the packages of the old product (Flask, FastMCP and others) in `/private/tmp/aiia-oracle/.venv`, and `AIIA_ORACLE_PYTHON` names the Python of that environment. Do not use the `.venv` of this checkout: its lock file holds the development tools only, so `uv sync` here removes the packages of the oracle. Do not edit files in the worktree: the scripts compare the new pages with the old ones, so a page that you changed there makes the result untrue. `startOracle` stops the start when a tracked file of the worktree has a change (`assertOracleUnchanged` in `tools/ui-dev/lib.mjs`) and names the files. (The offline page is the case: its animation does not exist in the old product, so an old product that serves the new page answers 404 for it, J-01 of `s12_pages.mjs` fails, and the comparison of H-03 in `s8_notify.mjs` sets the new page against itself. `tools/golden/README.md` says where to record a vector with a changed page.)
 
 A script that needs the oracle and finds none prints `skipped:` with these steps and exits with status 0. A skip is not a pass. `run-all.sh` lists it as skipped and does not count it as a failure.
 

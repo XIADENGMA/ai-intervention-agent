@@ -45,6 +45,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   file when it updates the worker. The file adds 2.5 MB to the package (1.8 MB of JSON and the `.br` and `.gz` copies
   that the server sends). The goldens of the page and of the worker script were recorded again from the Rust server,
   and the vector of the page templates from Jinja2 with the new template.
+- The history of the repository was rewritten once (2026-12-18) to take the `Co-authored-by` lines that name AI tools out
+  of the commit messages. Commit hashes changed, also those of the tags `v2.0.0` and `python-oracle-final`. The tree of
+  every commit is the same. A clone from before that day needs a new clone, or `git fetch` and a reset. The
+  `Co-authored-by` and `Signed-off-by` lines of Dependabot stay. The files of the 2.0.0 release are not rebuilt: their
+  build information names the old hash `8fbf5c8b`.
 - Rust dependencies: `fancy-regex` 0.14 → 0.21 (the stripping of Markdown from notification text; the output is the same on
   343,084 test inputs), `mdns-sd` 0.22 → 0.23, `if-addrs` 0.15 → 0.16, `nix` 0.31 → 0.32, and the minor and patch updates
   `brotli` 9.1.6, `chrono` 0.4.46, `comrak` 1.4.0, `getrandom` 0.4.4, `indexmap` 2.15.0, `rmcp` 3.15.0, `similar` 3.3.0 and

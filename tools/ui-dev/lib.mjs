@@ -295,6 +295,34 @@ export function rustVersion(binary = rustBinary()) {
   }
 }
 
+// The oracle is the tag as it is. A changed file in its worktree makes the comparison of the old page
+// with the new one untrue, and the run does not say so. A page that was copied in to record a vector
+// made the old product answer 404 for a file that it does not have (J-01 of `s12_pages.mjs` failed),
+// and the same copy made the old page look like the new one (H-03 of `s8_notify.mjs` passed on the
+// wrong page). So a tracked file with a change stops the start. A file that git does not track
+// (`.venv`, caches) does not count. Three cases are not looked at: this checkout (the place of work
+// of the old layout), a folder that is no worktree, and a copy of the tag inside another repository
+// (the repository around it is not the oracle). `startOracle` calls this.
+export function assertOracleUnchanged(root = oracleRoot()) {
+  if (fs.realpathSync(root) === fs.realpathSync(REPO)) return;
+  const git = (...args) =>
+    execFileSync("git", ["-C", root, ...args], { encoding: "utf8", timeout: 20000, stdio: ["ignore", "pipe", "ignore"] }).trimEnd();
+  let changed;
+  try {
+    if (fs.realpathSync(git("rev-parse", "--show-toplevel")) !== fs.realpathSync(root)) return;
+    changed = git("status", "--porcelain", "--untracked-files=no");
+  } catch {
+    return;
+  }
+  if (changed) {
+    throw new Error(
+      `the oracle worktree ${root} has changed files:\n${changed.split("\n").slice(0, 8).join("\n")}\n` +
+        `The oracle is the tag python-oracle-final as it is. Restore the files (git -C ${root} checkout -- .) or make a new worktree. ` +
+        "A vector with a changed page is recorded in a second worktree (tools/golden/README.md).",
+    );
+  }
+}
+
 // A record of the Python package that says the oracle is installed as `version`: a `*.dist-info`
 // folder in `dir`, which the process finds when `dir` is on its `PYTHONPATH`. The oracle reads its
 // number with `importlib.metadata.version("ai-intervention-agent")` and, when no package says it,
@@ -345,6 +373,7 @@ export function skipWithoutOracle() {
 export async function startOracle({ work, prompt = "# Hello", options = "A|||B", env = {}, host, edit } = {}) {
   const root = oracleRoot();
   const python = oraclePython(root);
+  assertOracleUnchanged(root);
   if (!work) throw new Error("startOracle needs a work directory");
   const port = await freePort();
   const state = path.join(work, "oracle-state");

@@ -20,11 +20,14 @@ Open both and compare what a row of `docs/rust-rewrite/frontend/parity-checklist
 
     ```text
     git worktree add /private/tmp/aiia-oracle python-oracle-final
+    (cd /private/tmp/aiia-oracle && uv sync --frozen --no-install-project --no-dev)
     export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
-    export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+    export AIIA_ORACLE_PYTHON=/private/tmp/aiia-oracle/.venv/bin/python
     ```
 
-    `AIIA_ORACLE_PYTHON` is a Python that has the packages of the oracle. A worktree of the tag has no `.venv`, so use the one of the main checkout. A script that needs the oracle and finds none prints `skipped:` with these steps and exits with status 0. `tools/browser/s11_story.mjs` needs no oracle.
+    The `uv sync` line puts the packages of the old product (Flask, FastMCP and others) in `/private/tmp/aiia-oracle/.venv`, and `AIIA_ORACLE_PYTHON` names the Python of that environment. Do not use the `.venv` of this checkout: its lock file holds the development tools only, so `uv sync` here removes the packages of the oracle. A script that needs the oracle and finds none prints `skipped:` with these steps and exits with status 0. `tools/browser/s11_story.mjs` needs no oracle.
+
+    Keep the worktree as the tag has it. `startOracle` calls `assertOracleUnchanged`, which stops the start when a tracked file of the worktree has a change, and the message names the files. A copied-in page makes the comparisons untrue and the run does not say so: the old product answers 404 for a file that only the new page asks for, and a comparison of the old page with the new one sets the new page against itself. Files that git does not track (`.venv`, caches) do not count. A vector with a changed page is recorded in a second worktree (`tools/golden/README.md`).
 
 ## Commands
 
@@ -44,6 +47,7 @@ node tools/browser/s1b_server.mjs [--engine chromium|webkit|chromium,webkit] [--
 | `loadPlaywright()`, `FIREFOX_PREFS` | The Playwright of `PLAYWRIGHT_DIR`. Its `firefox.launch()` adds `FIREFOX_PREFS` to the preferences of the call (a value in the call wins). The one preference is `network.http.network-changed.timeout`, 600 s: without it Firefox closes a quiet event stream five seconds after the host reports a network change. See `tools/browser/README.md`, "Firefox". A script gets Playwright through this function and sets no preference of its own. |
 | `startFirefox({ prefs })`, `connectMarionette({ port })` (`marionette.mjs`) | A Firefox with Marionette, for what a Playwright script cannot do: run a script with chrome privileges. `startFirefox` starts a Firefox of its own. `connectMarionette` joins the Firefox that Playwright started with `args: ["-marionette", "-remote-allow-system-access"]` (port 2828, after a page is open). Both give `{ content(script), chrome(script), getPref(name), sendNetworkChange(kind), consoleLines(pattern) }`. `sendNetworkChange()` sends the notification that the network link service of macOS sends, so a test can make the cut that a real network change makes. |
 | `oracleRoot()`, `oraclePython()` | The folder of the oracle (`AIIA_ORACLE_ROOT`) and its Python (`AIIA_ORACLE_PYTHON`). They throw `OracleMissing` with the steps of setup 3 when there is none. |
+| `assertOracleUnchanged(root)` | Throws when a tracked file in the git worktree `root` has a change (the default is `oracleRoot()`). It does not look at this checkout, at a folder that is no git worktree, or at a copy of the tag inside another repository. `startOracle` calls it before it starts the process. See setup 3. |
 | `oracleUnavailable()`, `skipWithoutOracle()` | The reason there is no oracle, or null. The second prints `skipped: <reason>` and exits with status 0. Every script that needs the oracle calls it first. |
 | `startOracle({ work, prompt, options, env })` | Starts the Python Web UI on a free port with a fresh state directory. The process runs in the oracle folder with `PYTHONPATH` set to its `src`. Returns `{ port, base, state, configPath, render(lang), setLanguage(lang), stop() }`. `prompt` and `options` make the first task. When the Rust binary answers `--version`, the process also gets a record of the package that says the oracle is installed as that version (`installOracleVersion`), so both pages show one number. |
 | `rustVersion(binary)`, `installOracleVersion(dir, version)` | The number that `binary --version` prints, or null. A `*.dist-info` folder in `dir` that tells `importlib.metadata` that the oracle is installed as `version`. `startOracle` uses both. The oracle reads its number from the installed package and, when there is none, from its own `pyproject.toml`, which holds 1.9.2. The Rust program says what its `Cargo.toml` says, and both pages show the number in the settings dialog. Without the record, a run on a later version fails every check that reads that text. |
