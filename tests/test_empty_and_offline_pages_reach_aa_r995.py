@@ -2,7 +2,8 @@
 
 深色主题无任务页说明曾用 #8e8e93（4.16:1）。离线页「再试试」曾用半透明品牌橙配白字（浅色
 2.48:1）。说明改用 ``--text-secondary``；离线按钮用 ``--primary-700`` / ``--primary-800``，与
-``.btn-primary`` 一致。本文件把 ``offline.html`` 摘要比对与 ``OFFLINE_CACHE_NAME`` 绑定。
+``.btn-primary`` 一致。本文件把 ``offline.html`` 和离线页用的文件（``OFFLINE_ASSET_URLS``）的摘要
+比对与 ``OFFLINE_CACHE_NAME`` 绑定。
 """
 
 from __future__ import annotations
@@ -31,12 +32,24 @@ PACKAGE = Path(__file__).resolve().parents[1] / "src" / "ai_intervention_agent"
 OFFLINE_HTML = PACKAGE / "templates" / "offline.html"
 SERVICE_WORKER = PACKAGE / "static" / "js" / "notification-service-worker.js"
 
-# The digest of templates/offline.html that each OFFLINE_CACHE_NAME was cut for.
+# The digest of templates/offline.html that each OFFLINE_CACHE_NAME was cut for. There is no row for
+# v8: that name went to a draft of the page that was never committed, and the worker does not use
+# it again.
 OFFLINE_PAGE_FOR_CACHE = {
     "aiia-offline-v4": "3ad7f69d8eef8fea2e1f14725d3ccec857f97363afc8466fc21cf12276cbdde4",
     "aiia-offline-v5": "9557fcf0517e558334f4047b0b9794423aba5907da4595bd64ae3e44a4be3596",
     "aiia-offline-v6": "915e28458f3cff19ff67ea36d07d24a125626218c5b5a285ebd17c1eef1ce000",
     "aiia-offline-v7": "2ba6b8e3fca70230d9646b046138b22945103050cde58d2c99a88425cb72e156",
+    "aiia-offline-v9": "4fefae984a2e7d794fd2d173bed76929a7d6eac4e397139e73b1c21b3b5016b2",
+}
+
+# The digest of each file of OFFLINE_ASSET_URLS that each OFFLINE_CACHE_NAME was cut for. The worker
+# keeps these files next to the page, so a changed file needs a new name as much as a changed page
+# does. A name that is not here kept no file besides the page.
+OFFLINE_ASSETS_FOR_CACHE = {
+    "aiia-offline-v9": {
+        "/static/lottie/overview.json": "4175ec79c402fa3777848dddf02ab59229b0ecb210a833cda217295490d7f4d5",
+    },
 }
 
 
@@ -51,11 +64,12 @@ def _description(theme: str) -> list[El]:
 
 
 def _offline(spec: str, theme: str, states: tuple[str, ...] = ()) -> list[El]:
-    parents = [_el("div.actions")] if spec.startswith("button") else []
+    # No card: the button and the status sit in ``main.stage``, which has no background of its
+    # own, and the name sits in the footer of the page.
+    parents = [] if spec.startswith("footer") else [_el("main.stage")]
     return [
         _el(spec, states),
         *parents,
-        _el("main.card"),
         _el("body"),
         _el("html", attrs={"data-theme": theme}),
     ]
@@ -100,7 +114,11 @@ class TestTheOfflinePage(unittest.TestCase):
 
     def test_the_status_line_and_the_name_reach_aa_in_both_themes(self) -> None:
         for theme in THEMES:
-            for spec in ("p#status.status", "p#status.status.is-online", "p.brand"):
+            for spec in (
+                "p#status.status",
+                "p#status.status.is-online",
+                "footer.brand",
+            ):
                 with self.subTest(theme=theme, element=spec):
                     chain = _offline(spec, theme)
                     self.assertGreaterEqual(_offline_contrast(chain, theme), AA)
@@ -119,6 +137,26 @@ class TestTheOfflineCacheName(unittest.TestCase):
             digest,
             "templates/offline.html changed: bump OFFLINE_CACHE_NAME in "
             "notification-service-worker.js and record the new digest under it here",
+        )
+
+    def test_a_changed_file_of_the_offline_page_comes_with_a_new_cache_name(
+        self,
+    ) -> None:
+        worker = SERVICE_WORKER.read_text(encoding="utf-8")
+        name = re.search(r"const OFFLINE_CACHE_NAME = '([^']+)'", worker)
+        urls = re.search(r"const OFFLINE_ASSET_URLS = \[([^\]]*)\]", worker)
+        assert name and urls
+        digests = {
+            url: hashlib.sha256(
+                (PACKAGE / url.removeprefix("/")).read_bytes()
+            ).hexdigest()
+            for url in re.findall(r"'([^']+)'", urls.group(1))
+        }
+        self.assertEqual(
+            OFFLINE_ASSETS_FOR_CACHE.get(name.group(1), {}),
+            digests,
+            "a file of OFFLINE_ASSET_URLS changed (or the list did): bump OFFLINE_CACHE_NAME in "
+            "notification-service-worker.js and record the new digests under it here",
         )
 
 

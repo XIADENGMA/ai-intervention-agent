@@ -275,7 +275,7 @@ Recommendation. Ship the Canvas2D renderer. Keep the inline SVG fallback for par
 - Serve the glue and the module under `/static/js/wasm/`. The rule then matches with no change to the worker. Use one `?v=` hash for both files. The cache key includes the query, so a new build gets a new entry. A glue file and a module from different builds do not work together.
 - The worker does not filter by content type (`:172-191`). `application/wasm` responses are cached.
 - The offline page, the sign-in page and the not-found page are standalone templates with inline scripts (F-046). They are not built from Rust. They stay as templates.
-- Cache names (`aiia-static-v2`, `aiia-offline-v7`) stay. Bump them only when the worker logic changes.
+- Cache names stay as the Python product had them (`aiia-static-v2`, `aiia-offline-v7`, which 2.0.0 also ships). Bump one only when the worker logic changes, or when a page or a file that the worker keeps changes. The second case came after 2.0.0: the offline page has a new look and plays an animation (`/static/lottie/overview.json`, drawn on a canvas by a small player in the page). The worker keeps that file next to the page (`OFFLINE_ASSET_URLS`) and answers requests for it from the offline cache first, because the page opens when the server is away. The offline cache is now `aiia-offline-v9`. A test (`test_empty_and_offline_pages_reach_aa_r995.py`) binds the name to the digests of the page and of the file, so a page or a file that changes needs a new name.
 
 ## 10. i18n
 

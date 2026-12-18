@@ -46,6 +46,7 @@
 // A word is a row (`F-02`) or a part of a scenario name. The sections are `ios` (H-05), `install`
 // (H-01, H-02), `offline` (H-03, H-04) and `teardown`.
 
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
@@ -63,6 +64,7 @@ allowNoise(/^Play sound failed: createBufferSource refused by the test$/, "a sec
 allowNoise(/^Service worker notification was silently dropped \(likely an embedded webview host\); falling back to page Notification$/, "a section drops the notification of the service worker on purpose");
 allowNoise(/^Failed to load resource: (?:net::ERR_INTERNET_DISCONNECTED|WebKit encountered an internal error) @ \/(?:\?_offline_ping=\d+|api\/config)$/, "the offline section cuts the network, so the pings and the config read of the page fail");
 allowNoise(/^Failed to load resource: the server responded with a status of 503 \(Service Unavailable \(offline\)\) @ \/static\/js\/never-loaded\.js$/, "the offline section asks for a file that the worker never cached, and the worker answers 503");
+allowNoise(/^Failed to load resource: the server responded with a status of 503 \(Service Unavailable \(offline\)\) @ \/static\/lottie\/overview\.json$/, "the offline section takes the kept animation out of the cache and cuts the network, so the worker answers 503 and the page shows its still picture");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s8-browser";
 
@@ -1475,7 +1477,14 @@ const readInstall = (page) =>
     await fetchFile("/icons/icon-192.png", common);
     await fetchFile("/sounds/deng.wav", common);
     await fetchFile("/sounds/deng%5B%E5%99%94%5D.mp3", common);
-    await fetchFile("/notification-service-worker.js", [...common, "service-worker-allowed"]);
+    const worker = await fetchFile("/notification-service-worker.js", [...common, "service-worker-allowed"]);
+    // Since 2.0.1 the worker script is a new text: the offline page has a new look and an animation
+    // that the worker keeps next to it (OFFLINE_ASSET_URLS) under a new cache name. The script is
+    // compared with the old one by its status and headers; what it names is read here.
+    const workerText = new TextDecoder().decode(worker.buffer);
+    const offlineCache = (/OFFLINE_CACHE_NAME\s*=\s*'([^']+)'/.exec(workerText) || [])[1] || null;
+    const assetList = (/OFFLINE_ASSET_URLS\s*=\s*\[([^\]]*)\]/.exec(workerText) || [])[1] || "";
+    const offlineAssets = [...assetList.matchAll(/'([^']+)'/g)].map((match) => match[1]);
     let registration = null;
     for (let attempt = 0; attempt < 40 && navigator.serviceWorker; attempt += 1) {
       registration = await navigator.serviceWorker.getRegistration("/");
@@ -1485,8 +1494,22 @@ const readInstall = (page) =>
     let names = [];
     for (let attempt = 0; attempt < 40 && window.caches; attempt += 1) {
       names = (await caches.keys()).sort();
-      if (names.includes("aiia-static-v2") && names.includes("aiia-offline-v7")) break;
+      if (names.includes("aiia-static-v2") && names.some((name) => /^aiia-offline-v\d+$/.test(name))) break;
       await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+    // What the worker kept for the offline page, once the install has stored all of it.
+    const kept = {};
+    if (offlineCache && window.caches) {
+      const cache = await caches.open(offlineCache);
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        if ((await cache.keys()).length >= 1 + offlineAssets.length) break;
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      }
+      for (const request of await cache.keys()) {
+        const response = await cache.match(request);
+        const buffer = await response.arrayBuffer();
+        kept[new URL(request.url).pathname] = { status: response.status, bytes: buffer.byteLength, hash: await hash(buffer) };
+      }
     }
     return {
       manifest: json,
@@ -1495,6 +1518,9 @@ const readInstall = (page) =>
         ? { scope: new URL(registration.scope).pathname, active: registration.active ? new URL(registration.active.scriptURL).pathname : null, state: registration.active ? registration.active.state : null }
         : null,
       caches: names,
+      offlineCache,
+      offlineAssets,
+      kept,
       log: window.__world.log.filter((entry) => entry.kind.startsWith("sw-")).map(({ at, ...rest }) => rest),
     };
   });
@@ -1511,6 +1537,14 @@ async function installSide(engine, browser, running, label, base, rustPage) {
       await call(opened.page, "rust", "init");
     }
     const state = await readInstall(opened.page);
+    // The files of the offline page as the server sends them. They are read here, outside the page:
+    // a page that the worker controls gets the copy that the worker kept, not the file.
+    state.network = {};
+    for (const url of state.offlineAssets) {
+      const response = await fetch(`${base}${url}`);
+      const bytes = Buffer.from(await response.arrayBuffer());
+      state.network[url] = { status: response.status, bytes: bytes.length, hash: createHash("sha256").update(bytes).digest("hex").slice(0, 12) };
+    }
     state.noise = opened.logs.errors.length + opened.logs.console.filter((entry) => entry.type === "error").length;
     return state;
   } finally {
@@ -1525,7 +1559,9 @@ async function checkInstall(engine, browser, running, rustServer) {
   };
   if (rustServer) states.server = await installSide(engine, browser, running, "Rust page from the Rust server", rustServer.base, true);
   const names = Object.keys(states);
-  const filesOf = (state) => state.files;
+  // The worker script is a new text since 2.0.1 (see readInstall): only its status and headers are
+  // compared with the old script. The row "the worker keeps the animation" looks at what it holds.
+  const filesOf = (state) => Object.fromEntries(Object.entries(state.files).map(([url, file]) => [url, url === "/notification-service-worker.js" ? { status: file.status, headers: file.headers } : file]));
   for (const name of names) {
     const state = states[name];
     const manifest = state.files["/manifest.webmanifest"];
@@ -1535,7 +1571,7 @@ async function checkInstall(engine, browser, running, rustServer) {
     const a = filesOf(states.old);
     const b = filesOf(states[name]);
     const differences = Object.keys(a).filter((url) => !same(a[url], b[url])).map((url) => `${url}: old ${JSON.stringify(a[url])} against ${JSON.stringify(b[url])}`);
-    check(engine, "H-01", `${name}: the same manifest, icons, sounds and worker script as the old page (${Object.keys(a).length} files: status, headers, size and hash)`, differences.length === 0, differences.join(" | "));
+    check(engine, "H-01", `${name}: the same manifest, icons and sounds as the old page, and a worker script with the same status and headers (${Object.keys(a).length} files: status, headers, size and hash, except the text of the worker)`, differences.length === 0, differences.join(" | "));
     check(engine, "H-01", `${name}: the manifest JSON is equal`, same(states.old.manifest, states[name].manifest), firstDiff(states.old.manifest, states[name].manifest));
   }
   for (const name of names) {
@@ -1544,7 +1580,15 @@ async function checkInstall(engine, browser, running, rustServer) {
     check(engine, "H-02", `${name}: the worker script comes with Service-Worker-Allowed: /`, worker.headers["service-worker-allowed"] === "/", JSON.stringify(worker.headers));
     if (state.registration) {
       check(engine, "H-02", `${name}: the worker is registered with scope / and its script is /notification-service-worker.js`, state.registration.scope === "/" && state.registration.active === "/notification-service-worker.js", JSON.stringify(state.registration));
-      check(engine, "H-02", `${name}: the caches are aiia-static-v2 and aiia-offline-v7`, same(state.caches, ["aiia-offline-v7", "aiia-static-v2"]), JSON.stringify(state.caches));
+      check(engine, "H-02", `${name}: the caches are aiia-static-v2 and the cache of the offline page that the worker names (${state.offlineCache})`, /^aiia-offline-v\d+$/.test(state.offlineCache || "") && same(state.caches, [state.offlineCache, "aiia-static-v2"].sort()), JSON.stringify(state.caches));
+      if (name !== "old") {
+        // The offline page draws its animation from a file. The page is opened when the server is
+        // down, so the worker keeps the file with the page at install, and the copy is the file.
+        const urls = state.offlineAssets;
+        check(engine, "H-02", `${name}: the worker keeps the page and the files of OFFLINE_ASSET_URLS (${urls.join(", ")}) in ${state.offlineCache}`, urls.length === 1 && urls[0] === "/static/lottie/overview.json" && same(Object.keys(state.kept).sort(), ["/offline.html", ...urls].sort()), JSON.stringify({ urls, kept: Object.keys(state.kept) }));
+        const unequal = urls.filter((url) => !(state.network[url] && state.network[url].status === 200 && state.kept[url] && state.kept[url].status === 200 && same(state.kept[url], state.network[url])));
+        check(engine, "H-02", `${name}: each kept copy has the bytes of the file that the server sends`, urls.length > 0 && unequal.length === 0, JSON.stringify({ unequal, network: state.network, kept: state.kept }));
+      }
     } else {
       check(engine, "H-02", `${name}: this engine registered no worker, so the state is compared with the old page only`, same(state.registration, states.old.registration), JSON.stringify(state.registration));
     }
@@ -1606,6 +1650,76 @@ async function startGate(targetBase) {
     },
     stop: close,
   };
+}
+
+// What the offline page shows of its animation. The first frames of the file are empty, so the
+// canvas is looked at again until something is drawn on it.
+const readOfflineArt = (page) =>
+  page.evaluate(async () => {
+    const root = document.getElementById("art");
+    const canvas = document.getElementById("art-canvas");
+    const fallback = root && root.querySelector(".art-fallback");
+    const look = () => ({
+      ready: Boolean(root) && root.classList.contains("is-ready"),
+      failed: Boolean(root) && root.classList.contains("is-failed"),
+      canvasShown: Boolean(canvas) && getComputedStyle(canvas).visibility === "visible",
+      fallbackShown: Boolean(fallback) && getComputedStyle(fallback).display !== "none",
+      size: canvas ? [canvas.width, canvas.height] : null,
+      box: root ? [Math.round(root.getBoundingClientRect().width), Math.round(root.getBoundingClientRect().height)] : null,
+    });
+    // The page canvas is copied to a canvas of this script before it is read: repeated reads of
+    // the page canvas make the browser warn about "willReadFrequently", and the page must not
+    // set that flag (it would draw in software).
+    const copy = document.createElement("canvas");
+    const copyContext = copy.getContext("2d", { willReadFrequently: true });
+    const painted = () => {
+      copy.width = canvas.width;
+      copy.height = canvas.height;
+      copyContext.drawImage(canvas, 0, 0);
+      const data = copyContext.getImageData(0, 0, copy.width, copy.height).data;
+      let count = 0;
+      for (let index = 3; index < data.length; index += 16) if (data[index] > 0) count += 1;
+      return count;
+    };
+    let seen = look();
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      seen = look();
+      if (seen.failed) return { ...seen, painted: 0 };
+      if (seen.ready && painted() > 50) return { ...seen, painted: painted() };
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return { ...seen, painted: seen.ready ? painted() : 0 };
+  });
+
+// The same, when the worker has no copy of the animation and the network is gone: the page shows
+// the still picture and goes on as before.
+async function offlineFallbackSide(engine, browser, running) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  await context.addInitScript({ content: worldScript({ permission: "granted" }) });
+  const gate = engine === "firefox" ? await startGate(running.site.base) : null;
+  try {
+    const opened = await openPage(context, `${gate ? gate.base : running.site.base}/`);
+    const { page } = opened;
+    await call(page, "rust", "init");
+    const emptied = await page.evaluate(async () => {
+      for (let attempt = 0; attempt < 80 && !navigator.serviceWorker.controller; attempt += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+      const name = (await caches.keys()).find((item) => /^aiia-offline-v\d+$/.test(item));
+      if (!name) return { controlled: Boolean(navigator.serviceWorker.controller), name: null, deleted: false };
+      const cache = await caches.open(name);
+      for (let attempt = 0; attempt < 50 && !(await cache.match("/static/lottie/overview.json")); attempt += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+      return { controlled: Boolean(navigator.serviceWorker.controller), name, deleted: await cache.delete("/static/lottie/overview.json") };
+    });
+    if (gate) await gate.cut();
+    else await context.setOffline(true);
+    await page.reload();
+    await page.waitForSelector("#retry-btn", { timeout: 8000 });
+    const art = await readOfflineArt(page);
+    const page_ = await page.evaluate(() => ({ title: document.title, heading: document.getElementById("offline-title").textContent, button: document.getElementById("retry-btn").textContent.trim() }));
+    return { emptied, art, page: page_ };
+  } finally {
+    await context.close();
+    if (gate) await gate.stop();
+  }
 }
 
 async function offlineSide(engine, browser, running, rustPage) {
@@ -1672,7 +1786,11 @@ async function offlineSide(engine, browser, running, rustPage) {
     await page.waitForSelector("#retry-btn", { timeout: 8000 });
     const loadedAt = Date.now();
     pings.length = 0;
-    const offlinePage = await page.evaluate(() => ({ title: document.title, heading: document.getElementById("offline-title").textContent, text: document.body.innerText }));
+    // The Rust page draws an animation from the copy that the worker kept (the old page has none).
+    const art = rustPage ? await readOfflineArt(page) : null;
+    // The words of the page, not its line breaks: the old page ends with the name in a paragraph of
+    // a card, the new one in a footer (the page has a new look since 2.0.1).
+    const offlinePage = await page.evaluate(() => ({ title: document.title, heading: document.getElementById("offline-title").textContent, text: document.body.innerText.replace(/\s+/g, " ").trim() }));
     // The page waits 5 s after a probe has failed, and a failure can take a second on a busy machine.
     await sleep(13000);
     const times = pings.map((at) => at - loadedAt);
@@ -1691,7 +1809,7 @@ async function offlineSide(engine, browser, running, rustPage) {
       }
     }
     const recovered = await page.evaluate(() => ({ path: location.pathname, title: document.title, mark: sessionStorage.getItem("test:recovered-mark") })).catch(() => null);
-    return { warmed, offline, offlinePage, times, onlineAt, backAfter, recovered };
+    return { warmed, offline, offlinePage, art, times, onlineAt, backAfter, recovered };
   } finally {
     await context.close();
     if (gate) await gate.stop();
@@ -1719,6 +1837,11 @@ async function checkOffline(engine, browser, running) {
   }
   const old = sides["old page"];
   const rust = sides["Rust page"];
+  const art = rust.art;
+  check(engine, "H-03", `Rust page: the offline page draws its animation from the copy that the worker kept (${art.painted} sampled pixels drawn on a ${art.size && art.size.join("x")} canvas)`, art.ready && !art.failed && art.canvasShown && !art.fallbackShown && art.painted > 50 && art.size[0] === art.size[1] && art.size[0] >= art.box[0], JSON.stringify(art));
+  const fallback = await offlineFallbackSide(engine, browser, running);
+  const still = fallback.art;
+  check(engine, "H-03", `Rust page: without a kept copy of the animation and without a network the offline page shows the still picture, and the page itself is the same`, fallback.emptied.controlled && fallback.emptied.deleted && still.failed && !still.ready && still.fallbackShown && !still.canvasShown && fallback.page.title === OFFLINE_TITLE && fallback.page.heading === rust.offlinePage.heading && fallback.page.button.length > 0, JSON.stringify(fallback));
   check(engine, "H-03", "Rust page: the offline page and the empty 503 are the same as in the old page", same(old.offlinePage, rust.offlinePage) && same(old.offline.missing, rust.offline.missing), firstDiff({ page: old.offlinePage, missing: old.offline.missing }, { page: rust.offlinePage, missing: rust.offline.missing }));
 }
 

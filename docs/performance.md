@@ -227,8 +227,9 @@ secure context. The worker is the file `static/js/notification-service-worker.js
 | Constant | Value |
 | --- | --- |
 | `STATIC_CACHE_NAME` | `aiia-static-v2` |
-| `OFFLINE_CACHE_NAME` | `aiia-offline-v7` |
+| `OFFLINE_CACHE_NAME` | `aiia-offline-v9` |
 | `OFFLINE_FALLBACK_URL` | `/offline.html` |
+| `OFFLINE_ASSET_URLS` | `/static/lottie/overview.json` |
 | `MAX_ENTRIES` | 200 |
 
 `CACHE_FIRST_PATTERNS` covers `/static/css/`, `/static/js/`, `/static/lottie/`,
@@ -242,7 +243,12 @@ Behavior:
 - Skips requests whose `Accept` contains `text/event-stream` (SSE).
 - Whitelisted static assets use stale-while-revalidate (`tests/test_sw_static_cache_r21_2.py`).
 - Navigation failures serve cached `/offline.html` from `OFFLINE_CACHE_NAME`.
-- Bump `OFFLINE_CACHE_NAME` or edit the worker script to refresh the offline page.
+- The install fetches `/offline.html` and each file of `OFFLINE_ASSET_URLS` into `OFFLINE_CACHE_NAME`. The
+  offline page draws its animation from the file, so it must be there when the server is down. A request
+  for such a file answers from this cache first. A file that the install could not fetch comes from the
+  network and is kept for the next time.
+- Bump `OFFLINE_CACHE_NAME` when the offline page or a file of `OFFLINE_ASSET_URLS` changes
+  (`tests/test_empty_and_offline_pages_reach_aa_r995.py` holds a digest of each for every name).
 
 The worker does not cache `/api/*` or HTML documents.
 

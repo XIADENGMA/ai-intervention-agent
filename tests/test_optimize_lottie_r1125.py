@@ -490,11 +490,18 @@ class TestCommandLine:
 
     def test_the_check_without_files_looks_at_the_files_the_repo_ships(self) -> None:
         targets = opt._default_check_targets()
-        assert len(targets) == 2 * len(opt.OPTIMIZED_NAMES)
-        assert {path.name for path in targets} == set(opt.OPTIMIZED_NAMES)
+        assert len(targets) == 2 * len(opt.OPTIMIZED_NAMES) + len(opt.WEB_ONLY_NAMES)
+        assert {path.name for path in targets} == set(opt.OPTIMIZED_NAMES) | set(
+            opt.WEB_ONLY_NAMES
+        )
         assert {path.parent for path in targets} == {
             opt.WEB_LOTTIE_DIR,
             opt.VSCODE_LOTTIE_DIR,
+        }
+        # The files that only the Web UI ships (the animation of the offline page) are checked
+        # in the Web UI folder and nowhere else.
+        assert {path.parent for path in targets if path.name in opt.WEB_ONLY_NAMES} == {
+            opt.WEB_LOTTIE_DIR
         }
         assert opt.main(["--check"]) == 0
 

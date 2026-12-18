@@ -39,6 +39,8 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
         args: [--maxkb=500]
+        # 离线页的动画是设计库导出的整份文件（1.8 MB，见 CHANGELOG.md）；它的 .br 与 .gz 都在限额之内
+        exclude: ^src/ai_intervention_agent/static/lottie/overview\.json$
       # 与 .gitattributes ``* text=auto eol=lf`` 互补，提交前把 CRLF 收成 LF
       - id: mixed-line-ending
         args: [--fix=lf]

@@ -2,9 +2,9 @@
 """Lottie 动画的无损体积优化器：确定性、幂等，可用 ``--check`` 校验。
 
 空态页随机出现的五个动画（``confetti``、``fireworks``、``shapes``、``windows``、
-``checkmark``）是设计库导出的「逐帧翻页」文件：两个顶层预合成，预合成里每帧一个只活
-一帧的形状图层，没有关键帧、表达式、遮罩、特效或时间重映射。这样的文件，体积几乎全在
-数字和编辑器元数据上，所以只做三步，每一步都不改变渲染结果：
+``checkmark``）和离线页的 ``overview`` 是设计库导出的「逐帧翻页」文件：两个顶层预合成，
+预合成里每帧一个只活一帧的形状图层，没有关键帧、表达式、遮罩、特效或时间重映射。这样的
+文件，体积几乎全在数字和编辑器元数据上，所以只做三步，每一步都不改变渲染结果：
 
 1. 去编辑器元数据：删掉 ``nm``、``mn``、``ix``、``np``、``cix``。只有 After Effects 和
    表达式会读它们。文件里有表达式（某个属性带字符串 ``x``）时拒绝处理。``ln`` 和
@@ -24,7 +24,8 @@
     uv run --frozen python scripts/optimize_lottie.py --check [FILE ...]
 
 第一种把同一份优化结果写到每个目标（Web UI 与 VS Code 扩展各放一份，字节相同）。
-第二种确认文件已是优化器的不动点；不带文件名时，检查随仓库发布的那五个（两处都查）。
+第二种确认文件已是优化器的不动点；不带文件名时，检查随仓库发布的那五个（两处都查）和只在
+Web UI 里的 ``overview.json``（离线页用，VS Code 扩展没有它）。
 写完之后，对 Web UI 那份跑 ``scripts/precompress_static.py`` 生成 ``.gz`` / ``.br``。
 
 ``sprout.json`` 不在其中：它保持设计工具导出的原样，不经本脚本处理。
@@ -50,6 +51,7 @@ OPTIMIZED_NAMES = (
     "windows.json",
     "checkmark.json",
 )
+WEB_ONLY_NAMES = ("overview.json",)
 
 EDITOR_KEYS = frozenset({"nm", "mn", "ix", "np", "cix"})
 
@@ -201,11 +203,12 @@ def _read(path: Path) -> str:
 
 
 def _default_check_targets() -> list[Path]:
-    return [
+    both = [
         directory / name
         for directory in (WEB_LOTTIE_DIR, VSCODE_LOTTIE_DIR)
         for name in OPTIMIZED_NAMES
     ]
+    return both + [WEB_LOTTIE_DIR / name for name in WEB_ONLY_NAMES]
 
 
 def _write(source: Path, destinations: Sequence[Path]) -> int:

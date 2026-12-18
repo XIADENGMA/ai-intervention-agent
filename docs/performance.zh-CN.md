@@ -205,8 +205,9 @@ uv run python scripts/precompress_static.py --clean --dir /tmp/static-copy
 | 常量 | 值 |
 | --- | --- |
 | `STATIC_CACHE_NAME` | `aiia-static-v2` |
-| `OFFLINE_CACHE_NAME` | `aiia-offline-v7` |
+| `OFFLINE_CACHE_NAME` | `aiia-offline-v9` |
 | `OFFLINE_FALLBACK_URL` | `/offline.html` |
+| `OFFLINE_ASSET_URLS` | `/static/lottie/overview.json` |
 | `MAX_ENTRIES` | 200 |
 
 `CACHE_FIRST_PATTERNS` 覆盖 `/static/css/`、`/static/js/`、`/static/lottie/`、
@@ -219,8 +220,10 @@ uv run python scripts/precompress_static.py --clean --dir /tmp/static-copy
 - 仅 GET、仅同源。
 - `Accept` 含 `text/event-stream` 的请求不拦截（SSE）。
 - 白名单静态资源走 stale-while-revalidate（`tests/test_sw_static_cache_r21_2.py`）。
-- 导航失败时从 `OFFLINE_CACHE_NAME` 返回已缓存的 `/offline.html`。
-- 改离线页内容时，bump `OFFLINE_CACHE_NAME` 或更新 worker 脚本。
+- 安装时把 `/offline.html` 和 `OFFLINE_ASSET_URLS` 里的每个文件取进 `OFFLINE_CACHE_NAME`。离线页用这个文件画动画，
+  服务不在时它必须已经在缓存里。对这类文件的请求先从这份缓存应答；安装时没取到的文件走网络，并存下来备下次用。
+- 离线页或 `OFFLINE_ASSET_URLS` 里的文件有改动时，bump `OFFLINE_CACHE_NAME`
+  （`tests/test_empty_and_offline_pages_reach_aa_r995.py` 为每个缓存名记着二者的摘要）。
 
 worker 不缓存 `/api/*` 与 HTML 文档。
 

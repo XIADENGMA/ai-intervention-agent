@@ -30,6 +30,21 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   texts with `tools/golden/retext_defaults.py` (see `tools/golden/README.md`). The replay of the configuration manager
   keeps the oracle's hashes and reads the new texts as the old ones before it hashes, so it still proves that the manager
   behaves as the oracle did.
+- The offline page (shown when the server is away) has a new look. The crossed-out Wi-Fi icon with its blinking arcs and
+  the card are gone. The page plays the "overview" animation of the product above the title (`static/lottie/overview.json`,
+  20 seconds at 12 frames per second). A small player in the page draws it on a canvas, with no WebAssembly. It draws
+  the same pixels as lottie-web does (59 sampled frames, no pixel differs). The line art has the colour of the text, so
+  it is light in the dark theme, and the accent is the brand orange. The last second of each round fades out, so the loop
+  has no hard cut. With reduced motion the page shows the last frame and sets no timer. A tab in the background stops the
+  animation and goes on from the same frame. If the file is not there, the page shows a still picture and works as before.
+  The page asks the server every 5 s as before, and the animation has no part in that. The button has a transparent
+  border now, so it still shows as a button in a Windows contrast theme. The words are the same in English, Simplified
+  Chinese and Traditional Chinese. The worker keeps the animation next to the page when it installs
+  (`OFFLINE_ASSET_URLS`) and answers a request for it from the offline cache first, so the page looks the same when the
+  server is down. The cache is `aiia-offline-v9`, so a browser that has the worker installed fetches the new page and the
+  file when it updates the worker. The file adds 2.5 MB to the package (1.8 MB of JSON and the `.br` and `.gz` copies
+  that the server sends). The goldens of the page and of the worker script were recorded again from the Rust server,
+  and the vector of the page templates from Jinja2 with the new template.
 - Rust dependencies: `fancy-regex` 0.14 → 0.21 (the stripping of Markdown from notification text; the output is the same on
   343,084 test inputs), `mdns-sd` 0.22 → 0.23, `if-addrs` 0.15 → 0.16, `nix` 0.31 → 0.32, and the minor and patch updates
   `brotli` 9.1.6, `chrono` 0.4.46, `comrak` 1.4.0, `getrandom` 0.4.4, `indexmap` 2.15.0, `rmcp` 3.15.0, `similar` 3.3.0 and

@@ -1,14 +1,14 @@
-"""``offline.html`` 图标、文案与 Service Worker 缓存契约。
+"""``offline.html``：插画、文案与 Service Worker 缓存契约。
 
-信号波 SVG（无 ``<line>``）、``.wave`` 仅用 ``opacity`` 分步动画；三语标题与
-按钮无 ``hint``；``.brand`` 对比度 ≥ 4.5:1；``OFFLINE_CACHE_NAME`` 版本 ≥ 2，
-``offline.min.js`` 与源一致。
+页面没有卡片：标题上方是一块没有底色的方形画布，播放 ``/static/lottie/overview.json``（播放器的
+行为见 ``test_offline_art_plays_the_overview_lottie_r1128``），不再是 Wi-Fi 图标，也不再是信标；
+CSS 里没有循环动画；三语标题与按钮无 ``hint``；线稿与页面底色、``.brand`` 与页面底色的对比度
+≥ 4.5:1；``OFFLINE_CACHE_NAME`` 版本 ≥ 2，``offline.min.js`` 与源一致。
 """
 
 from __future__ import annotations
 
 import re
-from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -42,7 +42,6 @@ OLD_PHRASES = [
     "服务可能已停止",
     "服務可能已停止",
 ]
-KEYFRAMES_NAME = "offline-wave"
 MIN_CONTRAST = 4.5
 
 
@@ -112,18 +111,6 @@ def _top_level_rules(css: str) -> dict[str, dict[str, str]]:
     return merged
 
 
-def _keyframes(css: str) -> dict[str, dict[str, dict[str, str]]]:
-    css = _strip_comments(css)
-    found: dict[str, dict[str, dict[str, str]]] = {}
-    for m in re.finditer(r"@keyframes\s+([\w-]+)\s*\{", css):
-        frames: dict[str, dict[str, str]] = {}
-        for frame in re.finditer(r"([^{}]+)\{([^{}]*)\}", _balanced(css, m.end())):
-            key = "".join(frame.group(1).split())
-            frames[key] = _declarations(frame.group(2))
-        found[m.group(1)] = frames
-    return found
-
-
 def _reduced_motion_rules(css: str) -> list[tuple[str, dict[str, str]]]:
     css = _strip_comments(css)
     found: list[tuple[str, dict[str, str]]] = []
@@ -131,26 +118,6 @@ def _reduced_motion_rules(css: str) -> list[tuple[str, dict[str, str]]]:
     for m in re.finditer(pattern, css):
         found.extend(_rules(_balanced(css, m.end())))
     return found
-
-
-def _seconds(value: str) -> float:
-    match = re.fullmatch(r"(-?\d*\.?\d+)s", value.strip())
-    assert match, f"not a time in seconds: {value!r}"
-    return float(match.group(1))
-
-
-def _main_inner() -> str:
-    match = re.search(
-        r'<main\b[^>]*\bclass="card"[^>]*>(.*?)</main>', _page(), flags=re.S
-    )
-    assert match, "离线页里找不到 <main class=card>"
-    return match.group(1)
-
-
-def _icon_svg() -> str:
-    match = re.search(r'<svg\b[^>]*\bclass="icon"[^>]*>.*?</svg>', _page(), flags=re.S)
-    assert match, "离线页里找不到 svg.icon"
-    return match.group(0)
 
 
 def _messages() -> dict[str, dict[str, str]]:
@@ -202,136 +169,209 @@ def _contrast(a: tuple[float, float, float], b: tuple[float, float, float]) -> f
 
 
 def _theme_tokens() -> dict[str, dict[str, str]]:
-    """三套主题的 token：深色（``:root``）、手动浅色、跟随系统的浅色。"""
+    """三套主题的 token：深色（``:root``）、手动浅色、跟随系统的浅色。
+
+    浅色只重写它改的几项，其余继承 ``:root``：每一套都是 ``:root`` 加上自己的覆盖。
+    """
     rules = _rules(_css())
+    root: dict[str, str] = {}
+    for selector, declarations in rules:
+        if selector == ":root":
+            root.update(declarations)
     wanted = {
-        "dark": ":root",
+        "dark": None,
         "light": '[data-theme="light"]',
         "system light": ":root:not([data-theme])",
     }
     tokens: dict[str, dict[str, str]] = {}
-    for name, selector in wanted.items():
-        merged: dict[str, str] = {}
-        for sel, declarations in rules:
-            if sel == selector:
+    for name, override in wanted.items():
+        merged = dict(root)
+        for selector, declarations in rules:
+            if override is not None and selector == override:
                 merged.update(declarations)
         assert "--bg-secondary" in merged and "--text-secondary" in merged, name
         tokens[name] = merged
     return tokens
 
 
-# --------------------------------------------------------------------------- icon
+def _resolve(tokens: dict[str, str], value: str) -> tuple[int, int, int]:
+    """``var(--x)`` 一路解到 ``#rrggbb``。"""
+    value = value.strip()
+    while match := re.fullmatch(r"var\((--[\w-]+)\)", value):
+        value = tokens[match.group(1)].strip()
+    return _hex(value)
 
 
-class TestIcon:
-    def test_the_icon_is_not_crossed_out_any_more(self) -> None:
-        svg = _icon_svg()
-        assert "<line" not in svg, (
-            "图标里不该再有 <line>：旧图标靠一条斜线把整个 wifi 划掉，看上去像报错"
-        )
-        assert len(re.findall(r"<path\b", svg)) == 3
-        assert len(re.findall(r"<circle\b", svg)) == 1
-
-    def test_the_icon_sits_in_a_decorative_round_badge(self) -> None:
-        match = re.search(
-            r'<div\b[^>]*\bclass="icon-badge"[^>]*>(?P<body>.*?)</div>',
-            _page(),
-            flags=re.S,
-        )
-        assert match, "找不到 .icon-badge"
-        opening = re.search(r'<div\b[^>]*\bclass="icon-badge"[^>]*>', _page())
-        assert opening and 'aria-hidden="true"' in opening.group(0), (
-            "图标是装饰，要 aria-hidden"
-        )
-        assert re.search(r'<svg\b[^>]*\bclass="icon"', match.group("body"))
-
-        rules = _top_level_rules(_css())
-        badge = rules[".icon-badge"]
-        assert badge["border-radius"] == "50%"
-        assert badge["width"] == badge["height"]
-        assert badge["background"].startswith("rgba(217, 119, 87,"), (
-            "底色应是品牌橙（#d97757）的半透明"
-        )
-        assert badge["color"] == "var(--primary-500)"
-        assert 'stroke="currentColor"' in _icon_svg()
-
-    def test_the_four_parts_are_marked_and_the_arcs_grow_outwards(self) -> None:
-        svg = _icon_svg()
-        dot = re.findall(r'<circle\b[^>]*\bclass="wave"[^>]*/?>', svg, flags=re.S)
-        assert len(dot) == 1, "圆点应恰好带 wave 类（没有编号）"
-        arcs = re.findall(
-            r'<path\b[^>]*\bclass="wave wave-(\d)"[^>]*\bd="([^"]+)"', svg, flags=re.S
-        )
-        assert sorted(number for number, _ in arcs) == ["1", "2", "3"]
-        radii = {}
-        for number, d in arcs:
-            radius = re.search(r"a\s*(\d+(?:\.\d+)?)\s+\1\b", d)
-            assert radius, f"看不懂的弧：{d!r}"
-            radii[number] = float(radius.group(1))
-        assert radii["1"] < radii["2"] < radii["3"], (
-            f"wave-1 到 wave-3 应从内到外（半径由小到大），实际 {radii}"
-        )
-
-
-# --------------------------------------------------------------------------- animation
-
-
-def _base_wave_animation() -> tuple[str, float, str]:
-    """(关键帧名, 周期秒数, 时间函数)；基础规则恰有一条。"""
-    rule = _top_level_rules(_css()).get(".wave")
-    assert rule and "animation" in rule, "找不到 .wave 的 animation"
-    match = re.fullmatch(
-        r"([\w-]+) (-?\d*\.?\d+s) (\S+?(?:\([^)]*\))?) infinite", rule["animation"]
+def _script() -> str:
+    match = re.search(
+        r'<script\s+nonce="\{\{\s*csp_nonce\s*\}\}">\s*(.*?)\s*</script>',
+        _page(),
+        flags=re.S,
     )
-    assert match, f"看不懂的 animation：{rule['animation']!r}"
-    return match.group(1), _seconds(match.group(2)), match.group(3)
+    assert match, "离线页里找不到带 CSP nonce 的内联脚本"
+    return match.group(1)
 
 
-class TestTheWavesLightUpInTurn:
-    def test_the_animation_is_stepped_and_loops(self) -> None:
-        name, period, timing = _base_wave_animation()
-        assert name == KEYFRAMES_NAME
-        assert timing.startswith("steps("), (
-            f"必须用分步动画（steps），平滑渐变每帧都要重新合成；实际是 {timing!r}"
+def _art_markup() -> str:
+    match = re.search(
+        r'<div\b[^>]*\bid="art"[^>]*>.*?</svg>\s*</div>', _page(), flags=re.S
+    )
+    assert match, "离线页里找不到 div#art（画布加静态兜底图）"
+    return match.group(0)
+
+
+# --------------------------------------------------------------------------- art
+
+
+class TestArt:
+    def test_the_art_is_a_decorative_canvas_and_the_page_has_no_card(self) -> None:
+        markup = _art_markup()
+        opening = re.match(r"<div\b[^>]*>", markup)
+        assert opening and 'aria-hidden="true"' in opening.group(0), (
+            "插画是装饰，要 aria-hidden"
         )
-        assert period == pytest.approx(1.8)
-
-    def test_the_keyframes_only_change_opacity(self) -> None:
-        frames = _keyframes(_css()).get(KEYFRAMES_NAME)
-        assert frames, f"缺 @keyframes {KEYFRAMES_NAME}"
-        for key, declarations in frames.items():
-            assert set(declarations) == {"opacity"}, (
-                f"帧 {key} 只能改 opacity（不触发布局，也不碰 transform），"
-                f"实际是 {sorted(declarations)}"
-            )
-        opacities = {float(d["opacity"]) for d in frames.values()}
-        assert len(opacities) >= 2, "亮和暗至少要有两档"
-        assert max(opacities) == 1.0
-
-    def test_the_dot_and_then_each_arc_light_up_a_sixth_of_a_cycle_apart(self) -> None:
-        _, period, _ = _base_wave_animation()
+        assert re.search(r'<canvas\b[^>]*\bid="art-canvas"', markup)
         rules = _top_level_rules(_css())
-        delays = [0.0] + [
-            _seconds(rules[f".wave-{n}"]["animation-delay"]) for n in (1, 2, 3)
-        ]
-        assert all(delay <= 0 for delay in delays), (
-            "负延迟：一开始四个部分就在各自的相位上"
-        )
-        # 关键帧在半圈处最亮；延迟是 d（负数）时，它在 period / 2 + d 处最亮。
-        peaks = [(period / 2 + delay) % period for delay in delays]
-        for left, right in pairwise(peaks):
-            assert (right - left) % period == pytest.approx(period / 6), (
-                f"圆点、wave-1、wave-2、wave-3 应依次最亮、相隔 1/6 圈；各自最亮的时刻是 {peaks}"
+        art = rules[".art"]
+        for property_ in ("background", "border", "box-shadow", "border-radius"):
+            assert property_ not in art, (
+                f"画布直接坐在页面底色上：.art 不该有 {property_}"
             )
+        assert ".card" not in rules and 'class="card"' not in _page(), "页面没有卡片"
 
-    def test_reduced_motion_keeps_the_icon_still(self) -> None:
-        stills = [
-            declarations
+    def test_nothing_is_crossed_out_and_the_wifi_icon_is_gone(self) -> None:
+        page = _page()
+        assert "<line" not in page, (
+            "不该有斜线：旧图标靠一条斜线把整个 wifi 划掉，看上去像报错"
+        )
+        assert "offline-wave" not in page
+        assert 'class="wave' not in page
+        assert "beacon" not in page, "信标（同心圆加波纹）已换成插画"
+
+    def test_the_art_is_square_and_shrinks_with_the_window(self) -> None:
+        art = _top_level_rules(_css())[".art"]
+        assert art["width"] == art["height"], "方形"
+        assert art["width"] == "min(20rem, 80vw, 40vh)", (
+            "窄屏按宽度缩，矮屏（手机横放）按高度缩，标题和按钮不被挤出屏幕"
+        )
+        canvas = _top_level_rules(_css())[".art-canvas"]
+        assert canvas["width"] == "100%" and canvas["height"] == "100%"
+
+    def test_the_canvas_shows_after_the_first_frame_and_the_still_picture_only_on_failure(
+        self,
+    ) -> None:
+        rules = _top_level_rules(_css())
+        assert rules[".art-canvas"]["visibility"] == "hidden"
+        assert rules[".art.is-ready .art-canvas"]["visibility"] == "visible"
+        assert rules[".art-fallback"]["display"] == "none"
+        assert rules[".art.is-failed .art-fallback"]["display"] == "block"
+
+    def test_the_still_picture_is_drawn_with_the_two_colours_of_the_art(self) -> None:
+        markup = _art_markup()
+        svg = re.search(r"<svg\b.*?</svg>", markup, flags=re.S)
+        assert svg and 'class="art-fallback"' in svg.group(0)
+        assert 'stroke="currentColor"' in svg.group(0), "线稿的颜色是 .art 的 color"
+        assert 'class="art-accent"' in svg.group(0)
+        rules = _top_level_rules(_css())
+        assert rules[".art"]["color"] == "var(--art-ink)"
+        assert rules[".art-accent"]["fill"] == "var(--art-accent)"
+
+    def test_the_canvas_reads_its_colours_from_two_hidden_swatches(self) -> None:
+        page = _page()
+        assert 'id="swatch-ink"' in page and 'id="swatch-accent"' in page
+        rules = _top_level_rules(_css())
+        assert rules[".swatch"]["display"] == "none"
+        assert rules[".swatch-ink"]["color"] == "var(--art-ink)"
+        assert rules[".swatch-accent"]["color"] == "var(--art-accent)"
+        forced = _forced_colors_rules(_css())
+        assert forced[".swatch-accent"]["color"] == "LinkText", (
+            "强制颜色下强调色用系统色，线稿的颜色浏览器自己换成 CanvasText"
+        )
+
+    def test_the_two_colours_of_the_art_are_the_text_colour_and_the_brand_orange(
+        self,
+    ) -> None:
+        for theme, tokens in _theme_tokens().items():
+            assert _resolve(tokens, tokens["--art-ink"]) == _resolve(
+                tokens, "var(--text-primary)"
+            ), theme
+            assert _resolve(tokens, tokens["--art-accent"]) == _hex("#d97757"), theme
+
+    @pytest.mark.parametrize("theme", ["dark", "light", "system light"])
+    def test_the_line_art_stands_out_from_the_page(self, theme: str) -> None:
+        rules = _top_level_rules(_css())
+        tokens = _theme_tokens()[theme]
+        ink = _resolve(tokens, tokens["--art-ink"])
+        page = _resolve(tokens, rules["body"]["background"])
+        ratio = _contrast(ink, page)
+        assert ratio >= MIN_CONTRAST, (
+            f"{theme}: 线稿与页面底色的对比度 {ratio:.2f}:1，低于 {MIN_CONTRAST}:1"
+        )
+
+    def test_the_file_of_the_art_is_a_shipped_lottie_with_both_compressed_copies(
+        self,
+    ) -> None:
+        named = re.search(r'var ART_URL = "([^"]+)";', _script())
+        assert named, "脚本里找不到 ART_URL"
+        path = PACKAGE / named.group(1).removeprefix("/")
+        assert path.is_file(), f"{named.group(1)} 不在包里"
+        assert named.group(1).startswith("/static/lottie/")
+        for suffix in (".br", ".gz"):
+            assert path.with_name(path.name + suffix).is_file(), suffix
+
+
+def _forced_colors_rules(css: str) -> dict[str, dict[str, str]]:
+    css = _strip_comments(css)
+    found: dict[str, dict[str, str]] = {}
+    for m in re.finditer(r"@media\s*\(\s*forced-colors\s*:\s*active\s*\)\s*\{", css):
+        for selector, declarations in _rules(_balanced(css, m.end())):
+            found.setdefault(selector, {}).update(declarations)
+    return found
+
+
+# --------------------------------------------------------------------------- motion
+
+
+class TestMotion:
+    def test_the_style_sheet_starts_no_animation_of_its_own(self) -> None:
+        css = _strip_comments(_css())
+        assert "@keyframes" not in css, "插画由脚本逐帧画，样式表里不循环播放"
+        for selector, declarations in _rules(css):
+            assert "animation" not in declarations, selector
+
+    def test_every_transition_is_taken_away_for_reduced_motion(self) -> None:
+        moving = {
+            selector
+            for selector, declarations in _top_level_rules(_css()).items()
+            if "transition" in declarations
+        }
+        assert moving == {"button"}
+        still = {
+            selector
             for selector, declarations in _reduced_motion_rules(_css())
-            if selector == ".wave"
-        ]
-        assert len(stills) == 1, "减少动态效果时 .wave 要有一条规则"
-        assert stills[0]["animation"] == "none"
+            if declarations.get("transition") == "none"
+        }
+        assert moving <= still, f"减少动态效果时仍有渐变：{sorted(moving - still)}"
+
+    def test_reduced_motion_does_not_press_the_button(self) -> None:
+        pressed = _top_level_rules(_css())["button:active"]
+        assert pressed["transform"] == "scale(0.97)"
+        still = dict(_reduced_motion_rules(_css()))
+        assert still["button:active"]["transform"] == "none"
+
+    def test_the_script_uses_no_web_animation(self) -> None:
+        # 画布一帧一帧画；页面里没有别的会动的东西。
+        assert ".animate(" not in _script()
+        assert "requestAnimationFrame" not in _script(), (
+            "12 帧每秒的画面用定时器，不用每秒 60 次的 rAF"
+        )
+
+    def test_reduced_motion_stops_on_one_frame_before_any_timer_is_set(self) -> None:
+        play = _script()[_script().index("function playArt(") :]
+        play = play[: play.index("function repaintArt(")]
+        assert play.index("prefersReducedMotion()") < play.index("tickArt()")
+        branch = play[play.index("prefersReducedMotion()") : play.index("tickArt()")]
+        assert "return;" in branch, "减少动态效果时在起定时器之前就返回"
 
 
 # --------------------------------------------------------------------------- copy
@@ -393,10 +433,12 @@ class TestCopy:
 
 
 class TestBrandLine:
-    def test_the_product_name_closes_the_card(self) -> None:
-        inner = _main_inner().rstrip()
-        assert inner.endswith(f'<p class="brand">{PRODUCT}</p>'), (
-            "卡片里的最后一个元素应是产品名小字（标题不再带产品名）"
+    def test_the_product_name_is_the_last_line_of_the_page(self) -> None:
+        body = re.search(r"<body>(.*)</body>", _page(), flags=re.S)
+        assert body
+        before_script = body.group(1)[: body.group(1).index("<script")].rstrip()
+        assert before_script.endswith(f'<footer class="brand">{PRODUCT}</footer>'), (
+            "页面底部一行产品名小字（标题不带产品名）"
         )
 
     @pytest.mark.parametrize("theme", ["dark", "light", "system light"])
@@ -405,17 +447,9 @@ class TestBrandLine:
         brand = rules[".brand"]
         tokens = _theme_tokens()[theme]
 
-        def token(name: str) -> tuple[int, int, int]:
-            return _hex(tokens[name])
-
-        colour = brand["color"]
-        match = re.fullmatch(r"var\((--[\w-]+)\)", colour)
-        assert match, f".brand 的颜色应取主题变量，实际 {colour!r}"
-        text = token(match.group(1))
-        card = rules[".card"]["background"]
-        match = re.fullmatch(r"var\((--[\w-]+)\)", card)
-        assert match, f".card 的底色应取主题变量，实际 {card!r}"
-        background = token(match.group(1))
+        text = _resolve(tokens, brand["color"])
+        # 没有卡片：小字直接坐在页面底色上。
+        background = _resolve(tokens, rules["body"]["background"])
 
         # opacity 会把文字和底色混在一起，对比度跟着降低。
         opacity = float(brand.get("opacity", "1"))
@@ -426,7 +460,7 @@ class TestBrandLine:
         )
         ratio = _contrast(blended, background)
         assert ratio >= MIN_CONTRAST, (
-            f"{theme}: 产品名小字与卡片底色的对比度 {ratio:.2f}:1，低于 {MIN_CONTRAST}:1"
+            f"{theme}: 产品名小字与页面底色的对比度 {ratio:.2f}:1，低于 {MIN_CONTRAST}:1"
         )
 
 

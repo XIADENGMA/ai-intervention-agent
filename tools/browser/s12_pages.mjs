@@ -11,7 +11,10 @@
 //   2. In each engine and language (en, zh-CN, zh-TW) it opens the same URL on both servers and
 //      compares the status, the content type, the markup the server sent, the markup after the
 //      scripts ran, the visible text, `lang`, `dir` and the title.
-//        J-01  `/offline.html`, with `aiia-page-language` stored and without it.
+//        J-01  `/offline.html`, with `aiia-page-language` stored and without it. The page has a new
+//              look since 2.0.1 (no card, an animation on a canvas in the place of the Wi-Fi icon), so J-01 does not
+//              compare its markup or the text of its body: it compares the words of the heading and
+//              of the button, and the rest (status, headers, `lang`, `dir`, title, console).
 //        J-03  an unknown path, as a browser asks for it (`Accept: text/html`).
 //        J-02  `/` from outside: the sign-in page, then wrong tokens one after another until the
 //              server answers 429 with `Retry-After`. Each answer, the text of the page after it
@@ -101,6 +104,8 @@ async function visit(browser, base, { locale, stored, headers = {} }, target) {
       lang: document.documentElement.lang,
       dir: document.documentElement.dir,
       title: document.title,
+      // The words of the pages that have a heading and a button (the offline page has both).
+      words: [document.querySelector("h1"), document.querySelector("button")].map((element) => (element ? element.textContent.trim() : null)),
     }));
     return { status: response.status(), type: response.headers()["content-type"], cache: response.headers()["cache-control"], sent, ...seen, logs };
   } finally {
@@ -108,15 +113,21 @@ async function visit(browser, base, { locale, stored, headers = {} }, target) {
   }
 }
 
-// Two visits are the same page when every fact of the page is the same.
-function compare(engine, row, label, old, fresh) {
+// Two visits are the same page when every fact of the page is the same. A page that changed on
+// purpose passes `markup: false`: the markup and the text of the whole body are not compared, and
+// the words of the heading and of the button are (what a person reads has to stay the same).
+function compare(engine, row, label, old, fresh, { markup = true } = {}) {
   check(engine, row, `${label}: same status and content type`, old.status === fresh.status && old.type === fresh.type, `${old.status} ${old.type} | ${fresh.status} ${fresh.type}`);
   check(engine, row, `${label}: same Cache-Control`, old.cache === fresh.cache, `${old.cache} | ${fresh.cache}`);
-  const sent = normal(old.sent) === normal(fresh.sent);
-  check(engine, row, `${label}: same markup as the server sent it`, sent, sent ? `${old.sent.length} characters` : firstDiff(normal(old.sent), normal(fresh.sent)));
-  const outer = normal(old.outer) === normal(fresh.outer);
-  check(engine, row, `${label}: same markup after the scripts ran`, outer, outer ? "" : firstDiff(normal(old.outer), normal(fresh.outer)));
-  check(engine, row, `${label}: same visible text`, normal(old.text) === normal(fresh.text), normal(old.text) === normal(fresh.text) ? JSON.stringify(fresh.text.slice(0, 80)) : firstDiff(normal(old.text), normal(fresh.text)));
+  if (markup) {
+    const sent = normal(old.sent) === normal(fresh.sent);
+    check(engine, row, `${label}: same markup as the server sent it`, sent, sent ? `${old.sent.length} characters` : firstDiff(normal(old.sent), normal(fresh.sent)));
+    const outer = normal(old.outer) === normal(fresh.outer);
+    check(engine, row, `${label}: same markup after the scripts ran`, outer, outer ? "" : firstDiff(normal(old.outer), normal(fresh.outer)));
+    check(engine, row, `${label}: same visible text`, normal(old.text) === normal(fresh.text), normal(old.text) === normal(fresh.text) ? JSON.stringify(fresh.text.slice(0, 80)) : firstDiff(normal(old.text), normal(fresh.text)));
+  } else {
+    check(engine, row, `${label}: same words in the heading and the button`, JSON.stringify(old.words) === JSON.stringify(fresh.words), `${JSON.stringify(old.words)} | ${JSON.stringify(fresh.words)}`);
+  }
   check(engine, row, `${label}: same lang, dir and title`, old.lang === fresh.lang && old.dir === fresh.dir && old.title === fresh.title, `${old.lang}/${old.dir}/${old.title} | ${fresh.lang}/${fresh.dir}/${fresh.title}`);
   // The browser prints a line for a 404 document, and the Rust page may print what the old page
   // prints. The line names the reason phrase of the status line: Werkzeug sends `NOT FOUND` and the
@@ -187,14 +198,14 @@ async function checkLanguage(engine, browser, oracle, rust, lang, index) {
     const label = `${lang} offline page, ${stored ? "stored language" : "browser language"}`;
     const old = await visit(browser, oracle.base, { locale, stored }, "/offline.html");
     const fresh = await visit(browser, rust.base, { locale, stored }, "/offline.html");
-    compare(engine, "J-01", label, old, fresh);
+    compare(engine, "J-01", label, old, fresh, { markup: false });
     check(engine, "J-01", `${label}: the page says ${lang}`, fresh.lang === lang, fresh.lang);
   }
   // J-01 again with a stored language that differs from the browser: the stored one wins.
   const other = lang === "en" ? "zh-CN" : "en";
   const oldOther = await visit(browser, oracle.base, { locale, stored: other }, "/offline.html");
   const freshOther = await visit(browser, rust.base, { locale, stored: other }, "/offline.html");
-  compare(engine, "J-01", `${lang} browser, ${other} stored: offline page`, oldOther, freshOther);
+  compare(engine, "J-01", `${lang} browser, ${other} stored: offline page`, oldOther, freshOther, { markup: false });
   check(engine, "J-01", `${lang} browser, ${other} stored: the stored language wins`, freshOther.lang === other, freshOther.lang);
 
   // J-03. A browser asks for HTML, so the answer is the not-found page.

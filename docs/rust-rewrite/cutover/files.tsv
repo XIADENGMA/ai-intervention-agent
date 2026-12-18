@@ -47,7 +47,7 @@ scripts/{check_i18n_duplicate_values,check_i18n_html_coverage,check_i18n_locale_
 scripts/{check_i18n_js_no_cjk,check_i18n_ts_no_cjk,js_source_scan}.py	script	keep	scans kept page JavaScript and the extension for CJK text; stdlib. The Rust page needs its own scan	none; `check_i18n_rs_no_cjk.py` scans `crates/aiia-ui*/src`
 scripts/{check_i18n_rs_no_cjk,rs_source_scan}.py	script	keep	scans the Rust page sources under `crates/aiia-ui*/src` for CJK text in string literals; stdlib. `rs_source_scan.py` is the Rust lexer that this check and the orphan-key and parameter checks share	none
 scripts/generate_pwa_icons.py	script	keep	builds the raster icons from the SVG files; runs a subprocess	none
-scripts/optimize_lottie.py	script	keep	lossless optimizer for five no-task Lottie files; `--check` in CI and pre-commit	none
+scripts/optimize_lottie.py	script	keep	lossless optimizer for five no-task Lottie files and for `overview.json` of the offline page (Web UI only); `--check` in CI and pre-commit	none
 scripts/sync_vscode_strip_markdown.py	script	keep	rebuilds `packages/vscode/strip-markdown.js` from the Web UI oracle; `--check` in CI and pre-commit	none
 scripts/minify_assets.py	script	keep	writes `.min.js` and `.min.css` beside the sources; needs rcssmin and rjsmin	none
 scripts/precompress_static.py	script	keep	writes `.br` and `.gz` beside static files; needs brotli	none

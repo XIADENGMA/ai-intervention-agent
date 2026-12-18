@@ -645,6 +645,38 @@ export async function renderCurrentPage(lang = "auto") {
   }
 }
 
+// The offline page of this checkout, as the Rust server sends it: the bytes and the headers. The
+// frozen oracle has the old page (another look, no animation), and the page under test must get the
+// current one when the worker keeps it. The page and the CSP header belong together (the header
+// holds the nonce that the markup uses), so both are kept as the server sent them. A Rust server
+// starts for this and stops at once, as it does for `renderCurrentPage`. The answer is read once
+// for each process.
+const NOT_REPLAYED = new Set(["connection", "content-encoding", "content-length", "date", "keep-alive", "transfer-encoding"]);
+let CURRENT_OFFLINE = null;
+export function currentOfflinePage() {
+  if (!CURRENT_OFFLINE) {
+    CURRENT_OFFLINE = (async () => {
+      const work = fs.mkdtempSync(path.join("/private/tmp", "aiia-shell-"));
+      const rust = await startRust({ work });
+      try {
+        const response = await fetch(`${rust.base}/offline.html`);
+        if (response.status !== 200) throw new Error(`the Rust offline page answered ${response.status}`);
+        const body = Buffer.from(await response.arrayBuffer());
+        const headers = {};
+        for (const [name, value] of response.headers) if (!NOT_REPLAYED.has(name)) headers[name] = value;
+        if (!/nonce-[A-Za-z0-9_-]+/.test(headers["content-security-policy"] || "")) throw new Error("the Rust offline page has no CSP nonce");
+        return { body, headers };
+      } finally {
+        rust.stop();
+      }
+    })();
+    CURRENT_OFFLINE.catch(() => {
+      CURRENT_OFFLINE = null;
+    });
+  }
+  return CURRENT_OFFLINE;
+}
+
 // ---- the proxy -----------------------------------------------------------------------------
 
 // A server in front of `backend` ({ port }). Returns { state, port, base, close, hold }.
@@ -663,9 +695,11 @@ export async function renderCurrentPage(lang = "auto") {
 //   serveWasm: serve the WebAssembly files of `wasmDir` here. Pass false when the backend serves
 //     them itself, as the Rust server does.
 //   serveProduct: answer `/static/` and the install files from this checkout when the file
-//     exists. The page under test needs the files the current page added after the frozen
-//     oracle. The install files use the headers of the product server. A missing file still
-//     goes to the oracle, so a 404 page stays the one the old page gets.
+//     exists, and `/offline.html` as a Rust server sends it (the page of the oracle, when no Rust
+//     server starts). The page under test needs the files the current page added after the frozen
+//     oracle, and the offline page that the worker keeps must be the current one (the oracle has
+//     the old look and no animation). The install files use the headers of the product server. A
+//     missing file still goes to the oracle, so a 404 page stays the one the old page gets.
 //     Leave it off for a proxy in front of the old page, so that page still gets the oracle files.
 export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true, serveProduct = false } = {}) {
   const state = { shells: new Map(), variant: "auto", log: [], streams: [], gates: new Map(), patches: new Map() };
@@ -735,7 +769,7 @@ export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true, serv
       res.end(req.method === "HEAD" ? undefined : body);
       return true;
     };
-    const forward = () => {
+    const toBackend = () => {
       if (serveCurrent()) return;
       // A patched path is answered in plain text, so that the patch can read the JSON.
       const patch = state.patches.get(url.pathname);
@@ -778,6 +812,19 @@ export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true, serv
         res.end();
       });
       req.pipe(proxied);
+    };
+    const forward = () => {
+      // The offline page is a template that the server renders, so it is not a file of this checkout
+      // that the proxy could read. It comes from a Rust server (`currentOfflinePage`). Where no Rust
+      // server starts (no binary), the page of the oracle stays, as it was before this branch.
+      if (serveProduct && (req.method === "GET" || req.method === "HEAD") && url.pathname === "/offline.html") {
+        currentOfflinePage().then(({ body, headers }) => {
+          res.writeHead(200, { ...headers, "content-length": body.length });
+          res.end(req.method === "HEAD" ? undefined : body);
+        }, toBackend);
+        return;
+      }
+      toBackend();
     };
     const gate = state.gates.get(url.pathname);
     if (gate) gate.then(forward);

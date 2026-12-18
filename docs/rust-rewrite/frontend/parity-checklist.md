@@ -206,8 +206,8 @@ Platform key. Cmd on macOS and Ctrl elsewhere (`features.md`, "How to read"). Dr
 | ID | Do | Both pages must show | Method | How |
 |---|---|---|---|---|
 | H-01 | Fetch `/manifest.webmanifest` and the icons | Same JSON and headers | Net | A |
-| H-02 | Read the service worker state, and fetch `/notification-service-worker.js` | Scope `/`, header `Service-Worker-Allowed: /` on `/notification-service-worker.js`, cache names `aiia-static-v2` and `aiia-offline-v7` (F-038) | Store | A |
-| H-03 | Reload offline | Offline page, probes every 5 s. Static assets still load from cache, others return the empty 503 with `X-AIIA-SW-Offline: 1` (F-038) | Net | A |
+| H-02 | Read the service worker state, and fetch `/notification-service-worker.js` | Scope `/`, header `Service-Worker-Allowed: /` on `/notification-service-worker.js`, cache names `aiia-static-v2` and the cache of the offline page that the worker names: `aiia-offline-v7` in the oracle, `aiia-offline-v9` since 2.0.1, when the page got a new look and an animation. The worker script is a new text since 2.0.1: it keeps the animation next to the page (`OFFLINE_ASSET_URLS`). Its status and headers are the same, and the kept copy is the file that the server sends (F-038) | Store | A |
+| H-03 | Reload offline | Offline page, probes every 5 s. Static assets still load from cache, others return the empty 503 with `X-AIIA-SW-Offline: 1` (F-038). Since 2.0.1 the page also draws its animation from the copy that the worker kept, and shows a still picture when there is no copy | Net | A |
 | H-04 | Stop the server, reload, start it | Page returns (F-038) | DOM | A |
 | H-05 | Spoof an iPhone Safari user agent | Hint 1.5 s after DOMContentLoaded (oracle 1.79 s from navigation) with `role="dialog"`. Dismiss stores `{"dismissed":true,"dismissed_at":…,"schema_version":1}` in `aiia.iosA2hsDismissed.v1` and posts `ios-a2hs-dismiss`. The server also stores the dismissal in its config (`web_ui.ios_a2hs_hint_dismissed`), so reset the config between runs (F-039) | Store, Net | A |
 | H-06 | Restart the server with the page open | Badge goes to reconnecting, then connected. Delay 1 s doubling to 5 s (F-040) | DOM, Net | A |
@@ -234,7 +234,7 @@ Platform key. Cmd on macOS and Ctrl elsewhere (`features.md`, "How to read"). Dr
 
 | ID | Do | Both pages must show | Method | How |
 |---|---|---|---|---|
-| J-01 | Open `/offline.html` | Same markup. Language follows `aiia-page-language` (F-046) | DOM | A |
+| J-01 | Open `/offline.html` | Same words (title, heading, button) and the same language rule: it follows `aiia-page-language`. The markup is not the same since 2.0.1: the page has a new look and an animation (F-046) | DOM | A |
 | J-02 | Open the token wall, send a wrong token, then repeat until the limit | Wrong-token text, then the wait text from `Retry-After` on a 429 (F-046) | Net | A |
 | J-03 | Open an unknown path | Same not-found page (F-046) | DOM | A |
 

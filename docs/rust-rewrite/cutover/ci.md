@@ -45,7 +45,7 @@ Fates are `remove` (the check goes away), `keep` (it stays as it is), `replace` 
 | `check-json` | JSON syntax, except `.jsonc` and `jsconfig.json`. | none | keep | none |
 | `check-toml` | TOML syntax of every `.toml` file, `Cargo.toml` included. | none | keep | none |
 | `check-merge-conflict` | Conflict markers. | none | keep | none |
-| `check-added-large-files` | Files over 500 KB. | none | keep | none |
+| `check-added-large-files` | Files over 500 KB, except the animation of the offline page (`src/ai_intervention_agent/static/lottie/overview.json`, 1.8 MB). | none | keep | none |
 | `mixed-line-ending` | Forces LF. | none | keep | none |
 | `debug-statements` | `breakpoint()` and `pdb` calls in Python. | none | keep | none |
 | `check-shebang-scripts-are-executable` | A file with a shebang has the executable bit. | none | keep | none |

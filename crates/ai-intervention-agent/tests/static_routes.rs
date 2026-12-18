@@ -7,7 +7,10 @@
 //!
 //! The vector was recorded before the cutover took the page scripts out of the package. It stays
 //! as it was recorded. The replay skips the files that are gone and does not ask for the bytes of
-//! `mathjax-loader`, which the cutover cut down to its config and its typeset hook.
+//! `mathjax-loader`, which the cutover cut down to its config and its typeset hook, or of the
+//! service worker, which keeps the animation of the offline page since 2.0.1. The animation is a
+//! file that the vector has never seen, so `the_animation_of_the_offline_page_is_served_like_the_other_animations`
+//! asks about it.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
@@ -165,6 +168,25 @@ const REMOVED_SCRIPTS: [&str; 17] = [
 /// file, so only the headers are compared for these.
 const CUT_SCRIPTS: [&str; 1] = ["mathjax-loader"];
 
+/// The script whose text changed on purpose since the vector was recorded. The offline page has a
+/// new look, and the worker keeps the animation of that page next to it (`OFFLINE_ASSET_URLS`)
+/// under the cache name `aiia-offline-v9`. The vector has the size and the checksum of the oracle's
+/// file, so the replay compares only the headers of the worker, in every spelling.
+/// `the_compressed_copies_of_the_worker_decode_to_its_text` and
+/// `the_offline_page_the_worker_and_the_files_name_the_same_animation` look at what the files hold.
+const CHANGED_WORKER: &str = "notification-service-worker";
+const CACHE_NAME: &str = "aiia-offline-v9";
+const OFFLINE_ANIMATION: &str = "/static/lottie/overview.json";
+
+/// The files that the package gained after the vector was recorded: the animation of the offline
+/// page and its two compressed copies. The vector has no answer for them. The `.json` file is
+/// served like any animation; the compressed copies are not routes of their own.
+const ADDED_FILES: [&str; 3] = [
+    "/static/lottie/overview.json",
+    "/static/lottie/overview.json.br",
+    "/static/lottie/overview.json.gz",
+];
+
 /// The part of the file name before its first dot, for a URL that names a file right below
 /// `/static/js/`.
 fn script_stem(url: &str) -> Option<&str> {
@@ -190,7 +212,12 @@ async fn every_shipped_file_answers_as_python_does() {
             skipped += 1;
             continue;
         }
-        let bytes_changed = stem.is_some_and(|stem| CUT_SCRIPTS.contains(&stem));
+        // The vector has the bytes of the oracle's worker, in every spelling, and the worker is a
+        // new text. Only its headers are compared here, and
+        // `the_compressed_copies_of_the_worker_decode_to_its_text` looks at what the files hold.
+        let path = url.split('?').next().unwrap_or(url);
+        let is_worker = stem == Some(CHANGED_WORKER) || path == "/notification-service-worker.js";
+        let bytes_changed = is_worker || stem.is_some_and(|stem| CUT_SCRIPTS.contains(&stem));
         let accept = case[1].as_str().expect("accept");
         let headers: Vec<(&str, &str)> = if accept.is_empty() {
             Vec::new()
@@ -237,7 +264,8 @@ async fn every_shipped_file_answers_as_python_does() {
         }
         let body = reply.decoded();
         if bytes_changed {
-            // Only the length and the checksum differ, and the cut file has a test of its own.
+            // Only the length and the checksum differ. The cut file and the worker have a test of
+            // their own.
         } else if body.len() as u64 != case[7].as_u64().expect("size") {
             wrong.push(format!("decoded size {}", body.len()));
         } else if u64::from(crc32(&body)) != case[8].as_u64().expect("crc") {
@@ -316,17 +344,23 @@ async fn every_shipped_file_is_served_with_the_bytes_on_disk() {
     for root in [Root::Static, Root::Icons, Root::Sounds] {
         for path in root.paths() {
             let url = format!("{}{}", prefix(root), routing::quote(&path, "/"));
+            let added = ADDED_FILES.contains(&url.as_str());
             assert!(
-                recorded.contains(url.as_str()),
+                added || recorded.contains(url.as_str()),
                 "{url} is not in the vectors"
             );
             let reply = get(&app, &url).await;
-            let recorded_status = data["cases"]
-                .as_array()
-                .expect("cases")
-                .iter()
-                .find(|case| case[0] == url.as_str() && case[1] == "")
-                .map(|case| case[2].as_u64().expect("status"));
+            let recorded_status = if added {
+                // Like the other animations: the route serves `.json` and nothing else.
+                Some(if url.ends_with(".json") { 200 } else { 404 })
+            } else {
+                data["cases"]
+                    .as_array()
+                    .expect("cases")
+                    .iter()
+                    .find(|case| case[0] == url.as_str() && case[1] == "")
+                    .map(|case| case[2].as_u64().expect("status"))
+            };
             if recorded_status == Some(404) {
                 // The locale and animation routes only serve `.json`.
                 assert_eq!(reply.status, StatusCode::NOT_FOUND, "{url}");
@@ -386,6 +420,121 @@ async fn the_cut_loader_keeps_the_config_and_the_typeset_hook() {
         ] {
             assert!(!text.contains(gone), "the {which} loader still has {gone}");
         }
+    }
+}
+
+/// The vector has the bytes of the oracle's worker, and the worker has changed since (it keeps the
+/// animation of the offline page), so the replay compares only its headers. This test asks what the
+/// vector cannot: the worker names the cache and the file, and each compressed copy decodes to the
+/// file that it belongs to.
+#[test]
+fn the_compressed_copies_of_the_worker_decode_to_its_text() {
+    for name in [
+        "js/notification-service-worker",
+        "js/notification-service-worker.min",
+    ] {
+        let plain = Root::Static
+            .get(&format!("{name}.js"))
+            .expect("the worker is embedded");
+        let text = plain.text().expect("the worker is UTF-8");
+        assert!(
+            text.contains(CACHE_NAME),
+            "{name}.js does not name {CACHE_NAME}"
+        );
+        assert!(
+            text.contains(OFFLINE_ANIMATION),
+            "{name}.js does not keep {OFFLINE_ANIMATION}"
+        );
+        let br = Root::Static
+            .get(&format!("{name}.js.br"))
+            .expect("the .br copy is embedded");
+        let mut from_br = Vec::new();
+        brotli::Decompressor::new(&br.data[..], 4096)
+            .read_to_end(&mut from_br)
+            .expect("br");
+        assert!(
+            from_br == plain.data.as_ref(),
+            "{name}.js.br does not decode to {name}.js"
+        );
+        let gz = Root::Static
+            .get(&format!("{name}.js.gz"))
+            .expect("the .gz copy is embedded");
+        let mut from_gz = Vec::new();
+        flate2::read::GzDecoder::new(&gz.data[..])
+            .read_to_end(&mut from_gz)
+            .expect("gzip");
+        assert!(
+            from_gz == plain.data.as_ref(),
+            "{name}.js.gz does not decode to {name}.js"
+        );
+    }
+}
+
+/// The animation of the offline page is one more file under `/static/lottie/`. The vector has no
+/// answer for it, so it is held against an animation that the vector has: the same headers (the
+/// cache lifetime of the prefix, the type, the encodings) and the bytes on disk in every encoding.
+#[tokio::test]
+async fn the_animation_of_the_offline_page_is_served_like_the_other_animations() {
+    let app = app();
+    let on_disk = std::fs::read(package().join("static/lottie/overview.json")).expect("the file");
+    for (accept, encoding) in [("", None), ("gzip", Some("gzip")), ("br", Some("br"))] {
+        let headers: Vec<(&str, &str)> = if accept.is_empty() {
+            Vec::new()
+        } else {
+            vec![("accept-encoding", accept)]
+        };
+        let reply = send(&app, "GET", OFFLINE_ANIMATION, &headers).await;
+        let other = send(&app, "GET", "/static/lottie/sprout.json", &headers).await;
+        assert_eq!(reply.status, StatusCode::OK, "[{accept}]");
+        assert_eq!(reply.header("content-encoding"), encoding, "[{accept}]");
+        for name in [
+            "content-type",
+            "content-encoding",
+            "cache-control",
+            "accept-ranges",
+        ] {
+            assert_eq!(reply.header(name), other.header(name), "{name} [{accept}]");
+        }
+        assert_eq!(
+            reply.header("cache-control"),
+            Some("public, max-age=2592000, immutable")
+        );
+        assert_eq!(reply.vary(), other.vary(), "vary [{accept}]");
+        assert!(reply.headers.contains_key("etag"), "etag [{accept}]");
+        assert!(reply.decoded() == on_disk, "the bytes [{accept}]");
+    }
+    // The compressed copies are not routes of their own, as for the other animations.
+    for url in ADDED_FILES.iter().filter(|url| !url.ends_with(".json")) {
+        assert_eq!(get(&app, url).await.status, StatusCode::NOT_FOUND, "{url}");
+    }
+}
+
+/// The page draws one file, the worker keeps that file next to the page, and the package ships it
+/// with both compressed copies. The three have to name the same URL, or the page offline asks for
+/// a file that nobody kept.
+#[tokio::test]
+async fn the_offline_page_the_worker_and_the_files_name_the_same_animation() {
+    let app = app();
+    let page = get(&app, "/offline.html").await;
+    assert_eq!(page.status, StatusCode::OK);
+    let page = String::from_utf8(page.decoded()).expect("the page is UTF-8");
+    assert!(
+        page.contains(&format!("var ART_URL = \"{OFFLINE_ANIMATION}\";")),
+        "the page does not draw {OFFLINE_ANIMATION}"
+    );
+    let worker = get(&app, "/notification-service-worker.js").await;
+    assert_eq!(worker.status, StatusCode::OK);
+    let worker = squeezed(&String::from_utf8(worker.decoded()).expect("the worker is UTF-8"));
+    assert!(
+        worker.contains(&format!("OFFLINE_ASSET_URLS=['{OFFLINE_ANIMATION}']")),
+        "the worker does not keep {OFFLINE_ANIMATION} and nothing else"
+    );
+    for url in ADDED_FILES {
+        let path = url.strip_prefix("/static/").expect("under /static/");
+        assert!(
+            Root::Static.get(path).is_some_and(|file| !file.is_empty()),
+            "{url} is not embedded"
+        );
     }
 }
 

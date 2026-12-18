@@ -1,9 +1,13 @@
 const STATIC_CACHE_NAME = 'aiia-static-v2'
 
-// Bump whenever offline.html changes: an installed worker re-installs, and only then fetches the
-// page again, when the bytes of this script change.
-const OFFLINE_CACHE_NAME = 'aiia-offline-v7'
+// Bump whenever offline.html or a file of OFFLINE_ASSET_URLS changes: an installed worker
+// re-installs, and only then fetches the page and its files again, when the bytes of this script
+// change.
+const OFFLINE_CACHE_NAME = 'aiia-offline-v9'
 const OFFLINE_FALLBACK_URL = '/offline.html'
+// The offline page draws its animation from this file. The worker keeps it next to the page, so
+// that the page looks the same when the server is down.
+const OFFLINE_ASSET_URLS = ['/static/lottie/overview.json']
 
 const MAX_ENTRIES = 200
 
@@ -25,11 +29,9 @@ self.addEventListener('install', event => {
 
       try {
         const cache = await caches.open(OFFLINE_CACHE_NAME)
-        const offlineResponse = await fetch(OFFLINE_FALLBACK_URL, {
-          cache: 'reload'
-        })
-        if (offlineResponse && offlineResponse.ok) {
-          await cache.put(OFFLINE_FALLBACK_URL, offlineResponse.clone())
+        await keepOfflineFile(cache, OFFLINE_FALLBACK_URL)
+        for (const url of OFFLINE_ASSET_URLS) {
+          await keepOfflineFile(cache, url)
         }
       } catch (_e) {
 
@@ -43,6 +45,19 @@ self.addEventListener('install', event => {
     })()
   )
 })
+
+// A file that cannot be fetched now is left out: the page still installs, and the offline page
+// shows its still picture until a later install or visit keeps the file.
+async function keepOfflineFile(cache, url) {
+  try {
+    const response = await fetch(url, { cache: 'reload' })
+    if (response && response.ok) {
+      await cache.put(url, response.clone())
+    }
+  } catch (_e) {
+
+  }
+}
 
 self.addEventListener('activate', event => {
   event.waitUntil(
@@ -97,10 +112,44 @@ self.addEventListener('fetch', event => {
     return
   }
 
+  if (OFFLINE_ASSET_URLS.includes(url.pathname)) {
+    event.respondWith(handleOfflineAsset(request, url))
+    return
+  }
+
   if (!CACHE_FIRST_PATTERNS.some(re => re.test(url.pathname))) return
 
   event.respondWith(handleCacheFirst(request, event))
 })
+
+// The copy that the install kept answers first, with or without a server. A file that the install
+// could not fetch comes from the network and is kept for the next time.
+async function handleOfflineAsset(request, url) {
+  let cache = null
+  try {
+    cache = await caches.open(OFFLINE_CACHE_NAME)
+    const kept = await cache.match(url.pathname)
+    if (kept) return kept
+  } catch (_e) {
+
+  }
+
+  try {
+    const networkResponse = await fetch(request)
+    if (
+      cache &&
+      networkResponse &&
+      networkResponse.ok &&
+      networkResponse.status === 200 &&
+      (networkResponse.type === 'basic' || networkResponse.type === 'default')
+    ) {
+      cache.put(url.pathname, networkResponse.clone()).catch(() => {})
+    }
+    return networkResponse
+  } catch (_e) {
+    return makeOfflineResponse(request)
+  }
+}
 
 async function handleNavigationWithOfflineFallback(request) {
   try {

@@ -15,16 +15,15 @@
         --bg-secondary: #262624;
         --text-primary: #faf9f5;
         --text-secondary: #b8b4ab;
-        --border-secondary: rgba(255, 255, 255, 0.08);
         --card-hairline: rgba(255, 255, 255, 0.1);
         --primary-500: #d97757;
         --primary-700: #b35730;
         --primary-800: #9a4929;
         --focus-ring-color: #d97757;
         --success-500: #22c55e;
-        --shadow-card: 0 6px 12px rgba(0, 0, 0, 0.3);
-        --btn-hover-transform: translateY(-1px);
-        --btn-hover-shadow: 0 4px 12px rgba(217, 119, 87, 0.3);
+        /* 插画的两种颜色：线稿跟正文同色，强调色用品牌橙。画布画的时候读它们（见 .swatch）。 */
+        --art-ink: var(--text-primary);
+        --art-accent: var(--primary-500);
         --font-sans:
           system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
           "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji",
@@ -37,15 +36,9 @@
         --bg-secondary: #faf9f5;
         --text-primary: #141413;
         --text-secondary: #5a5955;
-        --border-secondary: rgba(176, 174, 165, 0.2);
         --card-hairline: rgba(176, 174, 165, 0.35);
         --focus-ring-color: #b35a3c;
         --success-500: #506840;
-        --shadow-card:
-          0 4px 8px rgba(20, 20, 19, 0.08), 0 8px 16px rgba(20, 20, 19, 0.12);
-        /* 与 main.css 亮色主题一致：按钮 hover 不位移，阴影略淡 */
-        --btn-hover-transform: none;
-        --btn-hover-shadow: 0 2px 6px rgba(217, 119, 87, 0.25);
       }
       /* 未设 data-theme 时跟随系统，与 main.css :root:not([data-theme]) 一致 */
       @media (prefers-color-scheme: light) {
@@ -55,15 +48,9 @@
           --bg-secondary: #faf9f5;
           --text-primary: #141413;
           --text-secondary: #5a5955;
-          --border-secondary: rgba(176, 174, 165, 0.2);
           --card-hairline: rgba(176, 174, 165, 0.35);
           --focus-ring-color: #b35a3c;
           --success-500: #506840;
-          --shadow-card:
-            0 4px 8px rgba(20, 20, 19, 0.08),
-            0 8px 16px rgba(20, 20, 19, 0.12);
-          --btn-hover-transform: none;
-          --btn-hover-shadow: 0 2px 6px rgba(217, 119, 87, 0.25);
         }
       }
       * {
@@ -74,6 +61,7 @@
         margin: 0;
         padding: 0;
       }
+      /* 没有卡片：内容直接坐在页面底色上，底部一行产品名。 */
       body {
         background: var(--bg-primary);
         color: var(--text-primary);
@@ -81,181 +69,165 @@
         line-height: 1.5;
         min-height: 100vh;
         min-height: 100dvh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-      }
-      .card {
-        position: relative;
-        max-width: 460px;
-        width: 100%;
-        background: var(--bg-secondary);
-        border: 1px solid var(--border-secondary);
-        border-radius: 24px;
-        padding: 2.5rem 2rem;
-        text-align: center;
-        box-shadow: var(--shadow-card);
-        overflow: hidden;
-      }
-      /* 顶部分隔线，同主界面 .container::before */
-      .card::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 1px;
-        background: linear-gradient(
-          90deg,
-          transparent,
-          var(--card-hairline),
-          transparent
-        );
-      }
-      /* 图标：淡橙圆底里的信号波。原来的 wifi 图标被一条斜线整个划掉，
-         像是“出错了”；这里只是暂时连不上，所以去掉斜线，换成会亮起的信号。 */
-      .icon-badge {
         display: grid;
-        place-items: center;
-        width: 96px;
-        height: 96px;
-        margin: 0 auto 1.25rem;
-        border-radius: 50%;
-        background: rgba(217, 119, 87, 0.15);
-        color: var(--primary-500);
+        grid-template-rows: 1fr auto;
+        -webkit-text-size-adjust: 100%;
       }
-      .icon {
-        width: 50px;
-        height: 50px;
+      .stage {
+        align-self: center;
+        justify-self: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 26rem;
+        padding: 2rem 1.5rem 1rem;
+        text-align: center;
       }
-      /* 圆点和三道弧由内向外依次亮起（相隔 0.3s，一圈 1.8s）：只改
-         opacity、每半圈分五步（steps），与无任务页的三个点同一种动法，
-         空闲时开销很低；“减少动态效果”时常亮不动。 */
-      .wave {
-        animation: offline-wave 1.8s steps(5, end) infinite;
+      /* 插画：/static/lottie/overview.json 画在一块方形画布上，没有底色，线条直接落在页面底色上。
+         尺寸随窗口缩小，矮屏（手机横放）上不把标题和按钮挤出屏幕。
+         画好第一帧之前画布不显示；文件取不到或画不出来时，显示下面的静态兜底图。 */
+      .art {
+        position: relative;
+        width: min(20rem, 80vw, 40vh);
+        height: min(20rem, 80vw, 40vh);
+        margin: 0 0 0.75rem;
+        color: var(--art-ink);
       }
-      .wave-1 {
-        animation-delay: -1.5s;
+      .art-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        visibility: hidden;
       }
-      .wave-2 {
-        animation-delay: -1.2s;
+      .art.is-ready .art-canvas {
+        visibility: visible;
       }
-      .wave-3 {
-        animation-delay: -0.9s;
+      .art-fallback {
+        display: none;
+        width: 100%;
+        height: 100%;
       }
-      @keyframes offline-wave {
-        0%,
-        100% {
-          opacity: 0.2;
+      .art.is-failed .art-fallback {
+        display: block;
+      }
+      .art-accent {
+        fill: var(--art-accent);
+      }
+      /* 画布读不到 CSS 变量，脚本从这两个看不见的元素读出解析后的颜色。
+         Windows 高对比度（强制颜色）下，浏览器把 color 改成系统色，线稿因此始终看得见。 */
+      .swatch {
+        display: none;
+      }
+      .swatch-ink {
+        color: var(--art-ink);
+      }
+      .swatch-accent {
+        color: var(--art-accent);
+      }
+      @media (forced-colors: active) {
+        .swatch-accent {
+          color: LinkText;
         }
-        50% {
-          opacity: 1;
+        .art-accent {
+          fill: LinkText;
         }
       }
       h1 {
-        font-size: 1.35rem;
         margin: 0 0 1.5rem;
+        font-size: 1.5rem;
         font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
         color: var(--text-primary);
         text-wrap: balance;
       }
-      .actions {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-      }
-      /* 主按钮样式对齐 main.css .btn-primary */
+      /* 主按钮配色对齐 main.css .btn-primary；按下立刻有反馈（压一下），不位移别的东西。
+         透明边框平时看不见；Windows 高对比度（强制颜色）下浏览器把它画成系统色，
+         按钮才不会变成一行普通文字。 */
       button {
-        background: var(--primary-700);
-        border: 1px solid rgba(217, 119, 87, 0.3);
-        border-radius: 10px;
-        color: #ffffff;
-        padding: 0.75rem 1.5rem;
+        min-width: 9.5rem;
         min-height: 44px;
+        padding: 0.7rem 1.75rem;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        background: var(--primary-700);
+        color: #ffffff;
         font-family: inherit;
         font-size: 0.95rem;
         font-weight: 600;
         cursor: pointer;
-        transition: all 0.2s ease;
-        box-shadow: 0 2px 8px rgba(217, 119, 87, 0.2);
+        transition:
+          background-color 0.15s ease-out,
+          transform 0.1s ease-out;
       }
       button:hover {
         background: var(--primary-800);
-        border-color: rgba(217, 119, 87, 0.5);
-        transform: var(--btn-hover-transform);
-        box-shadow: var(--btn-hover-shadow);
       }
       button:active {
-        transform: translateY(0);
+        transform: scale(0.97);
         background: var(--primary-800);
       }
       button:focus-visible {
         outline: 2px solid var(--focus-ring-color);
-        outline-offset: 2px;
+        outline-offset: 3px;
       }
       .status {
-        font-size: 0.82rem;
-        color: var(--text-secondary);
+        min-height: 1.4em;
         margin: 1rem 0 0;
-        min-height: 1.2em;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
       }
       .status.is-online {
         color: var(--success-500);
       }
-      /* 标题不再带产品名，卡片底部补一行小字，让人知道是哪个服务。 */
+      /* 标题不带产品名，页面底部补一行小字，让人知道是哪个服务。 */
       .brand {
-        margin: 1.25rem 0 0;
+        margin: 0;
+        padding: 1rem 1.5rem 1.5rem;
+        text-align: center;
         font-size: 0.75rem;
         letter-spacing: 0.04em;
         color: var(--text-secondary);
       }
+      /* 减少动态效果：插画停在最后一帧（脚本判断），按钮不做过渡。 */
       @media (prefers-reduced-motion: reduce) {
-        .wave {
-          animation: none;
-        }
         button {
           transition: none;
         }
-        button:hover {
+        button:active {
           transform: none;
         }
       }
     </style>
   </head>
   <body>
-    <main class="card" role="main">
-      <div class="icon-badge" aria-hidden="true">
+    <main class="stage">
+      <div class="art" id="art" aria-hidden="true">
+        <canvas class="art-canvas" id="art-canvas"></canvas>
         <svg
-          class="icon"
+          class="art-fallback"
           xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
+          viewBox="0 0 120 120"
           fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
         >
-          <path class="wave wave-3" d="M1.42 9a16 16 0 0 1 21.16 0" />
-          <path class="wave wave-2" d="M5 12.55a11 11 0 0 1 14.08 0" />
-          <path class="wave wave-1" d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-          <circle
-            class="wave"
-            cx="12"
-            cy="19.7"
-            r="1.15"
-            fill="currentColor"
-            stroke="none"
+          <path
+            d="M60 60v38M60 86c-1-10-8-14-17-14 0 9 7 14 17 14zM60 80c1-10 8-14 17-14 0 9-7 14-17 14z"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
           />
+          <circle class="art-accent" cx="60" cy="40" r="19" />
         </svg>
       </div>
+      <span class="swatch swatch-ink" id="swatch-ink"></span>
+      <span class="swatch swatch-accent" id="swatch-accent"></span>
       <h1 id="offline-title">Hang on, the service isn't back yet</h1>
-      <div class="actions">
-        <button id="retry-btn" type="button" autofocus>Try again</button>
-      </div>
+      <button id="retry-btn" type="button" autofocus>Try again</button>
       <p class="status" id="status" aria-live="polite"></p>
-      <p class="brand">AI Intervention Agent</p>
     </main>
+    <footer class="brand">AI Intervention Agent</footer>
 
     <script nonce="{{ csp_nonce }}">
       (function () {
@@ -423,6 +395,389 @@
           return document.hidden || document.visibilityState === "hidden";
         }
 
+        /* ---- 插画 ----
+           /static/lottie/overview.json 是设计库导出的“逐帧翻页”Lottie（scripts/optimize_lottie.py
+           的说明里有这类文件的样子）：两个顶层预合成，里面每一帧是一个只活一帧的形状图层，
+           图层里是填充的贝塞尔路径，所有属性都是静态值。这里的播放器只画这一子集，
+           子集与 crates/aiia-ui-lottie 的一致，cargo xtask lottie-scan 守着这条线。
+           主界面的播放器是 Wasm，离线页用不了，所以这里有一个小的。
+           文件由 Service Worker 在安装时存进离线缓存，服务不在时也画得出来。
+           取不到、画不出来、或浏览器没有 Path2D 时，显示静态兜底图，页面其余部分照常工作。 */
+        var ART_URL = "/static/lottie/overview.json";
+        // 文件里的两种颜色（十六进制，无 #）：线稿的黑，和强调的橙。画的时候换成主题颜色，
+        // 暗色主题里线稿因此是浅色。别的颜色按文件里的原值画。
+        var ART_INK = "131314";
+        var ART_ACCENT = "d97757";
+        // 一轮播完前的淡出，让 20 秒的一轮在接回开头时不是硬切。
+        var ART_FADE_FRAMES = 12;
+        var ART_MAX_DPR = 2;
+
+        var artRoot = document.getElementById("art");
+        var artCanvas = document.getElementById("art-canvas");
+        var artCtx = null;
+        var anim = null;
+        var artColors = null;
+        var artFrame = -1;
+        var artTimer = null;
+        var artClock = 0;
+        var artStill = false;
+
+        function prefersReducedMotion() {
+          try {
+            return (
+              typeof window.matchMedia === "function" &&
+              window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            );
+          } catch (_e) {
+            return false;
+          }
+        }
+
+        function artNow() {
+          return typeof performance !== "undefined" && performance.now
+            ? performance.now()
+            : Date.now();
+        }
+
+        // 静态属性 {a:0, k:值}；动画属性不在子集里。
+        function still(prop, fallback) {
+          if (prop === undefined || prop === null) return fallback;
+          if (prop.a) throw new Error("animated property");
+          return prop.k === undefined ? fallback : prop.k;
+        }
+
+        function percent(prop) {
+          return still(prop, 100) / 100;
+        }
+
+        function colorKey(rgb) {
+          var out = "";
+          for (var i = 0; i < 3; i += 1) {
+            out += ("0" + Math.round(rgb[i] * 255).toString(16)).slice(-2);
+          }
+          return out;
+        }
+
+        function pathOf(shapes) {
+          var path = new Path2D();
+          shapes.forEach(function (shape) {
+            var data = still(shape.ks, null);
+            var v = data && data.v;
+            if (!v || !v.length) return;
+            var curve = function (from, to) {
+              path.bezierCurveTo(
+                v[from][0] + data.o[from][0],
+                v[from][1] + data.o[from][1],
+                v[to][0] + data.i[to][0],
+                v[to][1] + data.i[to][1],
+                v[to][0],
+                v[to][1]
+              );
+            };
+            path.moveTo(v[0][0], v[0][1]);
+            for (var j = 1; j < v.length; j += 1) curve(j - 1, j);
+            if (data.c) {
+              curve(v.length - 1, 0);
+              path.closePath();
+            }
+          });
+          return path;
+        }
+
+        // 一个组里，一个填充涂它前面的所有路径（lottie-web 的规则）。合并路径在画布渲染器里不起作用。
+        // 结果存在组上，一个组一辈子只算一次。
+        function fillsOf(group) {
+          if (group.aiiaFills) return group.aiiaFills;
+          var fills = [];
+          var shapes = [];
+          var transform = null;
+          (group.it || []).forEach(function (item) {
+            if (item.hd) return;
+            if (item.ty === "sh") {
+              shapes.push(item);
+            } else if (item.ty === "tr") {
+              transform = item;
+            } else if (item.ty === "fl") {
+              var rgb = still(item.c, [0, 0, 0, 1]);
+              fills.push({
+                path: pathOf(shapes),
+                key: colorKey(rgb),
+                rgb: rgb,
+                alpha: percent(item.o) * (rgb.length > 3 ? rgb[3] : 1),
+                rule: item.r === 2 ? "evenodd" : "nonzero"
+              });
+            }
+          });
+          group.aiiaFills = { fills: fills, transform: transform };
+          return group.aiiaFills;
+        }
+
+        function fillStyleOf(fill) {
+          if (fill.key === ART_INK) return artColors.ink;
+          if (fill.key === ART_ACCENT) return artColors.accent;
+          return (
+            "rgb(" +
+            [0, 1, 2]
+              .map(function (i) {
+                return Math.round(fill.rgb[i] * 255);
+              })
+              .join(",") +
+            ")"
+          );
+        }
+
+        // anchor、position、scale、rotation 变成画布的变换（与 After Effects 的顺序一致）。
+        function applyTransform(ks) {
+          if (!ks) return;
+          var p = still(ks.p, [0, 0]);
+          var a = still(ks.a, [0, 0]);
+          var s = still(ks.s, [100, 100]);
+          var r = still(ks.r, 0);
+          artCtx.translate(p[0], p[1]);
+          if (r) artCtx.rotate((r * Math.PI) / 180);
+          artCtx.scale(s[0] / 100, s[1] / 100);
+          artCtx.translate(-a[0], -a[1]);
+        }
+
+        function drawShapes(layer, alpha) {
+          var groups = layer.shapes || [];
+          for (var i = groups.length - 1; i >= 0; i -= 1) {
+            var group = groups[i];
+            if (!group || group.ty !== "gr" || group.hd) continue;
+            var built = fillsOf(group);
+            for (var j = built.fills.length - 1; j >= 0; j -= 1) {
+              var fill = built.fills[j];
+              artCtx.save();
+              if (built.transform) applyTransform(built.transform);
+              artCtx.globalAlpha =
+                alpha *
+                fill.alpha *
+                (built.transform ? percent(built.transform.o) : 1);
+              artCtx.fillStyle = fillStyleOf(fill);
+              artCtx.fill(fill.path, fill.rule);
+              artCtx.restore();
+            }
+          }
+        }
+
+        // 层从后往前画。图层只在 [ip, op) 里画；预合成的内部时间是外层时间减去 st 再除以 sr。
+        function drawLayers(list, time, alpha) {
+          for (var i = list.length - 1; i >= 0; i -= 1) {
+            var layer = list[i];
+            if (!layer || layer.hd || time < layer.ip || time >= layer.op) continue;
+            artCtx.save();
+            applyTransform(layer.ks);
+            var here = alpha * percent(layer.ks && layer.ks.o);
+            if (layer.ty === 0) {
+              artCtx.beginPath();
+              artCtx.rect(0, 0, layer.w, layer.h);
+              artCtx.clip();
+              var inner = anim.comps[layer.refId];
+              if (inner) {
+                drawLayers(inner, (time - (layer.st || 0)) / (layer.sr || 1), here);
+              }
+            } else if (layer.ty === 4) {
+              drawShapes(layer, here);
+            }
+            artCtx.restore();
+          }
+        }
+
+        function fadeAt(frame) {
+          var left = anim.frames - frame;
+          return artStill || left > ART_FADE_FRAMES ? 1 : left / ART_FADE_FRAMES;
+        }
+
+        function paint(frame) {
+          artFrame = frame;
+          var size = artCanvas.width;
+          artCtx.setTransform(1, 0, 0, 1, 0, 0);
+          artCtx.clearRect(0, 0, artCanvas.width, artCanvas.height);
+          var scale = size / Math.max(anim.w, anim.h);
+          artCtx.setTransform(scale, 0, 0, scale, 0, 0);
+          artCtx.globalAlpha = 1;
+          drawLayers(anim.layers, anim.ip + frame, fadeAt(frame));
+        }
+
+        function readColors() {
+          var ink = document.getElementById("swatch-ink");
+          var accent = document.getElementById("swatch-accent");
+          artColors = {
+            ink: ink ? getComputedStyle(ink).color : "#000000",
+            accent: accent ? getComputedStyle(accent).color : "#d97757"
+          };
+        }
+
+        // 画布的像素尺寸跟着它在页面上的大小和屏幕的像素比走（上限 2，防止大屏上画布过大）。
+        function sizeCanvas() {
+          var dpr = Math.min(window.devicePixelRatio || 1, ART_MAX_DPR);
+          var px = Math.round(artCanvas.clientWidth * dpr);
+          if (px < 1 || (px === artCanvas.width && px === artCanvas.height)) {
+            return false;
+          }
+          artCanvas.width = px;
+          artCanvas.height = px;
+          return true;
+        }
+
+        function stopArt() {
+          if (artTimer !== null) {
+            clearTimeout(artTimer);
+            artTimer = null;
+          }
+        }
+
+        function failArt() {
+          stopArt();
+          anim = null;
+          if (artRoot) {
+            artRoot.classList.remove("is-ready");
+            artRoot.classList.add("is-failed");
+          }
+        }
+
+        // 一帧一帧地画：时钟按墙上的时间走，卡顿后跳到该在的那一帧，不补帧。
+        function tickArt() {
+          artTimer = null;
+          if (!anim || artStill || isHidden()) return;
+          try {
+            var elapsed = artNow() - artClock;
+            var step = 1000 / anim.fr;
+            var count = Math.floor(elapsed / step);
+            var frame = count % anim.frames;
+            if (frame !== artFrame) paint(frame);
+            artTimer = setTimeout(tickArt, Math.max(8, (count + 1) * step - elapsed));
+          } catch (_e) {
+            failArt();
+          }
+        }
+
+        function playArt() {
+          stopArt();
+          if (!anim) return;
+          try {
+            if (prefersReducedMotion()) {
+              // 减少动态效果：停在最后一帧，这一帧是画面完整的那一张。
+              artStill = true;
+              paint(anim.frames - 1);
+              return;
+            }
+            artStill = false;
+            // 从当前帧接着走（隐藏后回来、系统偏好改变之后不从头播）：时钟放在这一帧的正中，
+            // 这样浮点误差不会把帧数算少一帧。第一次起播从头开始，时钟就是此刻。
+            artClock =
+              artNow() -
+              (artFrame < 0 ? 0 : ((artFrame + 0.5) * 1000) / anim.fr);
+            tickArt();
+          } catch (_e) {
+            failArt();
+          }
+        }
+
+        function repaintArt() {
+          if (!anim) return;
+          try {
+            readColors();
+            if (artFrame >= 0) paint(artFrame);
+          } catch (_e) {
+            failArt();
+          }
+        }
+
+        function listenArt() {
+          if (typeof ResizeObserver === "function") {
+            new ResizeObserver(function () {
+              if (sizeCanvas()) repaintArt();
+            }).observe(artCanvas);
+          } else {
+            window.addEventListener("resize", function () {
+              if (sizeCanvas()) repaintArt();
+            });
+          }
+          document.addEventListener("visibilitychange", function () {
+            if (isHidden()) stopArt();
+            else playArt();
+          });
+          // 系统在深浅主题、减少动态效果、强制颜色之间切换：重新决定播不播，再用新颜色重画当前帧。
+          [
+            "(prefers-color-scheme: dark)",
+            "(forced-colors: active)",
+            "(prefers-reduced-motion: reduce)"
+          ].forEach(function (query) {
+            try {
+              var list = window.matchMedia(query);
+              var onChange = function () {
+                playArt();
+                repaintArt();
+              };
+              if (typeof list.addEventListener === "function") {
+                list.addEventListener("change", onChange);
+              } else if (typeof list.addListener === "function") {
+                list.addListener(onChange);
+              }
+            } catch (_e) {
+              /* noop：没有 matchMedia 就不跟随系统的切换 */
+            }
+          });
+        }
+
+        function startArt() {
+          try {
+            if (
+              !artRoot ||
+              !artCanvas ||
+              typeof Path2D !== "function" ||
+              typeof fetch !== "function"
+            ) {
+              return failArt();
+            }
+            artCtx = artCanvas.getContext("2d");
+            if (!artCtx) return failArt();
+          } catch (_e) {
+            return failArt();
+          }
+          fetch(ART_URL)
+            .then(function (res) {
+              if (!res.ok) throw new Error("status " + res.status);
+              return res.json();
+            })
+            .then(function (data) {
+              var comps = {};
+              (data.assets || []).forEach(function (asset) {
+                if (asset && asset.id !== undefined && Array.isArray(asset.layers)) {
+                  comps[asset.id] = asset.layers;
+                }
+              });
+              var ip = Number(data.ip) || 0;
+              var fr = Number(data.fr) || 0;
+              var frames = Math.round((Number(data.op) || 0) - ip);
+              if (
+                !Array.isArray(data.layers) ||
+                !(data.w > 0) ||
+                !(data.h > 0) ||
+                !(fr > 0) ||
+                frames < 1
+              ) {
+                throw new Error("not a Lottie file");
+              }
+              anim = {
+                w: data.w,
+                h: data.h,
+                fr: fr,
+                ip: ip,
+                frames: frames,
+                layers: data.layers,
+                comps: comps
+              };
+              readColors();
+              sizeCanvas();
+              listenArt();
+              playArt();
+              if (anim) artRoot.classList.add("is-ready");
+            })
+            .catch(failArt);
+        }
+
         function clearPingTimer() {
           if (pingTimer !== null) {
             clearTimeout(pingTimer);
@@ -541,6 +896,9 @@
 
         // 后台 ping：每 5s 一次，标签页在后台也照常进行
         resumeAutoCheck(false);
+
+        // 探测排好之后再起插画：插画出任何问题都不影响探测。
+        startArt();
 
         if (btn) {
           btn.addEventListener("click", function () {

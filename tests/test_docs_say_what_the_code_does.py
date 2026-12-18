@@ -1600,6 +1600,20 @@ class TestTheOfflineCacheName:
         assert match, "the service worker does not name its offline cache"
         assert f"| `OFFLINE_CACHE_NAME` | `{match.group(1)}` |" in _read(DOCS / doc)
 
+    @pytest.mark.parametrize(
+        "doc", ["performance.md", "performance.zh-CN.md"], ids=["en", "zh-CN"]
+    )
+    def test_the_performance_guide_names_the_files_the_worker_keeps_for_the_offline_page(
+        self, doc: str
+    ) -> None:
+        worker = _read(SRC / "static" / "js" / "notification-service-worker.js")
+        match = re.search(r"const OFFLINE_ASSET_URLS = \[([^\]]*)\]", worker)
+        assert match, "the service worker does not list the files of the offline page"
+        urls = re.findall(r"'([^']+)'", match.group(1))
+        assert urls, "the list of the files of the offline page is empty"
+        row = "| `OFFLINE_ASSET_URLS` | " + ", ".join(f"`{url}`" for url in urls) + " |"
+        assert row in _read(DOCS / doc)
+
 
 class TestTheFilesTheObservabilityPageNames:
     @pytest.mark.parametrize(
