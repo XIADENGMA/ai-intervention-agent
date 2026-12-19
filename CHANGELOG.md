@@ -11,17 +11,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
-- `main` takes a commit only after the check `tools` has passed on it. The ruleset `main protect` of the repository
-  requires it, with no bypass, so `git push origin main` of a new commit is refused. Push the commit to `develop`
-  first, wait for the green check, then push the same commit to `main`. `docs/workflow.md` has the steps, and the
-  release checklist and the recovery page point to it.
+- `main` takes a commit only after the check `tools` has passed on it. Push the commit to `develop`, wait for the green check,
+  then push the same commit to `main` (`docs/workflow.md`).
 
 ### Removed
 
-- The manual workflow `Bump Version` (`.github/workflows/bump_version.yml`) is gone. It had never run. It pushed its commit
-  with the token of the run, and `main` refuses such a push now, because a push made with that token starts no workflow and
-  so the commit can never carry the check `tools`. Bump the version on your machine with `scripts/bump_version.py`, as step 4
-  of `docs/release-checklist.md` says.
+- The manual workflow `Bump Version`. It can no longer push to `main`. Bump the version on your machine with
+  `scripts/bump_version.py` (step 4 of `docs/release-checklist.md`).
+
+### Fixed
+
+- A build on macOS no longer prints `stripping debug info with rust-objcopy failed` for the build script of the server
+  (`docs/troubleshooting.md`, section 26).
 
 ## [2.0.1] - 2026-12-19
 

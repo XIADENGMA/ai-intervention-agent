@@ -50,6 +50,10 @@ Files
                           Task 5: the tip and the single commit of each branch, whether main holds the same content, the lines that main does not have
                           and why, the pull requests (none) and the heads of origin after the delete (main only). Run on 2026-12-19 after the bump,
                           so files that the bump changed show as different.
+  objcopy-build-override.txt
+                          Finding g: the `rust-objcopy` warning for build scripts, why cargo printed it again in every build, the two `build-override`
+                          tables of Cargo.toml that end it, the whole gate in a shell without the variable of rustup (exit 0, no warning, 414 test
+                          results ok, pytest 6,918 passed), and the release binary built with and without the variable.
 
 Findings on the way
   a  `Bump Version` (.github/workflows/bump_version.yml) pushes its commit to the branch it runs on. On main, the ruleset refuses that
@@ -75,3 +79,13 @@ Findings on the way
      account cursoragent is not in it. The refs refs/pull/6/head and refs/pull/7/head still hold commits of "Cursor Agent". Only GitHub
      can remove a pull request ref.
   f  Kept on purpose, as the owner did not ask for them to go: the local refs refs/backup/pre-rewrite/* and refs/backup/removed-remote-branches/*.
+  g  The `rust-objcopy` warning came back in every build on this Mac, also in a build that had changed nothing: cargo strips a build script
+     by default, kept the warning of that strip in the fingerprint of the unit, and printed it again. Cargo.toml sets `strip = "none"` for
+     build scripts and proc macros now (`build-override`, dev and release), so `make ci` prints no such warning, with or without the variable
+     of rustup. The strip of the product binary is not part of it and still needs the variable on this Mac. The last paragraph of gates.txt
+     has the proxy the wrong way round; objcopy-build-override.txt corrects it.
+  h  Three kinds of warning remain in the logs of GitHub. They come from tools that this project does not own, and nothing hides them.
+     `[DEP0005] DeprecationWarning: Buffer()` in the Tests and Release jobs comes from actions/download-artifact (pinned, v8.0.2, the latest
+     release when I looked). `npm warn deprecated @secretlint/secretlint-rule-preset-recommend` (and three more packages) comes from the
+     unpinned `npx --yes @vscode/vsce` call of scripts/package_vscode_vsix.mjs: the latest vsce still depends on the old preset. The
+     Scorecard upload says `'no file associated with this alert' is not a valid URI` for alerts that have no file.

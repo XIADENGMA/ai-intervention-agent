@@ -414,7 +414,7 @@ cargo xtask build-ui
 cargo install --locked --path crates/ai-intervention-agent
 ```
 
-第二个 `export` 只在 macOS 上需要。rustup 的代理会给它启动的程序设置 `DYLD_FALLBACK_LIBRARY_PATH`，而把工具链的目录放到 `PATH` 最前面，就绕过了代理。没有这个变量时，工具链里的 `rust-objcopy` 加载不到 `libLLVM.dylib`（[rust-lang/rust#164063](https://github.com/rust-lang/rust/issues/164063)）。构建仍然成功，但会打印两次 `warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)`（说明里写着 `Library not loaded: @rpath/libLLVM.dylib`），而且二进制保留着调试信息：23.5 MB，不是 20.4 MB。程序照常工作。以前在这个克隆里构建过的话，先运行 `cargo clean --release -p ai-intervention-agent`，因为变量的新值不会让 cargo 重新构建。
+第二个 `export` 只在 macOS 上需要。rustup 的代理会给它启动的程序设置 `DYLD_FALLBACK_LIBRARY_PATH`，而把工具链的目录放到 `PATH` 最前面，就绕过了代理。没有这个变量时，工具链里的 `rust-objcopy` 加载不到 `libLLVM.dylib`（[rust-lang/rust#164063](https://github.com/rust-lang/rust/issues/164063)）。构建仍然成功，但会为二进制打印一次 `warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)`（说明里写着 `Library not loaded: @rpath/libLLVM.dylib`），而且发布版二进制保留着符号，所以大 3.1 MB。程序照常工作。构建脚本和过程宏不经过 `rust-objcopy`：`Cargo.toml` 在 `[profile.dev.build-override]` 和 `[profile.release.build-override]` 里设了 `strip = "none"`，所以 `cargo test`、`make ci` 和调试构建不论有没有这个变量都不会打印这条警告。cargo 会把一次构建的警告存下来，之后每次构建都再打印一遍，直到那个单元重新构建。以前在这个克隆里构建过、现在还看到它的话，先运行 `cargo clean -p ai-intervention-agent`，因为变量的新值不会让 cargo 重新构建。
 
 要长期有效，就修好代理（`ls -l ~/.cargo/bin/rustc` 必须指向一个存在的文件），或者把另一个 `rust` 包从 `PATH` 的最前面拿掉。代理坏掉时，`rustup run 1.100.1 cargo xtask build-ui` 没有用：构建按名字启动 `rustc`（设了 `RUSTC` 变量时，启动它指向的程序），而 `rustup run` 放到 `PATH` 最前面的是 `~/.cargo/bin`，不是工具链的目录。
 

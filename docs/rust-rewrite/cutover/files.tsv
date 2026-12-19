@@ -1,5 +1,5 @@
 pattern	class	action	reason	replacement
-Cargo.toml	rust	keep	workspace manifest; `workspace.package.version` holds 1.9.2	none
+Cargo.toml	rust	keep	workspace manifest; `workspace.package.version` holds the version of the release	none
 Cargo.lock	rust	keep	lock file of the workspace	none
 rust-toolchain.toml	rust	keep	pins the toolchain	none
 .cargo/**	rust	keep	defines the `cargo xtask` alias	none

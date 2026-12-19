@@ -112,11 +112,22 @@ all = { level = "warn", priority = -1 }
 [profile.dev]
 debug = "line-tables-only"
 
+# A build script and a proc macro run on the machine that builds, and nobody ships them, so their debug
+# information is not worth a strip. Cargo strips it anyway, with `rust-objcopy` of the toolchain, and on
+# macOS `rust-objcopy` aborts when `DYLD_FALLBACK_LIBRARY_PATH` is not set (rust-lang/rust#164063,
+# docs/troubleshooting.md section 26). Cargo then keeps the warning of that build and prints it again on
+# every later one.
+[profile.dev.build-override]
+strip = "none"
+
 [profile.release]
 opt-level = 3
 lto = "fat"
 codegen-units = 1
 strip = true
+
+[profile.release.build-override]
+strip = "none"
 
 [profile.release-wasm]
 inherits = "release"

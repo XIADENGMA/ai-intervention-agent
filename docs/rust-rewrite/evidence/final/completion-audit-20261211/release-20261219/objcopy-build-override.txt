@@ -1,0 +1,64 @@
+The rust-objcopy warning for build scripts, and the profile that ends it
+=======================================================================
+
+Question. After a clean-up of the cache, `make ci` of 2026-12-19 was green but still printed `warning: stripping debug info with
+`rust-objcopy` failed: signal: 6 (SIGABRT)`, also in builds that had changed nothing. Why does it come back, and how does the
+project stop it at the source and not hide it?
+Host: macOS, Apple silicon, toolchain 1.100.1. Times are UTC. The cause of the missing library is in
+`../../../rust-objcopy-env.txt` (the file of an earlier folder, not touched). This file adds what cargo does with it.
+
+1  What cargo strips
+   Cargo builds a build script and a proc macro with `-C strip=debuginfo` by default. The line of `cargo build -v` for build_script_build
+   shows the flag in the build before the change, and no `-C strip` flag in the build after it (`strip = "none"` gives no flag).
+   Nobody ships a build script or a proc macro: they run on the machine that builds, so the strip has no value.
+
+2  Which strip level calls rust-objcopy
+   A one-line program (`fn main(){}`), built with `-C debuginfo=2` by the rustc of the toolchain itself (no rustup proxy).
+   "set" is DYLD_FALLBACK_LIBRARY_PATH=<toolchain>/lib, "unset" is the variable removed with `env -u`.
+     strip=none         unset: 0 warning lines, 495,008 bytes     set: 0 warning lines, 495,000 bytes
+     strip=debuginfo    unset: 2 warning lines, 495,008 bytes     set: 0 warning lines, 456,416 bytes
+     strip=symbols      unset: 2 warning lines, 495,008 bytes     set: 0 warning lines, 359,840 bytes
+   Two lines are the warning and its note. `none` never calls the tool. The other two call it, fail without the variable, and keep
+   the binary as it was.
+
+3  Why the warning came back (the replay)
+   Cargo stores the compiler messages of a unit in the fingerprint of that unit, and prints them again whenever it finds the unit fresh.
+   Measured in the clone, with the Cargo.toml of commit 896df897 and the variable unset: a build of the library that changed nothing
+   ended in 0.35 s, every dependency `Fresh`, and printed the old warning with the note `dyld[80757]`, then
+   `warning: ai-intervention-agent (build script) generated 1 warning`. Process 80757 is the one of the gates run of 2026-12-19
+   (gates.txt: five such warnings). A release build repeated with nothing changed printed `dyld[93304]` again in 0.23 s.
+   A new value of the variable does not make cargo build again, so the old message stays until the unit is built again.
+   `cargo clean -p ai-intervention-agent` builds it again.
+   Correction to gates.txt: its last paragraph says that the library cannot be loaded "when cargo runs through the rustup proxy".
+   It is the other way round. Through the proxy, the variable is set and the strip works (`../../../rust-objcopy-env.txt`,
+   section 4). The warning comes when cargo or rustc start without the proxy and without the variable.
+
+4  The change
+   Cargo.toml has two new tables, `[profile.dev.build-override]` and `[profile.release.build-override]`, each with `strip = "none"`.
+   A forced rebuild of the build script of the server (the unit directory removed first), with the variable unset:
+     before the change   the build script is compiled with `-C strip=debuginfo`, and the build prints the warning and
+                         `generated 1 warning` (section 3)
+     after the change    no `-C strip` flag, no warning line, exit 0, `Finished dev profile ... in 2.04s`
+   `[profile.release-wasm]` inherits `release`, so it takes the two tables too (the documented rule of `inherits`; the run of
+   section 5 builds the page in the failing shell and prints no warning). It sets its own `strip = "debuginfo"` on purpose, because
+   wasm-bindgen reads the target_features section that `strip = true` removes (the comment in Cargo.toml). That did not change.
+
+5  The whole gate, in the failing shell (variable removed with `env -u DYLD_FALLBACK_LIBRARY_PATH`), after the change
+     env -u DYLD_FALLBACK_LIBRARY_PATH UV_FROZEN=1 make ci
+   exit 0, 13 min 33 s (16:26:34 to 16:40:07), 8,255 lines of log. Lines with `objcopy`: 0. Lines that start with `warning` or
+   `error`: 0. Lines `generated N warning`: 0. `cargo test`: 414 lines `test result: ok`, 0 `FAILED`. `pytest`: 6,918 passed,
+   3 skipped, 1,351 subtests passed. (The same gate before the change, from a clean cache: 6,918 passed, 3 skipped as well. The third
+   skip is the VSIX size budget, which skips when no VSIX file is in `packages/vscode`; the clean-up removed the old 1.9.2 file.)
+
+6  The release binary, built fresh each time (`cargo build --release --locked -p ai-intervention-agent`, after
+   `cargo clean --release -p ai-intervention-agent` for the second)
+     variable unset   exit 0, 1 min 56 s. One warning, for the binary only (`ai-intervention-agent (bin "ai-intervention-agent")
+                      generated 1 warning`), none for a build script. 27,763,096 bytes, 19,820 symbols.
+     variable set     exit 0, 1 min 38 s. No warning. 24,655,520 bytes, 255 symbols.
+   The strip of the product binary works as before, and it still needs the variable on this Mac: that is what section 26 of
+   docs/troubleshooting.md says. The two sizes differ by 3,107,576 bytes; the earlier file has 3,100,568 for its sources.
+   The absolute sizes are not those of docs/performance.md; I did not look for the reason.
+
+7  Left as it is, and why
+   The strip of the product binary (`strip = true`) still needs the variable on this Mac, and docs/troubleshooting.md section 26
+   tells to export it. To make `xtask` set it for the cargo that it spawns would change the build tool, not a profile, so I did not.
