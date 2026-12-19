@@ -51,7 +51,6 @@ Development and release steps for this repo. Reusable notes live here because `T
 - Run `export UV_FROZEN=1` first and keep it set for the whole bump. With it set, `uv` never rewrites `uv.lock`. Without it, a uv config that makes a package mirror the default index rewrites the lock.
 - Sync versions (no `v` prefix on the argument): `uv run python scripts/bump_version.py X.Y.Z`
   - Touches every file that holds the version. `uv run python scripts/bump_version.py --check` fails when one of them disagrees.
-  - Sets `CITATION.cff` `version` and `date-released` from `## [X.Y.Z] - YYYY-MM-DD` in `CHANGELOG.md` (promote `[Unreleased]` first; without that heading the script leaves the date and warns)
 - `git commit -m "<type>: <message>"`
 - `git tag -a vX.Y.Z -m "vX.Y.Z"`
 - `make release-check` ≡ `uv run --frozen python scripts/check_tag_push_safety.py` before push (it counts local tags against `origin` and fails at four or more unpushed `v*.*.*` tags)

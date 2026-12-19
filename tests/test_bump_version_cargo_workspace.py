@@ -247,7 +247,6 @@ class TestAWholeRun:
             "package-lock.json",
             "packages/vscode/package.json",
             ".github/ISSUE_TEMPLATE/bug_report.yml",
-            "CITATION.cff",
             "CHANGELOG.md",
         ):
             target = tmp_path / relative

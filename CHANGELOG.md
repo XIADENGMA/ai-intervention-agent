@@ -104,6 +104,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   (`packaging/pypi/smoke_wheel.py`) makes its virtual environment with symlinks on Linux and macOS, as `python -m venv` does, so
   that it also runs on a Mac whose Python comes from uv. No file of the product changes.
 
+### Removed
+
+- `CITATION.cff` is gone, so GitHub no longer shows the "Cite this repository" box on the page of the project.
+  `scripts/bump_version.py` no longer writes or checks the file, and it no longer reads the date of a changelog heading
+  to set `date-released`. The files that the script keeps in step are `Cargo.toml`, `Cargo.lock`, `pyproject.toml`,
+  `uv.lock`, `package.json`, `package-lock.json`, `packages/vscode/package.json` and the example version in
+  `.github/ISSUE_TEMPLATE/bug_report.yml`. No file of the product changes.
+
 ### Fixed
 
 - `cargo test` leaves nothing in the temp folder any more. The replay of the configuration manager

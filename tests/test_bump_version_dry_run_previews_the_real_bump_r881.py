@@ -2,8 +2,7 @@
 
 Dry-run runs the same logic as a real bump up to the write step, then prints planned changes.
 Pinned: validation, warnings, and exit codes match a real run; the file list matches what a real
-bump would touch; the ``CITATION.cff`` line reflects this bump's ``version`` and ``date-released``;
-nothing is written; ``--check`` and ``--dry-run`` are mutually exclusive.
+bump would touch; nothing is written; ``--check`` and ``--dry-run`` are mutually exclusive.
 """
 
 from __future__ import annotations
@@ -41,12 +40,10 @@ SYNCED = (
     "package-lock.json",
     "packages/vscode/package.json",
     ".github/ISSUE_TEMPLATE/bug_report.yml",
-    "CITATION.cff",
 )
 RELEASE_FILES = (*SYNCED, "CHANGELOG.md")
 
 NEXT = "99.0.0"
-NEXT_HEADING = f'"## [{NEXT}] - YYYY-MM-DD"'
 
 #: What a file holds when the script cannot rewrite it, and the words of the real run's refusal.
 BROKEN = {
@@ -58,7 +55,6 @@ BROKEN = {
     "package-lock.json": "{not json",
     "packages/vscode/package.json": "[]",
     ".github/ISSUE_TEMPLATE/bug_report.yml": "name: Bug\n",
-    "CITATION.cff": "title: x\n",
 }
 
 MINIMAL_CHANGELOG_WITHOUT_ENTRIES = (
@@ -108,28 +104,9 @@ def _current_version(tree: Path) -> str:
     return version
 
 
-def _promote(tree: Path, version: str, date: str) -> None:
-    """What the release checklist's A.1 does: the next release gets its own dated heading."""
-    changelog = tree / "CHANGELOG.md"
-    text = changelog.read_text(encoding="utf-8")
-    first_release = re.search(r"^## \[(?!Unreleased)", text, re.MULTILINE)
-    assert first_release is not None
-    heading = f"## [{version}] - {date}\n\n- Everything above the previous release.\n\n"
-    changelog.write_text(
-        text[: first_release.start()] + heading + text[first_release.start() :],
-        encoding="utf-8",
-    )
-
-
 def _listed(stdout: str) -> list[str]:
     """The file names a ``--dry-run`` printed, in order."""
     return re.findall(r"^- (\S+)", stdout, re.MULTILINE)
-
-
-def _citation_line(stdout: str) -> str:
-    lines = [line for line in stdout.splitlines() if line.startswith("- CITATION.cff")]
-    assert len(lines) == 1, stdout
-    return lines[0]
 
 
 class Runner:
@@ -318,28 +295,6 @@ class TestTheListIsWhatTheRealBumpChanges:
         assert _listed(out) == []
         assert "没有需要修改的文件" in out
 
-    def test_a_date_that_differs_lists_only_the_citation(
-        self, run: Runner, pair: tuple[Path, Path]
-    ) -> None:
-        for tree in pair:
-            _promote(tree, NEXT, "2031-01-02")
-            assert run(tree, [NEXT])[0] == 0
-            changelog = tree / "CHANGELOG.md"
-            changelog.write_text(
-                changelog.read_text(encoding="utf-8").replace(
-                    f"## [{NEXT}] - 2031-01-02", f"## [{NEXT}] - 2031-01-05"
-                ),
-                encoding="utf-8",
-            )
-        before = _snapshot(pair[1])
-        (code, out, _), (real_code, _, _) = _both(run, pair, [NEXT])
-        assert code == real_code == 0
-        assert _changed(before, _snapshot(pair[1])) == ["CITATION.cff"]
-        assert _listed(out) == ["CITATION.cff"]
-        line = _citation_line(out)
-        assert "date-released 2031-01-02 → 2031-01-05" in line
-        assert "version" not in line
-
     def test_it_does_not_print_the_old_fixed_list(
         self, run: Runner, tmp_path: Path
     ) -> None:
@@ -350,81 +305,9 @@ class TestTheListIsWhatTheRealBumpChanges:
             assert "手动维护" not in out
 
 
-# ---------------------------------------------------------------------------------------------
-# The line for CITATION.cff says what happens to it
-# ---------------------------------------------------------------------------------------------
-
-
-class TestTheCitationLine:
-    def test_with_a_dated_heading_it_names_the_old_and_the_new_date(
-        self, run: Runner, tmp_path: Path
-    ) -> None:
-        tree = _make_tree(tmp_path, "tree")
-        old_date = bump._extract_citation_date(
-            (tree / "CITATION.cff").read_text(encoding="utf-8")
-        )
-        assert old_date is not None
-        _promote(tree, NEXT, "2031-01-02")
-        out = run(tree, [NEXT, "--dry-run"])[1]
-        assert _citation_line(out) == (
-            f"- CITATION.cff  (version；date-released {old_date} → 2031-01-02)"
-        )
-
-    def test_a_heading_with_the_date_it_already_has_says_nothing_about_the_date(
-        self, run: Runner, tmp_path: Path
-    ) -> None:
-        tree = _make_tree(tmp_path, "tree")
-        old_date = bump._extract_citation_date(
-            (tree / "CITATION.cff").read_text(encoding="utf-8")
-        )
-        assert old_date is not None
-        _promote(tree, NEXT, old_date)
-        out = run(tree, [NEXT, "--dry-run"])[1]
-        assert _citation_line(out) == "- CITATION.cff  (version)"
-
-    def test_without_a_heading_it_says_the_date_stays_and_which_heading_it_looked_for(
-        self, run: Runner, tmp_path: Path
-    ) -> None:
-        tree = _make_tree(tmp_path, "tree")
-        old_date = bump._extract_citation_date(
-            (tree / "CITATION.cff").read_text(encoding="utf-8")
-        )
-        out = run(tree, [NEXT, "--dry-run"])[1]
-        assert _citation_line(out) == (
-            f"- CITATION.cff  (version；date-released 保持 {old_date} 不变，"
-            f"CHANGELOG.md 里没有 {NEXT_HEADING} 标题)"
-        )
-        assert "→" not in _citation_line(out)
-
-    def test_a_citation_without_a_date_field_says_nothing_about_a_date(
-        self, run: Runner, tmp_path: Path
-    ) -> None:
-        tree = _make_tree(tmp_path, "tree")
-        cff = tree / "CITATION.cff"
-        cff.write_text(
-            re.sub(
-                r"^date-released:.*\n", "", cff.read_text("utf-8"), flags=re.MULTILINE
-            ),
-            encoding="utf-8",
-        )
-        _promote(tree, NEXT, "2031-01-02")
-        out = run(tree, [NEXT, "--dry-run"])[1]
-        assert _citation_line(out) == "- CITATION.cff  (version)"
-
-    def test_the_other_lines_carry_no_note(self, run: Runner, tmp_path: Path) -> None:
-        tree = _make_tree(tmp_path, "tree")
-        out = run(tree, [NEXT, "--dry-run"])[1]
-        others = [
-            line
-            for line in out.splitlines()[1:]
-            if not line.startswith("- CITATION.cff")
-        ]
-        assert others == [f"- {name}" for name in SYNCED[:-1]]
-
-
 class TestTheHelpersOnSmallInputs:
     def test_nothing_pending_is_one_sentence(self, tmp_path: Path) -> None:
-        assert bump._dry_run_lines(tmp_path, "1.2.3", None, []) == [
+        assert bump._dry_run_lines(tmp_path, "1.2.3", []) == [
             "所有目标文件已是 1.2.3，没有需要修改的文件（dry-run：未写文件）。"
         ]
 
@@ -436,7 +319,7 @@ class TestTheHelpersOnSmallInputs:
             (tmp_path / "packages" / "vscode" / "package.json", "x"),
             (tmp_path / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml", "x"),
         ]
-        assert bump._dry_run_lines(tmp_path, "1.2.3", None, pending) == [
+        assert bump._dry_run_lines(tmp_path, "1.2.3", pending) == [
             "将同步版本号到 1.2.3（dry-run：未写文件），会修改：",
             "- pyproject.toml",
             "- packages/vscode/package.json",
@@ -445,66 +328,11 @@ class TestTheHelpersOnSmallInputs:
 
     def test_the_order_of_the_pending_writes_is_kept(self, tmp_path: Path) -> None:
         pending = [(tmp_path / name, "x") for name in ("b.txt", "a.txt", "c.txt")]
-        assert bump._dry_run_lines(tmp_path, "1.2.3", None, pending)[1:] == [
+        assert bump._dry_run_lines(tmp_path, "1.2.3", pending)[1:] == [
             "- b.txt",
             "- a.txt",
             "- c.txt",
         ]
-
-    @pytest.mark.parametrize(
-        ("old", "new", "release_date", "note"),
-        [
-            (
-                'version: "1.0.0"\ndate-released: "2026-01-01"\n',
-                'version: "2.0.0"\ndate-released: "2026-02-02"\n',
-                "2026-02-02",
-                "  (version；date-released 2026-01-01 → 2026-02-02)",
-            ),
-            (
-                'version: "1.0.0"\ndate-released: "2026-01-01"\n',
-                'version: "2.0.0"\ndate-released: "2026-01-01"\n',
-                None,
-                '  (version；date-released 保持 2026-01-01 不变，CHANGELOG.md 里没有 "## [2.0.0] - YYYY-MM-DD" 标题)',
-            ),
-            (
-                'version: "1.0.0"\ndate-released: "2026-01-01"\n',
-                'version: "2.0.0"\ndate-released: "2026-01-01"\n',
-                "2026-01-01",
-                "  (version)",
-            ),
-            (
-                'version: "2.0.0"\ndate-released: "2026-01-01"\n',
-                'version: "2.0.0"\ndate-released: "2026-03-03"\n',
-                "2026-03-03",
-                "  (date-released 2026-01-01 → 2026-03-03)",
-            ),
-            (
-                'version: "1.0.0"\n',
-                'version: "2.0.0"\n',
-                "2026-03-03",
-                "  (version)",
-            ),
-            (
-                'version: "1.0.0"\n',
-                'version: "2.0.0"\n',
-                None,
-                "  (version)",
-            ),
-        ],
-    )
-    def test_the_citation_note(
-        self,
-        tmp_path: Path,
-        old: str,
-        new: str,
-        release_date: str | None,
-        note: str,
-    ) -> None:
-        (tmp_path / "CITATION.cff").write_text(old, encoding="utf-8")
-        assert bump._citation_dry_run_note(tmp_path, new, "2.0.0", release_date) == note
-
-    def test_a_citation_that_cannot_be_read_has_no_note(self, tmp_path: Path) -> None:
-        assert bump._citation_dry_run_note(tmp_path, "x", "2.0.0", None) == ""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -513,24 +341,6 @@ class TestTheHelpersOnSmallInputs:
 
 
 class TestTheWarningsAreTheRealRunsWarnings:
-    def test_a_changelog_without_the_heading_warns_in_the_preview(
-        self, run: Runner, pair: tuple[Path, Path]
-    ) -> None:
-        dry, real = _both(run, pair, [NEXT])
-        assert "WARNING:" in dry[2]
-        assert "date-released" in dry[2]
-        assert NEXT_HEADING in dry[2]
-        assert dry[2] == real[2]
-
-    def test_a_changelog_with_the_heading_does_not_warn(
-        self, run: Runner, pair: tuple[Path, Path]
-    ) -> None:
-        for tree in pair:
-            _promote(tree, NEXT, "2031-01-02")
-        dry, real = _both(run, pair, [NEXT])
-        assert "date-released 保持" not in dry[2]
-        assert dry[2] == real[2]
-
     @pytest.mark.parametrize("flag", [[], ["--no-warn-empty-unreleased"]])
     def test_an_empty_unreleased_section_warns_unless_told_not_to(
         self, run: Runner, pair: tuple[Path, Path], flag: list[str]
@@ -542,8 +352,7 @@ class TestTheWarningsAreTheRealRunsWarnings:
         dry, real = _both(run, pair, [NEXT, *flag])
         assert dry[2] == real[2]
         assert ("看起来为空" in dry[2]) is (not flag)
-        assert "WARNING:" in dry[2]
-        assert "date-released" in dry[2]
+        assert ("WARNING:" in dry[2]) is (not flag)
 
 
 # ---------------------------------------------------------------------------------------------

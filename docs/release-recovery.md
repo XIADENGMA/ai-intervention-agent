@@ -251,7 +251,7 @@ Dependabot opens security PRs immediately; merge by hand. Routine updates run mo
 
 - `make release-check` / `make release-check-cve`: `scripts/check_tag_push_safety.py` (`--check-cve` is opt-in)
 - `make dependency-audit`: npm audit, then `cargo audit --no-yanked`, then `scripts/yanked_crates.py` (needs `cargo install cargo-audit --locked`)
-- `scripts/bump_version.py`: version sync; warns on empty `[Unreleased]`; sets `CITATION.cff` `date-released` from the changelog heading
+- `scripts/bump_version.py`: version sync; warns on empty `[Unreleased]`
 - `scripts/release_notes.py`: prints the `CHANGELOG.md` section that becomes the text of the GitHub Release page
 - `packaging/pypi/`: the wheel recipe (`pyproject.toml`), the Linux container build (`build_manylinux.sh`) and the smoke test (`smoke_wheel.py`)
 - [`docs/release-checklist.md`](release-checklist.md): ordered cut-release steps

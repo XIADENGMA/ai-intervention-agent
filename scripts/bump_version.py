@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import datetime
 import json
 import os
 import re
@@ -387,119 +386,9 @@ def _extract_bug_template_example_version(text: str) -> str | None:
     return m.group(1) if m else None
 
 
-def _update_citation_version(text: str, new_version: str) -> str:
-    pat = re.compile(r'^(version:\s*)"[^"]*"', re.MULTILINE)
-    return _replace_first(pat, rf'\g<1>"{new_version}"', text, label="CITATION.cff")
-
-
-def _extract_citation_version(text: str) -> str | None:
-    pat = re.compile(r'^version:\s*"([^"]*)"', re.MULTILINE)
-    m = pat.search(text)
-    return m.group(1) if m else None
-
-
-# ``date-released: "2026-09-07"``；引号可以是双引号、单引号或没有，改写时原样保留。
-_CITATION_DATE_RE = re.compile(
-    r"^(date-released:[ \t]*)([\"']?)(\d{4}-\d{2}-\d{2})\2[ \t]*$", re.MULTILINE
-)
-
-
-def _extract_citation_date(text: str) -> str | None:
-    """``CITATION.cff`` 顶层 ``date-released`` 的值；没有这个字段返回 ``None``。"""
-    m = _CITATION_DATE_RE.search(text)
-    return m.group(3) if m else None
-
-
-def _update_citation_date(text: str, release_date: str) -> str:
-    """把 ``date-released`` 改成 ``release_date``（``YYYY-MM-DD``），其余字节不动。"""
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", release_date):
-        raise ValueError(f"release_date 必须是 YYYY-MM-DD：{release_date!r}")
-    datetime.date.fromisoformat(release_date)
-    return _replace_first(
-        _CITATION_DATE_RE,
-        rf"\g<1>\g<2>{release_date}\g<2>",
-        text,
-        label="CITATION.cff date-released",
-    )
-
-
-def _changelog_release_date(text: str, version: str) -> str | None:
-    """``CHANGELOG.md`` 里 ``## [<version>] - YYYY-MM-DD`` 标题中的发布日期。
-
-    分隔符可为 ``-``、en dash 或 em dash；标题后可跟 ``[YANKED]`` 等备注。
-    无有效标题或日期非法时返回 ``None``；同版本多次出现时取最先一条。
-    """
-    heading = re.compile(
-        rf"^## \[{re.escape(version)}\][ \t]+[-\u2013\u2014][ \t]+"
-        r"(\d{4}-\d{2}-\d{2})(?:[ \t].*)?\r?$",
-        re.MULTILINE,
-    )
-    for match in heading.finditer(text):
-        try:
-            datetime.date.fromisoformat(match.group(1))
-        except ValueError:
-            continue
-        return match.group(1)
-    return None
-
-
-def _update_citation(text: str, new_version: str, release_date: str | None) -> str:
-    """``CITATION.cff`` 的新内容：版本号，加上（已知时）与 CHANGELOG 一致的发布日期。"""
-    updated = _update_citation_version(text, new_version)
-    if release_date is not None and _extract_citation_date(updated) is not None:
-        updated = _update_citation_date(updated, release_date)
-    return updated
-
-
-def _read_text_or_none_quiet(path: Path) -> str | None:
-    try:
-        return _read_text(path)
-    except OSError:
-        return None
-
-
-def _citation_date_warning(root: Path, new_version: str) -> str | None:
-    """CHANGELOG 里还没有该版本的带日期标题、而 ``CITATION.cff`` 有日期要同步时的提示。"""
-    changelog = _read_text_or_none_quiet(root / "CHANGELOG.md")
-    citation = _read_text_or_none_quiet(root / "CITATION.cff")
-    if changelog is None or citation is None:
-        return None
-    current = _extract_citation_date(citation)
-    if current is None or _changelog_release_date(changelog, new_version) is not None:
-        return None
-    return (
-        f'WARNING: CHANGELOG.md 里没有 "## [{new_version}] - YYYY-MM-DD" 标题，'
-        f"CITATION.cff 的 date-released 保持 {current} 不变。"
-        "请先把 [Unreleased] 改成这个标题再 bump，或手动改 date-released。（继续 bump）"
-    )
-
-
-def _citation_dry_run_note(
-    root: Path, updated: str, new_version: str, release_date: str | None
-) -> str:
-    """``--dry-run`` 输出里 ``CITATION.cff`` 行附带的字段变更说明。"""
-    current = _read_text_or_none_quiet(root / "CITATION.cff")
-    if current is None:
-        return ""
-    fields: list[str] = []
-    if _extract_citation_version(current) != _extract_citation_version(updated):
-        fields.append("version")
-    old_date = _extract_citation_date(current)
-    new_date = _extract_citation_date(updated)
-    if old_date is not None and new_date != old_date:
-        fields.append(f"date-released {old_date} → {new_date}")
-    elif old_date is not None and release_date is None:
-        fields.append(
-            f"date-released 保持 {old_date} 不变，"
-            f'CHANGELOG.md 里没有 "## [{new_version}] - YYYY-MM-DD" 标题'
-        )
-    return f"  ({'；'.join(fields)})" if fields else ""
-
-
 def _dry_run_lines(
     root: Path,
     new_version: str,
-    release_date: str | None,
     pending_writes: list[tuple[Path, str]],
 ) -> list[str]:
     """组装 ``--dry-run`` 将写入的文件列表。"""
@@ -508,11 +397,7 @@ def _dry_run_lines(
             f"所有目标文件已是 {new_version}，没有需要修改的文件（dry-run：未写文件）。"
         ]
     lines = [f"将同步版本号到 {new_version}（dry-run：未写文件），会修改："]
-    for path, updated in pending_writes:
-        line = f"- {path.relative_to(root).as_posix()}"
-        if path == root / "CITATION.cff":
-            line += _citation_dry_run_note(root, updated, new_version, release_date)
-        lines.append(line)
+    lines.extend(f"- {path.relative_to(root).as_posix()}" for path, _ in pending_writes)
     return lines
 
 
@@ -614,13 +499,6 @@ def main(argv: list[str]) -> int:
         print(f"版本号格式不合法：{new_version}", file=sys.stderr)
         return 2
 
-    changelog_text = _read_text_or_none_quiet(root / "CHANGELOG.md")
-    release_date = (
-        None
-        if changelog_text is None
-        else _changelog_release_date(changelog_text, new_version)
-    )
-
     package_names = _workspace_package_names(root)
     targets: list[tuple[Path, Callable[[str], str]]] = [
         (root / "Cargo.toml", lambda t: _update_workspace_version(t, new_version)),
@@ -647,10 +525,6 @@ def main(argv: list[str]) -> int:
         (
             root / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml",
             lambda t: _update_bug_template(t, new_version),
-        ),
-        (
-            root / "CITATION.cff",
-            lambda t: _update_citation(t, new_version, release_date),
         ),
     ]
 
@@ -881,26 +755,6 @@ def main(argv: list[str]) -> int:
                     file=sys.stderr,
                 )
 
-        citation_path = root / "CITATION.cff"
-        citation_text = _read_text_or_none(citation_path, label="CITATION.cff")
-        if citation_text is None:
-            bad = True
-        else:
-            cur = _extract_citation_version(citation_text)
-            if cur is None:
-                bad = True
-                print(
-                    "CITATION.cff: 无法解析顶层 version 字段"
-                    '（期望存在 `version: "X.Y.Z"`）',
-                    file=sys.stderr,
-                )
-            elif cur != new_version:
-                bad = True
-                print(
-                    f"版本不一致：CITATION.cff（当前: {cur}，期望: {new_version}）",
-                    file=sys.stderr,
-                )
-
         if bad:
             return 1
 
@@ -921,10 +775,6 @@ def main(argv: list[str]) -> int:
                     "bump 会继续；加 --no-warn-empty-unreleased 可关闭这条提示。",
                     file=sys.stderr,
                 )
-
-    date_warning = _citation_date_warning(root, new_version)
-    if date_warning is not None:
-        print(date_warning, file=sys.stderr)
 
     # 成员 crate 自己写了版本号时，bump 只会改工作区版本，成员会悄悄落后；先拒绝。
     member_problems = _workspace_problems(root)
@@ -957,7 +807,7 @@ def main(argv: list[str]) -> int:
             pending_writes.append((path, updated))
 
     if args.dry_run:
-        for line in _dry_run_lines(root, new_version, release_date, pending_writes):
+        for line in _dry_run_lines(root, new_version, pending_writes):
             print(line)
         return 0
 

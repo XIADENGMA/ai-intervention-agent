@@ -251,7 +251,7 @@ uv run python scripts/bump_version.py X.Y.<Z+1>
 
 - `make release-check` / `make release-check-cve`：`scripts/check_tag_push_safety.py`（`--check-cve` 可选）
 - `make dependency-audit`：先 npm audit，再 `cargo audit --no-yanked`，再 `scripts/yanked_crates.py`（需要 `cargo install cargo-audit --locked`）
-- `scripts/bump_version.py`：版本同步；`[Unreleased]` 为空时警告；从 changelog 标题写 `CITATION.cff` `date-released`
+- `scripts/bump_version.py`：版本同步；`[Unreleased]` 为空时警告
 - `scripts/release_notes.py`：打印 `CHANGELOG.md` 里成为 GitHub Release 页正文的那一段
 - `packaging/pypi/`：wheel 的配方（`pyproject.toml`）、Linux 容器构建（`build_manylinux.sh`）和冒烟测试（`smoke_wheel.py`）
 - [`docs/release-checklist.md`](release-checklist.md)：按顺序的发布步骤

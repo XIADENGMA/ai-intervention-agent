@@ -148,7 +148,7 @@ The other workflows call `release_notes.py`, `package_vscode_vsix.mjs`,
 - [`bump_version.py`](bump_version.py): sync version in `Cargo.toml` (the workspace
   version), `Cargo.lock` (the workspace crates only), `pyproject.toml`,
   `uv.lock`, `package.json`, `package-lock.json`, `packages/vscode/package.json`,
-  `.github/ISSUE_TEMPLATE/bug_report.yml`, `CITATION.cff`; `--check`, `--dry-run`. It fails
+  `.github/ISSUE_TEMPLATE/bug_report.yml`; `--check`, `--dry-run`. It fails
   if a workspace crate sets its own version instead of taking the workspace one.
 - [`check_changelog_diff_scope.py`](check_changelog_diff_scope.py): pre-commit:
   `CHANGELOG.md` edits outside `[Unreleased]` over `--threshold` (default 100);

@@ -188,10 +188,6 @@ def _bare_repo_layout(root: Path) -> None:
         "form: yes\n      placeholder: e.g. 1.6.3\n",
         encoding="utf-8",
     )
-    (root / "CITATION.cff").write_text(
-        'cff-version: 1.2.0\nversion: "1.6.3"\n',
-        encoding="utf-8",
-    )
 
 
 class TestEndToEndBumpEmitsWarning(unittest.TestCase):

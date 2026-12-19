@@ -51,7 +51,6 @@
 - 先执行 `export UV_FROZEN=1`，整个升版本过程一直保留。设了它，`uv` 不会改写 `uv.lock`。不设的话，本机的 uv 配置若把某个包镜像设成默认索引，就会改写锁文件。
 - 同步版本（参数不带 `v`）：`uv run python scripts/bump_version.py X.Y.Z`
   - 会改所有记录版本号的文件。`uv run python scripts/bump_version.py --check` 在其中某个文件不一致时失败。
-  - `CITATION.cff` 的 `version` 和 `date-released` 来自 `CHANGELOG.md` 里 `## [X.Y.Z] - YYYY-MM-DD`（先把 `[Unreleased]` 改成这个版本标题；没有该标题则不动日期并在 stderr 提示）
 - `git commit -m "<type>: <message>"`
 - `git tag -a vX.Y.Z -m "vX.Y.Z"`
 - push 前跑 `make release-check` ≡ `uv run --frozen python scripts/check_tag_push_safety.py`（对比本地与 `origin` 的 tag；未推送的 `v*.*.*` 达到 4 个则失败）

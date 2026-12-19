@@ -37,7 +37,7 @@ src/ai_intervention_agent/templates/*.html	page-template	keep	standalone page re
 scripts/README.md	docs	rewrite	index of scripts; it lists scripts that go and names Python tools	none
 scripts/dependency_audit.py	script	rewrite	runs pip-audit on `uv.lock` and npm audit; the pip half goes	none yet; `cargo audit` plus the npm half
 scripts/yanked_crates.py	script	keep	checks that each crates.io version in `Cargo.lock` is present and not yanked; `make dependency-audit` runs it after `cargo audit --no-yanked`	none
-scripts/bump_version.py	script	rewrite	bumps and checks the version in `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json` and `CITATION.cff`; add `Cargo.toml`	none; `cargo xtask bump-version` is not written
+scripts/bump_version.py	script	rewrite	bumps and checks the version in `pyproject.toml`, `uv.lock`, `package.json` and `package-lock.json`; add `Cargo.toml`	none; `cargo xtask bump-version` is not written
 scripts/check_i18n_orphan_keys.py	script	rewrite	finds unused locale keys by scanning `templates/` and `static/js/*.js`; the page code moves to Rust	none; scan `crates/aiia-ui*/src` instead
 scripts/check_i18n_param_signatures.py	script	rewrite	compares `{param}` names of locale keys with call sites in `static/js/*.js`	none; scan `crates/aiia-ui*/src` instead
 scripts/red_team_i18n_runtime.mjs	script	rewrite	runs `static/js/i18n.js` and `packages/vscode/i18n.js` in a Node VM; the first goes	none; the Rust i18n has `vectors_i18n` and `ui_i18n` tests
@@ -87,6 +87,5 @@ package-lock.json	build-config	keep	lock of the Node dependencies	none
 config.toml.default	build-config	keep	embedded with `include_str!` by `config/paths.rs`; must stay at the root	none
 packaging/pypi/**	build-config	keep	the PyPI wheel packaging of the Rust binary: the maturin settings, a copy of the licence, the manylinux build script and the wheel smoke test; the Python package does not read them	none
 CHANGELOG.md	docs	keep	release history; add the cutover entry, leave the old entries	none
-CITATION.cff	docs	keep	citation file; `bump_version.py` writes the version	none
 {README,README.zh-CN}.md	docs	rewrite	install, requirements and architecture text names uvx, pip and Flask; see docs.md	docs.md
 {LICENSE,.editorconfig,.gitattributes,.gitignore}	meta	keep	repository settings	none

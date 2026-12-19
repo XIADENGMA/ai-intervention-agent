@@ -53,15 +53,13 @@ uv run python scripts/generate_pwa_icons.py
 
 ## 4. Version bump
 
-Promote the changelog heading in step 1 first. `scripts/bump_version.py` reads `## [X.Y.Z] - YYYY-MM-DD` and sets `CITATION.cff` `date-released` from that date. Without the heading it bumps versions only and warns on stderr.
-
 ```sh
 uv run python scripts/bump_version.py X.Y.Z --dry-run  # preview: same checks and warnings, writes nothing
 uv run python scripts/bump_version.py X.Y.Z
 uv run python scripts/bump_version.py --check
 ```
 
-The script updates `Cargo.toml` (`version` under `[workspace.package]`), `Cargo.lock` (the entries of the workspace crates), `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json` (three `version` fields: the top one, `packages[""]` and `packages["packages/vscode"]`), `packages/vscode/package.json`, `CITATION.cff` (`version` and `date-released`), and `.github/ISSUE_TEMPLATE/bug_report.yml` (`placeholder: e.g. X.Y.Z`). The wheel recipe `packaging/pypi/pyproject.toml` holds no version: maturin reads it from `Cargo.toml`.
+The script updates `Cargo.toml` (`version` under `[workspace.package]`), `Cargo.lock` (the entries of the workspace crates), `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json` (three `version` fields: the top one, `packages[""]` and `packages["packages/vscode"]`), `packages/vscode/package.json`, and `.github/ISSUE_TEMPLATE/bug_report.yml` (`placeholder: e.g. X.Y.Z`). The wheel recipe `packaging/pypi/pyproject.toml` holds no version: maturin reads it from `Cargo.toml`.
 
 If `npm install` fails silently under fnm lazy-load, patch the three `version` fields in `package-lock.json` by hand for a metadata-only bump. Do not hand-patch when dependencies changed.
 
