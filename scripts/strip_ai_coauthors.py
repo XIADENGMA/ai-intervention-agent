@@ -15,6 +15,7 @@ Contributors。本仓库不要 AI 代理出现在 Contributors 里，所以在�
 2. ``strip_ai_coauthors.py --scan [RANGE | --all]``：审计，列出带 AI 署名的提交，有则退出 1。
    不带参数时只查「还没推到任何远端」的提交，所以也挂在 ``pre-push``：
    用 ``--no-verify``、libgit2 之类绕过 ``commit-msg`` 的提交在推出去之前还会被拦一次。
+   CI 的 ``tools`` job 与 ``make ci`` 跑 ``--scan HEAD``，在服务器上查整条历史。
 3. ``strip_ai_coauthors.py --amend-head``：只清理 HEAD 的说明。
    修一串未推送的提交：``git rebase <base> --exec 'python3 scripts/strip_ai_coauthors.py --amend-head'``。
 
@@ -25,7 +26,9 @@ Contributors。本仓库不要 AI 代理出现在 Contributors 里，所以在�
   ``Generated-by:`` 这类 trailer 不动。
 * 只认 AI 代理。Dependabot、GitHub Actions 等自动化机器人不是 AI，真人（哪怕叫 Claude）也不动。
 * 只删「顶格」的行；缩进或引用的示例文字不动。
-* 这是本地一层防护：GitHub 网页上「应用建议」「Squash and merge」生成的提交不经过本机钩子。
+* 本机钩子是第一层：``git push --no-verify`` 与 GitHub 网页上「应用建议」「Squash and merge」
+  生成的提交不经过它们。CI 的 ``tools`` job 用 ``--scan HEAD`` 在服务器上把整条历史再查一遍，
+  这样的提交会让它变红。
 
 判定
 ----

@@ -31,6 +31,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   ends in `-agent` counts as an agent as well. A person with the same first name, or an employee of one of these
   companies, keeps the line: the hook looks at the address, not at the name alone. A Dependabot or Renovate bot keeps
   its line too, also when its name looks like a model (`llama-renovate[bot]`).
+- The `tools` job of the `Tests` workflow, and `make ci`, scan the whole history for AI attribution
+  (`scripts/strip_ai_coauthors.py --scan HEAD`). The local hooks cannot see a push made with `--no-verify`, or a commit
+  made on github.com (**Squash and merge**, an applied suggestion); this scan runs on the server, so such a commit turns
+  the job red. The checkout holds one commit, so the step fetches the history first, and it fetches no tags: the
+  changelog check, which skips when there is no tag, stays as it was.
 
 ### Changed
 

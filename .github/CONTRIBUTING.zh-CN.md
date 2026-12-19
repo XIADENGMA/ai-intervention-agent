@@ -95,7 +95,9 @@ AI 编码工具（Claude Code、Cursor、Codex、Copilot CLI、aider 等）会�
   自动化机器人（Dependabot）和真人也不动。
 - 检查全部历史：`python3 scripts/strip_ai_coauthors.py --scan --all`（有提交带 AI 署名则退出 1）。
 - 修未推送的提交：`git rebase <base> --exec 'python3 scripts/strip_ai_coauthors.py --amend-head'`。
-- 钩子只在你的机器上运行；在 github.com 上生成的提交（例如应用评审机器人的建议）不会经过它。
+- 钩子只在你的机器上运行；`git push --no-verify`，以及在 github.com 上生成的提交（例如应用评审机器人的建议、
+  Squash and merge）不会经过它。CI 的 `tools` job 对每次推送和拉取请求跑 `scripts/strip_ai_coauthors.py --scan HEAD`，
+  查整条历史，发现这样的行或身份就变红；`make ci` 跑同一行。
 
 ## 文档在哪
 

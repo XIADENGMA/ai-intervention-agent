@@ -135,6 +135,7 @@ ci:
 	uv run --frozen python scripts/bump_version.py --check
 	uv run --frozen python scripts/dependency_audit.py --gate pr
 	node scripts/red_team_i18n_runtime.mjs --quiet
+	uv run --frozen python scripts/strip_ai_coauthors.py --scan HEAD
 	uv run --frozen pytest -q -o log_cli=false -n 4 --dist=loadfile
 
 # Extension tests and the VSIX build, as `.github/workflows/vscode.yml` runs them.

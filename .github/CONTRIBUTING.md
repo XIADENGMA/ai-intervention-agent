@@ -100,8 +100,10 @@ has yet, so a commit made with `--no-verify` or through a library that skips hoo
   lines (`Made-with:`, `Assisted-by:`) stay. Automation bots (Dependabot) and people stay.
 - Check the whole history: `python3 scripts/strip_ai_coauthors.py --scan --all` (exit 1 when a commit has one).
 - Fix unpushed commits: `git rebase <base> --exec 'python3 scripts/strip_ai_coauthors.py --amend-head'`.
-- The hook runs on your machine only. A commit made on github.com (for example a suggestion from a
-  review bot) does not pass it.
+- The hook runs on your machine only. A push made with `--no-verify` and a commit made on github.com
+  (for example a suggestion from a review bot, or **Squash and merge**) do not pass it. The `tools` job
+  of CI runs `scripts/strip_ai_coauthors.py --scan HEAD` over the whole history of every push and pull
+  request, and turns red when it finds such a line or identity. `make ci` runs the same line.
 
 ## Documentation
 

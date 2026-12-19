@@ -51,7 +51,8 @@ after `uv sync`, `ruff` and `ty`: `check_i18n_locale_parity.py`, `check_locales.
 `gen_i18n_types.py`, `optimize_lottie.py`, `sync_vscode_strip_markdown.py`,
 `minify_assets.py`, `precompress_static.py` and `generate_pwa_icons.py` (each with
 `--check`), `bump_version.py --check`,
-`dependency_audit.py --gate pr`, `red_team_i18n_runtime.mjs`, and `pytest`.
+`dependency_audit.py --gate pr`, `red_team_i18n_runtime.mjs`,
+`strip_ai_coauthors.py --scan HEAD` (the whole history, after the job has fetched it), and `pytest`.
 The other workflows call `release_notes.py`, `package_vscode_vsix.mjs`,
 `run_vscode_host_tests.mjs` and `bump_version.py`.
 
@@ -175,7 +176,10 @@ The other workflows call `release_notes.py`, `package_vscode_vsix.mjs`,
   committer is an AI agent. `--scan [RANGE | --all]` lists the commits that carry such a line
   or identity (exit 1; without an argument it checks the commits no remote has, and the
   `pre-push` hook runs it so). `--amend-head` cleans the message of `HEAD` for
-  `git rebase --exec`. Stdlib only. It leaves other trailers, bots such as Dependabot, and people alone.
+  `git rebase --exec`. The `tools` job of `test.yml` and `make ci` run `--scan HEAD`, the layer that
+  sees what the local hooks cannot: a push with `--no-verify` and a commit made on github.com
+  (Squash and merge, an applied suggestion). Stdlib only. It leaves other trailers, bots such as
+  Dependabot, and people alone.
 - [`dependency_audit.py`](dependency_audit.py): `npm audit --audit-level=moderate` for
   npm only. It says in its output that `cargo audit` covers the Rust dependencies
   (`make dependency-audit` then runs `cargo audit --no-yanked` and `scripts/yanked_crates.py`,

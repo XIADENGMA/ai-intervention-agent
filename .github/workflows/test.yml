@@ -377,5 +377,17 @@ jobs:
       - name: i18n red-team（Node 虚拟机里跑扩展的 i18n.js）
         run: node scripts/red_team_i18n_runtime.mjs --quiet
 
+      # 本机钩子拦不住 `git push --no-verify`，也看不到 github.com 网页上生成的提交
+      # （Squash and merge、应用建议）。这一步在服务器上把整条历史再查一遍：
+      # 有 AI 代理的 Co-authored-by 行，或作者、提交者是 AI 代理，这个 job 就变红。
+      # 检出只有一个提交，所以先补全历史。不拉 tag：CHANGELOG 与 tag 的检查
+      # 没有 tag 时会跳过，不该因为这一步在这个 job 里变成运行。
+      - name: 历史里没有 AI 共同作者（strip_ai_coauthors.py --scan HEAD）
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+            git fetch --no-tags --quiet --unshallow origin "$(git rev-parse HEAD)"
+          fi
+          uv run python scripts/strip_ai_coauthors.py --scan HEAD
+
       - name: 运行 pytest
         run: uv run pytest -q -o log_cli=false -n 4 --dist=loadfile

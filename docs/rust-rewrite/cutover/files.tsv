@@ -52,7 +52,7 @@ scripts/sync_vscode_strip_markdown.py	script	keep	rebuilds `packages/vscode/stri
 scripts/minify_assets.py	script	keep	writes `.min.js` and `.min.css` beside the sources; needs rcssmin and rjsmin	none
 scripts/precompress_static.py	script	keep	writes `.br` and `.gz` beside static files; needs brotli	none
 scripts/{bench_vscode_webview_retain,package_vscode_vsix,run_vscode_host_tests}.mjs	script	keep	Node tool of the VS Code extension; the VSIX build copies `tri-state-panel*` and `code-highlight` from `static/`	none
-scripts/strip_ai_coauthors.py	script	keep	commit-msg hook: removes the `Co-authored-by` lines of AI coding agents from a commit message and refuses a commit whose author or committer is one; the pre-push hook runs it with `--scan` on the commits that no remote has; stdlib and git	none
+scripts/strip_ai_coauthors.py	script	keep	commit-msg hook: removes the `Co-authored-by` lines of AI coding agents from a commit message and refuses a commit whose author or committer is one; the pre-push hook runs it with `--scan` on the commits that no remote has, and the tools job of CI runs it with `--scan HEAD` on the whole history; stdlib and git	none
 tools/golden/**	tool	keep	recorders and generators of the oracle's answers; they run from a worktree of the tag `python-oracle-final` (`AIIA_ORACLE_ROOT`). The recordings stay	none
 tools/browser/**	tool	keep	browser tests of the Rust page; the ones that compare it with the old page start the oracle from `AIIA_ORACLE_ROOT` and skip without it, `s11_story.mjs` needs none	none
 tools/ui-dev/**	tool	keep	dev server and helpers of the browser tests; the proxy in front of the oracle needs `AIIA_ORACLE_ROOT`, the Rust server alone needs nothing	none

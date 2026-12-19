@@ -6,13 +6,17 @@ GitHub 按 ``Co-authored-by`` trailer 把 AI 编码代理列进 Contributors。�
   真人、Dependabot 等机器人、缩进的示例文字不误删；
 * 删行后的说明排版（空行、CRLF、无末尾换行、注释行）；
 * 钩子写回文件、拒绝 AI 身份；``--scan`` 与 ``--amend-head`` 在真实 git 仓库里的行为；
-* ``.pre-commit-config.yaml``、Makefile、文档把钩子接好了。
+* ``.pre-commit-config.yaml``、Makefile、文档把钩子接好了；
+* CI 的 ``tools`` job 在服务器上查整条历史：``git push --no-verify`` 和网页上合并的提交只有它看得到。
 """
 
 from __future__ import annotations
 
 import re
+import shlex
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -695,3 +699,96 @@ def test_contributing_explains_the_hook(path: str, heading: str) -> None:
     assert "scripts/strip_ai_coauthors.py" in section
     assert "--scan --all" in section
     assert "--amend-head" in section
+    assert "--scan HEAD" in section, "the section must say what the server-side scan is"
+
+
+# --------------------------------------------------------------------------- the scan on the server
+
+#: 本机钩子看不到 ``git push --no-verify``，也看不到 github.com 网页上生成的提交。
+#: CI 的 tools job 把整条历史再查一遍；下面锁住这一步真的接好、真的查得到。
+
+
+def _tools_job_runs() -> list[str]:
+    workflow = yaml.safe_load(
+        (REPO / ".github" / "workflows" / "test.yml").read_text(encoding="utf-8")
+    )
+    return [str(step.get("run", "")) for step in workflow["jobs"]["tools"]["steps"]]
+
+
+def _ci_scan_step() -> str:
+    """tools job 里跑 ``strip_ai_coauthors.py`` 的那一步的 ``run`` 文本。"""
+    steps = [run for run in _tools_job_runs() if "strip_ai_coauthors.py" in run]
+    assert len(steps) == 1, (
+        "the tools job must have exactly one step that runs the scan"
+    )
+    return steps[0]
+
+
+def test_the_tools_job_scans_the_whole_history_of_head() -> None:
+    step = _ci_scan_step()
+    assert "scripts/strip_ai_coauthors.py --scan HEAD" in step
+    # 检出只有一个提交：先补全历史；不拉 tag，免得按 tag 判断的检查在这个 job 里换了环境。
+    assert "--unshallow" in step
+    assert "--no-tags" in step
+
+
+def test_make_ci_runs_the_same_scan() -> None:
+    makefile = (REPO / "Makefile").read_text(encoding="utf-8")
+    recipe = makefile.split("\nci:\n", 1)[1].split("\n\n", 1)[0]
+    assert "uv run --frozen python scripts/strip_ai_coauthors.py --scan HEAD" in recipe
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="the CI step is a bash script")
+@pytest.mark.parametrize(
+    ("deep_line", "exit_code"),
+    [
+        ("Co-authored-by: Cursor <cursoragent@cursor.com>", 1),
+        ("Co-authored-by: Jane Roe <roe@example.org>", 0),
+    ],
+)
+def test_the_ci_step_reads_the_history_a_one_commit_checkout_leaves_out(
+    repo: Repo, tmp_path: Path, deep_line: str, exit_code: int
+) -> None:
+    # actions/checkout 只取一个提交。带署名的是最老的那个：浅克隆里看不到它。
+    repo.commit(f"first\n\n{deep_line}\n", "a")
+    repo.commit("second\n", "b")
+    repo.commit("third\n", "c")
+    clone = tmp_path / "ci"
+    subprocess.run(
+        ["git", "clone", "-q", "--depth=1", "--no-tags", f"file://{repo.path}", clone],
+        check=True,
+    )
+
+    def is_shallow() -> str:
+        done = subprocess.run(
+            ["git", "rev-parse", "--is-shallow-repository"],
+            cwd=clone,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return done.stdout.strip()
+
+    assert is_shallow() == "true"
+    script = REPO / "scripts" / "strip_ai_coauthors.py"
+    # 照 workflow 里写的原样跑，只把 `uv run python` 换成当前解释器。
+    command = _ci_scan_step().replace(
+        "uv run python scripts/strip_ai_coauthors.py",
+        f"{shlex.quote(sys.executable)} {shlex.quote(str(script))}",
+    )
+    assert str(script) in command, (
+        "the step no longer runs the script as the test expects"
+    )
+    done = subprocess.run(
+        ["bash", "--noprofile", "--norc", "-e", "-c", command],
+        cwd=clone,
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == exit_code, done.stdout + done.stderr
+    assert is_shallow() == "false"
+    if exit_code:
+        assert "first" in done.stdout
+        assert "trailer: Co-authored-by: Cursor <cursoragent@cursor.com>" in done.stdout
+    else:
+        assert done.stdout == ""
