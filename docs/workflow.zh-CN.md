@@ -44,6 +44,21 @@
   - `make install-hooks` ≡ `uv run --frozen pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`。`commit-msg` 钩子会删掉提交说明里 AI 代理（Claude、Cursor、Codex、Copilot、aider 等）的 `Co-authored-by` 行，并拒绝作者或提交者本身是 AI 代理的提交；`pre-push` 钩子对还没推到任何远端的提交再查一遍。见[提交署名](../.github/CONTRIBUTING.zh-CN.md#提交署名)。
   - `make pre-commit` ≡ `uv run --frozen pre-commit run --all-files`
 
+## 把提交推到 `main`
+
+规则集 `main protect` 没有绕过名单，并要求 `Tests` workflow 的检查 `tools` 通过。`main` 只接收 `tools` 已在同一个提交上通过的提交，所以对新提交直接 `git push origin main` 会被拒绝。先让 workflow 在 `develop` 上跑。`test.yml` 监听 `develop` 和 `main`。
+
+```sh
+git push origin HEAD:develop    # 在这个提交上启动 Tests
+gh run watch                    # 等 job `tools` 变绿
+git push origin HEAD:main       # 同一个提交，检查已经在了
+```
+
+- 向 `main` 开拉取请求也行：检查在拉取请求上跑。
+- 只改 `LICENSE` 或 `.github/ISSUE_TEMPLATE/` 下文件的提交不会启动 `Tests`（`paths-ignore`），`tools` 永远不会上报，`main` 会拒绝这个提交。同一个提交里再改一个别的文件。
+- `develop` 可以留着。不想要就 `git push origin --delete develop`。
+- 手动 workflow `Bump Version` 用本次运行的 token，把它的提交推到它所在的分支。在 `main` 上，规则集会拒绝这次推送。GitHub 不会为用这个 token 做的推送启动任何 workflow，所以这个提交在 `develop` 上也不会带 `tools` 检查。版本号在本机改，按发布清单来。
+
 ## 发布
 
 `.github/workflows/release.yml` 把 Rust 二进制打成五个平台各一个 wheel，推送 tag 时发布。推送 tag 会再跑一遍 `Tests`，构建并冒烟测试这五个 wheel，然后发布。`gh workflow run release.yml --ref <branch>` 会跑除发布以外的全部步骤（见[不发布地试跑 workflow](release-recovery.zh-CN.md#不发布地试跑-workflow)）。按顺序的步骤见 [`release-checklist.md`](release-checklist.md)。简要如下：
@@ -54,5 +69,6 @@
 - `git commit -m "<type>: <message>"`
 - `git tag -a vX.Y.Z -m "vX.Y.Z"`
 - push 前跑 `make release-check` ≡ `uv run --frozen python scripts/check_tag_push_safety.py`（对比本地与 `origin` 的 tag；未推送的 `v*.*.*` 达到 4 个则失败）
+- `git push origin HEAD:develop`，等 job `tools` 在发布提交上变绿（见[把提交推到 `main`](#把提交推到-main)）
 - `git push --follow-tags origin main`（检查失败则改为逐个 `git push origin vX.Y.Z`）
 - 发布步骤失败时见 [`release-recovery.zh-CN.md`](release-recovery.zh-CN.md)。

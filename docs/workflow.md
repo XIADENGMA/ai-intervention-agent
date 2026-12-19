@@ -44,6 +44,21 @@ Development and release steps for this repo. Reusable notes live here because `T
   - `make install-hooks` ≡ `uv run --frozen pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg`. The `commit-msg` hook removes the `Co-authored-by` lines of AI agents (Claude, Cursor, Codex, Copilot, aider and others) from the commit message and refuses a commit whose author or committer is an AI agent. The `pre-push` hook runs the same check on the commits that no remote has yet. See [Commit attribution](../.github/CONTRIBUTING.md#commit-attribution).
   - `make pre-commit` ≡ `uv run --frozen pre-commit run --all-files`
 
+## Landing a commit on `main`
+
+The ruleset `main protect` has no bypass, and it requires the check `tools` of the `Tests` workflow. `main` takes a commit only after `tools` has passed on that same commit, so `git push origin main` of a new commit is refused. Run the workflow on `develop` first. `test.yml` watches `develop` and `main`.
+
+```sh
+git push origin HEAD:develop    # starts Tests on this commit
+gh run watch                    # wait until the job `tools` is green
+git push origin HEAD:main       # the same commit, so the check is already there
+```
+
+- A pull request into `main` works too: the check runs on the pull request.
+- A commit that changes only `LICENSE` or files under `.github/ISSUE_TEMPLATE/` does not start `Tests` (`paths-ignore`), so `tools` never reports and `main` refuses the commit. Put another changed file into the same commit.
+- `develop` may stay where it is. Delete it with `git push origin --delete develop` if you do not want it.
+- The manual workflow `Bump Version` pushes its commit to the branch it runs on, with the token of the run. On `main` the ruleset refuses that push. GitHub starts no workflow for a push made with that token, so the commit would carry no `tools` check on `develop` either. Bump on your machine, as the release checklist says.
+
 ## Release
 
 `.github/workflows/release.yml` builds the Rust binary into one wheel for each of five platforms and publishes them when a tag is pushed. A tag push runs `Tests` again, builds and smoke-tests the five wheels, and then publishes. `gh workflow run release.yml --ref <branch>` runs everything except the publishing (see [Try the workflow without publishing](release-recovery.md#try-the-workflow-without-publishing)). [`release-checklist.md`](release-checklist.md) lists the steps in order. In short:
@@ -54,5 +69,6 @@ Development and release steps for this repo. Reusable notes live here because `T
 - `git commit -m "<type>: <message>"`
 - `git tag -a vX.Y.Z -m "vX.Y.Z"`
 - `make release-check` ≡ `uv run --frozen python scripts/check_tag_push_safety.py` before push (it counts local tags against `origin` and fails at four or more unpushed `v*.*.*` tags)
+- `git push origin HEAD:develop`, then wait until the job `tools` is green on the release commit (see [Landing a commit on `main`](#landing-a-commit-on-main))
 - `git push --follow-tags origin main` (or push tags one by one if the check failed)
 - If a release step fails, see [`release-recovery.md`](release-recovery.md).

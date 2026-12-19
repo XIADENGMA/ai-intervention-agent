@@ -90,7 +90,10 @@ make release-check    # same as: uv run python scripts/check_tag_push_safety.py
 
 Exit 0. This blocks a push when four or more `v*.*.*` tags exist locally but not on `origin` (GitHub may drop tag webhooks). Use `make release-check-cve` to also block on open critical or high Dependabot alerts (`--check-cve`, needs `gh auth login`).
 
+`main` takes a commit only after the check `tools` has passed on it (see [Landing a commit on `main`](workflow.md#landing-a-commit-on-main)). Push the release commit to `develop` first and wait for the green check.
+
 ```sh
+git push origin HEAD:develop    # starts Tests; wait until the job `tools` is green
 git push --follow-tags origin main
 ```
 
@@ -106,7 +109,7 @@ On a computer with no checkout and no Rust, as soon as PyPI shows the version:
 uvx ai-intervention-agent@X.Y.Z --version
 ```
 
-It prints `X.Y.Z`. If uv finds no such version right after the release, add `--refresh` to skip its cached index. The package holds one executable and no Python code, so this run proves the wheel of this computer's platform and nothing else.
+It prints `X.Y.Z`. If uv finds no such version right after the release, add `--refresh` to skip its cached index. If your uv config makes a PyPI mirror the default index, the mirror can stay behind PyPI for more than ten minutes, and `--refresh` does not help: add `--default-index https://pypi.org/simple` to ask PyPI itself. The package holds one executable and no Python code, so this run proves the wheel of this computer's platform and nothing else.
 
 ## 8. If a published release is bad
 

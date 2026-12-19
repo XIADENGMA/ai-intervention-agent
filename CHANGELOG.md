@@ -11,7 +11,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
-- Nothing yet.
+- `main` takes a commit only after the check `tools` has passed on it. The ruleset `main protect` of the repository
+  requires it, with no bypass, so `git push origin main` of a new commit is refused. Push the commit to `develop`
+  first, wait for the green check, then push the same commit to `main`. `docs/workflow.md` has the steps, and the
+  release checklist and the recovery page point to it.
 
 ## [2.0.1] - 2026-12-19
 

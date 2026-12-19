@@ -14,6 +14,8 @@ What to do when pushing `v*.*.*` starts `.github/workflows/release.yml` and a jo
 
 Rule: once PyPI or Open VSX accepts a version, that number is burned. Do not upload the same version again. Bump the patch instead.
 
+Every push to `main` in this file needs the check `tools` to be green on that commit first. Push the commit to `develop`, wait, then push it to `main` (see [Landing a commit on `main`](workflow.md#landing-a-commit-on-main)).
+
 The wheels have no source distribution beside them. A platform that has no wheel (Linux with musl libc, for example) cannot install this release. `pip` and `uvx` skip it without a message and install the earlier Python release 1.9.2 instead, because that release is one wheel for every platform. That needs Python 3.11 or newer, as release 1.9.2 does: an older Python gets an error (pip says `requires a different Python`, uv says `No solution found when resolving dependencies`), and nothing is installed. A request for this exact version fails with an error. Neither command builds from source. A user on such a platform builds the binary with `cargo install` (see the README).
 
 ## Try the workflow without publishing
