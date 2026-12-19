@@ -170,6 +170,27 @@ AI_TRAILERS = [
     "Co-authored-by: ChatGPT (Codex) <codex@openai.com>",
     "Co-authored-by: Junie <junie@jetbrains.com>",
     "Co-Authored-By: Mistral Vibe <vibe@mistral.ai>",
+    # 2026-12-19 的第二轮提交搜索（括号里是当时的条数）：云端代理、网页端建站代理、评审机器人。
+    "Co-authored-by: Ona <no-reply@ona.com>",  # 5 万
+    "Co-authored-by: Ona <ona@gitpod.io>",
+    "Co-Authored-By: Letta Code <noreply@letta.com>",  # 1.6 万
+    "Co-Authored-By: Pochi <noreply@getpochi.com>",  # 2600
+    "Co-authored-by: roomote[bot] <219738659+roomote[bot]@users.noreply.github.com>",  # 3600
+    "Co-authored-by: v0[bot] <v0[bot]@users.noreply.github.com>",  # 2000
+    "Co-authored-by: v0agent <it+v0agent@vercel.com>",
+    "Co-authored-by: tembo[bot] <208362400+tembo-io[bot]@users.noreply.github.com>",  # 400
+    "Co-authored-by: Auggie <noreply@augmentcode.com>",  # 245
+    "Co-authored-by: lovable-dev[bot] <159125892+lovable-dev[bot]@users.noreply.github.com>",
+    "Co-authored-by: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>",
+    "Co-authored-by: Rovo Dev <rovo-dev@atlassian.com>",
+    # OpenRouter 网关：名字是转发的模型，表里没有的名字也认得，因为邮箱一样。
+    "Co-Authored-By: Qwen3-Coder-Next <noreply@openrouter.ai>",  # 4200
+    "Co-Authored-By: DeepSeek V4.1 Flash via OpenCode <noreply@openrouter.ai>",
+    "Co-authored-by: sourcery-ai[bot] <58596630+sourcery-ai[bot]@users.noreply.github.com>",  # 1.7 万
+    "Co-authored-by: cubic-dev-ai[bot] <191113872+cubic-dev-ai[bot]@users.noreply.github.com>",  # 7 万
+    "Co-authored-by: greptile-apps[bot] <165735046+greptile-apps[bot]@users.noreply.github.com>",  # 11 万
+    "Co-authored-by: ellipsis-dev[bot] <65095814+ellipsis-dev[bot]@users.noreply.github.com>",  # 3.3 万
+    "Co-authored-by: qodo-code-review[bot] <151058649+qodo-code-review[bot]@users.noreply.github.com>",  # 5500
 ]
 
 #: 不能删的行：真人、自动化机器人、别的 trailer、缩进或夹在句子里的示例。
@@ -208,6 +229,13 @@ KEPT_LINES = [
     "Co-authored-by: Agyemang Boateng <agyemang@example.org>",
     "Co-authored-by: Pamela Ansell <180000004+pansell@users.noreply.github.com>",
     "Co-authored-by: Atomist Bot <bot@atomist.com>",
+    # 名字与新加的几个代理相同（或同一家公司）的真人。
+    "Co-authored-by: Ona Kalnina <ona@example.org>",
+    "Co-authored-by: Letta Moore <letta@example.org>",
+    "Co-authored-by: Tembo Mwangi <tembo@example.org>",
+    "Co-authored-by: Jane Roe <jane@atlassian.com>",
+    "Co-authored-by: Max Mustermann <max@vercel.com>",
+    "Co-authored-by: Jane Doe <jane@openrouter.ai>",
     "Signed-off-by: Claude <noreply@anthropic.com>",
     "Made-with: Cursor",
     "Assisted-by: Claude:claude-opus-5",

@@ -23,7 +23,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   stranger under Contributors. A search in the public commits of GitHub (December 2026) found trailers of agents that
   the first list missed, and the hook knows them now: Perplexity, Manus, Hermes Agent, Continue, Qoder, CodeBuddy,
   Lingma, Zed, Bolt, Replit, Tabnine, Amazon Q, Doubao, MiniMax, GLM, Meta AI, Codebuff, the GitHub account of the
-  Gemini CLI and a few more. Each one was seen in real commits, from a few dozen to tens of thousands. The Antigravity
+  Gemini CLI and a few more. A second search added Ona, Letta Code, Pochi, v0, Roomote, Tembo, Auggie, Lovable, Rovo Dev,
+  the address of the OpenRouter gateway (it signs with the name of the model, so the hook looks at the address) and the
+  review bots Greptile, cubic, Ellipsis, Sourcery and Qodo (GitHub records the bot as a co-author when someone applies
+  its suggestion). Each one was seen in real commits, from a few dozen to over a hundred thousand. The Antigravity
   CLI signs as `agy` (`Agy CLI <noreply@google.com>`), and the hook knows that name now. A GitHub account whose name
   ends in `-agent` counts as an agent as well. A person with the same first name, or an employee of one of these
   companies, keeps the line: the hook looks at the address, not at the name alone. A Dependabot or Renovate bot keeps

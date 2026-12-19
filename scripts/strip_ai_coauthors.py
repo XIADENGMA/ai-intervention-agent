@@ -40,7 +40,7 @@ Contributors。本仓库不要 AI 代理出现在 Contributors 里，所以在�
    ``(aider)`` 后缀：不看邮箱。
 
 依据（2026-12）：仓库历史里的 ``Cursor``，GitHub 提交搜索里各家代理的真实署名（Claude、Cursor、
-Perplexity、Manus、Hermes Agent、Continue、Qoder、CodeBuddy、Zed、Amazon Q 等），
+Perplexity、Manus、Hermes Agent、Continue、Qoder、CodeBuddy、Zed、Amazon Q、Ona、Letta Code、v0、Greptile 等），
 Copilot CLI 与 VS Code Copilot（vscode#314311）、aider、Warp Oz、Qwen Code、Codex 的 git-attribution
 扩展、Antigravity CLI（antigravity-cli#230）的公开 issue / PR / 文档。GitHub 按邮箱认人：
 trailer 里的邮箱是某个账号的已验证邮箱，这个账号就进 Contributors（本仓库的实例：
@@ -163,14 +163,21 @@ AGENTS: tuple[Agent, ...] = (
     ),
     # Trae：``TRAE CLI <traecli@bytedance.com>``、``TRAE CLI <noreply@bytedance.com>``。
     Agent("Trae", r"trae", ("trae.ai",), (r"(?:traecli|noreply)@bytedance\.com",)),
-    # Roo Code：``Roo Code <noreply@roocode.com>``；Kilo Code：``Kilo <noreply@kilocode.ai>``。
+    # Roo Code：``Roo Code <noreply@roocode.com>``，云端代理是 ``roomote[bot]``（3600 条提交）；
+    # Kilo Code：``Kilo <noreply@kilocode.ai>``。
     Agent(
         "Cline",
         r"cline|roo|kilo",
         ("cline.bot", "roocode.com", "kilocode.ai"),
-        (r"noreply@(?:roocode\.com|kilocode\.ai)",),
+        (r"noreply@(?:roocode\.com|kilocode\.ai)", _BOT.format("roomote")),
     ),
-    Agent("Augment", r"augment", ("augmentcode.com",)),
+    # Augment 的命令行叫 Auggie：``Auggie <noreply@augmentcode.com>``（245 条提交）。
+    Agent(
+        "Augment",
+        r"augment|auggie",
+        ("augmentcode.com",),
+        (r"noreply@augmentcode\.com",),
+    ),
     Agent(
         "Factory Droid",
         r"droid|factory",
@@ -280,6 +287,41 @@ AGENTS: tuple[Agent, ...] = (
         (),
         (r"assistant@(?:local|augment\.com)",),
     ),
+    # 2026-12-19 在 GitHub 提交搜索里又找到一批（括号里是当时的条数），都是真实写法。
+    # Ona（Gitpod 改名后的云端代理，5 万条）：``Ona <no-reply@ona.com>``、``Ona <ona@gitpod.io>``。
+    Agent(
+        "Ona",
+        r"ona",
+        ("ona.com", "gitpod.io"),
+        (r"(?:no-reply@ona\.com|ona@gitpod\.io)",),
+    ),
+    # Letta Code（1.6 万条）：``Letta Code <noreply@letta.com>``。
+    Agent("Letta Code", r"letta", ("letta.com",), (r"noreply@letta\.com",)),
+    # Pochi（2600 条）：``Pochi <noreply@getpochi.com>``。
+    Agent("Pochi", r"pochi", ("getpochi.com",), (r"noreply@getpochi\.com",)),
+    # Vercel v0（2000 条）：``v0[bot] <v0[bot]@users.noreply.github.com>``、``v0agent <it+v0agent@vercel.com>``。
+    Agent(
+        "v0",
+        r"v0(?:agent)?",
+        ("vercel.com",),
+        (_BOT.format("v0"), r"it\+v0agent@vercel\.com"),
+    ),
+    # Tembo（400 条）：``tembo[bot] <208362400+tembo-io[bot]@users.noreply.github.com>``，名字与登录名不同。
+    Agent("Tembo", r"tembo", ("tembo.io",), (_BOT.format("tembo-io"),)),
+    # Lovable（80 条）与它的前身 GPT Engineer（660 条）：``lovable-dev[bot]``、``gpt-engineer-app[bot]``。
+    Agent(
+        "Lovable",
+        r"lovable|gpt-engineer",
+        (),
+        (_BOT.format(r"(?:lovable-dev|gpt-engineer-app)"),),
+    ),
+    # Atlassian Rovo Dev：``Rovo Dev <rovo-dev@atlassian.com>``。
+    Agent("Rovo Dev", r"rovo", ("atlassian.com",), (r"rovo-dev@atlassian\.com",)),
+    # OpenRouter 网关（4200 条）：名字是转发的模型（``Qwen3-Coder-Next``、``DeepSeek V4.1 Flash via OpenCode``），
+    # 邮箱一律是 ``noreply@openrouter.ai``，所以认邮箱，不管名字写什么。
+    Agent(
+        "OpenRouter", r"openrouter", ("openrouter.ai",), (r"noreply@openrouter\.ai",)
+    ),
     # 以 ``-agent`` 结尾的 GitHub 账号（``arena-agent``、``docs-agent[bot]``、``aflow-pr-agent[bot]``）。
     Agent("agent accounts", r"[\w.]+-agent", (), (_BOT.format(r"[\w.-]*-agent"),)),
     # Antigravity CLI 的署名邮箱是 ``antigravity@google.com``，GitHub 把它认成一个与 Google 无关的
@@ -301,11 +343,18 @@ AGENTS: tuple[Agent, ...] = (
         (r"ai@local(?:host)?",),
     ),
     # 只在 PR / 评审里露面、但「应用建议」会把它们记成共同作者的机器人。
+    # 提交搜索里的条数：greptile-apps 11 万，cubic-dev-ai 7 万，ellipsis-dev 3.3 万，sourcery-ai 1.7 万，
+    # qodo-code-review（原 qodo-merge-pro）5500。
     Agent(
         "review bots",
-        r"coderabbit|qodo|sweep|codegen",
+        r"coderabbit|qodo|sweep|codegen|sourcery|cubic|greptile|ellipsis",
         (),
-        (_BOT.format(r"(?:coderabbitai|qodo-merge-pro|sweep-ai|codegen-sh)"),),
+        (
+            _BOT.format(
+                r"(?:coderabbitai|qodo-merge-pro|qodo-code-review|sweep-ai|codegen-sh"
+                r"|sourcery-ai|cubic-dev-ai|greptile-apps|ellipsis-dev)"
+            ),
+        ),
     ),
 )
 
