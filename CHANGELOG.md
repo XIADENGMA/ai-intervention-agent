@@ -51,10 +51,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   has no hard cut. With reduced motion the page shows the last frame and sets no timer. A tab in the background stops the
   animation and goes on from the same frame. If the file is not there, the page shows a still picture and works as before.
   The page asks the server every 5 s as before, and the animation has no part in that. The button has a transparent
-  border now, so it still shows as a button in a Windows contrast theme. The words are the same in English, Simplified
-  Chinese and Traditional Chinese. The worker keeps the animation next to the page when it installs
+  border now, so it still shows as a button in a Windows contrast theme. It no longer takes the focus when the page
+  opens, so no ring is drawn around it until a key is pressed (Tab brings the ring back). The words are the same in
+  English, Simplified Chinese and Traditional Chinese. The worker keeps the animation next to the page when it installs
   (`OFFLINE_ASSET_URLS`) and answers a request for it from the offline cache first, so the page looks the same when the
-  server is down. The cache is `aiia-offline-v9`, so a browser that has the worker installed fetches the new page and the
+  server is down. The cache is `aiia-offline-v10`, so a browser that has the worker installed fetches the new page and the
   file when it updates the worker. The file adds 2.5 MB to the package (1.8 MB of JSON and the `.br` and `.gz` copies
   that the server sends). The goldens of the page and of the worker script were recorded again from the Rust server,
   and the vector of the page templates from Jinja2 with the new template.

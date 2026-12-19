@@ -227,7 +227,7 @@ secure context. The worker is the file `static/js/notification-service-worker.js
 | Constant | Value |
 | --- | --- |
 | `STATIC_CACHE_NAME` | `aiia-static-v2` |
-| `OFFLINE_CACHE_NAME` | `aiia-offline-v9` |
+| `OFFLINE_CACHE_NAME` | `aiia-offline-v10` |
 | `OFFLINE_FALLBACK_URL` | `/offline.html` |
 | `OFFLINE_ASSET_URLS` | `/static/lottie/overview.json` |
 | `MAX_ENTRIES` | 200 |

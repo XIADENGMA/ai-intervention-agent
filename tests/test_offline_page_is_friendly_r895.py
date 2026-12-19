@@ -2,8 +2,9 @@
 
 页面没有卡片：标题上方是一块没有底色的方形画布，播放 ``/static/lottie/overview.json``（播放器的
 行为见 ``test_offline_art_plays_the_overview_lottie_r1128``），不再是 Wi-Fi 图标，也不再是信标；
-CSS 里没有循环动画；三语标题与按钮无 ``hint``；线稿与页面底色、``.brand`` 与页面底色的对比度
-≥ 4.5:1；``OFFLINE_CACHE_NAME`` 版本 ≥ 2，``offline.min.js`` 与源一致。
+CSS 里没有循环动画；三语标题与按钮无 ``hint``；按钮不在页面打开时抢焦点（没有 ``autofocus``），
+键盘用户按 Tab 仍看得到焦点环；线稿与页面底色、``.brand`` 与页面底色的对比度 ≥ 4.5:1；
+``OFFLINE_CACHE_NAME`` 版本 ≥ 2，``offline.min.js`` 与源一致。
 """
 
 from __future__ import annotations
@@ -372,6 +373,23 @@ class TestMotion:
         assert play.index("prefersReducedMotion()") < play.index("tickArt()")
         branch = play[play.index("prefersReducedMotion()") : play.index("tickArt()")]
         assert "return;" in branch, "减少动态效果时在起定时器之前就返回"
+
+
+# --------------------------------------------------------------------------- focus
+
+
+class TestFocus:
+    def test_the_button_does_not_take_the_focus_when_the_page_opens(self) -> None:
+        # 页面一打开，按钮外面就多一圈焦点环，看起来像两层边框。页面自己会重连，按钮只是备用，
+        # 键盘用户按一下 Tab 就到它。
+        button = re.search(r'<button\s+id="retry-btn"[^>]*>', _page())
+        assert button
+        assert "autofocus" not in button.group(0)
+
+    def test_a_keyboard_user_still_sees_a_ring_on_the_button(self) -> None:
+        ring = _top_level_rules(_css())["button:focus-visible"]
+        assert ring["outline"].startswith("2px solid")
+        assert ring["outline-offset"]
 
 
 # --------------------------------------------------------------------------- copy

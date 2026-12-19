@@ -41,6 +41,7 @@ OFFLINE_PAGE_FOR_CACHE = {
     "aiia-offline-v6": "915e28458f3cff19ff67ea36d07d24a125626218c5b5a285ebd17c1eef1ce000",
     "aiia-offline-v7": "2ba6b8e3fca70230d9646b046138b22945103050cde58d2c99a88425cb72e156",
     "aiia-offline-v9": "4fefae984a2e7d794fd2d173bed76929a7d6eac4e397139e73b1c21b3b5016b2",
+    "aiia-offline-v10": "7d34b0798ca14ed181c113470b5a9446386572da5209c15c2d3abb6a5650e5cf",
 }
 
 # The digest of each file of OFFLINE_ASSET_URLS that each OFFLINE_CACHE_NAME was cut for. The worker
@@ -48,6 +49,9 @@ OFFLINE_PAGE_FOR_CACHE = {
 # does. A name that is not here kept no file besides the page.
 OFFLINE_ASSETS_FOR_CACHE = {
     "aiia-offline-v9": {
+        "/static/lottie/overview.json": "4175ec79c402fa3777848dddf02ab59229b0ecb210a833cda217295490d7f4d5",
+    },
+    "aiia-offline-v10": {
         "/static/lottie/overview.json": "4175ec79c402fa3777848dddf02ab59229b0ecb210a833cda217295490d7f4d5",
     },
 }
