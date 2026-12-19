@@ -9,6 +9,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+
+- Nothing yet.
+
+## [2.0.1] - 2026-12-19
+
 ### Added
 
 - A `commit-msg` Git hook, `scripts/strip_ai_coauthors.py`, removes the `Co-authored-by` lines of AI coding agents (Claude, Cursor,

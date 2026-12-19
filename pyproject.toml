@@ -5,7 +5,7 @@
 
 [project]
 name = "ai-intervention-agent"
-version = "2.0.0"
+version = "2.0.1"
 requires-python = ">=3.11"
 dependencies = [
     # brotli precompression of the static assets. scripts/precompress_static.py writes the

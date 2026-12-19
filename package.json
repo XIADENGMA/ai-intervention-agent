@@ -1,6 +1,6 @@
 {
   "name": "ai-intervention-agent-root",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "AI Intervention Agent monorepo root: aggregates the PyPI MCP server, the VS Code / Open VSX extension under packages/vscode, and Web UI tooling. private:true; never published to npm.",
   "private": true,
   "workspaces": [
