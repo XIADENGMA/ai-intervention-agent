@@ -22,6 +22,10 @@ Commits of the day that belong to these tasks
   73d495a1  Task 6: CITATION.cff and the code that kept it in step (scripts/bump_version.py now keeps eight files).
   e9bb0fbc  Task 1: version 2.0.1 in the eight files, and the CHANGELOG section of 2.0.1. This is the commit that the tag names.
   8bc46292  Task 2: docs/workflow.md (and zh-CN) tell how a commit reaches main now; the release checklist and the recovery page point to it.
+  cc022d63  The first version of this folder.
+  018b4779  Finding a: the workflow Bump Version is deleted, with its inventory row, its test entries and the bullet in docs/workflow.md.
+  896df897  The decision trail has the clean-up of caches, old workflow runs, the stray tag 1.4.13 and the old local branches.
+  c46857c1  Finding g: `strip = "none"` for build scripts and proc macros in Cargo.toml, with the numbers in objcopy-build-override.txt.
   The Tests run of GitHub for 73d495a1 is green (run 50492773505, with CodeQL and Scorecard). For e9bb0fbc, the runs of Tests, CodeQL,
   RustSec, Scorecard, the VS Code extension and the manual dry run of release.yml (run 50494521930) are green.
 
@@ -60,7 +64,7 @@ Findings on the way
      push now, and a push made with the token of a run starts no workflow, so the commit cannot get `tools` on another branch either.
      The workflow has never run (no run in the history), the cutover inventory keeps it (files.tsv), and the release checklist bumps by hand.
      I left the workflow as it is and said so in docs/workflow.md, and asked the owner. Later the same day the owner chose to delete it. The
-     commit that does so is the next one after cc022d63: it removes the file, its inventory row, two test entries and the bullet in docs/workflow.md,
+     commit that does so is 018b4779: it removes the file, its inventory row, two test entries and the bullet in docs/workflow.md,
      and the decision trail has a row for it.
   b  A commit that changes only LICENSE or files under .github/ISSUE_TEMPLATE/ never starts Tests (paths-ignore, which
      tests/test_workflow_paths_ignore_r181.py holds in place), so `tools` never reports and main refuses such a commit. It is in docs/workflow.md.
