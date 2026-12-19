@@ -16,6 +16,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   first, wait for the green check, then push the same commit to `main`. `docs/workflow.md` has the steps, and the
   release checklist and the recovery page point to it.
 
+### Removed
+
+- The manual workflow `Bump Version` (`.github/workflows/bump_version.yml`) is gone. It had never run. It pushed its commit
+  with the token of the run, and `main` refuses such a push now, because a push made with that token starts no workflow and
+  so the commit can never carry the check `tools`. Bump the version on your machine with `scripts/bump_version.py`, as step 4
+  of `docs/release-checklist.md` says.
+
 ## [2.0.1] - 2026-12-19
 
 ### Added

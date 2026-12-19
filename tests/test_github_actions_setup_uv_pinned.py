@@ -24,11 +24,9 @@ ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = (
     ROOT / ".github" / "workflows" / "test.yml",
     ROOT / ".github" / "workflows" / "release.yml",
-    ROOT / ".github" / "workflows" / "bump_version.yml",
 )
 HARDEN_RUNNER_WORKFLOWS = (
     ROOT / ".github" / "workflows" / "actionlint.yml",
-    ROOT / ".github" / "workflows" / "bump_version.yml",
     ROOT / ".github" / "workflows" / "codeql.yml",
     ROOT / ".github" / "workflows" / "dependency-review.yml",
     ROOT / ".github" / "workflows" / "release.yml",

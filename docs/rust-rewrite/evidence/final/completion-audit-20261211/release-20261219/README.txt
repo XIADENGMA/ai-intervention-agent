@@ -55,7 +55,9 @@ Findings on the way
   a  `Bump Version` (.github/workflows/bump_version.yml) pushes its commit to the branch it runs on. On main, the ruleset refuses that
      push now, and a push made with the token of a run starts no workflow, so the commit cannot get `tools` on another branch either.
      The workflow has never run (no run in the history), the cutover inventory keeps it (files.tsv), and the release checklist bumps by hand.
-     I left the workflow as it is and said so in docs/workflow.md. Deleting it is the owner's decision.
+     I left the workflow as it is and said so in docs/workflow.md, and asked the owner. Later the same day the owner chose to delete it. The
+     commit that does so is the next one after cc022d63: it removes the file, its inventory row, two test entries and the bullet in docs/workflow.md,
+     and the decision trail has a row for it.
   b  A commit that changes only LICENSE or files under .github/ISSUE_TEMPLATE/ never starts Tests (paths-ignore, which
      tests/test_workflow_paths_ignore_r181.py holds in place), so `tools` never reports and main refuses such a commit. It is in docs/workflow.md.
   c  `uvx ai-intervention-agent@2.0.1` failed on this Mac at first: uv uses the Aliyun mirror here (~/.config/uv/uv.toml), and ten minutes

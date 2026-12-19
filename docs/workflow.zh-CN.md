@@ -57,7 +57,6 @@ git push origin HEAD:main       # 同一个提交，检查已经在了
 - 向 `main` 开拉取请求也行：检查在拉取请求上跑。
 - 只改 `LICENSE` 或 `.github/ISSUE_TEMPLATE/` 下文件的提交不会启动 `Tests`（`paths-ignore`），`tools` 永远不会上报，`main` 会拒绝这个提交。同一个提交里再改一个别的文件。
 - `develop` 可以留着。不想要就 `git push origin --delete develop`。
-- 手动 workflow `Bump Version` 用本次运行的 token，把它的提交推到它所在的分支。在 `main` 上，规则集会拒绝这次推送。GitHub 不会为用这个 token 做的推送启动任何 workflow，所以这个提交在 `develop` 上也不会带 `tools` 检查。版本号在本机改，按发布清单来。
 
 ## 发布
 

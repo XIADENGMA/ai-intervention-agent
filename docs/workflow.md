@@ -57,7 +57,6 @@ git push origin HEAD:main       # the same commit, so the check is already there
 - A pull request into `main` works too: the check runs on the pull request.
 - A commit that changes only `LICENSE` or files under `.github/ISSUE_TEMPLATE/` does not start `Tests` (`paths-ignore`), so `tools` never reports and `main` refuses the commit. Put another changed file into the same commit.
 - `develop` may stay where it is. Delete it with `git push origin --delete develop` if you do not want it.
-- The manual workflow `Bump Version` pushes its commit to the branch it runs on, with the token of the run. On `main` the ruleset refuses that push. GitHub starts no workflow for a push made with that token, so the commit would carry no `tools` check on `develop` either. Bump on your machine, as the release checklist says.
 
 ## Release
 

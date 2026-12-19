@@ -70,7 +70,6 @@ docs/{release-checklist.md,release-recovery.md,release-recovery.zh-CN.md}	docs	r
 docs/**	docs	rewrite	names Python tools, files or commands; see docs.md	docs.md
 .github/workflows/test.yml	ci	rewrite	Python matrix 3.11-3.15 running `ci_gate.py`	new jobs; see ci.md
 .github/workflows/release.yml	ci	rewrite	built a wheel and an sdist; now builds the page, five maturin wheels and the VSIX, checks the wheel set, and publishes to PyPI, GitHub Releases and Open VSX	none
-.github/workflows/bump_version.yml	ci	keep	runs `scripts/bump_version.py`, which stays	none
 .github/workflows/codeql.yml	ci	rewrite	analyses `python` and `javascript-typescript`	analyse `rust` and `javascript-typescript`
 .github/workflows/{actionlint,dependency-review,scorecard,vscode}.yml	ci	keep	does not read the Python package	none
 .github/dependabot.yml	ci	rewrite	watches pip, npm and github-actions	add the `cargo` ecosystem

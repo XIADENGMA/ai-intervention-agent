@@ -85,13 +85,38 @@ def test_the_job_that_pushes_keeps_the_token(path: Path) -> None:
             )
 
 
-def test_the_workflow_that_pushes_is_still_found() -> None:
+def test_a_job_that_runs_git_push_is_seen() -> None:
+    """With no pushing workflow left, the two tests above run on nothing. This one shows that they still would not."""
+    workflow = {
+        "jobs": {
+            "pushes": {
+                "steps": [
+                    {"uses": "actions/checkout@v0"},
+                    {"run": "git commit -m x\ngit push"},
+                ]
+            },
+            "reads": {"steps": [{"uses": "actions/checkout@v0"}, {"run": "ls"}]},
+        }
+    }
+    assert [(name, pushes) for name, _, pushes in checkouts(workflow)] == [
+        ("pushes", True),
+        ("reads", False),
+    ]
+
+
+def test_no_workflow_pushes() -> None:
+    """`main` takes a commit only after the check `tools` has passed on it (docs/workflow.md).
+
+    A push made with the token of a workflow run starts no workflow, so a commit that a
+    workflow pushes can never carry that check. A workflow that pushes needs a decision first:
+    where does it push, and who runs `tools` on the result? Then this list changes.
+    """
     pushing = [
         path.name
         for path in WORKFLOW_FILES
         if any(pushes for _, _, pushes in checkouts(load(path)))
     ]
-    assert pushing == ["bump_version.yml"]
+    assert pushing == []
 
 
 def test_the_release_build_reads_and_writes_no_uv_cache() -> None:
