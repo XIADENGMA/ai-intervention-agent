@@ -82,7 +82,9 @@ Findings on the way
   e  The list of contributors, measured on 2026-12-19 before the decision of Task 4: XIADENGMA (2659) and dependabot[bot] (60). The
      account cursoragent is not in it. The refs refs/pull/6/head and refs/pull/7/head still hold commits of "Cursor Agent". Only GitHub
      can remove a pull request ref.
-  f  Kept on purpose, as the owner did not ask for them to go: the local refs refs/backup/pre-rewrite/* and refs/backup/removed-remote-branches/*.
+  f  Kept on purpose when this folder was written, as the owner had not asked for them to go: the local refs refs/backup/pre-rewrite/*
+     and refs/backup/removed-remote-branches/*. Later the same day the owner asked for the first group to go. It is deleted, and a bundle
+     outside the repository restores it (the row of the clean-up in decisions.tsv says how). The second group stays.
   g  The `rust-objcopy` warning came back in every build on this Mac, also in a build that had changed nothing: cargo strips a build script
      by default, kept the warning of that strip in the fingerprint of the unit, and printed it again. Cargo.toml sets `strip = "none"` for
      build scripts and proc macros now (`build-override`, dev and release), so `make ci` prints no such warning, with or without the variable
