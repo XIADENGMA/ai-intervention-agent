@@ -1,0 +1,61 @@
+The local gates of docs/release-checklist.md step 2, run on the commit that was tagged (e9bb0fbc, 2026-12-19).
+Source: one run of /tmp/aiia-t2/release-gates.sh (make ci, cargo xtask contract mcp-verify --slow, make dependency-audit).
+This file keeps the lines that say what ran and how it ended. The full log has 8,000 lines.
+
+HEAD: e9bb0fbc8eb02d7b2eeb4a4f14f3c8de533f3461
+==> make ci
+2026-12-19T13:26:12Z
+==> fmt
+==> clippy and rustdoc
+==> ui
+==> check the tools
+==> cargo build (release-wasm)
+==> wasm-bindgen --target web
+==> wasm-opt -Oz
+==> write the files
+==> test
+==> contract
+285 scenarios: 285 pass, 0 pending, 0 fail
+118 scenarios: 118 pass, 0 pending, 0 fail
+==> tools
+All checks passed!
+All checks passed!
+OK: locale JSON parity checks passed
+OK: no hardcoded CJK in src/ai_intervention_agent/templates/web_ui.html
+OK: no hardcoded CJK string literals in JS sources (scope=all)
+OK: no hardcoded CJK string literals in packages/vscode/*.ts
+OK: no hardcoded CJK string literals in Rust page sources
+OK: no duplicate locale values above threshold
+OK: packages/vscode/strip-markdown.js matches the Web UI oracle
+OK: 所有 PNG / ICO 存在，尺寸与实色性符合要求
+6920 passed, 2 skipped, 1351 subtests passed in 44.47s
+<== exit 0 :: make ci
+2026-12-19T13:40:09Z
+==> cargo xtask contract mcp-verify --slow
+2026-12-19T13:40:09Z
+122 scenarios: 122 pass, 0 pending, 0 fail
+<== exit 0 :: cargo xtask contract mcp-verify --slow
+2026-12-19T13:41:13Z
+==> make dependency-audit
+2026-12-19T13:41:13Z
+      Loaded 1662 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Scanning Cargo.lock for vulnerabilities (469 crate dependencies)
+yanked-crates: PASS: 459 crates.io packages, 0 yanked
+<== exit 0 :: make dependency-audit
+2026-12-19T13:41:31Z
+RELEASE_GATES make_ci=0 mcp_slow=0 dep_audit=0
+HEAD after: e9bb0fbc8eb02d7b2eeb4a4f14f3c8de533f3461
+script exit: 0
+
+cargo test: 414 lines `test result: ok.`, 0 lines `test result: FAILED`
+lines that start with `warning:`: 7. Five are the `rust-objcopy` warning itself (stripping debug info failed: signal 6). Two are cargo's count of it for the build script that carries it (`warning: ai-intervention-agent (build script) generated 1 warning`, right after the first and the second). Nothing else warns.
+lines that start with `error:`: 0
+
+About the `rust-objcopy` warning: it comes from this Mac, not from the product. The toolchain's rust-objcopy cannot load libLLVM.dylib
+when cargo runs through the rustup proxy (docs/troubleshooting.md section 26, rust-lang/rust#164063). The build still succeeds and the tests are unaffected.
+The same two contract replays, run again with the toolchain first on PATH and DYLD_FALLBACK_LIBRARY_PATH set as that section says, print no such warning:
+  sysroot: /Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin
+  285 scenarios: 285 pass, 0 pending, 0 fail
+  contract verify exit: 0
+  118 scenarios: 118 pass, 0 pending, 0 fail
+  mcp-verify exit: 0

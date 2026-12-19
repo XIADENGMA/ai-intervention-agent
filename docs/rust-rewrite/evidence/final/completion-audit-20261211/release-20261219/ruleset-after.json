@@ -1,0 +1,42 @@
+{
+  "id": 13994112,
+  "name": "main protect",
+  "target": "branch",
+  "source_type": "Repository",
+  "source": "XIADENGMA/ai-intervention-agent",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "~DEFAULT_BRANCH"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "type": "deletion"
+    },
+    {
+      "type": "non_fast_forward"
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          {
+            "context": "tools",
+            "integration_id": 15368
+          }
+        ]
+      }
+    }
+  ],
+  "node_id": "RRS_lACqUmVwb3NpdG9yec47z1QrzgDViIA",
+  "created_at": "2026-03-17T14:45:57.887+08:00",
+  "updated_at": "2026-12-19T22:30:43.484+08:00",
+  "bypass_actors": [],
+  "current_user_can_bypass": "never"
+}

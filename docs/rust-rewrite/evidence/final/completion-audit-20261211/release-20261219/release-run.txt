@@ -1,0 +1,52 @@
+=== Release run 50496338482 (event push of the tag v2.0.1)
+status=completed conclusion=success created=2026-12-19T14:02:10Z updated=2026-12-19T14:23:46Z
+  success	ui	2026-12-19T14:02:16Z -> 2026-12-19T14:04:39Z
+  success	Tests (test.yml) / cargo fmt	2026-12-19T14:02:16Z -> 2026-12-19T14:02:41Z
+  success	Tests (test.yml) / cargo clippy	2026-12-19T14:02:17Z -> 2026-12-19T14:04:33Z
+  success	Tests (test.yml) / ui	2026-12-19T14:02:18Z -> 2026-12-19T14:03:54Z
+  success	Tests (test.yml) / tools	2026-12-19T14:02:17Z -> 2026-12-19T14:04:39Z
+  success	Tests (test.yml) / cargo test	2026-12-19T14:04:01Z -> 2026-12-19T14:19:43Z
+  success	Tests (test.yml) / contract	2026-12-19T14:04:00Z -> 2026-12-19T14:07:30Z
+  success	Wheel (linux-aarch64)	2026-12-19T14:04:43Z -> 2026-12-19T14:09:51Z
+  success	Wheel (linux-x86_64)	2026-12-19T14:04:41Z -> 2026-12-19T14:08:57Z
+  success	Wheel (macos-x86_64)	2026-12-19T14:04:43Z -> 2026-12-19T14:15:31Z
+  success	Wheel (windows-x86_64)	2026-12-19T14:04:41Z -> 2026-12-19T14:12:19Z
+  success	Wheel (macos-arm64)	2026-12-19T14:04:42Z -> 2026-12-19T14:11:44Z
+  success	Build (wheels + VSIX)	2026-12-19T14:19:49Z -> 2026-12-19T14:22:08Z
+  success	Publish VSCode Extension to Open VSX	2026-12-19T14:22:14Z -> 2026-12-19T14:22:33Z
+  success	Publish to PyPI (Trusted Publisher)	2026-12-19T14:22:20Z -> 2026-12-19T14:23:01Z
+  success	Create GitHub Release	2026-12-19T14:23:08Z -> 2026-12-19T14:23:46Z
+
+=== tag
+1c2c1ebf28b7bfbba4925ae5e67e311117e4c47a	refs/tags/v2.0.1
+e9bb0fbc8eb02d7b2eeb4a4f14f3c8de533f3461	refs/tags/v2.0.1^{}
+
+=== PyPI 2.0.1
+version 2.0.1 | requires_python >=3.8
+  ai_intervention_agent-2.0.1-py3-none-macosx_10_12_x86_64.whl 13038767 2026-12-19T14:22:46.754847Z yanked=False sha256=1f9b973984b268b5548f2686721ec4d6bdc8228c58c2925e6099ab61dec52910
+  ai_intervention_agent-2.0.1-py3-none-macosx_11_0_arm64.whl 12737520 2026-12-19T14:22:49.217916Z yanked=False sha256=4cd28f78b5103086ccd1dd0746661016c90b4150ca6cb50886361e3617382aeb
+  ai_intervention_agent-2.0.1-py3-none-manylinux_2_28_aarch64.whl 13134535 2026-12-19T14:22:51.517837Z yanked=False sha256=734f8310d7959477575e5217208ae03bedbe043f1b82b4736ede23a48237a9eb
+  ai_intervention_agent-2.0.1-py3-none-manylinux_2_28_x86_64.whl 13555721 2026-12-19T14:22:53.793528Z yanked=False sha256=66899d4ee8916c8200032a465f3549247cf5f3ed9d006730cf2f3fba7a3ca2d6
+  ai_intervention_agent-2.0.1-py3-none-win_amd64.whl 13349301 2026-12-19T14:22:56.154986Z yanked=False sha256=437ab806f172218d847f96046fbd0a9fa852ec1d573f73f8b0c69cbb49e47535
+latest on PyPI: 2.0.1 | all versions: 1.3.2, 1.4.1, 1.4.10, 1.4.12, 1.4.13, 1.4.14, 1.4.15, 1.4.16, 1.4.17, 1.4.2, 1.4.3, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.13, 1.5.15, 1.5.17, 1.5.18, 1.5.19, 1.5.2, 1.5.22, 1.5.24, 1.5.25, 1.5.26, 1.5.3, 1.5.33, 1.5.34, 1.5.35, 1.5.36, 1.5.4, 1.5.5, 1.5.6, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.7.11, 1.7.13, 1.7.2, 1.7.3, 1.7.4, 1.7.6, 1.7.7, 1.7.8, 1.7.9, 1.8.11, 1.8.12, 1.8.2, 1.8.3, 1.8.6, 1.8.7, 1.8.8, 1.8.9, 1.9.0, 1.9.1, 1.9.2, 2.0.0, 2.0.1
+
+=== GitHub Release v2.0.1
+tag=v2.0.1 draft=false prerelease=false published=2026-12-19T14:23:42Z target=main
+  ai-intervention-agent-2.0.1.sigstore.json	11994
+  ai-intervention-agent-2.0.1.vsix	3087838
+  ai_intervention_agent-2.0.1-py3-none-macosx_10_12_x86_64.whl	13038767
+  ai_intervention_agent-2.0.1-py3-none-macosx_11_0_arm64.whl	12737520
+  ai_intervention_agent-2.0.1-py3-none-manylinux_2_28_aarch64.whl	13134535
+  ai_intervention_agent-2.0.1-py3-none-manylinux_2_28_x86_64.whl	13555721
+  ai_intervention_agent-2.0.1-py3-none-win_amd64.whl	13349301
+
+=== the macOS arm64 wheel of the GitHub Release against the one on PyPI
+4cd28f78b5103086ccd1dd0746661016c90b4150ca6cb50886361e3617382aeb  /tmp/aiia-release-verify/ai_intervention_agent-2.0.1-py3-none-macosx_11_0_arm64.whl
+4cd28f78b5103086ccd1dd0746661016c90b4150ca6cb50886361e3617382aeb (PyPI) ai_intervention_agent-2.0.1-py3-none-macosx_11_0_arm64.whl
+
+=== Open VSX
+open-vsx 2.0.1 http=200
+latest on Open VSX: 2.0.1 2026-12-19T14:22:30.699712Z
+
+=== the published package runs (real PyPI index; the mirror of this Mac had not synced 2.0.1 yet)
+ai-intervention-agent 2.0.1

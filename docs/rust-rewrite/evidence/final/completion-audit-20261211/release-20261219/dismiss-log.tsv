@@ -1,0 +1,140 @@
+38	sc-branch	dismissed won't fix
+39	sc-binary	dismissed won't fix
+40	sc-review	dismissed won't fix
+41	sc-cii	dismissed won't fix
+42	sc-vulns	dismissed won't fix
+44	sc-fuzzing	dismissed won't fix
+65	js-jinja	dismissed false positive
+73	js-vendored	dismissed won't fix
+74	py-gone	dismissed won't fix
+76	py-gone	dismissed won't fix
+77	py-gone	dismissed won't fix
+78	py-gone	dismissed won't fix
+80	py-gone	dismissed won't fix
+83	py-gone	dismissed won't fix
+86	py-gone	dismissed won't fix
+88	py-gone	dismissed won't fix
+89	py-gone	dismissed won't fix
+91	py-gone	dismissed won't fix
+94	py-gone	dismissed won't fix
+96	py-gone	dismissed won't fix
+97	py-gone	dismissed won't fix
+99	py-gone	dismissed won't fix
+107	py-tests	FAILED	Patch "https://api.github.com/repos/XIADENGMA/ai-intervention-agent/code-scanning/alerts/107": net/http: TLS handshake timeout
+108	py-gone	dismissed won't fix
+109	py-gone	dismissed won't fix
+113	py-gone	dismissed won't fix
+118	js-webview-dom	dismissed won't fix
+119	js-webview-dom	dismissed won't fix
+124	js-webview-keys	dismissed won't fix
+132	js-webview-keys	dismissed won't fix
+144	py-gone	dismissed won't fix
+149	js-webview-dom	dismissed won't fix
+151	js-webview-keys	dismissed won't fix
+153	js-webview-keys	dismissed won't fix
+154	js-webview-keys	dismissed won't fix
+157	js-webview-keys	dismissed won't fix
+159	js-webview-keys	dismissed won't fix
+161	py-gone	dismissed won't fix
+162	py-gone	dismissed won't fix
+164	py-gone	dismissed won't fix
+165	py-gone	dismissed won't fix
+166	py-gone	dismissed won't fix
+168	py-gone	dismissed won't fix
+169	py-gone	dismissed won't fix
+170	py-gone	dismissed won't fix
+171	js-tests	dismissed used in tests
+172	js-tests	dismissed used in tests
+173	js-tests	dismissed used in tests
+179	py-tests	dismissed used in tests
+180	py-gone	dismissed won't fix
+181	py-chmod	dismissed won't fix
+182	py-gone	dismissed won't fix
+183	py-tests	dismissed used in tests
+184	py-tests	dismissed used in tests
+185	py-gone	dismissed won't fix
+186	py-gone	dismissed won't fix
+187	js-webview-keys	dismissed won't fix
+188	js-webview-keys	dismissed won't fix
+189	js-webview-keys	dismissed won't fix
+190	js-webview-keys	dismissed won't fix
+191	js-webview-keys	dismissed won't fix
+192	js-webview-keys	dismissed won't fix
+193	js-webview-keys	dismissed won't fix
+194	js-webview-keys	dismissed won't fix
+195	js-webview-keys	dismissed won't fix
+196	js-webview-keys	dismissed won't fix
+197	js-webview-keys	dismissed won't fix
+198	js-webview-keys	dismissed won't fix
+199	js-webview-keys	dismissed won't fix
+200	js-webview-keys	dismissed won't fix
+201	js-webview-keys	FAILED	Patch "https://api.github.com/repos/XIADENGMA/ai-intervention-agent/code-scanning/alerts/201": net/http: TLS handshake timeout
+202	js-webview-keys	dismissed won't fix
+203	js-webview-keys	dismissed won't fix
+204	js-webview-keys	dismissed won't fix
+205	js-webview-keys	dismissed won't fix
+206	js-webview-keys	dismissed won't fix
+207	js-webview-keys	dismissed won't fix
+208	js-webview-keys	dismissed won't fix
+209	js-webview-keys	dismissed won't fix
+210	js-webview-keys	dismissed won't fix
+211	js-webview-keys	dismissed won't fix
+212	js-webview-keys	dismissed won't fix
+214	js-test-tools	dismissed used in tests
+215	py-tests	dismissed used in tests
+216	py-gone	dismissed won't fix
+217	py-gone	dismissed won't fix
+218	py-gone	dismissed won't fix
+219	py-gone	dismissed won't fix
+220	py-gone	dismissed won't fix
+221	py-gone	dismissed won't fix
+223	js-test-tools	dismissed used in tests
+224	js-dev-tool	dismissed won't fix
+225	js-build-script	dismissed won't fix
+226	js-test-tools	dismissed used in tests
+227	js-test-tools	dismissed used in tests
+228	js-test-tools	dismissed used in tests
+229	js-test-tools	dismissed used in tests
+230	js-test-tools	dismissed used in tests
+231	rust-hardcoded	dismissed used in tests
+232	rust-hardcoded	dismissed used in tests
+233	rust-hardcoded	dismissed used in tests
+234	rust-hardcoded	dismissed used in tests
+235	rust-hardcoded	dismissed used in tests
+236	rust-hardcoded	dismissed used in tests
+237	rust-hardcoded	dismissed used in tests
+238	rust-hardcoded	dismissed used in tests
+239	rust-hardcoded	dismissed used in tests
+240	rust-hardcoded	dismissed used in tests
+241	rust-hardcoded	dismissed used in tests
+242	rust-hardcoded	dismissed used in tests
+243	rust-hardcoded	dismissed used in tests
+244	rust-hardcoded	dismissed used in tests
+245	rust-hardcoded	dismissed used in tests
+246	rust-hardcoded	dismissed used in tests
+247	rust-hardcoded	dismissed used in tests
+248	rust-hardcoded	dismissed used in tests
+249	rust-hardcoded	dismissed used in tests
+250	rust-hardcoded	dismissed used in tests
+251	rust-hardcoded	dismissed used in tests
+252	rust-hardcoded	dismissed used in tests
+253	rust-hardcoded	dismissed used in tests
+254	rust-hardcoded	dismissed used in tests
+255	rust-hardcoded	dismissed used in tests
+256	rust-hardcoded	dismissed used in tests
+257	rust-cleartext	dismissed used in tests
+258	rust-cleartext	dismissed used in tests
+259	rust-cleartext	dismissed used in tests
+260	rust-cleartext	dismissed used in tests
+261	rust-cleartext	dismissed used in tests
+262	rust-deser	dismissed used in tests
+263	rust-fake-bark	dismissed used in tests
+264	rust-fake-bark	dismissed used in tests
+265	rust-fake-bark	dismissed used in tests
+266	rust-fake-bark	dismissed used in tests
+267	rust-fake-bark	dismissed used in tests
+268	rust-fake-bark	dismissed used in tests
+269	rust-fake-bark	dismissed used in tests
+270	rust-fake-bark	dismissed used in tests
+107	py-tests	dismissed used in tests
+201	js-webview-keys	dismissed won't fix

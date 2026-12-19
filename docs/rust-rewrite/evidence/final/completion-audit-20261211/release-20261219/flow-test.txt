@@ -1,0 +1,69 @@
+The new rule at work: one commit, three pushes (2026-12-19). Commit 8bc46292 is the docs commit that describes the flow.
+The ruleset had the new rule (ruleset-after.json) for the whole test. Times are UTC. The pre-push hook prints about thirty lines (Passed or Skipped) before each push;
+they are cut here, because they say nothing about the rule. The address of the repository (https plus github.com/XIADENGMA/ai-intervention-agent) is written
+<repo> in this file: the link test of the repository (tests/test_links_into_the_repo_resolve_r1091.py) reads that address as a link into the repository.
+
+1  A push of the new commit straight to main: refused, and main stays at e9bb0fbc
+----------------------------------------------------------------------------------------------------
+2026-12-19T14:35:50Z
+$ git push origin 8bc46292:main
+remote: error: GH013: Repository rule violations found for refs/heads/main.
+remote: Review all repository rules at <repo>/rules?ref=refs%2Fheads%2Fmain
+remote:
+remote: - Required status check "tools" is expected.
+remote:
+To <repo>.git
+ ! [remote rejected]   8bc46292 -> main (push declined due to repository rule violations)
+error: failed to push some refs to '<repo>.git'
+exit code of git push: 1
+
+2  The same commit to develop: the branch is new, and the push starts the Tests workflow on it (run 50499757281, event push)
+----------------------------------------------------------------------------------------------------
+2026-12-19T14:36:04Z
+$ git push origin 8bc46292:develop
+remote:
+remote: Create a pull request for 'develop' on GitHub by visiting:
+remote:      <repo>/pull/new/develop
+remote:
+To <repo>.git
+ * [new branch]        8bc46292 -> develop
+exit code of git push: 0
+
+3  The job `tools` of that run, polled every 15 seconds on the commit (gh api repos/XIADENGMA/ai-intervention-agent/commits/8bc46292.../check-runs)
+----------------------------------------------------------------------------------------------------
+14:36:32 tools: in_progress  app=15368
+14:36:49 tools: in_progress  app=15368
+14:37:07 tools: in_progress  app=15368
+14:37:25 tools: in_progress  app=15368
+14:37:44 tools: in_progress  app=15368
+14:38:03 tools: in_progress  app=15368
+14:38:20 tools: in_progress  app=15368
+14:38:39 tools: completed success  app=15368
+The check runs of the commit at that moment (name, status, conclusion, id of the app that made it; 15368 is the id in the rule):
+  cargo test   in_progress  null     app=15368
+  contract     in_progress  null     app=15368
+  cargo fmt    completed    success  app=15368
+  cargo clippy in_progress  null     app=15368
+  tools        completed    success  app=15368
+  ui           completed    success  app=15368
+
+4  The same commit to main, eight seconds after `tools` turned green and while three other jobs of that run were still going (step 3): accepted
+----------------------------------------------------------------------------------------------------
+2026-12-19T14:38:47Z
+$ git push origin 8bc46292:main
+To <repo>.git
+   e9bb0fbc..8bc46292  8bc46292 -> main
+exit code of git push: 0
+
+5  How the runs on that commit ended (gh run list --commit 8bc46292..., gh run view <id> --json jobs)
+----------------------------------------------------------------------------------------------------
+  50499757281  Tests         push  develop  completed/success  every job green; cargo test ended 14:51:19
+  50500011586  Tests         push  main     completed/success  every job green; cargo test ended 14:54:23
+  50500011570  OSSF Scorecard push main     completed/success
+  Jobs of the run on main (all success): ui 14:39:12-14:40:31, cargo fmt 14:39:01-14:39:30, tools 14:39:08-14:41:26, cargo clippy 14:39:01-14:41:30,
+  contract 14:40:54-14:45:37, cargo test 14:40:37-14:54:23. The push to main was accepted at 14:38:47, before any of them had started on main.
+
+What this shows
+  The rule refuses a commit that has no passing `tools` (step 1), the check from a run on another branch counts for the same commit
+  (steps 2 to 4), and only `tools` is needed: the other jobs of Tests do not hold the push back (step 4).
+  A check is tied to the commit, not to the branch, so the flow of docs/workflow.md (push to develop, wait for `tools`, push the same commit to main) is the one that works.

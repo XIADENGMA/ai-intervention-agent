@@ -1,0 +1,275 @@
+# A python3 script, kept as text. Copy it to a name without the .txt and run it with python3.
+"""Dismiss the 138 old code-scanning alerts that the owner chose to ignore on 2026-12-19.
+
+Input is the snapshot of the open alerts (`alerts-open-snapshot.json`). Each alert falls into one
+group with a GitHub dismissal reason and a comment (at most 280 characters). The script stops when an
+alert fits no group, or when a Rust alert is not in test code. It never touches an alert that is not
+in the snapshot, so an alert that CodeQL opens later stays open.
+
+    dismiss_alerts.py            print the plan (groups, counts, comments)
+    dismiss_alerts.py --apply    dismiss the alerts; an alert that is already dismissed is skipped
+"""
+
+from __future__ import annotations
+
+import collections
+import json
+import os
+import subprocess
+import sys
+import time
+
+REPO = "XIADENGMA/ai-intervention-agent"
+ROOT = "/Users/xiadengma/Downloads/arch/ai-intervention-agent"
+SNAPSHOT = "/tmp/aiia-t2/alerts-open-snapshot.json"
+LOG = "/tmp/aiia-t2/dismiss-log.tsv"
+OWNER = "Dismissed by the owner on 2026-12-19."
+
+FALSE_POSITIVE = "false positive"
+WONT_FIX = "won't fix"
+USED_IN_TESTS = "used in tests"
+
+GROUPS: dict[str, tuple[str, str]] = {
+    "py-gone": (
+        WONT_FIX,
+        "Python product code was removed in 2.0.0 (Rust rewrite). This file is gone from main and CodeQL no "
+        "longer scans Python, so the alert cannot close by itself. " + OWNER,
+    ),
+    "py-tests": (
+        USED_IN_TESTS,
+        "Test code in tests/, never shipped. The Python scan that opened this alert ran before the Rust rewrite. "
+        + OWNER,
+    ),
+    "py-chmod": (
+        WONT_FIX,
+        "By design. mkstemp makes a 0600 file, and the script sets 0644 on the compressed copies of public static "
+        "assets so the server can read them. Build script, not part of the program. " + OWNER,
+    ),
+    "js-webview-keys": (
+        WONT_FIX,
+        "Accepted risk, not fixed. The keys are task ids that the user's own server generates, so a key such as "
+        "__proto__ needs a hostile server. " + OWNER,
+    ),
+    "js-webview-dom": (
+        WONT_FIX,
+        "Accepted risk, not fixed. Link and image URLs pass normalizeUrl() before they reach the DOM, and the "
+        "script URLs are constants for the extension's own bundled files. " + OWNER,
+    ),
+    "js-tests": (
+        USED_IN_TESTS,
+        "Test code (packages/vscode/test). The regexes cut markup out of the extension's own HTML before an "
+        "assertion. They do not sanitize untrusted input. " + OWNER,
+    ),
+    "js-test-tools": (
+        USED_IN_TESTS,
+        "Developer test tooling (browser test scripts, the VS Code harness, the test runner config). It is not "
+        "part of the program or the package. " + OWNER,
+    ),
+    "js-dev-tool": (
+        WONT_FIX,
+        "Developer tool (tools/ui-dev) for local page work. It runs on trusted local files and is not part of "
+        "the program or the package. " + OWNER,
+    ),
+    "js-build-script": (
+        WONT_FIX,
+        "Build script that the maintainer and CI run on the repository's own files. Not part of the program or "
+        "the package. " + OWNER,
+    ),
+    "js-vendored": (
+        WONT_FIX,
+        "Vendored third-party library (Prism). It is not edited here, and the worker message handler is the "
+        "library's own code. " + OWNER,
+    ),
+    "js-jinja": (
+        FALSE_POSITIVE,
+        "This is a Jinja2 template, not JavaScript. replace() in Jinja, and in the Rust renderer that replaced "
+        "it, changes every '<', not only the first. " + OWNER,
+    ),
+    "rust-hardcoded": (
+        USED_IN_TESTS,
+        "Test code only (tests/ or a #[cfg(test)] module). The value is a fixed nonce or token that a test "
+        "uses. The program makes a fresh random nonce for each response. " + OWNER,
+    ),
+    "rust-fake-bark": (
+        USED_IN_TESTS,
+        "Test code only (a #[cfg(test)] module of the fake Bark server). The flagged lines are assertion "
+        "messages that show the test's own data. No real log is written. " + OWNER,
+    ),
+    "rust-cleartext": (
+        USED_IN_TESTS,
+        "Test code only (tests/). The flagged lines are assertion messages in tests that check a secret does "
+        "NOT appear in a log or a reply. The message names the secret only when the check fails. " + OWNER,
+    ),
+    "rust-deser": (
+        USED_IN_TESTS,
+        "Test code only (tests/). The helper parses the JSON body that the test's own server just returned. "
+        + OWNER,
+    ),
+    "sc-fuzzing": (
+        WONT_FIX,
+        "Not planned. This is a single-maintainer tool, and its parsers are covered by recorded-contract and "
+        "unit tests. " + OWNER,
+    ),
+    "sc-vulns": (
+        WONT_FIX,
+        "Both are 'unmaintained' notices (chrono RUSTSEC-2026-0543, paste RUSTSEC-2024-0436), not "
+        "vulnerabilities. Each was judged and accepted in .cargo/audit.toml. " + OWNER,
+    ),
+    "sc-cii": (
+        WONT_FIX,
+        "Not planned. No OpenSSF best practices badge is sought. " + OWNER,
+    ),
+    "sc-review": (
+        WONT_FIX,
+        "Single-maintainer repository, so there is no second reviewer to approve changes. " + OWNER,
+    ),
+    "sc-binary": (
+        WONT_FIX,
+        "By design. The vendored terminal-notifier (MIT, LICENSE.md in the folder) shows macOS notification "
+        "banners for the VS Code extension. " + OWNER,
+    ),
+    "sc-branch": (
+        WONT_FIX,
+        "Single-maintainer repository. The ruleset on main blocks deletion and force pushes. Required "
+        "pull-request reviews do not fit one maintainer. " + OWNER,
+    ),
+}
+
+
+def in_rust_test_code(path: str, line: int) -> bool:
+    if "/tests/" in path:
+        return True
+    text = open(os.path.join(ROOT, path), encoding="utf-8").read().split("\n")
+    marks = [i + 1 for i, row in enumerate(text) if row.strip().startswith("#[cfg(test)]")]
+    return bool(marks) and line >= marks[0]
+
+
+def classify(alert: dict) -> str:
+    tool = alert["tool"]["name"]
+    rule = alert["rule"]["id"]
+    instance = alert["most_recent_instance"]
+    location = instance.get("location", {})
+    path = location.get("path") or ""
+    line = location.get("start_line") or 0
+    exists = bool(path) and os.path.exists(os.path.join(ROOT, path))
+    if tool == "Scorecard":
+        return {
+            "FuzzingID": "sc-fuzzing",
+            "VulnerabilitiesID": "sc-vulns",
+            "CIIBestPracticesID": "sc-cii",
+            "CodeReviewID": "sc-review",
+            "BinaryArtifactsID": "sc-binary",
+            "BranchProtectionID": "sc-branch",
+        }[rule]
+    if tool != "CodeQL":
+        raise SystemExit(f"alert {alert['number']}: unknown tool {tool}")
+    if rule.startswith("py/"):
+        if not exists:
+            return "py-gone"
+        if path == "scripts/precompress_static.py":
+            return "py-chmod"
+        if path.startswith("tests/"):
+            return "py-tests"
+    elif rule.startswith("js/"):
+        if path == "packages/vscode/webview-ui.js":
+            if rule in ("js/remote-property-injection", "js/prototype-polluting-assignment"):
+                return "js-webview-keys"
+            if rule == "js/xss-through-dom":
+                return "js-webview-dom"
+        elif path == "packages/vscode/test/webview-csp.test.js":
+            return "js-tests"
+        elif (
+            path.startswith("tools/browser/")
+            or path.startswith("tools/vscode-connect/")
+            or path == "packages/vscode/.vscode-test.mjs"
+        ):
+            return "js-test-tools"
+        elif path == "tools/ui-dev/lib.mjs":
+            return "js-dev-tool"
+        elif path == "scripts/package_vscode_vsix.mjs":
+            return "js-build-script"
+        elif path == "src/ai_intervention_agent/static/js/prism.js":
+            return "js-vendored"
+        elif path == "src/ai_intervention_agent/templates/web_ui.html":
+            return "js-jinja"
+    elif rule.startswith("rust/"):
+        if not exists or not in_rust_test_code(path, line):
+            raise SystemExit(f"alert {alert['number']}: {path}:{line} is not test code")
+        if rule == "rust/hard-coded-cryptographic-value":
+            return "rust-hardcoded"
+        if rule == "rust/log-injection" and path.endswith("aiia-contract/src/fake_bark.rs"):
+            return "rust-fake-bark"
+        if rule == "rust/cleartext-logging":
+            return "rust-cleartext"
+        if rule == "rust/unsafe-deserialization":
+            return "rust-deser"
+    raise SystemExit(f"alert {alert['number']}: no group for {tool} {rule} {path}:{line}")
+
+
+def gh(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["gh", "api", *args], capture_output=True, text=True, check=False)
+
+
+def main() -> int:
+    apply = "--apply" in sys.argv[1:]
+    alerts = sorted(json.load(open(SNAPSHOT)), key=lambda a: a["number"])
+    plan = [(a, classify(a)) for a in alerts]
+    only = [arg.split("=", 1)[1] for arg in sys.argv[1:] if arg.startswith("--only=")]
+    if only:
+        wanted = {int(n) for n in only[0].split(",")}
+        plan = [(a, g) for a, g in plan if a["number"] in wanted]
+    for group, (reason, comment) in GROUPS.items():
+        assert len(comment) <= 280, (group, len(comment))
+    counts = collections.Counter(group for _, group in plan)
+    unused = set(GROUPS) - set(counts)
+    assert only or not unused, f"groups without an alert: {unused}"
+    print(f"{len(plan)} alerts, {len(counts)} groups")
+    for group, count in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
+        reason, comment = GROUPS[group]
+        print(f"  {count:>3}  {group:<16} {reason:<14} ({len(comment)} chars) {comment[:100]}...")
+    if not apply:
+        return 0
+    done = skipped = failed = 0
+    with open(LOG, "a", encoding="utf-8") as log:
+        for alert, group in plan:
+            number = alert["number"]
+            reason, comment = GROUPS[group]
+            current = gh(f"repos/{REPO}/code-scanning/alerts/{number}", "--jq", ".state")
+            state = current.stdout.strip()
+            if current.returncode != 0:
+                print(f"#{number}: cannot read the state: {current.stderr.strip()[:120]}")
+                failed += 1
+                continue
+            if state != "open":
+                print(f"#{number}: state is {state}, skipped")
+                log.write(f"{number}\t{group}\tskipped-{state}\n")
+                skipped += 1
+                continue
+            patched = gh(
+                "-X",
+                "PATCH",
+                f"repos/{REPO}/code-scanning/alerts/{number}",
+                "-f",
+                "state=dismissed",
+                "-f",
+                f"dismissed_reason={reason}",
+                "-f",
+                f"dismissed_comment={comment}",
+                "--jq",
+                '"\\(.state) \\(.dismissed_reason)"',
+            )
+            if patched.returncode != 0:
+                print(f"#{number}: PATCH failed: {patched.stderr.strip()[:160]}")
+                log.write(f"{number}\t{group}\tFAILED\t{patched.stderr.strip()[:160]}\n")
+                failed += 1
+            else:
+                log.write(f"{number}\t{group}\t{patched.stdout.strip()}\n")
+                done += 1
+            log.flush()
+            time.sleep(0.25)
+    print(f"dismissed {done}, skipped {skipped}, failed {failed}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

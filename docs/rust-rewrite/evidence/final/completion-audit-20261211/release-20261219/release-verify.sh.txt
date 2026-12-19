@@ -1,0 +1,50 @@
+# A bash script, kept as text. Copy it to a name without the .txt and run it with bash.
+# Reads back every place that 2.0.1 was published to, the way docs/release-checklist.md step 7 says.
+# Needs: gh (logged in), curl, python3, uvx. Nothing here changes anything.
+set -u
+R=XIADENGMA/ai-intervention-agent
+RUN=50496338482
+V=2.0.1
+
+echo "=== Release run $RUN (event push of the tag v$V)"
+gh run view "$RUN" --repo "$R" --json status,conclusion,createdAt,updatedAt,jobs \
+  --jq '"status=\(.status) conclusion=\(.conclusion) created=\(.createdAt) updated=\(.updatedAt)", (.jobs[]|"  \(.conclusion)\t\(.name)\t\(.startedAt) -> \(.completedAt)")'
+
+echo; echo "=== tag"
+git ls-remote --tags origin "v$V" "v$V^{}"
+
+echo; echo "=== PyPI $V"
+curl -fsS "https://pypi.org/pypi/ai-intervention-agent/$V/json" | python3 -c "
+import json, sys
+d = json.load(sys.stdin)
+print('version', d['info']['version'], '| requires_python', d['info']['requires_python'])
+for u in d['urls']:
+    print(' ', u['filename'], u['size'], u['upload_time_iso_8601'], 'yanked=' + str(u['yanked']), 'sha256=' + u['digests']['sha256'])
+"
+curl -fsS "https://pypi.org/pypi/ai-intervention-agent/json" | python3 -c "
+import json, sys
+d = json.load(sys.stdin)
+print('latest on PyPI:', d['info']['version'], '| all versions:', ', '.join(sorted(d['releases'])))
+"
+
+echo; echo "=== GitHub Release v$V"
+gh release view "v$V" --repo "$R" --json tagName,name,isDraft,isPrerelease,publishedAt,targetCommitish,assets \
+  --jq '"tag=\(.tagName) draft=\(.isDraft) prerelease=\(.isPrerelease) published=\(.publishedAt) target=\(.targetCommitish)", (.assets[]|"  \(.name)\t\(.size)")'
+
+echo; echo "=== the macOS arm64 wheel of the GitHub Release against the one on PyPI"
+mkdir -p /tmp/aiia-release-verify
+gh release download "v$V" --repo "$R" --pattern '*macosx_11_0_arm64.whl' --dir /tmp/aiia-release-verify --clobber
+shasum -a 256 /tmp/aiia-release-verify/*macosx_11_0_arm64.whl
+curl -fsS "https://pypi.org/pypi/ai-intervention-agent/$V/json" | python3 -c "
+import json, sys
+for u in json.load(sys.stdin)['urls']:
+    if 'macosx_11_0_arm64' in u['filename']:
+        print(u['digests']['sha256'], '(PyPI)', u['filename'])
+"
+
+echo; echo "=== Open VSX"
+curl -s -o /dev/null -w 'open-vsx '"$V"' http=%{http_code}\n' "https://open-vsx.org/api/xiadengma/ai-intervention-agent/$V"
+curl -s https://open-vsx.org/api/xiadengma/ai-intervention-agent/latest | python3 -c "import json, sys; d = json.load(sys.stdin); print('latest on Open VSX:', d.get('version'), d.get('timestamp'))"
+
+echo; echo "=== the published package runs (real PyPI index; the mirror of this Mac had not synced $V yet)"
+cd /tmp && env -u UV_FROZEN uvx --refresh --no-cache --default-index https://pypi.org/simple "ai-intervention-agent@$V" --version 2>&1 | tail -1

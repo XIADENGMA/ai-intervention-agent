@@ -1,0 +1,14 @@
+# A bash script, kept as text. Copy it to a name without the .txt and run it with bash.
+# The local gates of docs/release-checklist.md step 2, run at the commit that will be tagged.
+export UV_FROZEN=1
+export PATH="$HOME/.cargo/bin:$PATH"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent || exit 99
+echo "HEAD: $(git rev-parse HEAD)"
+run() { echo "==> $*"; date -u +%FT%TZ; "$@"; rc=$?; echo "<== exit $rc :: $*"; date -u +%FT%TZ; return $rc; }
+run make ci; r1=$?
+run cargo xtask contract mcp-verify --slow; r2=$?
+run make dependency-audit; r3=$?
+echo "RELEASE_GATES make_ci=$r1 mcp_slow=$r2 dep_audit=$r3"
+echo "HEAD after: $(git rev-parse HEAD)"
+git status --short
+echo "STATUS_END"

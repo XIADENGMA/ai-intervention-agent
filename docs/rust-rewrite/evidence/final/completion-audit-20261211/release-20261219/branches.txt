@@ -1,0 +1,42 @@
+=== ci-pins-followup  tip 2b87de84ddf9ed15a092f83e95a4e41928a5c77e
+backup ref says: 2b87de84ddf9ed15a092f83e95a4e41928a5c77e
+commits on the branch and not on main (by id): 1
+  2b87de84 ci(release): check the rustup installer against a hash, and make the smoke test's venv with symlinks
+files of that commit, and whether main holds the same content today:
+  same as main    packaging/pypi/build_manylinux.sh
+  same as main    packaging/pypi/smoke_wheel.py
+  same as main    tests/test_wheel_recipe_and_matrix_agree.py
+
+=== deps-integration-dryrun  tip 2f94609aaca7c5846ee35aa066ba2b1acc9003e7
+backup ref says: 2f94609aaca7c5846ee35aa066ba2b1acc9003e7
+commits on the branch and not on main (by id): 1
+  2f94609a test(deps): integration of the open Dependabot pull requests #150 to #154 and #156 (a branch for a release dry run, not for merge)
+files of that commit, and whether main holds the same content today:
+  same as main    .github/workflows/actionlint.yml
+  same as main    .github/workflows/bump_version.yml
+  same as main    .github/workflows/codeql.yml
+  same as main    .github/workflows/dependency-review.yml
+  same as main    .github/workflows/release.yml
+  same as main    .github/workflows/rustsec-audit.yml
+  differs         .github/workflows/scorecard.yml
+  differs         .github/workflows/test.yml
+  same as main    .github/workflows/vscode.yml
+  differs         Cargo.lock
+  differs         Cargo.toml
+  differs         package-lock.json
+  differs         packages/vscode/package.json
+
+=== the lines of deps/integration-dryrun that main does not have (an empty list means main holds every line of the branch in the files that differ)
+--- Cargo.toml: lines only on the branch side
+-version = "2.0.0"
+-fancy-regex = "0.14"
+--- .github/workflows/scorecard.yml: lines only on the branch side
+-        uses: github/codeql-action/upload-sarif@65216971a11ded447a6b76263d5a144519e5eee1 # v3.30.11
+--- .github/workflows/test.yml: lines only on the branch side
+
+=== pull requests that use these branches as head (any state)
+ci/pins-followup: 0 pull requests
+deps/integration-dryrun: 0 pull requests
+
+=== remote heads of origin after the delete (git push origin --delete ci/pins-followup deps/integration-dryrun)
+e9bb0fbc8eb02d7b2eeb4a4f14f3c8de533f3461	refs/heads/main

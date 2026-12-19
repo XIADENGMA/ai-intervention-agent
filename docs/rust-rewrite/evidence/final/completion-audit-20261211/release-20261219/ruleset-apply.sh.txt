@@ -1,0 +1,67 @@
+# A bash script, kept as text. Copy it to a name without the .txt and run it with bash.
+# Add the required status check `tools` to the ruleset `main protect` of XIADENGMA/ai-intervention-agent.
+#
+#   ruleset-apply.sh            save the ruleset, build the payload, print the difference (nothing is changed)
+#   ruleset-apply.sh --apply    PUT the payload, read the ruleset back, and compare it with the saved one
+#
+# The payload is the saved ruleset plus one rule. Name, target, enforcement, conditions and the bypass
+# list stay as they are (the bypass list is empty: nobody may skip the rule). The check is pinned to
+# GitHub Actions (integration id 15368), the app that makes the job `tools` of test.yml.
+set -euo pipefail
+
+REPO=XIADENGMA/ai-intervention-agent
+ID=13994112
+D=/tmp/aiia-t2
+
+gh api "repos/$REPO/rulesets/$ID" > "$D/ruleset-before.json"
+
+python3 - <<'PY'
+import json
+
+D = "/tmp/aiia-t2"
+before = json.load(open(f"{D}/ruleset-before.json"))
+assert before["enforcement"] == "active" and before["bypass_actors"] == []
+assert [r["type"] for r in before["rules"]] == ["deletion", "non_fast_forward"], before["rules"]
+payload = {k: before[k] for k in ("name", "target", "enforcement", "conditions", "bypass_actors")}
+payload["rules"] = [
+    *before["rules"],
+    {
+        "type": "required_status_checks",
+        "parameters": {
+            "strict_required_status_checks_policy": False,
+            "do_not_enforce_on_create": False,
+            "required_status_checks": [{"context": "tools", "integration_id": 15368}],
+        },
+    },
+]
+json.dump(payload, open(f"{D}/ruleset-payload.json", "w"), indent=2)
+print("payload rules:", [r["type"] for r in payload["rules"]])
+PY
+
+if [ "${1:-}" != "--apply" ]; then
+  echo "dry run: the payload is in $D/ruleset-payload.json, nothing was changed"
+  exit 0
+fi
+
+gh api -X PUT "repos/$REPO/rulesets/$ID" --input "$D/ruleset-payload.json" > "$D/ruleset-after.json"
+gh api "repos/$REPO/rulesets/$ID" > "$D/ruleset-readback.json"
+gh api "repos/$REPO/rules/branches/main" > "$D/rules-branches-main.json"
+
+python3 - <<'PY'
+import json
+
+D = "/tmp/aiia-t2"
+before = json.load(open(f"{D}/ruleset-before.json"))
+after = json.load(open(f"{D}/ruleset-readback.json"))
+effective = json.load(open(f"{D}/rules-branches-main.json"))
+same = [k for k in ("id", "name", "target", "enforcement", "conditions", "bypass_actors", "source") if before[k] == after[k]]
+print("unchanged fields:", same)
+assert len(same) == 7, "a field other than rules changed"
+assert after["rules"][:2] == before["rules"], "the old rules changed"
+extra = after["rules"][2:]
+assert len(extra) == 1 and extra[0]["type"] == "required_status_checks", extra
+print("new rule:", json.dumps(extra[0]))
+print("effective rules on main:", sorted(r["type"] for r in effective))
+assert "required_status_checks" in {r["type"] for r in effective}
+print("OK")
+PY

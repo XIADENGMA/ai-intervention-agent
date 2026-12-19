@@ -1,0 +1,28 @@
+# A bash script, kept as text. Copy it to a name without the .txt and run it with bash.
+# The two old remote branches, as they were before they were deleted from origin (2026-12-19).
+# Their tips are kept in this clone as refs/backup/removed-remote-branches/*, so the check can run again.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+for pair in "ci-pins-followup 2b87de84ddf9ed15a092f83e95a4e41928a5c77e" "deps-integration-dryrun 2f94609aaca7c5846ee35aa066ba2b1acc9003e7"; do
+  set -- $pair
+  name=$1; tip=$2
+  echo "=== $name  tip $tip"
+  echo "backup ref says: $(git rev-parse refs/backup/removed-remote-branches/$name)"
+  echo "commits on the branch and not on main (by id): $(git rev-list --count main..$tip)"
+  git log --format='  %h %s' main..$tip
+  echo "files of that commit, and whether main holds the same content today:"
+  for f in $(git show --name-only --format= $tip); do
+    if git diff --quiet main $tip -- "$f"; then echo "  same as main    $f"; else echo "  differs         $f"; fi
+  done
+  echo
+done
+echo "=== the lines of deps/integration-dryrun that main does not have (an empty list means main holds every line of the branch in the files that differ)"
+for f in Cargo.toml .github/workflows/scorecard.yml .github/workflows/test.yml; do
+  echo "--- $f: lines only on the branch side"
+  git diff 2f94609aaca7c5846ee35aa066ba2b1acc9003e7 main -- "$f" | grep '^-' | grep -v '^---' || true
+done
+echo
+echo "=== pull requests that use these branches as head (any state)"
+for b in ci/pins-followup deps/integration-dryrun; do echo "$b: $(gh pr list --repo XIADENGMA/ai-intervention-agent --state all --head "$b" --json number --jq 'length') pull requests"; done
+echo
+echo "=== remote heads of origin after the delete (git push origin --delete ci/pins-followup deps/integration-dryrun)"
+git ls-remote --heads origin

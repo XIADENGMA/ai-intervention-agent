@@ -1,0 +1,139 @@
+number	tool	rule	path	line	group	dismissed_reason	dismissed_at
+38	Scorecard	BranchProtectionID	no file associated with this alert	1	sc-branch	won't fix	2026-12-19T13:45:08Z
+39	Scorecard	BinaryArtifactsID	packages/vscode/vendor/terminal-notifier/terminal-notifier.app/Contents/MacOS/terminal-notifier	1	sc-binary	won't fix	2026-12-19T13:45:12Z
+40	Scorecard	CodeReviewID	no file associated with this alert	1	sc-review	won't fix	2026-12-19T13:45:15Z
+41	Scorecard	CIIBestPracticesID	no file associated with this alert	1	sc-cii	won't fix	2026-12-19T13:45:19Z
+42	Scorecard	VulnerabilitiesID	no file associated with this alert	1	sc-vulns	won't fix	2026-12-19T13:45:24Z
+44	Scorecard	FuzzingID	no file associated with this alert	1	sc-fuzzing	won't fix	2026-12-19T13:45:27Z
+65	CodeQL	js/incomplete-sanitization	src/ai_intervention_agent/templates/web_ui.html	2381	js-jinja	false positive	2026-12-19T13:45:32Z
+73	CodeQL	js/missing-origin-check	src/ai_intervention_agent/static/js/prism.js	1156	js-vendored	won't fix	2026-12-19T13:45:35Z
+74	CodeQL	py/command-line-injection	src/ai_intervention_agent/web_ui_routes/system.py	1774	py-gone	won't fix	2026-12-19T13:45:39Z
+76	CodeQL	py/path-injection	src/ai_intervention_agent/web_ui_routes/system.py	1683	py-gone	won't fix	2026-12-19T13:45:42Z
+77	CodeQL	py/log-injection	src/ai_intervention_agent/file_validator.py	248	py-gone	won't fix	2026-12-19T13:45:50Z
+78	CodeQL	py/log-injection	src/ai_intervention_agent/file_validator.py	250	py-gone	won't fix	2026-12-19T13:45:55Z
+80	CodeQL	py/log-injection	src/ai_intervention_agent/config_manager.py	1360	py-gone	won't fix	2026-12-19T13:45:59Z
+83	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	481	py-gone	won't fix	2026-12-19T13:46:08Z
+86	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	722	py-gone	won't fix	2026-12-19T13:46:11Z
+88	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	731	py-gone	won't fix	2026-12-19T13:46:20Z
+89	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	747	py-gone	won't fix	2026-12-19T13:46:29Z
+91	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	794	py-gone	won't fix	2026-12-19T13:46:34Z
+94	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	974	py-gone	won't fix	2026-12-19T13:46:39Z
+96	CodeQL	py/stack-trace-exposure	src/ai_intervention_agent/web_ui_routes/system.py	2610	py-gone	won't fix	2026-12-19T13:46:44Z
+97	CodeQL	py/clear-text-storage-sensitive-data	tests/test_hot_reload_network_security_r193.py	29	py-gone	won't fix	2026-12-19T13:46:48Z
+99	CodeQL	py/clear-text-logging-sensitive-data	src/ai_intervention_agent/config_manager.py	1360	py-gone	won't fix	2026-12-19T13:46:51Z
+107	CodeQL	py/redos	tests/test_feat_a11y_cycle5_component_focus_ring_token.py	43	py-tests	used in tests	2026-12-19T13:56:30Z
+108	CodeQL	py/bad-tag-filter	tests/test_feat_csp_nonce_consistency_r306.py	220	py-gone	won't fix	2026-12-19T13:47:06Z
+109	CodeQL	py/bad-tag-filter	tests/test_feat_csp_nonce_consistency_r306.py	257	py-gone	won't fix	2026-12-19T13:47:10Z
+113	CodeQL	py/stack-trace-exposure	src/ai_intervention_agent/web_ui_routes/system.py	2326	py-gone	won't fix	2026-12-19T13:47:19Z
+118	CodeQL	js/xss-through-dom	packages/vscode/webview-ui.js	417	js-webview-dom	won't fix	2026-12-19T13:47:27Z
+119	CodeQL	js/xss-through-dom	packages/vscode/webview-ui.js	5172	js-webview-dom	won't fix	2026-12-19T13:47:30Z
+124	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	3519	js-webview-keys	won't fix	2026-12-19T13:47:34Z
+132	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5507	js-webview-keys	won't fix	2026-12-19T13:47:39Z
+144	CodeQL	py/path-injection	src/ai_intervention_agent/web_ui_routes/static.py	177	py-gone	won't fix	2026-12-19T13:47:43Z
+149	CodeQL	js/xss-through-dom	packages/vscode/webview-ui.js	5184	js-webview-dom	won't fix	2026-12-19T13:47:46Z
+151	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	3534	js-webview-keys	won't fix	2026-12-19T13:47:49Z
+153	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	3583	js-webview-keys	won't fix	2026-12-19T13:47:52Z
+154	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	4555	js-webview-keys	won't fix	2026-12-19T13:47:56Z
+157	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5676	js-webview-keys	won't fix	2026-12-19T13:48:00Z
+159	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5730	js-webview-keys	won't fix	2026-12-19T13:48:04Z
+161	CodeQL	py/clear-text-logging-sensitive-data	src/ai_intervention_agent/enhanced_logging.py	358	py-gone	won't fix	2026-12-19T13:48:08Z
+162	CodeQL	py/path-injection	src/ai_intervention_agent/web_ui_routes/static.py	168	py-gone	won't fix	2026-12-19T13:48:13Z
+164	CodeQL	py/log-injection	src/ai_intervention_agent/enhanced_logging.py	358	py-gone	won't fix	2026-12-19T13:48:16Z
+165	CodeQL	py/log-injection	src/ai_intervention_agent/enhanced_logging.py	396	py-gone	won't fix	2026-12-19T13:48:20Z
+166	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	486	py-gone	won't fix	2026-12-19T13:48:24Z
+168	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	727	py-gone	won't fix	2026-12-19T13:48:33Z
+169	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	806	py-gone	won't fix	2026-12-19T13:48:36Z
+170	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	808	py-gone	won't fix	2026-12-19T13:48:39Z
+171	CodeQL	js/incomplete-multi-character-sanitization	packages/vscode/test/webview-csp.test.js	25	js-tests	used in tests	2026-12-19T13:48:43Z
+172	CodeQL	js/incomplete-multi-character-sanitization	packages/vscode/test/webview-csp.test.js	25	js-tests	used in tests	2026-12-19T13:48:46Z
+173	CodeQL	js/bad-tag-filter	packages/vscode/test/webview-csp.test.js	25	js-tests	used in tests	2026-12-19T13:48:54Z
+179	CodeQL	py/bad-tag-filter	tests/test_vscode_webview_csp_inline_style_r719.py	42	py-tests	used in tests	2026-12-19T13:48:58Z
+180	CodeQL	py/incomplete-url-substring-sanitization	tests/test_cross_origin_writes_r787.py	421	py-gone	won't fix	2026-12-19T13:49:02Z
+181	CodeQL	py/overly-permissive-file	scripts/precompress_static.py	138	py-chmod	won't fix	2026-12-19T13:49:10Z
+182	CodeQL	py/overly-permissive-file	tests/test_skill_catalog_r721.py	545	py-gone	won't fix	2026-12-19T13:49:14Z
+183	CodeQL	py/incomplete-url-substring-sanitization	tests/test_bark_settings_display_r852.py	376	py-tests	used in tests	2026-12-19T13:49:18Z
+184	CodeQL	py/reflective-xss	tests/test_openapi_success_answers_match_the_routes_r868.py	680	py-tests	used in tests	2026-12-19T13:49:21Z
+185	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	775	py-gone	won't fix	2026-12-19T13:49:25Z
+186	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	780	py-gone	won't fix	2026-12-19T13:49:29Z
+187	CodeQL	js/prototype-polluting-assignment	packages/vscode/webview-ui.js	4316	js-webview-keys	won't fix	2026-12-19T13:49:34Z
+188	CodeQL	js/prototype-polluting-assignment	packages/vscode/webview-ui.js	4365	js-webview-keys	won't fix	2026-12-19T13:49:37Z
+189	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	1884	js-webview-keys	won't fix	2026-12-19T13:49:41Z
+190	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	1916	js-webview-keys	won't fix	2026-12-19T13:49:49Z
+191	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	1922	js-webview-keys	won't fix	2026-12-19T13:49:52Z
+192	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	2789	js-webview-keys	won't fix	2026-12-19T13:49:56Z
+193	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	3510	js-webview-keys	won't fix	2026-12-19T13:50:00Z
+194	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	3560	js-webview-keys	won't fix	2026-12-19T13:50:03Z
+195	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	4355	js-webview-keys	won't fix	2026-12-19T13:50:07Z
+196	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	4356	js-webview-keys	won't fix	2026-12-19T13:50:15Z
+197	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	4362	js-webview-keys	won't fix	2026-12-19T13:50:19Z
+198	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	4385	js-webview-keys	won't fix	2026-12-19T13:50:25Z
+199	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5632	js-webview-keys	won't fix	2026-12-19T13:50:39Z
+200	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5642	js-webview-keys	won't fix	2026-12-19T13:50:42Z
+201	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5644	js-webview-keys	won't fix	2026-12-19T13:56:39Z
+202	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5653	js-webview-keys	won't fix	2026-12-19T13:50:58Z
+203	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5709	js-webview-keys	won't fix	2026-12-19T13:51:01Z
+204	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5721	js-webview-keys	won't fix	2026-12-19T13:51:05Z
+205	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5816	js-webview-keys	won't fix	2026-12-19T13:51:12Z
+206	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5822	js-webview-keys	won't fix	2026-12-19T13:51:17Z
+207	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5823	js-webview-keys	won't fix	2026-12-19T13:51:20Z
+208	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5844	js-webview-keys	won't fix	2026-12-19T13:51:24Z
+209	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5885	js-webview-keys	won't fix	2026-12-19T13:51:28Z
+210	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5886	js-webview-keys	won't fix	2026-12-19T13:51:36Z
+211	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5887	js-webview-keys	won't fix	2026-12-19T13:51:40Z
+212	CodeQL	js/remote-property-injection	packages/vscode/webview-ui.js	5888	js-webview-keys	won't fix	2026-12-19T13:51:45Z
+214	CodeQL	js/insecure-temporary-file	packages/vscode/.vscode-test.mjs	31	js-test-tools	used in tests	2026-12-19T13:51:48Z
+215	CodeQL	py/incomplete-url-substring-sanitization	tests/test_docs_say_what_the_code_does.py	1272	py-tests	used in tests	2026-12-19T13:51:53Z
+216	CodeQL	py/path-injection	src/ai_intervention_agent/web_ui_routes/static.py	157	py-gone	won't fix	2026-12-19T13:51:59Z
+217	CodeQL	py/path-injection	src/ai_intervention_agent/web_ui_routes/static.py	157	py-gone	won't fix	2026-12-19T13:52:03Z
+218	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	453	py-gone	won't fix	2026-12-19T13:52:07Z
+219	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	459	py-gone	won't fix	2026-12-19T13:52:10Z
+220	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	546	py-gone	won't fix	2026-12-19T13:52:13Z
+221	CodeQL	py/log-injection	src/ai_intervention_agent/task_queue.py	996	py-gone	won't fix	2026-12-19T13:52:17Z
+223	CodeQL	js/incomplete-sanitization	tools/vscode-connect/ext.mjs	405	js-test-tools	used in tests	2026-12-19T13:52:20Z
+224	CodeQL	js/incomplete-multi-character-sanitization	tools/ui-dev/lib.mjs	528	js-dev-tool	won't fix	2026-12-19T13:52:24Z
+225	CodeQL	js/file-system-race	scripts/package_vscode_vsix.mjs	176	js-build-script	won't fix	2026-12-19T13:52:28Z
+226	CodeQL	js/file-system-race	tools/browser/s6_images.mjs	316	js-test-tools	used in tests	2026-12-19T13:52:32Z
+227	CodeQL	js/file-system-race	tools/browser/s8_notify.mjs	2015	js-test-tools	used in tests	2026-12-19T13:52:36Z
+228	CodeQL	js/file-system-race	tools/vscode-connect/proxy.mjs	85	js-test-tools	used in tests	2026-12-19T13:52:39Z
+229	CodeQL	js/file-access-to-http	tools/browser/s1b_server.mjs	100	js-test-tools	used in tests	2026-12-19T13:52:42Z
+230	CodeQL	js/http-to-file-access	tools/browser/s13_a11y.mjs	321	js-test-tools	used in tests	2026-12-19T13:52:45Z
+231	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/auth.rs	312	rust-hardcoded	used in tests	2026-12-19T13:52:50Z
+232	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/auth.rs	354	rust-hardcoded	used in tests	2026-12-19T13:52:53Z
+233	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	231	rust-hardcoded	used in tests	2026-12-19T13:53:01Z
+234	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	232	rust-hardcoded	used in tests	2026-12-19T13:53:04Z
+235	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	233	rust-hardcoded	used in tests	2026-12-19T13:53:08Z
+236	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	245	rust-hardcoded	used in tests	2026-12-19T13:53:12Z
+237	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	246	rust-hardcoded	used in tests	2026-12-19T13:53:15Z
+238	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	251	rust-hardcoded	used in tests	2026-12-19T13:53:25Z
+239	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	274	rust-hardcoded	used in tests	2026-12-19T13:53:29Z
+240	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	277	rust-hardcoded	used in tests	2026-12-19T13:53:33Z
+241	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	281	rust-hardcoded	used in tests	2026-12-19T13:53:41Z
+242	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	288	rust-hardcoded	used in tests	2026-12-19T13:53:44Z
+243	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	296	rust-hardcoded	used in tests	2026-12-19T13:53:48Z
+244	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	298	rust-hardcoded	used in tests	2026-12-19T13:53:52Z
+245	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	327	rust-hardcoded	used in tests	2026-12-19T13:53:55Z
+246	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	333	rust-hardcoded	used in tests	2026-12-19T13:53:58Z
+247	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	336	rust-hardcoded	used in tests	2026-12-19T13:54:02Z
+248	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	339	rust-hardcoded	used in tests	2026-12-19T13:54:06Z
+249	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	342	rust-hardcoded	used in tests	2026-12-19T13:54:10Z
+250	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/headers.rs	345	rust-hardcoded	used in tests	2026-12-19T13:54:14Z
+251	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/guard.rs	412	rust-hardcoded	used in tests	2026-12-19T13:54:22Z
+252	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/routes/pages.rs	110	rust-hardcoded	used in tests	2026-12-19T13:54:26Z
+253	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/web/routes/static_files.rs	299	rust-hardcoded	used in tests	2026-12-19T13:54:29Z
+254	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/tests/vectors_pages_templates.rs	87	rust-hardcoded	used in tests	2026-12-19T13:54:37Z
+255	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/tests/vectors_web_headers.rs	62	rust-hardcoded	used in tests	2026-12-19T13:54:41Z
+256	CodeQL	rust/hard-coded-cryptographic-value	crates/ai-intervention-agent/src/assets/template.rs	399	rust-hardcoded	used in tests	2026-12-19T13:54:49Z
+257	CodeQL	rust/cleartext-logging	crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs	178	rust-cleartext	used in tests	2026-12-19T13:54:53Z
+258	CodeQL	rust/cleartext-logging	crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs	321	rust-cleartext	used in tests	2026-12-19T13:54:57Z
+259	CodeQL	rust/cleartext-logging	crates/ai-intervention-agent/tests/gap_notify_bark_failure_log.rs	371	rust-cleartext	used in tests	2026-12-19T13:55:01Z
+260	CodeQL	rust/cleartext-logging	crates/ai-intervention-agent/tests/gap_system_health.rs	380	rust-cleartext	used in tests	2026-12-19T13:55:04Z
+261	CodeQL	rust/cleartext-logging	crates/ai-intervention-agent/tests/gap_system_metrics.rs	132	rust-cleartext	used in tests	2026-12-19T13:55:08Z
+262	CodeQL	rust/unsafe-deserialization	crates/ai-intervention-agent/tests/service_support/world.rs	171	rust-deser	used in tests	2026-12-19T13:55:17Z
+263	CodeQL	rust/log-injection	crates/aiia-contract/src/fake_bark.rs	417	rust-fake-bark	used in tests	2026-12-19T13:55:22Z
+264	CodeQL	rust/log-injection	crates/aiia-contract/src/fake_bark.rs	418	rust-fake-bark	used in tests	2026-12-19T13:55:26Z
+265	CodeQL	rust/log-injection	crates/aiia-contract/src/fake_bark.rs	419	rust-fake-bark	used in tests	2026-12-19T13:55:30Z
+266	CodeQL	rust/log-injection	crates/aiia-contract/src/fake_bark.rs	420	rust-fake-bark	used in tests	2026-12-19T13:55:34Z
+267	CodeQL	rust/log-injection	crates/aiia-contract/src/fake_bark.rs	421	rust-fake-bark	used in tests	2026-12-19T13:55:38Z
+268	CodeQL	rust/log-injection	crates/aiia-contract/src/fake_bark.rs	424	rust-fake-bark	used in tests	2026-12-19T13:55:40Z
+269	CodeQL	rust/log-injection	crates/aiia-contract/src/fake_bark.rs	436	rust-fake-bark	used in tests	2026-12-19T13:55:44Z
+270	CodeQL	rust/log-injection	crates/aiia-contract/src/fake_bark.rs	457	rust-fake-bark	used in tests	2026-12-19T13:55:48Z
