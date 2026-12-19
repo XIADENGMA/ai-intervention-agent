@@ -70,6 +70,9 @@
         min-height: 100vh;
         min-height: 100dvh;
         display: grid;
+        /* 单列轨道不比窗口宽：字号放大到两倍时，按钮的最小宽度加内边距会比窄屏还宽，
+           轨道跟着撑开，页面就多出一截横向滚动。 */
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: 1fr auto;
         -webkit-text-size-adjust: 100%;
       }
@@ -146,7 +149,7 @@
          透明边框平时看不见；Windows 高对比度（强制颜色）下浏览器把它画成系统色，
          按钮才不会变成一行普通文字。 */
       button {
-        min-width: 9.5rem;
+        min-width: min(9.5rem, 100%);
         min-height: 44px;
         padding: 0.7rem 1.75rem;
         border: 1px solid transparent;
@@ -189,6 +192,24 @@
         font-size: 0.75rem;
         letter-spacing: 0.04em;
         color: var(--text-secondary);
+      }
+      /* 矮屏（手机横放，高度不到 30rem）：整页放进一屏，不为底部那一行产品名多出滚动条。
+         插画和各处间距收一点，标题、按钮和产品名都还在。 */
+      @media (max-height: 30rem) {
+        .stage {
+          padding-top: 1rem;
+        }
+        .art {
+          width: min(20rem, 80vw, 32vh);
+          height: min(20rem, 80vw, 32vh);
+          margin-bottom: 0.5rem;
+        }
+        h1 {
+          margin-bottom: 1rem;
+        }
+        .brand {
+          padding: 0.5rem 1.5rem 0.75rem;
+        }
       }
       /* 减少动态效果：插画停在最后一帧（脚本判断），按钮不做过渡。 */
       @media (prefers-reduced-motion: reduce) {

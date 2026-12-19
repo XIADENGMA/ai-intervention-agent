@@ -3,7 +3,7 @@ const STATIC_CACHE_NAME = 'aiia-static-v2'
 // Bump whenever offline.html or a file of OFFLINE_ASSET_URLS changes: an installed worker
 // re-installs, and only then fetches the page and its files again, when the bytes of this script
 // change.
-const OFFLINE_CACHE_NAME = 'aiia-offline-v10'
+const OFFLINE_CACHE_NAME = 'aiia-offline-v11'
 const OFFLINE_FALLBACK_URL = '/offline.html'
 // The offline page draws its animation from this file. The worker keeps it next to the page, so
 // that the page looks the same when the server is down.

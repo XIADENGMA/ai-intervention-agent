@@ -56,12 +56,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   The page asks the server every 5 s as before, and the animation has no part in that. The button has a transparent
   border now, so it still shows as a button in a Windows contrast theme. It no longer takes the focus when the page
   opens, so no ring is drawn around it until a key is pressed (Tab brings the ring back). The words are the same in
-  English, Simplified Chinese and Traditional Chinese. The worker keeps the animation next to the page when it installs
-  (`OFFLINE_ASSET_URLS`) and answers a request for it from the offline cache first, so the page looks the same when the
-  server is down. The cache is `aiia-offline-v10`, so a browser that has the worker installed fetches the new page and the
-  file when it updates the worker. The file adds 2.5 MB to the package (1.8 MB of JSON and the `.br` and `.gz` copies
-  that the server sends). The goldens of the page and of the worker script were recorded again from the Rust server,
-  and the vector of the page templates from Jinja2 with the new template.
+  English, Simplified Chinese and Traditional Chinese. The page fits one screen on a phone held sideways (height under
+  30rem): the animation and the gaps get smaller, so the title, the button and the name of the product stay in view and
+  there is no scroll bar for the last line. When the text is set to twice the size, the column no longer grows wider
+  than the window, so there is no sideways scroll, and the button may be as narrow as the column. The worker keeps the
+  animation next to the page when it installs (`OFFLINE_ASSET_URLS`) and answers a request for it from the offline cache
+  first, so the page looks the same when the server is down. The cache is `aiia-offline-v11`, so a browser that has the
+  worker installed fetches the new page and the file when it updates the worker. The file adds 2.5 MB to the package
+  (1.8 MB of JSON and the `.br` and `.gz` copies that the server sends). The goldens of the page and of the worker
+  script were recorded again from the Rust server, and the vector of the page templates from Jinja2 with the new
+  template.
 - The history of the repository was rewritten once (2026-12-18) to take the `Co-authored-by` lines that name AI tools out
   of the commit messages. Commit hashes changed, also those of the tags `v2.0.0` and `python-oracle-final`. The tree of
   every commit is the same. A clone from before that day needs a new clone, or `git fetch` and a reset. The

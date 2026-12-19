@@ -330,6 +330,65 @@ def _forced_colors_rules(css: str) -> dict[str, dict[str, str]]:
     return found
 
 
+def _short_screen_rules(css: str) -> dict[str, dict[str, str]]:
+    css = _strip_comments(css)
+    found: dict[str, dict[str, str]] = {}
+    for m in re.finditer(r"@media\s*\(\s*max-height\s*:\s*30rem\s*\)\s*\{", css):
+        for selector, declarations in _rules(_balanced(css, m.end())):
+            found.setdefault(selector, {}).update(declarations)
+    return found
+
+
+# --------------------------------------------------------------------------- small screens
+
+
+class TestSmallScreens:
+    """手机横放、字号放大到两倍：不裁掉底部那一行，也不出现横向滚动。"""
+
+    def test_the_column_cannot_grow_wider_than_the_window(self) -> None:
+        body = _top_level_rules(_css())["body"]
+        assert body["display"] == "grid"
+        assert body["grid-template-columns"] == "minmax(0, 1fr)", (
+            "不写这一行，轨道按最宽的内容撑开：字号到两倍时按钮的最小宽度加内边距比窄屏还宽，"
+            "整页多出一截横向滚动"
+        )
+
+    def test_the_button_can_be_as_narrow_as_the_column(self) -> None:
+        button = _top_level_rules(_css())["button"]
+        assert button["min-width"] == "min(9.5rem, 100%)", (
+            "min-width 压过 max-width：固定 9.5rem 的按钮在窄栏里只能溢出"
+        )
+
+    def test_a_short_screen_gets_a_smaller_picture_and_smaller_gaps(self) -> None:
+        short = _short_screen_rules(_css())
+        assert set(short) == {".stage", ".art", "h1", ".brand"}, (
+            "矮屏只收插画和间距，标题、按钮、产品名都不隐藏"
+        )
+        art = short[".art"]
+        assert art["width"] == art["height"] == "min(20rem, 80vw, 32vh)", (
+            "仍是方形，仍随窗口宽度缩，只是按高度缩得更多"
+        )
+        top = _top_level_rules(_css())
+        assert top[".art"]["width"] == "min(20rem, 80vw, 40vh)", "平常的大小不变"
+        assert top[".art"]["margin"] == "0 0 0.75rem"
+        assert art["margin-bottom"] == "0.5rem"
+        assert short[".stage"]["padding-top"] == "1rem"
+        assert short["h1"]["margin-bottom"] == "1rem"
+        assert short[".brand"]["padding"] == "0.5rem 1.5rem 0.75rem"
+        for rules in short.values():
+            assert not {"display", "visibility", "position"} & set(rules), (
+                "矮屏里没有东西被藏起来或挪走"
+            )
+
+    def test_the_short_screen_rules_come_after_the_rules_they_override(self) -> None:
+        css = _strip_comments(_css())
+        media = css.index("@media (max-height: 30rem)")
+        for selector in (".stage {", ".art {", "h1 {", ".brand {"):
+            assert css.index(selector) < media, (
+                f"{selector.strip(' {')} 的平常规则要写在矮屏规则前面，否则矮屏规则被盖掉"
+            )
+
+
 # --------------------------------------------------------------------------- motion
 
 

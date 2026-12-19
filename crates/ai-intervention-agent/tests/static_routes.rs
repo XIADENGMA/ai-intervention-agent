@@ -170,12 +170,12 @@ const CUT_SCRIPTS: [&str; 1] = ["mathjax-loader"];
 
 /// The script whose text changed on purpose since the vector was recorded. The offline page has a
 /// new look, and the worker keeps the animation of that page next to it (`OFFLINE_ASSET_URLS`)
-/// under the cache name `aiia-offline-v10`. The vector has the size and the checksum of the oracle's
+/// under the cache name `aiia-offline-v11`. The vector has the size and the checksum of the oracle's
 /// file, so the replay compares only the headers of the worker, in every spelling.
 /// `the_compressed_copies_of_the_worker_decode_to_its_text` and
 /// `the_offline_page_the_worker_and_the_files_name_the_same_animation` look at what the files hold.
 const CHANGED_WORKER: &str = "notification-service-worker";
-const CACHE_NAME: &str = "aiia-offline-v10";
+const CACHE_NAME: &str = "aiia-offline-v11";
 const OFFLINE_ANIMATION: &str = "/static/lottie/overview.json";
 
 /// The files that the package gained after the vector was recorded: the animation of the offline

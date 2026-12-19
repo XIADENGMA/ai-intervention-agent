@@ -94,6 +94,7 @@ def _run_node(case_js: str) -> str:
                 'aiia-offline-v8',
                 'aiia-offline-v9',
                 'aiia-offline-v10',
+                'aiia-offline-v11',
                 'foreign-cache',
                 42,
               ];
@@ -203,6 +204,7 @@ def test_activate_cleanup_deletes_only_old_aiia_cache_versions() -> None:
             "aiia-offline-v7",
             "aiia-offline-v8",
             "aiia-offline-v9",
+            "aiia-offline-v10",
         ],
         "claimCalls": 1,
     }
