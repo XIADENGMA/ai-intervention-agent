@@ -1,7 +1,15 @@
 {
   "name": "webcore_cors",
-  "about": "flask-cors: allowed origins, preflight answers and the Vary header.",
+  "about": "flask-cors: allowed origins, preflight answers and the Vary header. The steps run into the limit of ten a second: align and warm_up make origin_vscode_suffix the eleventh request of the window, so it is the first one refused, whatever the readiness probe of the harness did.",
   "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "warm_up",
+      "path": "/api/health"
+    },
     {
       "op": "request",
       "id": "origin_loopback",

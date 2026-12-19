@@ -813,4 +813,40 @@ mod tests {
     fn an_expect_exit_step_refuses_a_key_it_does_not_know() {
         assert!(load_steps(r#"[{"op": "expect_exit", "id": "a", "code": 0}]"#).is_err());
     }
+
+    /// The limit of ten a second counts in windows that start on a whole second, and the probe that
+    /// waits for the server is a request of the same client and route. A scenario that runs into a
+    /// limit with no `align` before the refused step depends on the second in which the probe fell:
+    /// `webcore_cors` failed a CI run that way, and the only difference was the first refused request.
+    #[test]
+    fn a_scenario_that_runs_into_a_limit_aligns_the_clock_before_the_refused_step() {
+        let layout = crate::Layout::discover().expect("the workspace root");
+        let mut unaligned = Vec::new();
+        for scenario in layout.load_scenarios(&[]).expect("the scenarios") {
+            let Ok(golden) = layout.load_golden(&scenario.name) else {
+                continue;
+            };
+            let Some(refused) = golden.exchanges.iter().find(|e| e.response.status == 429) else {
+                continue;
+            };
+            let id = refused.step.split('#').next().unwrap_or_default();
+            let Some(at) = scenario
+                .steps
+                .iter()
+                .position(|step| matches!(step, Step::Request(request) if request.id == id))
+            else {
+                continue;
+            };
+            if !scenario.steps[..at]
+                .iter()
+                .any(|step| matches!(step, Step::Align { .. }))
+            {
+                unaligned.push(scenario.name.clone());
+            }
+        }
+        assert!(
+            unaligned.is_empty(),
+            "no align before the first refused request in {unaligned:?}"
+        );
+    }
 }

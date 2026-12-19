@@ -157,9 +157,11 @@ pub(crate) fn parallel<T: Sync, R: Send>(
 
 /// A run that takes longer than this is a run on a busy machine.
 ///
-/// The rate limits count in windows of 60 s from the first request. A scenario that sends its
-/// requests slowly can fall across a window, and then a request that the golden file saw limited
-/// is not limited. That is not a difference of behavior.
+/// The rate limits count in fixed windows that start on a multiple of their period, a whole second
+/// or a whole minute of the clock. A scenario that sends its requests slowly can fall across a
+/// window, and then a request that the golden file saw limited is not limited. That is not a
+/// difference of behavior. A scenario that runs into a limit starts with an `align` step, so that
+/// only a run of more than a second can cross a window (a test in `scenario.rs` checks that).
 const SLOW: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// How often a scenario that failed after a slow run is run again.
