@@ -159,7 +159,7 @@
     "@types/node": "^26.6.6",
     "@types/vscode": "1.105.0",
     "@vscode/test-cli": "^0.0.16",
-    "@vscode/test-electron": "^3.1.0",
+    "@vscode/test-electron": "^4.0.0",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",
     "typescript": "^7.0.2"
